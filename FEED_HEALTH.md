@@ -1,15 +1,15 @@
 # Feed Health Report
-**Last Run:** 2026-11-28 15:52:08
-**Total Run Time:** 8m 13s
-**Longest Step:** RSS: A Virtual Vegan (0m 41s)
+**Last Run:** 2026-11-28 22:39:52
+**Total Run Time:** 8m 32s
+**Longest Step:** RSS: The Post-Punk Kitchen (1m 0s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21680 | 144 new today |
+| **Total Database** | 21681 | 141 new today |
 | **Blogs Monitored** | 119 | 8 HTML / 82 RSS |
 | **Active Sources** | 118 | 5+ recipes |
-| **Trending Events** | 144 | Total recorded actions in database |
+| **Trending Events** | 128 | Total recorded actions in database |
 | **WFPB / GF** | 2651 / 2812 | 12% / 12% |
 | **Easy / Budget** | 5200 / 2129 | 23% / 9% |
 
@@ -20,7 +20,7 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 |[Shaved Brussels Sprouts Salad](https://frommybowl.com/shaved-brussels-sprouts-salad/) | From My Bowl | **2.34** | *0.93* |
+| 1 |[Shaved Brussels Sprouts Salad](https://frommybowl.com/shaved-brussels-sprouts-salad/) | From My Bowl | **2.05** | *0.81* |
 
 ---
 
@@ -39,7 +39,7 @@
 | Plant Baes | 1 | 54 | 3 | 8 | 2 | 7 | 2026-11-13 | ✅ OK |
 | PlantYou | 1 | 65 | 65 | 7 | 2 | 0 | 2026-11-17 | ✅ OK |
 | Vegan Richa GF | 0 | 65 | 2 | 15 | 7 | 65 | 2026-11-18 | ✅ OK |
-| My Goodness Kitchen | 1 | 69 | 7 | 7 | 3 | 3 | 2026-11-28 | ✅ OK |
+| My Goodness Kitchen | 0 | 69 | 7 | 7 | 3 | 3 | 2026-11-28 | ✅ OK |
 | Dr. Vegan | 0 | 73 | 4 | 73 | 8 | 0 | 2026-11-25 | ✅ OK |
 | The Korean Vegan | 3 | 100 | 8 | 62 | 10 | 5 | 2026-07-24 | ✅ OK |
 | Jessica in the Kitchen | 1 | 103 | 2 | 9 | 1 | 4 | 2026-11-27 | ✅ OK |
@@ -76,7 +76,7 @@
 | BOSH! TV | 0 | 237 | 10 | 93 | 19 | 0 | 2025-08-19 | ✅ OK |
 | Rabbit and Wolves | 1 | 237 | 0 | 35 | 1 | 0 | 2026-10-07 | ✅ OK |
 | Rhian's Recipes | 0 | 239 | 2 | 9 | 9 | 239 | 2026-11-20 | ✅ OK |
-| The Cheap Lazy Vegan | 1 | 241 | 21 | 241 | 241 | 1 | 2026-11-28 | ✅ OK (1) |
+| The Cheap Lazy Vegan | 0 | 241 | 21 | 241 | 241 | 1 | 2026-11-28 | ✅ OK |
 | The Edgy Veg | 0 | 241 | 9 | 38 | 7 | 3 | 2024-03-18 | ✅ OK |
 | Running on Real Food | 1 | 242 | 242 | 25 | 2 | 8 | 2026-08-13 | ✅ OK |
 | The Burger Dude | 7 | 242 | 6 | 13 | 14 | 0 | 2026-11-24 | ✅ OK |
@@ -107,16 +107,16 @@
 | The Whole Food Plant Based Cooking Show | 0 | 294 | 294 | 9 | 0 | 9 | 2026-11-24 | ✅ OK |
 | Ann Arbor Vegan Kitchen | 6 | 295 | 295 | 28 | 3 | 0 | 2026-11-18 | ✅ OK (6) |
 | Eat Figs, Not Pigs | 2 | 297 | 1 | 38 | 2 | 0 | 2026-11-28 | ✅ OK |
-| Full of Plants | 1 | 297 | 0 | 43 | 0 | 14 | 2026-11-28 | ✅ OK |
+| Full of Plants | 0 | 297 | 0 | 43 | 0 | 14 | 2026-11-28 | ✅ OK |
 | Plant-Based on a Budget | 2 | 300 | 16 | 71 | 300 | 1 | 2026-11-23 | ✅ OK |
 | Healthy Little Vittles | 2 | 305 | 10 | 49 | 2 | 302 | 2026-11-19 | ✅ OK |
-| Lazy Cat Kitchen | 0 | 312 | 3 | 15 | 3 | 5 | 2026-11-21 | ✅ OK |
+| Lazy Cat Kitchen | 1 | 313 | 3 | 15 | 3 | 5 | 2026-11-28 | ✅ OK |
 | Monkey & Me Kitchen Adventures | 0 | 323 | 39 | 90 | 3 | 0 | 2026-11-22 | ✅ OK |
 | Connoisseurus Veg | 0 | 331 | 0 | 34 | 1 | 1 | 2026-11-23 | ✅ OK |
 | Reddit | 0 | 349 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Reddit Empty |
 | Gretchen's Vegan Bakery | 0 | 350 | 3 | 23 | 1 | 1 | 2026-11-19 | ✅ OK |
 | The Conscious Plant Kitchen | 0 | 350 | 44 | 42 | 2 | 45 | 2026-11-27 | ✅ OK |
-| The Post-Punk Kitchen | 1 | 350 | 2 | 14 | 4 | 1 | 2026-11-27 | ✅ OK |
+| The Post-Punk Kitchen | 0 | 350 | 2 | 14 | 4 | 1 | 2026-11-27 | ❌ Blocked/ConnErr |
 | VegNews | 2 | 350 | 2 | 44 | 0 | 8 | 2026-11-28 | ✅ OK |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
