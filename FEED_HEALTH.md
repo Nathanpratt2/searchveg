@@ -1,12 +1,12 @@
 # Feed Health Report
-**Last Run:** 2026-12-04 19:56:35
-**Total Run Time:** 7m 38s
-**Longest Step:** RSS: A Virtual Vegan (0m 31s)
+**Last Run:** 2026-12-05 03:05:35
+**Total Run Time:** 7m 24s
+**Longest Step:** RSS: Sarah's Vegan Kitchen (0m 31s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21705 | 145 new today |
+| **Total Database** | 21705 | 140 new today |
 | **Blogs Monitored** | 119 | 8 HTML / 82 RSS |
 | **Active Sources** | 118 | 5+ recipes |
 | **Trending Events** | 154 | Total recorded actions in database |
@@ -20,9 +20,8 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 |[Quinoa Tortilla Soup With Roasted Jackfruit](https://www.theppk.com/2026/09/quinoa-tortilla-soup-roasted-jackfruit/) | The Post-Punk Kitchen | **3.26** | *1.29* |
-| 2 |[Vegan Banana Pudding Recipe (Southern Style)](https://elavegan.com/vegan-banana-pudding/) | Elavegan | **2.74** | *1.09* |
-| 3 |[Chocolate-Dipped Icebox Cookies (Slice-and-Bake)](https://www.theppk.com/2026/12/vegan-slice-and-bake-cookies/) | The Post-Punk Kitchen | **1.64** | *0.65* |
+| 1 |[Quinoa Tortilla Soup With Roasted Jackfruit](https://www.theppk.com/2026/09/quinoa-tortilla-soup-roasted-jackfruit/) | The Post-Punk Kitchen | **2.84** | *1.13* |
+| 2 |[Vegan Banana Pudding Recipe (Southern Style)](https://elavegan.com/vegan-banana-pudding/) | Elavegan | **2.39** | *0.95* |
 
 ---
 
@@ -62,7 +61,7 @@
 | Baking Hermann | 0 | 201 | 10 | 19 | 40 | 6 | 2026-02-19 | ✅ OK |
 | Flora & Vino | 0 | 203 | 203 | 12 | 0 | 9 | 2026-10-27 | ✅ OK |
 | Vegan Heaven | 1 | 206 | 0 | 24 | 0 | 1 | 2026-10-22 | ✅ OK |
-| Steamy Vegan | 3 | 210 | 9 | 33 | 10 | 2 | 2026-12-04 | ✅ OK |
+| Steamy Vegan | 2 | 210 | 9 | 33 | 10 | 2 | 2026-12-04 | ✅ OK |
 | The Vegan 8 | 1 | 210 | 43 | 210 | 210 | 32 | 2026-06-18 | ✅ OK |
 | Gimme Some Oven (Vegan Recipes) | 1 | 212 | 0 | 25 | 0 | 3 | 2026-10-19 | ✅ OK |
 | Addicted to Dates | 0 | 218 | 2 | 54 | 5 | 3 | 2026-02-20 | ✅ OK |
@@ -76,13 +75,13 @@
 | Chef Bai | 0 | 231 | 12 | 17 | 8 | 7 | 2025-01-15 | ✅ OK |
 | BOSH! TV | 0 | 237 | 10 | 93 | 19 | 0 | 2025-08-19 | ✅ OK |
 | Rabbit and Wolves | 1 | 237 | 0 | 35 | 1 | 0 | 2026-10-07 | ✅ OK |
-| The Little Blog of Vegan | 2 | 238 | 0 | 41 | 0 | 1 | 2026-12-04 | ✅ OK |
+| The Little Blog of Vegan | 1 | 238 | 0 | 41 | 0 | 1 | 2026-12-04 | ✅ OK |
 | Rhian's Recipes | 0 | 239 | 2 | 9 | 9 | 239 | 2026-11-20 | ✅ OK |
 | The Edgy Veg | 0 | 241 | 9 | 38 | 7 | 3 | 2024-03-18 | ✅ OK |
 | Running on Real Food | 1 | 242 | 242 | 25 | 2 | 8 | 2026-08-13 | ✅ OK |
-| The Burger Dude | 7 | 242 | 6 | 13 | 14 | 0 | 2026-11-24 | ✅ OK |
 | The Cheap Lazy Vegan | 0 | 242 | 21 | 242 | 242 | 1 | 2026-12-03 | ✅ OK |
 | Cookie and Kate (Vegan Recipes) | 5 | 243 | 40 | 27 | 33 | 2 | 2026-11-05 | ✅ OK |
+| The Burger Dude | 8 | 243 | 6 | 13 | 14 | 0 | 2026-12-04 | ✅ OK |
 | Vegan Yack Attack | 0 | 243 | 21 | 51 | 23 | 215 | 2026-08-23 | ✅ OK |
 | ZardyPlants | 1 | 244 | 244 | 51 | 244 | 4 | 2026-11-04 | ✅ OK |
 | Sweet Potato Soul | 1 | 248 | 0 | 36 | 1 | 6 | 2026-11-25 | ✅ OK |
@@ -103,7 +102,7 @@
 | Unconventional Baker | 0 | 275 | 1 | 19 | 0 | 275 | 2025-11-01 | ✅ OK |
 | A Virtual Vegan | 5 | 277 | 3 | 36 | 1 | 4 | 2026-11-30 | ✅ OK |
 | Make It Dairy Free | 3 | 279 | 4 | 43 | 2 | 3 | 2026-11-22 | ✅ OK |
-| My Darling Vegan | 4 | 282 | 1 | 35 | 4 | 12 | 2026-12-04 | ✅ OK |
+| My Darling Vegan | 3 | 282 | 1 | 35 | 4 | 12 | 2026-12-04 | ✅ OK |
 | From My Bowl | 0 | 291 | 3 | 60 | 3 | 5 | 2026-11-27 | ✅ OK |
 | The Plant-Based RD | 0 | 292 | 4 | 17 | 1 | 0 | 2026-11-12 | ✅ OK |
 | The Whole Food Plant Based Cooking Show | 0 | 294 | 294 | 9 | 0 | 9 | 2026-11-24 | ✅ OK |
@@ -114,12 +113,12 @@
 | Healthy Little Vittles | 2 | 306 | 10 | 49 | 2 | 303 | 2026-12-03 | ✅ OK |
 | Lazy Cat Kitchen | 0 | 313 | 3 | 15 | 3 | 5 | 2026-11-28 | ✅ OK |
 | Monkey & Me Kitchen Adventures | 0 | 325 | 39 | 90 | 3 | 0 | 2026-12-02 | ✅ OK |
-| Connoisseurus Veg | 1 | 333 | 0 | 34 | 1 | 1 | 2026-12-04 | ✅ OK |
+| Connoisseurus Veg | 0 | 333 | 0 | 34 | 1 | 1 | 2026-12-04 | ✅ OK |
 | Reddit | 0 | 349 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Reddit Empty |
 | Gretchen's Vegan Bakery | 0 | 350 | 3 | 23 | 1 | 1 | 2026-11-19 | ✅ OK |
 | The Conscious Plant Kitchen | 0 | 350 | 44 | 42 | 2 | 44 | 2026-12-03 | ✅ OK |
-| The Post-Punk Kitchen | 3 | 350 | 2 | 14 | 4 | 1 | 2026-12-03 | ✅ OK |
-| VegNews | 5 | 350 | 2 | 43 | 0 | 9 | 2026-12-04 | ✅ OK |
+| The Post-Punk Kitchen | 4 | 350 | 2 | 14 | 4 | 1 | 2026-12-05 | ✅ OK |
+| VegNews | 2 | 350 | 2 | 43 | 0 | 9 | 2026-12-04 | ✅ OK |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
 | Veg Kit | 0 | 8 | 2 | 0 | 1 | 0 | 2021-12-10 | Skipped |
