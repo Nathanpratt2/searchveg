@@ -1,17 +1,17 @@
 # Feed Health Report
-**Last Run:** 2026-12-06 09:14:44
-**Total Run Time:** 7m 46s
-**Longest Step:** HTML: Ann Arbor Vegan Kitchen (0m 43s)
+**Last Run:** 2026-12-06 19:33:54
+**Total Run Time:** 7m 37s
+**Longest Step:** RSS: A Virtual Vegan (0m 36s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21708 | 145 new today |
+| **Total Database** | 21709 | 148 new today |
 | **Blogs Monitored** | 119 | 8 HTML / 82 RSS |
 | **Active Sources** | 118 | 5+ recipes |
-| **Trending Events** | 177 | Total recorded actions in database |
-| **WFPB / GF** | 2657 / 2815 | 12% / 12% |
-| **Easy / Budget** | 5200 / 2131 | 23% / 9% |
+| **Trending Events** | 169 | Total recorded actions in database |
+| **WFPB / GF** | 2657 / 2814 | 12% / 12% |
+| **Easy / Budget** | 5201 / 2131 | 23% / 9% |
 
 ---
 
@@ -20,7 +20,6 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 |[Quinoa Tortilla Soup With Roasted Jackfruit](https://www.theppk.com/2026/09/quinoa-tortilla-soup-roasted-jackfruit/) | The Post-Punk Kitchen | **1.59** | *0.63* |
 
 ---
 
@@ -100,7 +99,7 @@
 | Bianca Zapatka | 1 | 269 | 22 | 121 | 43 | 4 | 2026-07-29 | ✅ OK |
 | Unconventional Baker | 0 | 275 | 1 | 19 | 0 | 275 | 2025-11-01 | ✅ OK |
 | A Virtual Vegan | 5 | 277 | 3 | 36 | 1 | 4 | 2026-11-30 | ✅ OK |
-| Make It Dairy Free | 3 | 279 | 4 | 43 | 2 | 3 | 2026-11-22 | ✅ OK |
+| Make It Dairy Free | 4 | 280 | 4 | 43 | 2 | 3 | 2026-12-06 | ✅ OK |
 | My Darling Vegan | 3 | 282 | 1 | 35 | 4 | 12 | 2026-12-04 | ✅ OK |
 | From My Bowl | 0 | 291 | 3 | 60 | 3 | 5 | 2026-11-27 | ✅ OK |
 | The Plant-Based RD | 0 | 292 | 4 | 17 | 1 | 0 | 2026-11-12 | ✅ OK |
@@ -114,10 +113,10 @@
 | Monkey & Me Kitchen Adventures | 0 | 325 | 39 | 90 | 3 | 0 | 2026-12-02 | ✅ OK |
 | Connoisseurus Veg | 0 | 333 | 0 | 34 | 1 | 1 | 2026-12-04 | ✅ OK |
 | Reddit | 0 | 349 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Reddit Empty |
-| Gretchen's Vegan Bakery | 0 | 350 | 3 | 23 | 1 | 1 | 2026-11-19 | ✅ OK |
-| The Conscious Plant Kitchen | 1 | 350 | 44 | 42 | 2 | 43 | 2026-12-06 | ✅ OK |
+| Gretchen's Vegan Bakery | 1 | 350 | 3 | 23 | 1 | 1 | 2026-12-03 | ✅ OK |
+| The Conscious Plant Kitchen | 0 | 350 | 44 | 42 | 2 | 43 | 2026-12-06 | ✅ OK |
 | The Post-Punk Kitchen | 3 | 350 | 2 | 14 | 4 | 1 | 2026-12-05 | ✅ OK |
-| VegNews | 2 | 350 | 2 | 42 | 0 | 9 | 2026-12-05 | ✅ OK |
+| VegNews | 4 | 350 | 2 | 43 | 0 | 8 | 2026-12-06 | ✅ OK |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
 | Veg Kit | 0 | 8 | 2 | 0 | 1 | 0 | 2021-12-10 | Skipped |
