@@ -1,16 +1,16 @@
 # Feed Health Report
-**Last Run:** 2026-12-05 22:52:39
-**Total Run Time:** 7m 47s
-**Longest Step:** RSS: A Virtual Vegan (0m 34s)
+**Last Run:** 2026-12-06 09:14:44
+**Total Run Time:** 7m 46s
+**Longest Step:** HTML: Ann Arbor Vegan Kitchen (0m 43s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21708 | 144 new today |
+| **Total Database** | 21708 | 145 new today |
 | **Blogs Monitored** | 119 | 8 HTML / 82 RSS |
 | **Active Sources** | 118 | 5+ recipes |
-| **Trending Events** | 149 | Total recorded actions in database |
-| **WFPB / GF** | 2657 / 2816 | 12% / 12% |
+| **Trending Events** | 177 | Total recorded actions in database |
+| **WFPB / GF** | 2657 / 2815 | 12% / 12% |
 | **Easy / Budget** | 5200 / 2131 | 23% / 9% |
 
 ---
@@ -20,8 +20,7 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 |[Quinoa Tortilla Soup With Roasted Jackfruit](https://www.theppk.com/2026/09/quinoa-tortilla-soup-roasted-jackfruit/) | The Post-Punk Kitchen | **1.94** | *0.77* |
-| 2 |[Vegan Banana Pudding Recipe (Southern Style)](https://elavegan.com/vegan-banana-pudding/) | Elavegan | **1.63** | *0.65* |
+| 1 |[Quinoa Tortilla Soup With Roasted Jackfruit](https://www.theppk.com/2026/09/quinoa-tortilla-soup-roasted-jackfruit/) | The Post-Punk Kitchen | **1.59** | *0.63* |
 
 ---
 
@@ -52,7 +51,7 @@
 | Earth to Veg | 1 | 161 | 6 | 26 | 16 | 0 | 2026-07-28 | ✅ OK |
 | Love and Lemons (Vegan Recipes) | 2 | 171 | 3 | 31 | 10 | 0 | 2026-10-22 | ✅ OK |
 | Watch Learn Eat | 0 | 185 | 4 | 185 | 1 | 25 | 2026-02-27 | ✅ OK |
-| Dreena Burton | 1 | 186 | 186 | 13 | 18 | 43 | 2026-12-05 | ✅ OK |
+| Dreena Burton | 0 | 186 | 186 | 13 | 18 | 43 | 2026-12-05 | ✅ OK |
 | Holistic Chef Academy | 3 | 186 | 3 | 8 | 0 | 7 | 2026-11-19 | ✅ OK |
 | Ambitious Kitchen (Vegan Recipes) | 9 | 187 | 0 | 22 | 1 | 30 | 2026-11-19 | ✅ OK |
 | The Stingy Vegan | 2 | 190 | 1 | 190 | 190 | 0 | 2026-11-20 | ✅ OK |
@@ -106,19 +105,19 @@
 | From My Bowl | 0 | 291 | 3 | 60 | 3 | 5 | 2026-11-27 | ✅ OK |
 | The Plant-Based RD | 0 | 292 | 4 | 17 | 1 | 0 | 2026-11-12 | ✅ OK |
 | The Whole Food Plant Based Cooking Show | 0 | 294 | 294 | 9 | 0 | 9 | 2026-11-24 | ✅ OK |
-| Ann Arbor Vegan Kitchen | 0 | 296 | 296 | 28 | 3 | 0 | 2026-11-18 | ✅ OK |
+| Ann Arbor Vegan Kitchen | 6 | 296 | 296 | 28 | 3 | 0 | 2026-11-18 | ✅ OK (6) |
 | Full of Plants | 0 | 297 | 0 | 43 | 0 | 14 | 2026-11-28 | ✅ OK |
 | Eat Figs, Not Pigs | 2 | 298 | 1 | 38 | 2 | 0 | 2026-11-30 | ✅ OK |
 | Plant-Based on a Budget | 2 | 301 | 16 | 71 | 301 | 1 | 2026-11-30 | ✅ OK |
 | Healthy Little Vittles | 2 | 306 | 10 | 49 | 2 | 303 | 2026-12-03 | ✅ OK |
-| Lazy Cat Kitchen | 1 | 314 | 3 | 15 | 3 | 5 | 2026-12-05 | ✅ OK |
+| Lazy Cat Kitchen | 0 | 314 | 3 | 15 | 3 | 5 | 2026-12-05 | ✅ OK |
 | Monkey & Me Kitchen Adventures | 0 | 325 | 39 | 90 | 3 | 0 | 2026-12-02 | ✅ OK |
 | Connoisseurus Veg | 0 | 333 | 0 | 34 | 1 | 1 | 2026-12-04 | ✅ OK |
 | Reddit | 0 | 349 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Reddit Empty |
 | Gretchen's Vegan Bakery | 0 | 350 | 3 | 23 | 1 | 1 | 2026-11-19 | ✅ OK |
-| The Conscious Plant Kitchen | 0 | 350 | 44 | 42 | 2 | 44 | 2026-12-03 | ✅ OK |
+| The Conscious Plant Kitchen | 1 | 350 | 44 | 42 | 2 | 43 | 2026-12-06 | ✅ OK |
 | The Post-Punk Kitchen | 3 | 350 | 2 | 14 | 4 | 1 | 2026-12-05 | ✅ OK |
-| VegNews | 6 | 350 | 2 | 42 | 0 | 9 | 2026-12-05 | ✅ OK |
+| VegNews | 2 | 350 | 2 | 42 | 0 | 9 | 2026-12-05 | ✅ OK |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
 | Veg Kit | 0 | 8 | 2 | 0 | 1 | 0 | 2021-12-10 | Skipped |
