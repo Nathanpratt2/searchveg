@@ -1,15 +1,15 @@
 # Feed Health Report
-**Last Run:** 2026-12-07 02:51:43
-**Total Run Time:** 7m 2s
-**Longest Step:** RSS: My Darling Vegan (0m 35s)
+**Last Run:** 2026-12-07 20:07:34
+**Total Run Time:** 7m 31s
+**Longest Step:** HTML: Ann Arbor Vegan Kitchen (0m 43s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21711 | 139 new today |
+| **Total Database** | 21713 | 149 new today |
 | **Blogs Monitored** | 119 | 8 HTML / 82 RSS |
 | **Active Sources** | 118 | 5+ recipes |
-| **Trending Events** | 148 | Total recorded actions in database |
+| **Trending Events** | 164 | Total recorded actions in database |
 | **WFPB / GF** | 2657 / 2814 | 12% / 12% |
 | **Easy / Budget** | 5203 / 2132 | 23% / 9% |
 
@@ -20,6 +20,7 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
+| 1 |[Easy Butter Bean (Lima Beans) Curry with Spinach](https://myveganminimalist.com/butter-bean-curry/) | My Vegan Minimalist | **4.41** | *1.75* |
 
 ---
 
@@ -36,13 +37,13 @@
 | The Banana Diaries | 0 | 41 | 0 | 11 | 2 | 0 | 2026-09-15 | ✅ OK |
 | Justine Cooks Vegan | 0 | 47 | 1 | 4 | 0 | 0 | 2026-11-06 | ✅ OK |
 | Plant Baes | 1 | 54 | 3 | 8 | 2 | 7 | 2026-11-13 | ✅ OK |
-| PlantYou | 1 | 66 | 66 | 7 | 2 | 0 | 2026-12-03 | ✅ OK |
+| PlantYou | 1 | 66 | 66 | 7 | 2 | 0 | 2026-12-07 | ✅ OK |
 | Vegan Richa GF | 0 | 66 | 2 | 15 | 7 | 66 | 2026-12-02 | ✅ OK |
 | My Goodness Kitchen | 0 | 69 | 7 | 7 | 3 | 3 | 2026-11-28 | ✅ OK |
 | Dr. Vegan | 0 | 73 | 4 | 73 | 8 | 0 | 2026-11-25 | ✅ OK |
 | The Korean Vegan | 3 | 100 | 8 | 62 | 10 | 5 | 2026-07-24 | ✅ OK |
 | Pinch of Yum (Vegan Recipes) | 0 | 104 | 0 | 7 | 0 | 0 | 2022-07-21 | ✅ OK |
-| Jessica in the Kitchen | 3 | 106 | 2 | 9 | 1 | 4 | 2026-12-04 | ✅ OK |
+| Jessica in the Kitchen | 4 | 107 | 2 | 9 | 1 | 4 | 2026-12-07 | ✅ OK |
 | NutritionFacts.org | 0 | 127 | 127 | 5 | 3 | 2 | 2025-12-24 | ✅ OK |
 | One Arab Vegan | 0 | 127 | 3 | 20 | 10 | 8 | 2025-12-04 | ✅ OK |
 | The Hidden Veggies | 4 | 129 | 1 | 13 | 129 | 0 | 2026-11-21 | ✅ OK |
@@ -87,7 +88,7 @@
 | The First Mess | 0 | 251 | 1 | 32 | 3 | 2 | 2026-12-02 | ✅ OK |
 | Choosing Chia (Vegan Recipes) | 0 | 253 | 24 | 253 | 21 | 3 | 2026-06-01 | ✅ OK |
 | Pick Up Limes | 3 | 255 | 22 | 28 | 28 | 1 | 2026-10-07 | ✅ OK (3) |
-| Sweet Simple Vegan | 2 | 255 | 4 | 49 | 18 | 2 | 2026-12-06 | ✅ OK |
+| Sweet Simple Vegan | 1 | 255 | 4 | 49 | 18 | 2 | 2026-12-06 | ✅ OK |
 | Vegan Richa | 6 | 257 | 10 | 59 | 41 | 73 | 2026-12-02 | ✅ OK |
 | HealthyGirl Kitchen | 0 | 259 | 30 | 59 | 0 | 62 | 2026-11-18 | ✅ OK |
 | Hot For Food | 3 | 260 | 9 | 37 | 12 | 1 | 2026-09-21 | ✅ OK |
@@ -104,19 +105,19 @@
 | From My Bowl | 0 | 291 | 3 | 60 | 3 | 5 | 2026-11-27 | ✅ OK |
 | The Plant-Based RD | 0 | 292 | 4 | 17 | 1 | 0 | 2026-11-12 | ✅ OK |
 | The Whole Food Plant Based Cooking Show | 0 | 294 | 294 | 9 | 0 | 9 | 2026-11-24 | ✅ OK |
-| Ann Arbor Vegan Kitchen | 0 | 296 | 296 | 28 | 3 | 0 | 2026-11-18 | ✅ OK |
+| Ann Arbor Vegan Kitchen | 6 | 296 | 296 | 28 | 3 | 0 | 2026-11-18 | ✅ OK (6) |
 | Full of Plants | 0 | 297 | 0 | 43 | 0 | 14 | 2026-11-28 | ✅ OK |
 | Eat Figs, Not Pigs | 2 | 298 | 1 | 38 | 2 | 0 | 2026-11-30 | ✅ OK |
-| Plant-Based on a Budget | 3 | 302 | 16 | 72 | 302 | 1 | 2026-12-07 | ✅ OK |
+| Plant-Based on a Budget | 2 | 302 | 16 | 72 | 302 | 1 | 2026-12-07 | ✅ OK |
 | Healthy Little Vittles | 2 | 306 | 10 | 49 | 2 | 303 | 2026-12-03 | ✅ OK |
 | Lazy Cat Kitchen | 0 | 314 | 3 | 15 | 3 | 5 | 2026-12-05 | ✅ OK |
-| Monkey & Me Kitchen Adventures | 0 | 325 | 39 | 90 | 3 | 0 | 2026-12-02 | ✅ OK |
-| Connoisseurus Veg | 0 | 333 | 0 | 34 | 1 | 1 | 2026-12-04 | ✅ OK |
+| Monkey & Me Kitchen Adventures | 1 | 326 | 39 | 90 | 3 | 0 | 2026-12-07 | ✅ OK |
+| Connoisseurus Veg | 1 | 334 | 0 | 34 | 1 | 1 | 2026-12-07 | ✅ OK |
 | Reddit | 0 | 349 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Reddit Empty |
 | Gretchen's Vegan Bakery | 1 | 350 | 3 | 23 | 1 | 1 | 2026-12-03 | ✅ OK |
 | The Conscious Plant Kitchen | 0 | 350 | 44 | 42 | 2 | 43 | 2026-12-06 | ✅ OK |
 | The Post-Punk Kitchen | 3 | 350 | 2 | 14 | 4 | 1 | 2026-12-05 | ✅ OK |
-| VegNews | 0 | 350 | 2 | 43 | 0 | 8 | 2026-12-06 | ✅ OK |
+| VegNews | 3 | 350 | 2 | 43 | 0 | 8 | 2026-12-07 | ✅ OK |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
 | Veg Kit | 0 | 8 | 2 | 0 | 1 | 0 | 2021-12-10 | Skipped |
