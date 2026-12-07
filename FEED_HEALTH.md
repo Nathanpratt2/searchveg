@@ -1,17 +1,17 @@
 # Feed Health Report
-**Last Run:** 2026-12-06 19:33:54
-**Total Run Time:** 7m 37s
-**Longest Step:** RSS: A Virtual Vegan (0m 36s)
+**Last Run:** 2026-12-07 02:51:43
+**Total Run Time:** 7m 2s
+**Longest Step:** RSS: My Darling Vegan (0m 35s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21709 | 148 new today |
+| **Total Database** | 21711 | 139 new today |
 | **Blogs Monitored** | 119 | 8 HTML / 82 RSS |
 | **Active Sources** | 118 | 5+ recipes |
-| **Trending Events** | 169 | Total recorded actions in database |
+| **Trending Events** | 148 | Total recorded actions in database |
 | **WFPB / GF** | 2657 / 2814 | 12% / 12% |
-| **Easy / Budget** | 5201 / 2131 | 23% / 9% |
+| **Easy / Budget** | 5203 / 2132 | 23% / 9% |
 
 ---
 
@@ -86,8 +86,8 @@
 | Healthier Steps | 0 | 250 | 14 | 28 | 38 | 19 | 2025-05-18 | ✅ OK |
 | The First Mess | 0 | 251 | 1 | 32 | 3 | 2 | 2026-12-02 | ✅ OK |
 | Choosing Chia (Vegan Recipes) | 0 | 253 | 24 | 253 | 21 | 3 | 2026-06-01 | ✅ OK |
-| Sweet Simple Vegan | 1 | 254 | 4 | 48 | 18 | 2 | 2026-11-29 | ✅ OK |
 | Pick Up Limes | 3 | 255 | 22 | 28 | 28 | 1 | 2026-10-07 | ✅ OK (3) |
+| Sweet Simple Vegan | 2 | 255 | 4 | 49 | 18 | 2 | 2026-12-06 | ✅ OK |
 | Vegan Richa | 6 | 257 | 10 | 59 | 41 | 73 | 2026-12-02 | ✅ OK |
 | HealthyGirl Kitchen | 0 | 259 | 30 | 59 | 0 | 62 | 2026-11-18 | ✅ OK |
 | Hot For Food | 3 | 260 | 9 | 37 | 12 | 1 | 2026-09-21 | ✅ OK |
@@ -99,15 +99,15 @@
 | Bianca Zapatka | 1 | 269 | 22 | 121 | 43 | 4 | 2026-07-29 | ✅ OK |
 | Unconventional Baker | 0 | 275 | 1 | 19 | 0 | 275 | 2025-11-01 | ✅ OK |
 | A Virtual Vegan | 5 | 277 | 3 | 36 | 1 | 4 | 2026-11-30 | ✅ OK |
-| Make It Dairy Free | 4 | 280 | 4 | 43 | 2 | 3 | 2026-12-06 | ✅ OK |
+| Make It Dairy Free | 3 | 280 | 4 | 43 | 2 | 3 | 2026-12-06 | ✅ OK |
 | My Darling Vegan | 3 | 282 | 1 | 35 | 4 | 12 | 2026-12-04 | ✅ OK |
 | From My Bowl | 0 | 291 | 3 | 60 | 3 | 5 | 2026-11-27 | ✅ OK |
 | The Plant-Based RD | 0 | 292 | 4 | 17 | 1 | 0 | 2026-11-12 | ✅ OK |
 | The Whole Food Plant Based Cooking Show | 0 | 294 | 294 | 9 | 0 | 9 | 2026-11-24 | ✅ OK |
-| Ann Arbor Vegan Kitchen | 6 | 296 | 296 | 28 | 3 | 0 | 2026-11-18 | ✅ OK (6) |
+| Ann Arbor Vegan Kitchen | 0 | 296 | 296 | 28 | 3 | 0 | 2026-11-18 | ✅ OK |
 | Full of Plants | 0 | 297 | 0 | 43 | 0 | 14 | 2026-11-28 | ✅ OK |
 | Eat Figs, Not Pigs | 2 | 298 | 1 | 38 | 2 | 0 | 2026-11-30 | ✅ OK |
-| Plant-Based on a Budget | 2 | 301 | 16 | 71 | 301 | 1 | 2026-11-30 | ✅ OK |
+| Plant-Based on a Budget | 3 | 302 | 16 | 72 | 302 | 1 | 2026-12-07 | ✅ OK |
 | Healthy Little Vittles | 2 | 306 | 10 | 49 | 2 | 303 | 2026-12-03 | ✅ OK |
 | Lazy Cat Kitchen | 0 | 314 | 3 | 15 | 3 | 5 | 2026-12-05 | ✅ OK |
 | Monkey & Me Kitchen Adventures | 0 | 325 | 39 | 90 | 3 | 0 | 2026-12-02 | ✅ OK |
@@ -116,7 +116,7 @@
 | Gretchen's Vegan Bakery | 1 | 350 | 3 | 23 | 1 | 1 | 2026-12-03 | ✅ OK |
 | The Conscious Plant Kitchen | 0 | 350 | 44 | 42 | 2 | 43 | 2026-12-06 | ✅ OK |
 | The Post-Punk Kitchen | 3 | 350 | 2 | 14 | 4 | 1 | 2026-12-05 | ✅ OK |
-| VegNews | 4 | 350 | 2 | 43 | 0 | 8 | 2026-12-06 | ✅ OK |
+| VegNews | 0 | 350 | 2 | 43 | 0 | 8 | 2026-12-06 | ✅ OK |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
 | Veg Kit | 0 | 8 | 2 | 0 | 1 | 0 | 2021-12-10 | Skipped |

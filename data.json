@@ -1,5 +1,32 @@
 [
   {
+    "blog_name": "Plant-Based on a Budget",
+    "title": "No-Bake Peanut Butter Cornflake Cookies",
+    "link": "https://plantbasedonabudget.com/peanut-butter-cornflake-cookies-no-bake/",
+    "image": "https://plantbasedonabudget.com/wp-content/uploads/2026/01/No-Bake-Peanut-Butter-Cornflake-Cookies-PBOAB-11.jpg",
+    "date": "2026-12-07T01:00:00+00:00",
+    "is_disruptor": false,
+    "special_tags": [
+      "Budget",
+      "Easy"
+    ],
+    "is_trending": false,
+    "trending_score": 0
+  },
+  {
+    "blog_name": "Sweet Simple Vegan",
+    "title": "Slow Cooker Marry Me Gnocchi Soup (Easy & Vegan)",
+    "link": "https://sweetsimplevegan.com/slow-cooker-marry-me-gnocchi-soup/",
+    "image": "https://sweetsimplevegan.com/wp-content/uploads/2026/10/Slow-Cooker-Marry-Me-Gnocchi-Soup-sweet-simple-vegan-5-1200x800.jpg",
+    "date": "2026-12-06T20:31:28+00:00",
+    "is_disruptor": false,
+    "special_tags": [
+      "Easy"
+    ],
+    "is_trending": false,
+    "trending_score": 0
+  },
+  {
     "blog_name": "VegNews",
     "title": "No-Bake Caramelly Banoffee Pie",
     "link": "https://vegnews.com/recipes/vegan-banoffee-pie",
@@ -220728,8 +220755,8 @@
     "date": "2020-01-01T00:00:00+00:00",
     "is_disruptor": false,
     "special_tags": [
-      "GF",
-      "Low Waste"
+      "Low Waste",
+      "GF"
     ],
     "is_trending": false,
     "trending_score": 0
@@ -220822,8 +220849,8 @@
     "date": "2020-01-01T00:00:00+00:00",
     "is_disruptor": false,
     "special_tags": [
-      "GF",
       "Low Waste",
+      "GF",
       "Easy"
     ],
     "is_trending": false,
