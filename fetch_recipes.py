@@ -9,8 +9,7 @@ from urllib.parse import urljoin, urlparse
 import time
 import random
 import os
-import ssl
-import shutil
+import re
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.ssl_ import create_urllib3_context
 from requests.packages.urllib3.poolmanager import PoolManager
@@ -1277,7 +1276,6 @@ except (FileNotFoundError, json.JSONDecodeError):
     print("No existing database found. Starting fresh.")
 
 # 2. Cleanse Database
-initial_count = len(recipes)
 # Remove specific requested blogs
 BLOGS_TO_REMOVE = ["A Couple Cooks", "Fragrant Vanilla"]
 
@@ -1491,7 +1489,6 @@ for recipe in recipes:
     recipe['special_tags'] = combined_tags
 
 # 5.2 Clean Recipe Titles
-import re
 print("Cleaning recipe titles...", flush=True)
 # Comprehensive list of common scraping artifacts/junk from food blogs
 PHRASES_TO_REMOVE = [
@@ -1606,6 +1603,11 @@ final_pruned_list = list(deduped_recipes.values())
 final_pruned_list.sort(key=lambda x: x['date'], reverse=True)
 
 # --- TRENDING ALGORITHM (SUPABASE) ---
+TRENDING_HALF_LIFE_DAYS = 3.0
+MIN_TRENDING = 7
+MAX_TRENDING = 8
+MIN_HOT_SCORE = 1.5
+
 trending_map = {}
 trending_events_count = 0
 try:
@@ -1622,14 +1624,17 @@ try:
             "Content-Profile": "public"
         }
         
-      # We hit the 1,000 row API limit! Now we filter to the last 14 days and get the newest first.
-        fourteen_days_ago = (now_utc - timedelta(days=14)).isoformat()
+        # Exclude non-scoring events in the query so search_appear (~94% of rows)
+        # doesn't exhaust Supabase's 1,000-row API cap. Look back 60 days so quiet
+        # periods still have plenty of real engagement candidates.
+        lookback_ago = (now_utc - timedelta(days=60)).isoformat()
         
         query_params = {
             "select": "link,action,created_at",
-            "created_at": f"gte.{fourteen_days_ago}",
+            "action": "not.in.(search_appear,search_query,filter_click,mood_click,feeling_lucky)",
+            "created_at": f"gte.{lookback_ago}",
             "order": "created_at.desc",
-            "limit": "3000"
+            "limit": "1000"
         }
         
         res = requests.get(f"{supabase_url}/rest/v1/recipe_interactions", headers=headers, params=query_params, timeout=10)
@@ -1659,13 +1664,13 @@ try:
                         created_at = parser.parse(created_at_str)
                         if created_at.tzinfo is None:
                             created_at = created_at.replace(tzinfo=timezone.utc)
-                        age_in_days = (now_utc - created_at).total_seconds() / 86400.0
+                        age_in_days = max(0.0, (now_utc - created_at).total_seconds() / 86400.0)
                     except:
-                        age_in_days = 7  # fallback if parsing fails
+                        age_in_days = 7.0  # fallback if parsing fails
                         created_at = now_utc
 
-                    # EXPONENTIAL DECAY: Half-life of 1.5 days
-                    weight = 0.5 ** (age_in_days / 1.5)
+                    # EXPONENTIAL DECAY: Balanced 3.0-day half-life
+                    weight = 0.5 ** (age_in_days / TRENDING_HALF_LIFE_DAYS)
                     
                     if link not in scores:
                         scores[link] = 0.0
@@ -1715,7 +1720,7 @@ try:
 
                 # Sort candidates by raw score descending (highest score wins)
                 sorted_candidates = sorted(
-                    scores.keys(),
+                    [l for l in scores.keys() if l in recipe_title_map],
                     key=lambda l: (
                         scores[l],
                         latest_interaction_time.get(l, datetime.min.replace(tzinfo=timezone.utc))
@@ -1723,18 +1728,14 @@ try:
                     reverse=True
                 )
 
-               # Select Top 8 while deduplicating same-search clicks
+                # Pass 1: Select top recipes while deduplicating same-search topic collisions.
+                # Always keep picking until we have at least MIN_TRENDING (7) despite the score floor.
                 top_scored = []
-                accepted_links = []
+                accepted_links = set()
 
                 for link in sorted_candidates:
-                    # 1. Skip if recipe no longer exists in data.json (eliminates "Unknown Recipe")
-                    if link not in recipe_title_map:
-                        continue
-
-                    # 2. Minimum Score Floor: If decayed below 1.5 points, it is cold / not trending
-                    if scores[link] < 1.5:
-                        continue
+                    if len(top_scored) >= MIN_TRENDING and scores[link] < MIN_HOT_SCORE:
+                        break
 
                     curr_time = latest_interaction_time.get(link)
                     curr_words = get_title_keywords(recipe_title_map.get(link, ""))
@@ -1744,40 +1745,56 @@ try:
                         prev_time = latest_interaction_time.get(accepted_link)
                         prev_words = get_title_keywords(recipe_title_map.get(accepted_link, ""))
                         
-                        # 1. Check time difference between the interactions
                         time_diff_hours = abs((curr_time - prev_time).total_seconds()) / 3600.0 if (curr_time and prev_time) else 999.0
-                        
-                        # 2. Check title overlap
                         overlap = curr_words.intersection(prev_words)
-                        stem_match = any((w1[:5] == w2[:5] and len(w1) >= 4) for w1 in curr_words for w2 in prev_words)
+                        stem_match = any((len(w1) >= 4 and len(w2) >= 4 and w1[:5] == w2[:5]) for w1 in curr_words for w2 in prev_words)
                         
-                        # Condition A: Same browsing session (within 2 hours) + shares at least 1 keyword (e.g. "lasagna", "bars")
+                        # Condition A: Same browsing session (within 2 hours) + shares at least 1 keyword
                         if time_diff_hours <= 2.0 and (len(overlap) >= 1 or stem_match):
                             is_search_duplicate = True
                             break
                             
-                        # Condition B: High topic similarity (shares 2+ keywords like "breakfast" + "bars"), even across sessions
+                        # Condition B: High topic similarity (shares 2+ keywords), even across sessions
                         if len(overlap) >= 2:
                             is_search_duplicate = True
                             break
 
                     if is_search_duplicate:
-                        continue  # Discard collateral search click; keep only the top winner
+                        continue
 
                     top_scored.append((link, scores[link]))
-                    accepted_links.append(link)
+                    accepted_links.add(link)
 
-                    if len(top_scored) == 8:
+                    if len(top_scored) == MAX_TRENDING:
                         break
 
+                # Pass 2: If topic deduplication left fewer than MIN_TRENDING, backfill with
+                # remaining scored candidates (ignoring topic collision) so we reach at least 7.
+                if len(top_scored) < MIN_TRENDING:
+                    for link in sorted_candidates:
+                        if link in accepted_links:
+                            continue
+                        top_scored.append((link, scores[link]))
+                        accepted_links.add(link)
+                        if len(top_scored) >= MIN_TRENDING:
+                            break
+
                 trending_map = dict(top_scored)
-                print(f"   Top 8 trending calculated successfully (from {trending_events_count} events).", flush=True)
+                print(f"   Top {len(trending_map)} trending calculated successfully (from {trending_events_count} events).", flush=True)
         else:
             print(f"   [!] Supabase API error: {res.status_code}", flush=True)
     else:
         print("   [!] SUPABASE_KEY secret not found. Skipping trending calculation.", flush=True)
 except Exception as e:
     print(f"   [!] Failed to calculate trending (Failsafe triggered): {e}", flush=True)
+
+# Ultimate Failsafe: Always guarantee at least MIN_TRENDING (7) trending recipes
+if len(trending_map) < MIN_TRENDING:
+    for recipe in final_pruned_list:
+        if recipe['link'] not in trending_map:
+            trending_map[recipe['link']] = 0.0
+            if len(trending_map) >= MIN_TRENDING:
+                break
 
 # Tag recipes with trending status AND their score
 for recipe in final_pruned_list:
@@ -1843,9 +1860,6 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
     easy_percent = int((total_easy / total_in_db) * 100) if total_in_db > 0 else 0
     budget_percent = int((total_budget / total_in_db) * 100) if total_in_db > 0 else 0
     gf_percent = int((total_gf / total_in_db) * 100) if total_in_db > 0 else 0
-    
-    all_dates =[parser.parse(d) for d in latest_dates.values() if d != "N/A"]
-    avg_date = datetime.fromtimestamp(sum(d.timestamp() for d in all_dates) / len(all_dates)).strftime('%Y-%m-%d') if all_dates else "N/A"
 
     f.write("### 📊 System Summary\n")
     f.write("| Metric | Value | Breakdown |\n")
@@ -1853,7 +1867,7 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
     f.write(f"| **Total Database** | {total_in_db} | {total_new_today} new today |\n")
     f.write(f"| **Blogs Monitored** | {total_blogs_monitored} | {len(HTML_SOURCES)} HTML / {len(ALL_FEEDS)} RSS |\n")
     f.write(f"| **Active Sources** | {active_sources_count} | 5+ recipes |\n")
-    f.write(f"| **Trending Events** | {trending_events_count} | Total recorded actions in database |\n")
+    f.write(f"| **Trending Events** | {trending_events_count} | Total engagement actions in last 60 days |\n")
     f.write(f"| **WFPB / GF** | {total_wfpb} / {total_gf} | {wfpb_percent}% / {gf_percent}% |\n")
     f.write(f"| **Easy / Budget** | {total_easy} / {total_budget} | {easy_percent}% / {budget_percent}% |\n\n")
 
@@ -1861,7 +1875,7 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
     
     # NEW TRENDING FORECAST SECTION
     f.write("### 🔥 Trending Algorithm & Forecast (Top 8)\n")
-    f.write("*Scores use an Exponential Decay with a 1.5-day half-life. The forecast shows what the points will drop to in exactly 48 hours assuming absolutely zero new user interactions.*  \n\n")
+    f.write(f"*Scores use an Exponential Decay with a {TRENDING_HALF_LIFE_DAYS:g}-day half-life (minimum {MIN_TRENDING} recipes). The forecast shows what the points will drop to in exactly 48 hours assuming absolutely zero new user interactions.*  \n\n")
     f.write("| Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |\n")
     f.write("| :--- | :--- | :--- | :--- | :--- |\n")
     
@@ -1871,7 +1885,7 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
         matched_recipe = next((r for r in final_pruned_list if r['link'] == link), None)
         title = matched_recipe['title'] if matched_recipe else "Unknown Recipe"
         blog = matched_recipe['blog_name'] if matched_recipe else "Unknown Blog"
-        forecast_score = score * (0.5 ** (2.0 / 1.5))
+        forecast_score = score * (0.5 ** (2.0 / TRENDING_HALF_LIFE_DAYS))
         safe_title = title.replace('|', '-').strip()
         
         # This line writes the actual row for each trending recipe
