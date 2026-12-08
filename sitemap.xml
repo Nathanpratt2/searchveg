@@ -217,13 +217,13 @@
       <priority>0.85</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegnews/</loc>
+      <loc>https://searchveg.com/creators/the-post-punk-kitchen/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-post-punk-kitchen/</loc>
+      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -313,6 +313,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/ann-arbor-vegan-kitchen/</loc>
+      <lastmod>2026-12-08</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/the-whole-food-plant-based-cooking-show/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
@@ -320,12 +326,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/the-plant-based-rd/</loc>
-      <lastmod>2026-12-08</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/ann-arbor-vegan-kitchen/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -517,13 +517,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/cookie-and-kate-vegan-recipes/</loc>
+      <loc>https://searchveg.com/creators/the-little-blog-of-vegan/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-little-blog-of-vegan/</loc>
+      <loc>https://searchveg.com/creators/cookie-and-kate-vegan-recipes/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -865,13 +865,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/a-couple-cooks-vegan-recipes/</loc>
+      <loc>https://searchveg.com/creators/elsa-s-wholesome-life/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/elsa-s-wholesome-life/</loc>
+      <loc>https://searchveg.com/creators/a-couple-cooks-vegan-recipes/</loc>
       <lastmod>2026-12-08</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>

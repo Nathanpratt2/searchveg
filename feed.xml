@@ -6,7 +6,55 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Tue, 08 Dec 2026 15:24:13 +0000</lastBuildDate>
+   <lastBuildDate>Tue, 08 Dec 2026 22:45:27 +0000</lastBuildDate>
+   <item>
+      <title>Banana Gingerbread Cupcakes</title>
+      <link>https://www.theppk.com/2026/12/banana-gingerbread-cupcakes/</link>
+      <guid isPermaLink="true">https://www.theppk.com/2026/12/banana-gingerbread-cupcakes/</guid>
+      <pubDate>Tue, 08 Dec 2026 19:58:08 +0000</pubDate>
+      <description>Recipe by The Post-Punk Kitchen. Key ingredients: almond, apple, banana, chocolate, ginger, lemon, oat, potato.</description>
+      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Banana-Gingerbread-Cupcakes-11-683x1024.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Mini Hasselback Potatoes with Garlic Butter</title>
+      <link>https://drveganblog.com/mini-hasselback-potatoes/</link>
+      <guid isPermaLink="true">https://drveganblog.com/mini-hasselback-potatoes/</guid>
+      <pubDate>Tue, 08 Dec 2026 18:49:04 +0000</pubDate>
+      <description>Recipe by Dr. Vegan. Tags: Easy. Key ingredients: garlic, lemon, lentil, potato.</description>
+      <enclosure url="https://drveganblog.com/wp-content/uploads/2026/12/slice-mini-hasselback-potatoes.webp" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Cheddar Onion Lentil Patties</title>
+      <link>https://steamyvegan.com/cheddar-onion-lentil-patties/</link>
+      <guid isPermaLink="true">https://steamyvegan.com/cheddar-onion-lentil-patties/</guid>
+      <pubDate>Tue, 08 Dec 2026 18:14:00 +0000</pubDate>
+      <description>Recipe by Steamy Vegan. Key ingredients: lentil, onion.</description>
+      <enclosure url="https://steamyvegan.com/wp-content/uploads/2026/12/cheddar-onion-lentil-patties.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>No-Bake Cashew Butter Vanilla Fudge</title>
+      <link>https://vegnews.com/recipes/vegan-salted-vanilla-bean-and-cashew-butter-fudge</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-salted-vanilla-bean-and-cashew-butter-fudge</guid>
+      <pubDate>Tue, 08 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Tags: Easy. Key ingredients: cashew.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwNzQzL1ZlZ05ld3MuU2FsdGVkVmFuaWxsYUNhc2hld0J1dHRlckZ1ZGdlLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SaltedVanillaCashewButterFudge.jpg?sha=97ded2e37cdf907e" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Cheesy Vegan Asparagus Straws in Puff Pastry</title>
+      <link>https://vegnews.com/recipes/cheesy-vegan-asparagus-straws</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/cheesy-vegan-asparagus-straws</guid>
+      <pubDate>Tue, 08 Dec 2026 15:50:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: asparagus.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwMzQxL1ZlZ05ld3MuQXNwYXJhZ3VzQ2hlZXNlU3RyYXdzLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.AsparagusCheeseStraws.jpg?sha=681b50466ae74976" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Mini Vegan Sticky Toffee Pudding Cakes</title>
+      <link>https://www.thelittleblogofvegan.com/2026/12/mini-vegan-sticky-toffee-pudding-cakes.html</link>
+      <guid isPermaLink="true">https://www.thelittleblogofvegan.com/2026/12/mini-vegan-sticky-toffee-pudding-cakes.html</guid>
+      <pubDate>Tue, 08 Dec 2026 13:53:50 +0000</pubDate>
+      <description>Recipe by The Little Blog of Vegan. Key ingredients: apple, coconut, soy.</description>
+      <enclosure url="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/11/sticky-toffee-pudding-cakes-1440x2159.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Garlic Dip</title>
       <link>https://plantyou.com/garlic-dip/</link>
@@ -72,6 +120,14 @@
       <enclosure url="https://vegnews.com/media/W1siZiIsIjI5NTI4L1ZlZ05ld3MuRW1wYW5kaXRhcy5naWYiXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Empanditas.jpg?sha=5be3317109b59c08" type="image/jpeg" />
    </item>
    <item>
+      <title>Easy Stir-Fry Bowl With Broccoli, Snow Peas, and Tofu</title>
+      <link>https://vegnews.com/recipes/simple-vegan-stir-fry-bowl</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/simple-vegan-stir-fry-bowl</guid>
+      <pubDate>Mon, 07 Dec 2026 15:45:00 +0000</pubDate>
+      <description>Recipe by VegNews. Tags: Easy. Key ingredients: broccoli, garlic, ginger, quinoa, rice, tofu.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjExNzQ4L1ZlZ05ld3MuU2ltcGxlU3RpckZyeUJvd2wuRkVBVDIucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.SimpleStirFryBowl.FEAT2.jpg?sha=65fffa672409d73d" type="image/jpeg" />
+   </item>
+   <item>
       <title>Slow Cooker Hot Chocolate</title>
       <link>https://plantyou.com/slow-cooker-hot-chocolate/</link>
       <guid isPermaLink="true">https://plantyou.com/slow-cooker-hot-chocolate/</guid>
@@ -80,11 +136,19 @@
       <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/DSC06557-scaled.jpg" type="image/jpeg" />
    </item>
    <item>
+      <title>Vegan Pot Roast</title>
+      <link>https://www.connoisseurusveg.com/vegan-pot-roast/</link>
+      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pot-roast/</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Recipe by Connoisseurus Veg. Key ingredients: brussels sprout, cabbage, cannellini, carrot, cauliflower, chickpea, garlic, mushroom.</description>
+      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/vegan-pot-roast-9-of-11.jpg" type="image/jpeg" />
+   </item>
+   <item>
       <title>No-Bake Peanut Butter Cornflake Cookies</title>
       <link>https://plantbasedonabudget.com/peanut-butter-cornflake-cookies-no-bake/</link>
       <guid isPermaLink="true">https://plantbasedonabudget.com/peanut-butter-cornflake-cookies-no-bake/</guid>
       <pubDate>Mon, 07 Dec 2026 01:00:00 +0000</pubDate>
-      <description>Recipe by Plant-Based on a Budget. Tags: Budget, Easy. Key ingredients: corn, peanut.</description>
+      <description>Recipe by Plant-Based on a Budget. Tags: Easy, Budget. Key ingredients: corn, peanut.</description>
       <enclosure url="https://plantbasedonabudget.com/wp-content/uploads/2026/01/No-Bake-Peanut-Butter-Cornflake-Cookies-PBOAB-11.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -156,7 +220,7 @@
       <link>https://www.lazycatkitchen.com/vegan-panforte/</link>
       <guid isPermaLink="true">https://www.lazycatkitchen.com/vegan-panforte/</guid>
       <pubDate>Sat, 05 Dec 2026 18:23:56 +0000</pubDate>
-      <description>Recipe by Lazy Cat Kitchen.</description>
+      <description>Recipe by Lazy Cat Kitchen. Key ingredients: almond, ginger, hazelnut, maple, pistachio.</description>
       <enclosure url="https://cdn77-s3.lazycatkitchen.com/wp-content/uploads/2026/12/vegan-panforte-cut-close-up.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -324,7 +388,7 @@
       <link>https://thecheaplazyvegan.com/sweet-potato-brownies-recipe/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/sweet-potato-brownies-recipe/</guid>
       <pubDate>Thu, 03 Dec 2026 11:14:47 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, sweet potato.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: potato, sweet potato.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/11/Sweet-Potato-Brownies-1024x819.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -342,70 +406,6 @@
       <pubDate>Wed, 02 Dec 2026 23:20:29 +0000</pubDate>
       <description>Recipe by Monkey &amp; Me Kitchen Adventures. Key ingredients: chickpea, cilantro, coconut, garlic, ginger, onion, pumpkin, rice.</description>
       <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/11/Thai-Pumpkin-Chickpea-Curry_08.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Holiday Vegan Nut Roast with Beets &amp; Pomegranate Glaze</title>
-      <link>https://thefirstmess.com/2026/12/02/vegan-nut-roast-roasted-beets-pomegranate-glaze/</link>
-      <guid isPermaLink="true">https://thefirstmess.com/2026/12/02/vegan-nut-roast-roasted-beets-pomegranate-glaze/</guid>
-      <pubDate>Wed, 02 Dec 2026 20:54:11 +0000</pubDate>
-      <description>Recipe by The First Mess. Key ingredients: beet.</description>
-      <enclosure url="https://thefirstmess.com/wp-content/uploads/2026/12/vegan-nut-roast-with-roasted-beets-french-lentils-pomegranate-glaze-02.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Magic Bars (5 Layer Pecan Chocolate Coconut Bars)</title>
-      <link>https://www.veganricha.com/magic-bars/</link>
-      <guid isPermaLink="true">https://www.veganricha.com/magic-bars/</guid>
-      <pubDate>Wed, 02 Dec 2026 18:50:18 +0000</pubDate>
-      <description>Recipe by Vegan Richa GF. Tags: GF. Key ingredients: almond, chocolate, coconut, hemp seed, maple, pecan, tofu.</description>
-      <enclosure url="https://www.veganricha.com/wp-content/uploads/2026/10/magic-bars-veganricha-3175.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Baked Vegan Spinach Noodle Kugel</title>
-      <link>https://vegnews.com/recipes/vegan-spinach-noodle-kugel</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-spinach-noodle-kugel</guid>
-      <pubDate>Wed, 02 Dec 2026 15:45:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: garlic, lemon, pasta, spinach, tofu.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjExMzA2L1ZlZ05ld3MuU3BpbmFjaEt1Z2VsLnBuZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SpinachKugel.jpg?sha=0a1d01041b0d3e4b" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Fig Newtons</title>
-      <link>https://www.theppk.com/2026/12/vegan-fig-newtons/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/vegan-fig-newtons/</guid>
-      <pubDate>Wed, 02 Dec 2026 12:41:09 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: coconut.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Fig_Not-Ins-14-683x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Potato Pizza</title>
-      <link>https://www.connoisseurusveg.com/potato-pizza/</link>
-      <guid isPermaLink="true">https://www.connoisseurusveg.com/potato-pizza/</guid>
-      <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Key ingredients: potato.</description>
-      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/potato-pizza-7-of-7.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Dark Chocolate Orange Almond Cookies (3 Ingredients, 4g Protein, No Eggs)</title>
-      <link>https://www.theconsciousplantkitchen.com/dark-chocolate-orange-almond-cookies/</link>
-      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/dark-chocolate-orange-almond-cookies/</guid>
-      <pubDate>Wed, 02 Dec 2026 01:30:17 +0000</pubDate>
-      <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, chocolate.</description>
-      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/08/Dark-Chocolate-Orange-Almond-Cookies-1-768x768.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Chocolate-Dipped Icebox Cookies (Slice-and-Bake)</title>
-      <link>https://www.theppk.com/2026/12/vegan-slice-and-bake-cookies/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/vegan-slice-and-bake-cookies/</guid>
-      <pubDate>Tue, 01 Dec 2026 22:12:06 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: almond, chocolate, coconut, pistachio, soy.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/11/Chocolate-Dipped_Icebox_Cookies_WEB-22-1024x683.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>The Crispiest Vegan Potato Latkes</title>
-      <link>https://vegnews.com/recipes/vegan-latkes</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-latkes</guid>
-      <pubDate>Tue, 01 Dec 2026 16:25:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: onion, potato.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjc0MjMvVmVnTmV3cy5MYXRrZXMuSGFubmFoS2FtaW5za3kuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.Latkes.HannahKaminsky.jpg?sha=7d434df70b067599" type="image/jpeg" />
    </item>
 </channel>
 </rss>
