@@ -489,6 +489,23 @@
         h2.title { margin: 5px 0; }
         
         .blogger { font-size: 0.9em; color: var(--text-muted); margin-top: auto; padding-top: 10px; }
+        .creator-card {
+            contain-intrinsic-size: auto 420px;
+        }
+        .creator-card img {
+            height: 215px;
+        }
+        .creator-summary {
+            font-size: 0.86em;
+            line-height: 1.48;
+            color: var(--text-muted);
+            margin: 6px 0 8px 0;
+            text-align: left;
+            display: block;
+            overflow: visible;
+            -webkit-line-clamp: unset;
+        }
+        body.dark-mode .creator-summary { color: #b5b5b5; }
         
         .no-results {
             grid-column: 1 / -1;

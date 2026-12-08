@@ -1,0 +1,98 @@
+{
+  "BLOG_DISPLAY_MAP": {
+    "Rainbow Plant Life GF": "Rainbow Plant Life",
+    "Vegan Richa GF": "Vegan Richa"
+  },
+  "CUISINE_BITS": {
+    "American": 1,
+    "Indian": 2,
+    "Mexican": 4,
+    "Italian": 8,
+    "Asian": 16,
+    "Middle Eastern": 32,
+    "Mediterranean": 64,
+    "French": 128,
+    "Latin American / Caribbean": 256,
+    "African": 512
+  },
+  "SWEET_KEYWORDS": [
+    "cookie", "cake", "brownie", "chocolate", "dessert", "pie", "tart", "muffin", "donut", "doughnut",
+    "ice cream", "pudding", "cheesecake", "sweet", "fudge", "truffle", "bar", "cupcake", "blondie",
+    "galette", "cobbler", "mousse", "cinnamon roll", "scone", "waffle", "pancake", "crumble", "pastry",
+    "sorbet", "macaron", "frosting", "caramel", "candy", "crepe", "baklava", "churro", "snickerdoodle",
+    "shortbread", "biscotti", "syrup", "flan", "jam", "jelly", "marshmallow", "eclair", "brittle", "gelato"
+  ],
+  "MEAL_KEYWORDS": [
+    "pasta", "burger", "curry", "soup", "stew", "taco", "pizza", "sandwich", "wrap", "salad", "bowl",
+    "rice", "noodle", "stir fry", "lasagna", "casserole", "tofu", "tempeh", "lentil", "chickpea",
+    "potato", "dinner", "lunch", "breakfast", "roast", "chili", "shepherd", "risotto", "gnocchi",
+    "quiche", "chowder", "jackfruit", "cauliflower", "enchilada", "burrito", "quesadilla",
+    "mac and cheese", "mac & cheese", "dumpling", "meatball", "loaf", "skillet", "gratin", "pad thai",
+    "ramen", "bake", "frittata", "omelet", "hash", "sliders", "scramble", "toast", "nuggets", "wings",
+    "tenders", "skewer", "kebab", "kabob", "bites", "tots", "fries", "broth", "stuffed", "empanada",
+    "arepa", "tapas", "paella", "fajita", "pot pie"
+  ],
+  "FALSE_SWEETS_IN_MEALS": [
+    "sweet potato", "sweet & sour", "sweet and sour", "sweet corn", "sweet pea",
+    "sweet chili", "sweet pepper", "sweet onion", "pot pie", "shepherd's pie",
+    "potato cake", "rice cake", "fish cake", "crab cake", "scallion pancake",
+    "english muffin", "savory muffin", "cornbread", "unsweetened", "semi-sweet"
+  ],
+  "EXPLICIT_DESSERT_KEYWORDS": [
+    "pie", "cake", "cookie", "brownie", "ice cream", "pudding", "dessert", "muffin", "cupcake", "donut", "cheesecake"
+  ],
+  "EXPLICIT_DESSERT_EXCEPTIONS": [
+    "pot pie", "shepherd's pie", "potato cake", "rice cake", "crab cake", "english muffin", "savory muffin"
+  ],
+  "FALSE_MEALS_IN_SWEETS": [
+    "rice pudding", "sticky rice", "sweet potato pie", "sweet potato cake",
+    "sweet potato brownie", "sweet potato dessert", "chickpea blondie", "chickpea cookie",
+    "black bean brownie", "lentil brownie", "breakfast cookie", "breakfast cake",
+    "french toast", "cinnamon toast", "smoothie bowl", "dessert bowl",
+    "cookie skillet", "brownie skillet", "no bake", "tofu mousse",
+    "tofu pudding", "dessert pizza", "fruit pizza", "sweet pizza"
+  ],
+  "STRICT_SAVORY": [
+    "savory", "garlic", "onion", "bbq", "barbecue", "mushroom", "tomato", "curry",
+    "soup", "stew", "gravy", "burger", "taco", "mac & cheese", "mac and cheese",
+    "quesadilla", "enchilada", "casserole", "scramble", "pesto", "hummus", "nacho",
+    "fries", "skewer", "kebab", "roasted", "parmesan", "alfredo", "marinara",
+    "meatball", "sausage", "lasagna", "risotto", "shepherd", "pad thai", "salad", "wrap",
+    "jambalaya", "brussel", "crab cake", "fish cake", "rice cake", "potato cake", "latke",
+    "scallion pancake", "potato pancake", "savory pancake", "pot pie", "pierogi", "empanada"
+  ],
+  "PROTEIN_KEYWORDS": [
+    "tofu", "tempeh", "seitan", "tvp", "textured vegetable protein", "soy curl", "soy curls",
+    "lentil", "lentils", "bean", "beans", "chickpea", "edamame", "soy", "quinoa", "peanut",
+    "meatball", "burger", "sausage", "chick'n", "chicken", "beef", "pork", "fish", "bacon",
+    "chorizo", "protein", "pea protein", "falafel", "hummus", "nut roast", "hemp seed",
+    "hemp seeds", "chia seed", "chia seeds", "nutritional yeast", "nooch", "vital wheat gluten",
+    "jackfruit", "black bean", "kidney bean", "pinto bean", "cannellini", "almond", "cashew",
+    "walnut", "pecan", "sunflower seed", "pumpkin seed", "pepita", "mycoprotein", "quorn"
+  ],
+  "NUT_KEYWORDS": [
+    "peanut", "almond", "cashew", "walnut", "pecan", "hazelnut", "pistachio", "macadamia",
+    "pine nut", "nut butter", "chestnut"
+  ],
+  "SOY_KEYWORDS": [
+    "tofu", "tempeh", "edamame", "miso", "soy", "tvp", "textured vegetable protein", "soya", "soy curl"
+  ],
+  "CUISINE_KEYWORDS": {
+    "American": ["american", "bbq", "barbecue", "mac and cheese", "mac & cheese", "burger", "hot dog", "meatloaf", "buffalo", "ranch", "southern", "cajun", "creole", "biscuits", "fried chick'n", "casserole", "chowder", "gumbo", "jambalaya", "chili", "hashbrowns", "wings", "tenders"],
+    "Indian": ["indian", "curry", "masala", "dal", "dahl", "daal", "tikka", "saag", "korma", "vindaloo", "naan", "samosa", "chutney", "aloo", "gobi", "chana", "biryani", "paneer", "chana masala", "roti", "paratha", "kheer", "dosa"],
+    "Mexican": ["mexican", "taco", "burrito", "enchilada", "quesadilla", "salsa", "guacamole", "fajita", "nachos", "tostada", "pozole", "chipotle", "tamales", "taquitos", "carnitas", "elote", "queso", "chilaquiles", "torta", "pico de gallo", "sofritas", "horchata", "churros"],
+    "Italian": ["italian", "tuscan", "pasta", "lasagna", "pizza", "risotto", "gnocchi", "bolognese", "pesto", "carbonara", "marinara", "focaccia", "polenta", "alfredo", "minestrone", "bruschetta", "calzone", "tiramisu", "ravioli", "macaroni", "spaghetti", "penne", "ziti", "parmesan", "ricotta"],
+    "Asian": ["asian", "chinese", "japanese", "thai", "korean", "vietnamese", "stir fry", "noodle", "ramen", "pad thai", "dumpling", "sushi", "kimchi", "miso", "teriyaki", "udon", "bok choy", "spring roll", "soy ginger", "gochujang", "hoisin", "pho", "bao", "soba", "bulgogi", "matcha", "banh mi", "gyoza", "fried rice", "curry", "lo mein", "satay", "edamame"],
+    "Middle Eastern": ["middle eastern", "lebanese", "hummus", "falafel", "tahini", "shawarma", "pita", "couscous", "tabbouleh", "shakshuka", "za'atar", "kabob", "sumac", "baba ganoush", "kofta", "kebab", "baklava", "halva", "harissa", "muhammara", "fattoush", "manakish"],
+    "Mediterranean": ["mediterranean", "greek", "tzatziki", "olives", "feta", "lemon herb", "artichoke", "couscous", "gyro", "spanakopita", "moussaka", "kalamata", "falafel", "tahini", "pita", "souvlaki", "orzo", "paella"],
+    "French": ["french", "crepe", "quiche", "galette", "baguette", "croissant", "ratatouille", "niçoise", "bouillabaisse", "bourguignon", "béchamel", "tartine", "macaron"],
+    "Latin American / Caribbean": ["caribbean", "latin american", "jamaican", "jerk", "plantain", "empanada", "arepa", "cuban", "puerto rican", "chimichurri", "sofrito", "mofongo", "pupusa"],
+    "African": ["african", "ethiopian", "injera", "moroccan", "tagine", "berbere", "piri piri", "harissa", "misir wot", "jollof", "suya"]
+  },
+  "MOOD_KEYWORDS": {
+    "Fresh": ["salad", "bowl", "wrap", "spring roll", "smoothie", "slaw", "raw", "ceviche", "poke", "lettuce"],
+    "Comfort": ["burger", "pizza", "pasta", "mac and cheese", "mac & cheese", "fried", "potato", "gravy", "casserole", "grilled cheese", "nachos", "wings", "tots", "fries", "sloppy joe", "nugget", "tender"],
+    "Impress": ["lasagna", "risotto", "wellington", "gnocchi", "ravioli", "galette", "paella", "roast", "truffle", "scallops", "steak", "fancy", "gourmet", "elevated", "quiche", "wine", "carbonara", "bourguignon", "en croute", "hasselback", "saffron", "arancini", "centerpiece", "signature", "decadent", "braised", "reduction", "glaze", "gretchen's", "addicted", "hermann", "rainbow", "little blog of vegan", "vegnews"],
+    "Cozy": ["soup", "stew", "chili", "curry", "dal", "ramen", "pho", "chowder", "bisque", "casserole", "risotto", "porridge", "pot pie", "shepherd", "congee", "broth", "bolognese", "gumbo", "jambalaya"]
+  }
+}

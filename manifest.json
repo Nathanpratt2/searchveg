@@ -1,19 +1,22 @@
 {
   "name": "SearchVeg",
   "short_name": "SearchVeg",
-  "start_url": "https://searchveg.com/",
+  "description": "Search 21,000+ vegan recipes from 100+ plant-based creators with ingredient and allergen filters.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f8f9fa",
-  "theme_color": "#ffffff",
+  "theme_color": "#769F37",
   "icons": [
     {
-      "src": "https://searchveg.com/logo.png",
+      "src": "/logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://searchveg.com/logo.png",
+      "src": "/logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

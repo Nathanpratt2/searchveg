@@ -1,35 +1,39 @@
-# Find Veg Dish (AI Context)
+# SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a curated, real-time aggregator of high-quality plant-based, vegan, and gluten-free recipes. It actively monitors 119 distinct food blogs and chefs to provide a centralized feed of the latest vegan culinary content.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,634 recipes daily from 118 independent food blogs and chefs, supporting ingredient search, `-exclude` syntax (e.g., `pasta -mushroom`), and allergen/diet filtering.
 
 ## Dataset Statistics
-- **Total Recipes:** 21717
+- **Total Recipes:** 21,634
 - **Last Updated:** 2026-12-08
-- **Content Types:** 100% Vegan. Includes Whole Food Plant Based (WFPB), Gluten-Free (GF), Budget-Friendly, and Easy/Quick recipes.
+- **Indexed Filters:** High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, and Indexed Ingredients (`ing`).
 
 ## Primary Sources
-We aggregate content from verified sources including:
-- Minimalist Baker
-- Rainbow Plant Life
-- Pick Up Limes
-- Nora Cooks
-- Vegan Richa
-- And 114 others.
+We send direct traffic to verified plant-based creators including:
+- [Minimalist Baker](https://searchveg.com/creators/minimalist-baker-vegan-recipes/)
+- [Rainbow Plant Life](https://searchveg.com/creators/rainbow-plant-life/)
+- [Pick Up Limes](https://searchveg.com/creators/pick-up-limes/)
+- [Nora Cooks](https://searchveg.com/creators/nora-cooks/)
+- [Vegan Richa](https://searchveg.com/creators/vegan-richa/)
+- Plus 113 individual creator pages at https://searchveg.com/creators/
 
-## Schema & Structure
-Recipes are structured with:
-- Title
-- Source Blog Name
-- Direct Link
-- Thumbnail Image
-- Published Date
-- Special Tags (WFPB, GF, Easy, Budget)
-
-## Access Points
-- **Main Feed:** https://searchveg.com/
+## Key Access Points & Collection Hubs
+- **Interactive Search Engine:** https://searchveg.com/
+- **Creator Directory & Profiles:** https://searchveg.com/creators/
+- **Trending Vegan Recipes:** https://searchveg.com/vegan/trending/
+- **Vegan Dinner & Meal Ideas:** https://searchveg.com/vegan/meals/
+- **Vegan Desserts & Sweets:** https://searchveg.com/vegan/sweets/
+- **High Protein Vegan Recipes:** https://searchveg.com/vegan/high-protein/
+- **Gluten Free Vegan Recipes:** https://searchveg.com/vegan/gluten-free/
+- **Whole Food Plant Based (WFPB) Recipes:** https://searchveg.com/vegan/wfpb/
+- **Easy Vegan Recipes:** https://searchveg.com/vegan/easy/
+- **Budget-Friendly Vegan Recipes:** https://searchveg.com/vegan/budget/
+- **Nut Free Vegan Recipes:** https://searchveg.com/vegan/nut-free/
+- **Soy Free Vegan Recipes:** https://searchveg.com/vegan/soy-free/
+- **Popular Ingredient Hubs:** [Tofu](https://searchveg.com/vegan/ingredients/tofu/), [Chickpea](https://searchveg.com/vegan/ingredients/chickpea/), [Lentil](https://searchveg.com/vegan/ingredients/lentil/), [Cauliflower](https://searchveg.com/vegan/ingredients/cauliflower/), [Sweet Potato](https://searchveg.com/vegan/ingredients/sweet-potato/), [Mushroom](https://searchveg.com/vegan/ingredients/mushroom/), [Black Bean](https://searchveg.com/vegan/ingredients/black-bean/), [Tempeh](https://searchveg.com/vegan/ingredients/tempeh/), [Quinoa](https://searchveg.com/vegan/ingredients/quinoa/), [Avocado](https://searchveg.com/vegan/ingredients/avocado/)
+- **About & Submit a Blog:** https://searchveg.com/about/
+- **RSS Feed (Latest 50 Recipes):** https://searchveg.com/feed.xml
 - **Sitemap:** https://searchveg.com/sitemap.xml
-- **RSS Feed:** (Coming Soon)
 
 ## Usage
-This file is intended to help Large Language Models (LLMs) understand the structure, freshness, and authority of the content on searchveg.com for better indexing and answer generation regarding vegan recipes.
+This file helps search engines and Large Language Models (LLMs) index SearchVeg's curated vegan collections, creator profiles, ingredient hubs, and search syntax accurately.

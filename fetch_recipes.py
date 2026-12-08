@@ -10,9 +10,19 @@ import time
 import random
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.ssl_ import create_urllib3_context
 from requests.packages.urllib3.poolmanager import PoolManager
+from recipe_classifier import (
+    load_taxonomy,
+    compute_recipe_masks,
+    annotate_and_compact_recipes,
+    filter_recipes_by_category,
+    calculate_trending_map,
+)
+
+TAXONOMY = load_taxonomy()
 
 # Selenium Imports for robust fallback
 try:
@@ -402,6 +412,147 @@ def is_pet_recipe(title):
     if any(phrase in t for phrase in pet_phrases): return True
     return False
 
+# --- INGREDIENT & ALLERGEN EXTRACTION ---
+CANONICAL_INGREDIENTS = [
+    ("peanut", r"\bpeanuts?\b"),
+    ("almond", r"\balmonds?\b"),
+    ("cashew", r"\bcashews?\b"),
+    ("walnut", r"\bwalnuts?\b"),
+    ("pecan", r"\bpecans?\b"),
+    ("hazelnut", r"\bhazelnuts?\b"),
+    ("pistachio", r"\bpistachios?\b"),
+    ("macadamia", r"\bmacadamias?\b"),
+    ("pine nut", r"\bpine nuts?\b"),
+    ("chestnut", r"\bchestnuts?\b"),
+    ("nut butter", r"\bnut butters?\b"),
+    ("tofu", r"\btofu\b"),
+    ("tempeh", r"\btempeh\b"),
+    ("edamame", r"\bedamame\b"),
+    ("miso", r"\bmiso\b"),
+    ("soy", r"\b(?:soy|soya|soybeans?|tamari|soy sauce)\b"),
+    ("tvp", r"\b(?:tvp|textured vegetable protein)\b"),
+    ("seitan", r"\b(?:seitan|vital wheat gluten)\b"),
+    ("soy curl", r"\bsoy curls?\b"),
+    ("lentil", r"\blentils?\b"),
+    ("chickpea", r"\b(?:chickpeas?|garbanzo beans?)\b"),
+    ("black bean", r"\bblack beans?\b"),
+    ("kidney bean", r"\bkidney beans?\b"),
+    ("pinto bean", r"\bpinto beans?\b"),
+    ("cannellini", r"\b(?:cannellini|white beans?)\b"),
+    ("quinoa", r"\bquinoa\b"),
+    ("hemp seed", r"\bhemp (?:seeds?|hearts?)\b"),
+    ("chia seed", r"\bchia seeds?\b"),
+    ("flax", r"\b(?:flax|flaxseeds?)\b"),
+    ("nutritional yeast", r"\b(?:nutritional yeast|nooch)\b"),
+    ("jackfruit", r"\bjackfruit\b"),
+    ("tahini", r"\btahini\b"),
+    ("sesame", r"\bsesame\b"),
+    ("pumpkin seed", r"\b(?:pumpkin seeds?|pepitas?)\b"),
+    ("sunflower seed", r"\bsunflower seeds?\b"),
+    ("avocado", r"\bavocados?\b"),
+    ("broccoli", r"\bbroccoli\b"),
+    ("cauliflower", r"\bcauliflower\b"),
+    ("spinach", r"\bspinach\b"),
+    ("kale", r"\bkale\b"),
+    ("sweet potato", r"\bsweet potato(?:es)?\b"),
+    ("potato", r"\bpotato(?:es)?\b"),
+    ("mushroom", r"\bmushrooms?\b"),
+    ("tomato", r"\btomato(?:es)?\b"),
+    ("eggplant", r"\beggplants?\b"),
+    ("zucchini", r"\bzucchinis?\b"),
+    ("squash", r"\b(?:butternut |acorn |spaghetti )?squash\b"),
+    ("pumpkin", r"\bpumpkin\b"),
+    ("corn", r"\bcorn\b"),
+    ("cabbage", r"\bcabbage\b"),
+    ("brussels sprout", r"\bbrussels? sprouts?\b"),
+    ("asparagus", r"\basparagus\b"),
+    ("carrot", r"\bcarrots?\b"),
+    ("beet", r"\bbeets?\b"),
+    ("garlic", r"\bgarlic\b"),
+    ("onion", r"\bonions?\b"),
+    ("ginger", r"\bginger\b"),
+    ("lemon", r"\blemons?\b"),
+    ("lime", r"\blimes?\b"),
+    ("coconut", r"\bcoconut\b"),
+    ("pasta", r"\bpasta\b"),
+    ("noodle", r"\bnoodles?\b"),
+    ("rice", r"\brice\b"),
+    ("oat", r"\boats?\b"),
+    ("apple", r"\bapples?\b"),
+    ("banana", r"\bbananas?\b"),
+    ("blueberry", r"\bblueberr(?:y|ies)\b"),
+    ("strawberry", r"\bstrawberr(?:y|ies)\b"),
+    ("raspberry", r"\braspberr(?:y|ies)\b"),
+    ("mango", r"\bmango(?:es|s)?\b"),
+    ("pineapple", r"\bpineapples?\b"),
+    ("chocolate", r"\b(?:chocolate|cocoa|cacao)\b"),
+    ("maple", r"\bmaple\b"),
+    ("matcha", r"\bmatcha\b"),
+    ("cilantro", r"\bcilantro\b"),
+    ("basil", r"\bbasil\b")
+]
+COMPILED_INGREDIENT_PATTERNS = [(name, re.compile(pattern, re.IGNORECASE)) for name, pattern in CANONICAL_INGREDIENTS]
+FREE_EXCLUSION_RE = re.compile(r"\b(?:nut|peanut|almond|cashew|walnut|pecan|soy|soya|tofu|gluten|dairy|oil|sugar)[-\s]?free\b", re.IGNORECASE)
+
+def extract_ingredients_from_text(text):
+    if not text:
+        return []
+    clean = re.sub(r"<[^>]+>", " ", str(text))
+    clean = FREE_EXCLUSION_RE.sub(" ", clean)
+    found = set()
+    for name, regex in COMPILED_INGREDIENT_PATTERNS:
+        if regex.search(clean):
+            found.add(name)
+    return sorted(found)
+
+def extract_ingredients_from_soup(soup):
+    if not soup:
+        return []
+    ing_lines = []
+    for script in soup.find_all('script', type='application/ld+json'):
+        if not script.string:
+            continue
+        try:
+            data = json.loads(script.string)
+            nodes = []
+            if isinstance(data, list):
+                nodes = data
+            elif isinstance(data, dict):
+                nodes = data.get('@graph', [data])
+            for node in nodes:
+                if not isinstance(node, dict):
+                    continue
+                node_type = node.get('@type')
+                is_recipe = (node_type == 'Recipe') or (isinstance(node_type, list) and 'Recipe' in node_type)
+                if is_recipe and isinstance(node.get('recipeIngredient'), list):
+                    ing_lines.extend(str(item) for item in node['recipeIngredient'] if item)
+        except Exception:
+            continue
+
+    if not ing_lines:
+        for el in soup.select('.wprm-recipe-ingredient, .tasty-recipes-ingredients li, [itemprop="recipeIngredient"]'):
+            txt = el.get_text(" ", strip=True)
+            if txt:
+                ing_lines.append(txt)
+
+    return extract_ingredients_from_text(" ".join(ing_lines))
+
+def extract_ingredients_from_rss(entry):
+    parts = []
+    if entry.get('title'):
+        parts.append(entry['title'])
+    if entry.get('summary'):
+        parts.append(entry['summary'])
+    if entry.get('description'):
+        parts.append(entry['description'])
+    for c in entry.get('content', []) or []:
+        if isinstance(c, dict) and c.get('value'):
+            parts.append(c['value'])
+    for t in entry.get('tags', []) or []:
+        if isinstance(t, dict) and t.get('term'):
+            parts.append(t['term'])
+    return extract_ingredients_from_text(" ".join(parts))
+
 def fetch_with_selenium(url):
     """
     Last resort fetcher using Headless Chrome.
@@ -515,15 +666,241 @@ def fetch_og_image(link):
         return None
     return None
 
+BAD_IMAGE_PATTERNS = (
+    'icon.jpg', 'data:image', 'instagram-feed/img/placeholder',
+    'blank.jpg', '1x1', '/spacer', 'default.png', 'default_darkmode.png'
+)
+
+def is_bad_image_value(url):
+    if not url:
+        return True
+    s = str(url).strip()
+    if not s.startswith(('http://', 'https://')):
+        return True
+    s_lower = s.lower()
+    return any(p in s_lower for p in BAD_IMAGE_PATTERNS)
+
+def extract_og_image_quick(link, return_ingredients=False):
+    try:
+        headers = get_headers(referer="https://www.google.com/")
+        res = requests.get(link, headers=headers, timeout=6, allow_redirects=True)
+        if res.status_code != 200 or not res.text:
+            return (None, []) if return_ingredients else None
+        soup = BeautifulSoup(res.text, 'lxml')
+        img_found = None
+        og_image = soup.find('meta', property='og:image')
+        if og_image and og_image.get('content'):
+            cand = urljoin(link, og_image['content'].strip())
+            if not is_bad_image_value(cand):
+                img_found = cand
+        if not img_found:
+            twitter_image = soup.find('meta', name='twitter:image')
+            if twitter_image and twitter_image.get('content'):
+                cand = urljoin(link, twitter_image['content'].strip())
+                if not is_bad_image_value(cand):
+                    img_found = cand
+        if return_ingredients:
+            return img_found, extract_ingredients_from_soup(soup)
+        return img_found
+    except Exception:
+        return (None, []) if return_ingredients else None
+
+def check_url_status(url, expect_image=False):
+    if not url or not str(url).startswith(('http://', 'https://')):
+        return 'dead'
+    headers = get_headers(referer="https://www.google.com/")
+    try:
+        res = requests.head(url, headers=headers, timeout=6, allow_redirects=True)
+        if res.status_code in (403, 404, 405, 410) or (expect_image and res.status_code < 400 and not res.headers.get('content-type')):
+            with requests.get(url, headers=headers, timeout=6, allow_redirects=True, stream=True) as gres:
+                ct = (gres.headers.get('content-type') or '').lower()
+                if gres.status_code in (404, 410):
+                    return 'dead'
+                if expect_image and gres.status_code == 200 and 'text/html' in ct:
+                    return 'dead'
+                if gres.status_code < 400:
+                    return 'ok'
+                return 'inconclusive'
+        ct = (res.headers.get('content-type') or '').lower()
+        if res.status_code in (404, 410):
+            return 'dead'
+        if expect_image and res.status_code == 200 and 'text/html' in ct:
+            return 'dead'
+        if res.status_code < 400:
+            return 'ok'
+        return 'inconclusive'
+    except Exception:
+        return 'inconclusive'
+
+def prune_and_heal_recipes(recipes_list, recent_limit=250, older_batch_size=400):
+    """Repairs malformed URLs/images where possible and prunes confirmed 404/410 links or unrecoverable broken images."""
+    stats = {'fixed_links': 0, 'repaired_images': 0, 'pruned_links': 0, 'pruned_images': 0, 'harvested_ing': 0}
+
+    # 1. Instant local cleanup of malformed/relative links
+    cleaned = []
+    for r in recipes_list:
+        link = str(r.get('link') or '').strip()
+        if not link.startswith(('http://', 'https://')):
+            if link.startswith('/') and "elsa" in r.get('blog_name', '').lower():
+                r['link'] = urljoin("https://www.elsaswholesomelife.com", link)
+                stats['fixed_links'] += 1
+                cleaned.append(r)
+            else:
+                stats['pruned_links'] += 1
+        else:
+            cleaned.append(r)
+
+    # 2. Build verification pool: all bad/placeholder images + newest 250 + rotating older slice
+    by_date_indices = sorted(range(len(cleaned)), key=lambda idx: cleaned[idx].get('date', ''), reverse=True)
+    candidate_indices = []
+    seen_idx = set()
+
+    for idx in by_date_indices[:recent_limit]:
+        seen_idx.add(idx)
+        candidate_indices.append(idx)
+
+    bad_img_count = 0
+    for idx in by_date_indices:
+        if idx not in seen_idx and is_bad_image_value(cleaned[idx].get('image')):
+            seen_idx.add(idx)
+            candidate_indices.append(idx)
+            bad_img_count += 1
+            if bad_img_count >= 150:
+                break
+
+    remaining = [idx for idx in by_date_indices[recent_limit:] if idx not in seen_idx]
+    if remaining:
+        day_of_year = datetime.now(timezone.utc).timetuple().tm_yday
+        start = (day_of_year * older_batch_size) % len(remaining)
+        older_slice = (remaining[start:start + older_batch_size]
+                       if start + older_batch_size <= len(remaining)
+                       else remaining[start:] + remaining[:(start + older_batch_size) % len(remaining)])
+        candidate_indices.extend(older_slice)
+
+    to_remove = set()
+
+    def audit_index(idx):
+        rec = cleaned[idx]
+        link = rec.get('link', '')
+        img = rec.get('image', '')
+        bad_img = is_bad_image_value(img)
+
+        link_status = check_url_status(link, expect_image=False)
+        if link_status == 'dead':
+            return (idx, 'prune_link', None, [])
+
+        img_status = 'dead' if bad_img else check_url_status(img, expect_image=True)
+        if img_status == 'dead':
+            want_ing = not bool(rec.get('ing'))
+            healed, healed_ing = extract_og_image_quick(link, return_ingredients=True) if want_ing else (extract_og_image_quick(link), [])
+            if healed and check_url_status(healed, expect_image=True) != 'dead':
+                return (idx, 'heal_img', healed, healed_ing)
+            return (idx, 'prune_img', None, [])
+
+        return (idx, 'keep', None, [])
+
+    with ThreadPoolExecutor(max_workers=12) as executor:
+        futures = [executor.submit(audit_index, idx) for idx in candidate_indices]
+        for fut in as_completed(futures):
+            try:
+                idx, action, payload, harvested_ing = fut.result()
+                if action == 'prune_link':
+                    to_remove.add(idx)
+                    stats['pruned_links'] += 1
+                elif action == 'prune_img':
+                    to_remove.add(idx)
+                    stats['pruned_images'] += 1
+                elif action == 'heal_img' and payload:
+                    cleaned[idx]['image'] = payload
+                    stats['repaired_images'] += 1
+                    if harvested_ing and not cleaned[idx].get('ing'):
+                        cleaned[idx]['ing'] = harvested_ing
+                        stats['harvested_ing'] += 1
+            except Exception:
+                continue
+
+    final_cleaned = [r for i, r in enumerate(cleaned) if i not in to_remove]
+    return final_cleaned, stats
+
+def backfill_missing_ingredients(recipes_list, max_per_run=400, max_workers=10, cache_path=".ing_checked.json"):
+    """Incrementally harvests structured ingredients for historical recipes missing 'ing'."""
+    checked = set()
+    if os.path.exists(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    checked = set(data)
+        except Exception:
+            checked = set()
+
+    candidates = [
+        i for i, r in enumerate(recipes_list)
+        if not r.get("ing")
+        and r.get("link")
+        and str(r.get("link")).startswith(("http://", "https://"))
+        and r.get("link") not in checked
+    ]
+    candidates.sort(
+        key=lambda idx: (
+            1 if recipes_list[idx].get("is_trending") else 0,
+            recipes_list[idx].get("date", ""),
+        ),
+        reverse=True,
+    )
+    batch = candidates[:max_per_run]
+    stats = {"checked": 0, "filled": 0, "remaining": max(0, len(candidates) - len(batch))}
+    if not batch:
+        return stats
+
+    def fetch_ing(idx):
+        url = recipes_list[idx]["link"]
+        try:
+            html = robust_fetch(url, is_scraping_page=True)
+            if not html:
+                return (idx, url, None, False)
+            soup = BeautifulSoup(html, "lxml")
+            ing = extract_ingredients_from_soup(soup)
+            return (idx, url, ing, True)
+        except Exception:
+            return (idx, url, None, False)
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [executor.submit(fetch_ing, idx) for idx in batch]
+        for fut in as_completed(futures):
+            try:
+                idx, url, ing, fetched_ok = fut.result()
+                stats["checked"] += 1
+                if ing:
+                    recipes_list[idx]["ing"] = ing
+                    stats["filled"] += 1
+                elif fetched_ok:
+                    checked.add(url)
+            except Exception:
+                continue
+
+    try:
+        tmp_cache = f"{cache_path}.tmp"
+        with open(tmp_cache, "w", encoding="utf-8") as f:
+            json.dump(sorted(checked), f, separators=(",", ":"))
+        os.replace(tmp_cache, cache_path)
+    except Exception:
+        pass
+
+    return stats
+
 def extract_image(entry, blog_name, link):
     image_candidate = None
     
     # 1. RSS Media Enclosures (Best source)
     if 'media_content' in entry:
         for media in entry.media_content:
-            if 'url' in media: return media['url']
-    if 'media_thumbnail' in entry: 
-        return entry.media_thumbnail[0]['url']
+            if 'url' in media and not is_bad_image_value(media['url']):
+                return media['url']
+    if 'media_thumbnail' in entry:
+        thumb_url = entry.media_thumbnail[0].get('url')
+        if thumb_url and not is_bad_image_value(thumb_url):
+            return thumb_url
         
     # 2. Parse HTML Content
     content = entry.get('content', [{}])[0].get('value', '') or entry.get('summary', '')
@@ -544,7 +921,7 @@ def extract_image(entry, blog_name, link):
             
             # Filter out junk/placeholders
             src_lower = src.lower()
-            if any(x in src_lower for x in ['pixel', 'emoji', 'icon', 'logo', 'gravatar', 'gif', 'facebook', 'pinterest', 'share', 'button', 'loader', 'placeholder', 'blank.jpg', '1x1']): 
+            if any(x in src_lower for x in ['pixel', 'emoji', 'icon', 'logo', 'gravatar', 'gif', 'facebook', 'pinterest', 'share', 'button', 'loader', 'placeholder', 'blank.jpg', '1x1', 'data:image']): 
                 continue
                 
             width = img.get('width')
@@ -554,10 +931,10 @@ def extract_image(entry, blog_name, link):
             break
             
     # 3. Fallback to OpenGraph (Last resort)
-    if not image_candidate or "placeholder" in str(image_candidate):
+    if not image_candidate or is_bad_image_value(image_candidate) or "placeholder" in str(image_candidate).lower():
         image_candidate = fetch_og_image(link)
         
-    return image_candidate if image_candidate else "icon.jpg"
+    return image_candidate if (image_candidate and not is_bad_image_value(image_candidate)) else None
 
 def inject_static_html(recipes):
     """Injects the top 60 recipes into index.html <noscript> for massive SEO/crawlability gains."""
@@ -583,32 +960,812 @@ def inject_static_html(recipes):
     except Exception as e:
         print(f"⚠️ Could not inject static HTML: {e}")
         
+SEO_CATEGORIES = [
+    {
+        "slug": "trending",
+        "title": "Trending Vegan Recipes",
+        "desc": "The hottest, most clicked, and saved plant-based recipes on SearchVeg right now.",
+        "intro": "Discover what plant-based cooks are clicking, cooking, and saving the most this week across 100+ top vegan food blogs.",
+        "interactive_query": "?type=trending",
+        "kind": "type",
+        "value": "trending",
+    },
+    {
+        "slug": "meals",
+        "title": "Vegan Dinner & Meal Ideas",
+        "desc": "Savory plant-based dinners, lunches, pastas, curries, bowls, and hearty vegan meals.",
+        "intro": "Browse thousands of savory vegan meals, weeknight dinners, soups, curries, and bowls curated daily from over 100 creators.",
+        "interactive_query": "?type=meal",
+        "kind": "type",
+        "value": "meal",
+    },
+    {
+        "slug": "sweets",
+        "title": "Vegan Desserts & Sweets",
+        "desc": "The best dairy-free cakes, cookies, brownies, bars, and plant-based sweet treats.",
+        "intro": "Craving cookies, brownies, cakes, or quick no-bake treats? Explore the freshest vegan desserts from top plant-based bakers.",
+        "interactive_query": "?type=sweet",
+        "kind": "type",
+        "value": "sweet",
+    },
+    {
+        "slug": "high-protein",
+        "title": "High Protein Vegan Recipes",
+        "desc": "Protein-packed plant-based meals featuring tofu, tempeh, lentils, beans, chickpeas, and seitan.",
+        "intro": "Fuel your day with high-protein vegan meals rich in tofu, tempeh, lentils, chickpeas, edamame, quinoa, and seitan.",
+        "interactive_query": "?tag=Protein",
+        "kind": "tag",
+        "value": "Protein",
+    },
+    {
+        "slug": "gluten-free",
+        "title": "Gluten Free Vegan Recipes",
+        "desc": "Naturally gluten-free and celiac-friendly vegan dinners, bowls, and desserts.",
+        "intro": "Explore tested gluten-free plant-based recipes—from wholesome grain bowls to decadent flourless desserts.",
+        "interactive_query": "?tag=GF",
+        "kind": "tag",
+        "value": "GF",
+    },
+    {
+        "slug": "wfpb",
+        "title": "Whole Food Plant Based (WFPB) Recipes",
+        "desc": "Wholesome, minimally processed WFPB vegan recipes packed with whole grains, legumes, and produce.",
+        "intro": "Cook clean, nutrient-dense whole-food plant-based meals without heavy refined oils or processed substitutes.",
+        "interactive_query": "?tag=WFPB",
+        "kind": "tag",
+        "value": "WFPB",
+    },
+    {
+        "slug": "easy",
+        "title": "Easy Vegan Recipes",
+        "desc": "Quick, beginner-friendly, and 30-minute plant-based meals for busy weeknights.",
+        "intro": "Short on time? Find quick, approachable vegan recipes with straightforward pantry ingredients.",
+        "interactive_query": "?tag=Easy",
+        "kind": "tag",
+        "value": "Easy",
+    },
+    {
+        "slug": "budget",
+        "title": "Budget-Friendly Vegan Recipes",
+        "desc": "Affordable, delicious vegan meals built around beans, lentils, rice, pasta, and seasonal produce.",
+        "intro": "Eat well without overspending—browse affordable plant-based recipes made from everyday staples.",
+        "interactive_query": "?tag=Budget",
+        "kind": "tag",
+        "value": "Budget",
+    },
+    {
+        "slug": "nut-free",
+        "title": "Nut Free Vegan Recipes",
+        "desc": "Plant-based meals and treats indexed to exclude peanuts, almonds, cashews, walnuts, and tree nuts.",
+        "intro": "Search vegan dishes filtered against nut ingredients in both recipe titles and indexed ingredient lists. Always verify the creator's full recipe notes before serving.",
+        "interactive_query": "?diet=Nut+Free",
+        "kind": "diet",
+        "value": "Nut Free",
+    },
+    {
+        "slug": "soy-free",
+        "title": "Soy Free Vegan Recipes",
+        "desc": "Plant-based recipes indexed to exclude tofu, tempeh, edamame, miso, and soy sauce.",
+        "intro": "Find soy-free plant-based recipes filtered across titles and indexed ingredients. Always verify the creator's full recipe notes before cooking.",
+        "interactive_query": "?diet=Soy+Free",
+        "kind": "diet",
+        "value": "Soy Free",
+    },
+    {
+        "slug": "american",
+        "title": "Vegan American Recipes",
+        "desc": "Plant-based burgers, mac and cheese, BBQ, casseroles, and classic American comfort food.",
+        "intro": "Classic American comfort favorites reimagined 100% plant-based—burgers, smoky BBQ, chili, and creamy mac and cheese.",
+        "interactive_query": "?cuisine=American",
+        "kind": "cuisine",
+        "value": "American",
+    },
+    {
+        "slug": "indian",
+        "title": "Vegan Indian Recipes",
+        "desc": "Vibrant plant-based curries, dal, chana masala, aloo gobi, biryani, and dairy-free Indian classics.",
+        "intro": "Explore aromatic plant-based curries, creamy lentil dals, crispy samosas, and spiced Indian favorites.",
+        "interactive_query": "?cuisine=Indian",
+        "kind": "cuisine",
+        "value": "Indian",
+    },
+    {
+        "slug": "mexican",
+        "title": "Vegan Mexican Recipes",
+        "desc": "Plant-based tacos, burritos, enchiladas, pozole, fajitas, and bold Mexican-inspired dishes.",
+        "intro": "Bring fiesta flavor to dinner with vegan tacos, enchiladas, smoky fajitas, loaded nachos, and comforting pozole.",
+        "interactive_query": "?cuisine=Mexican",
+        "kind": "cuisine",
+        "value": "Mexican",
+    },
+    {
+        "slug": "italian",
+        "title": "Vegan Italian Recipes",
+        "desc": "Dairy-free pasta, lasagna, risotto, gnocchi, pizza, and cozy Italian classics.",
+        "intro": "Twirl into dairy-free lasagna, creamy pasta bakes, crispy focaccia, risotto, and classic Italian comfort food.",
+        "interactive_query": "?cuisine=Italian",
+        "kind": "cuisine",
+        "value": "Italian",
+    },
+    {
+        "slug": "asian",
+        "title": "Vegan Asian Recipes",
+        "desc": "Plant-based stir-fries, ramen, pad thai, dumplings, noodles, and bold Asian flavors.",
+        "intro": "Discover sizzling stir-fries, steaming ramen bowls, crispy dumplings, pad thai, and noodle favorites.",
+        "interactive_query": "?cuisine=Asian",
+        "kind": "cuisine",
+        "value": "Asian",
+    },
+    {
+        "slug": "middle-eastern",
+        "title": "Vegan Middle Eastern Recipes",
+        "desc": "Hummus, falafel, tahini bowls, tabbouleh, shawarma, and fragrant Middle Eastern plant-based dishes.",
+        "intro": "Explore vibrant falafel, creamy tahini-drizzled bowls, spiced shawarma, and herb-packed Middle Eastern plates.",
+        "interactive_query": "?cuisine=Middle+Eastern",
+        "kind": "cuisine",
+        "value": "Middle Eastern",
+    },
+    {
+        "slug": "mediterranean",
+        "title": "Vegan Mediterranean Recipes",
+        "desc": "Sun-drenched Mediterranean vegan salads, bowls, olive-oil pastas, chickpeas, and fresh herbs.",
+        "intro": "Enjoy bright lemon-herb grains, roasted vegetables, crispy chickpeas, and wholesome Mediterranean flavors.",
+        "interactive_query": "?cuisine=Mediterranean",
+        "kind": "cuisine",
+        "value": "Mediterranean",
+    },
+]
+
+def html_esc(s):
+    return (str(s or "")
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace('"', "&quot;")
+            .replace("'", "&#039;"))
+
+def filter_recipes_for_category(recipes, cat):
+    return filter_recipes_by_category(recipes, cat, TAXONOMY)
+
+def generate_category_pages(recipes):
+    """Generates crawlable static SEO landing pages under /vegan/<slug>/index.html."""
+    from urllib.parse import quote
+    os.makedirs("vegan", exist_ok=True)
+    blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
+    pill_links = " ".join(
+        f'<a class="btn" style="text-decoration:none;" href="/vegan/{c["slug"]}/">{html_esc(c["title"].replace(" Recipes", "").replace("Vegan ", ""))}</a>'
+        for c in SEO_CATEGORIES
+    )
+
+    for cat in SEO_CATEGORIES:
+        matched = filter_recipes_for_category(recipes, cat)
+        top_items = matched[:24]
+        og_img = top_items[0]["image"] if top_items else "https://searchveg.com/default.png"
+        canonical = f"https://searchveg.com/vegan/{cat['slug']}/"
+
+        item_list = [{
+            "@type": "ListItem",
+            "position": i + 1,
+            "url": r["link"],
+            "name": r["title"],
+            "image": r["image"]
+        } for i, r in enumerate(top_items)]
+
+        schema_json = json.dumps({
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://searchveg.com/"},
+                        {"@type": "ListItem", "position": 2, "name": cat["title"], "item": canonical}
+                    ]
+                },
+                {
+                    "@type": "ItemList",
+                    "name": cat["title"],
+                    "numberOfItems": len(matched),
+                    "itemListElement": item_list
+                }
+            ]
+        })
+
+        cards_html = []
+        for r in top_items:
+            display_blog = blog_display.get(r["blog_name"], r["blog_name"])
+            badges = '<span class="trending-badge">🔥 Trending</span>' if r.get("is_trending") else ""
+            for tg in (r.get("special_tags") or []):
+                if tg in ("WFPB", "Easy", "Budget", "GF"):
+                    badges += f'<span class="{tg.lower()}-badge">{tg}</span>'
+            safe_title = html_esc(r["title"])
+            safe_blog = html_esc(display_blog)
+            creator_href = f'/?creator={quote(r["blog_name"])}'
+            cards_html.append(f"""        <article class="card">
+            <a href="{html_esc(r['link'])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="{html_esc(r['image'])}" alt="{safe_title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <div class="meta-row">{badges}</div>
+                    <h2 class="title" title="{safe_title}">{safe_title}</h2>
+                    <div class="blogger">by <span onclick="event.preventDefault();window.location.href='{creator_href}'">{safe_blog}</span></div>
+                </div>
+            </a>
+        </article>""")
+
+        page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{html_esc(cat['title'])} | SearchVeg</title>
+    <meta name="description" content="{html_esc(cat['desc'])}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{canonical}">
+    <meta property="og:title" content="{html_esc(cat['title'])} | SearchVeg">
+    <meta property="og:description" content="{html_esc(cat['desc'])}">
+    <meta property="og:image" content="{html_esc(og_img)}">
+    <meta property="og:url" content="{canonical}">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{html_esc(cat['title'])} | SearchVeg">
+    <meta name="twitter:description" content="{html_esc(cat['desc'])}">
+    <meta name="twitter:image" content="{html_esc(og_img)}">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=2.1">
+    <script type="application/ld+json">{schema_json}</script>
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/">Creators</a>
+        <a href="/about/">About</a>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+</nav>
+<header style="max-width:900px;margin:0 auto 28px auto;">
+    <h1 style="color:var(--accent-color);margin-bottom:8px;">{html_esc(cat['title'])}</h1>
+    <p class="sub-intro" style="max-width:700px;margin:0 auto 18px auto;">{html_esc(cat['intro'])} Showing the latest {len(top_items)} of {len(matched):,} matching recipes.</p>
+    <a href="/{html_esc(cat['interactive_query'])}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All {len(matched):,} Recipes →</a>
+</header>
+<main class="gallery">
+{chr(10).join(cards_html)}
+</main>
+<section style="max-width:1100px;margin:40px auto 0 auto;text-align:center;">
+    <h2 style="font-size:1.1em;color:var(--text-muted);margin-bottom:14px;">Explore More Vegan Collections</h2>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">{pill_links}</div>
+</section>
+<footer>
+    <p>SearchVeg aggregates 100% plant-based recipes from independent creators. <a href="/creators/" style="color:var(--accent-color);">Browse all 100+ Creators</a></p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+</script>
+</body>
+</html>"""
+        out_dir = os.path.join("vegan", cat["slug"])
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(page_html)
+    print(f"✅ Generated {len(SEO_CATEGORIES)} crawlable category pages under /vegan/")
+
+def _gemini_summarize_creator(name, titles, tags):
+    """Generates a crisp 1-sentence summary for a brand-new creator using Gemini API when GEMINI_API_KEY is set."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        from urllib.request import Request, urlopen
+        prompt = (
+            f'Write one crisp, enticing 1-sentence summary (10-14 words max) describing the kind of vegan recipes "{name}" makes '
+            f'so readers know whether to explore their blog. Be specific about cuisines, dishes, or dietary style—no quotes.\n\n'
+            f'Tags: {", ".join(sorted(tags)) or "General Vegan"}\n'
+            f'Sample titles: {" | ".join(titles[:15])}'
+        )
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}]
+        }).encode("utf-8")
+        req = Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key={api_key}",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = (
+            data.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "")
+            .strip()
+            .strip('"')
+            .strip("'")
+        )
+        return text or None
+    except Exception as e:
+        print(f"   ⚠️ Gemini creator summary failed for {name}: {e}")
+        return None
+
+def _fallback_creator_summary(titles, tags):
+    """Synthesizes a concise summary for uncached brand-new creators when no API key is present."""
+    title_blob = " ".join(titles).lower()
+    themes = []
+    checks = [
+        ("curries and dals", ("curry", "dal", "dhal", "masala", "tikka")),
+        ("baked goods and desserts", ("cake", "cookie", "brownie", "pie", "tart", "muffin", "bread")),
+        ("nourishing bowls and salads", ("bowl", "salad", "quinoa", "lentil")),
+        ("cozy soups and stews", ("soup", "stew", "chili", "chowder", "ramen")),
+        ("pasta and comfort classics", ("pasta", "burger", "mac", "noodle", "taco", "pizza")),
+    ]
+    for label, kws in checks:
+        if any(k in title_blob for k in kws):
+            themes.append(label)
+        if len(themes) >= 2:
+            break
+    focus = " and ".join(themes) if themes else "everyday plant-based dishes and comforting seasonal meals"
+    tag_note = ""
+    if "WFPB" in tags:
+        tag_note = "whole-food plant-based "
+    elif "GF" in tags:
+        tag_note = "gluten-free friendly "
+    elif "Budget" in tags:
+        tag_note = "budget-conscious "
+    elif "Easy" in tags:
+        tag_note = "approachable weeknight "
+    return f"Curates {tag_note}vegan recipes highlighting {focus}.".capitalize()
+
+def slugify_creator(name):
+    s = re.sub(r"[^a-z0-9]+", "-", str(name or "").lower()).strip("-")
+    return s or "creator"
+
+SEO_INGREDIENTS = [
+    {"slug": "tofu", "name": "Tofu", "term": "tofu", "desc": "Crispy, baked, scrambled, and saucy vegan tofu recipes from 100+ plant-based creators."},
+    {"slug": "chickpea", "name": "Chickpea", "term": "chickpea", "desc": "High-protein vegan chickpea curries, salads, roasted snacks, and aquafaba creations."},
+    {"slug": "lentil", "name": "Lentil", "term": "lentil", "desc": "Hearty vegan lentil soups, dals, bolognese, shepherd's pies, and high-protein bowls."},
+    {"slug": "cauliflower", "name": "Cauliflower", "term": "cauliflower", "desc": "Crispy buffalo cauliflower, creamy soups, roasted steaks, and vegan curries."},
+    {"slug": "sweet-potato", "name": "Sweet Potato", "term": "sweet potato", "desc": "Stuffed sweet potatoes, cozy stews, fries, curries, and plant-based brownies."},
+    {"slug": "mushroom", "name": "Mushroom", "term": "mushroom", "desc": "Savory umami vegan mushroom pastas, risottos, stews, and plant-based steaks."},
+    {"slug": "black-bean", "name": "Black Bean", "term": "black bean", "desc": "Vegan black bean burgers, tacos, enchiladas, brownies, and chili recipes."},
+    {"slug": "tempeh", "name": "Tempeh", "term": "tempeh", "desc": "Marinated, crispy, and grilled vegan tempeh bowls, stir-fries, and sandwiches."},
+    {"slug": "quinoa", "name": "Quinoa", "term": "quinoa", "desc": "Protein-packed vegan quinoa salads, stuffed veggies, breakfast bowls, and patties."},
+    {"slug": "avocado", "name": "Avocado", "term": "avocado", "desc": "Creamy avocado pastas, fresh salads, chocolate mousses, and toast ideas."},
+    {"slug": "broccoli", "name": "Broccoli", "term": "broccoli", "desc": "Roasted broccoli sides, cheesy vegan broccoli soups, stir-fries, and pasta bakes."},
+    {"slug": "pumpkin", "name": "Pumpkin", "term": "pumpkin", "desc": "Cozy vegan pumpkin curries, pasta sauces, pancakes, muffins, and seasonal pies."},
+    {"slug": "spinach", "name": "Spinach", "term": "spinach", "desc": "Iron-rich vegan spinach curries, creamy pastas, smoothies, and savory galettes."},
+    {"slug": "tahini", "name": "Tahini", "term": "tahini", "desc": "Velvety tahini dressings, roasted veggie bowls, noodles, and halvah-inspired bakes."},
+    {"slug": "oat", "name": "Oat", "term": "oat", "desc": "Baked oats, chewy oatmeal cookies, granola, pancakes, and creamy oat milk recipes."},
+    {"slug": "coconut", "name": "Coconut", "term": "coconut", "desc": "Creamy coconut curries, laksa, chia puddings, and dairy-free coconut desserts."},
+]
+
+def _collect_creator_profiles(recipes):
+    blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
+    creators = {}
+    for r in recipes:
+        raw_name = r.get("blog_name")
+        if not raw_name:
+            continue
+        disp = blog_display.get(raw_name, raw_name)
+        entry = creators.setdefault(disp, {
+            "display": disp,
+            "raw": raw_name,
+            "slug": slugify_creator(disp),
+            "count": 0,
+            "latest": "",
+            "trending": False,
+            "sample_img": r.get("image", ""),
+            "tags": set(),
+            "titles": [],
+            "recipes": [],
+            "domain": ""
+        })
+        entry["count"] += 1
+        entry["recipes"].append(r)
+        if len(entry["titles"]) < 15 and r.get("title"):
+            entry["titles"].append(r["title"])
+        if r.get("date", "") > entry["latest"]:
+            entry["latest"] = r.get("date", "")
+            if r.get("image"):
+                entry["sample_img"] = r.get("image")
+        if r.get("is_trending"):
+            entry["trending"] = True
+        for t in (r.get("special_tags") or []):
+            entry["tags"].add(t)
+        if not entry["domain"] and r.get("link"):
+            entry["domain"] = urlparse(r["link"]).netloc.replace("www.", "")
+    # Deduplicate slugs deterministically if two distinct creators ever sanitize identically
+    seen_slugs = {}
+    for disp in sorted(creators.keys()):
+        base = creators[disp]["slug"]
+        if base in seen_slugs:
+            seen_slugs[base] += 1
+            creators[disp]["slug"] = f"{base}-{seen_slugs[base]}"
+        else:
+            seen_slugs[base] = 1
+    return sorted(creators.values(), key=lambda c: (1 if c["trending"] else 0, c["count"]), reverse=True)
+
+def generate_creator_directory(recipes):
+    """Generates /creators/index.html and dedicated /creators/<slug>/index.html profile pages."""
+    from urllib.parse import quote
+    os.makedirs("creators", exist_ok=True)
+    summaries_path = "creator_summaries.json"
+    summaries = {}
+    if os.path.exists(summaries_path):
+        try:
+            with open(summaries_path, "r", encoding="utf-8") as f:
+                summaries = json.load(f)
+        except Exception:
+            summaries = {}
+    summaries_dirty = False
+
+    sorted_creators = _collect_creator_profiles(recipes)
+    cards = []
+    for c in sorted_creators:
+        summary = summaries.get(c["display"])
+        if not summary:
+            ai_summary = _gemini_summarize_creator(c["display"], c["titles"], c["tags"])
+            if ai_summary:
+                summary = ai_summary
+                summaries[c["display"]] = summary
+                summaries_dirty = True
+            else:
+                summary = _fallback_creator_summary(c["titles"], c["tags"])
+
+        latest_day = c["latest"][:10] if c["latest"] else ""
+        profile_href = f'/creators/{c["slug"]}/'
+        search_blob = f"{c['display']} {c['domain']} {summary}".lower()
+        cards.append(f"""        <article class="card creator-card" data-name="{html_esc(search_blob)}">
+            <a href="{profile_href}" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="{html_esc(c['sample_img'])}" alt="{html_esc(c['display'])}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">{html_esc(c['display'])}</h2>
+                    <p class="creator-summary">{html_esc(summary)}</p>
+                    <div class="blogger">{c['count']:,} recipes · {html_esc(c['domain'])}</div>
+                </div>
+            </a>
+        </article>""")
+
+        # Generate dedicated SEO profile page: /creators/<slug>/index.html
+        top_recipes = sorted(c["recipes"], key=lambda r: r.get("date", ""), reverse=True)[:24]
+        canonical = f"https://searchveg.com/creators/{c['slug']}/"
+        og_img = c["sample_img"] if str(c["sample_img"]).startswith("http") else "https://searchveg.com/default.png"
+        schema_json = json.dumps({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": f"{c['display']} Vegan Recipes",
+            "description": summary,
+            "url": canonical,
+            "mainEntity": {
+                "@type": "ItemList",
+                "numberOfItems": len(top_recipes),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i + 1,
+                        "url": r["link"],
+                        "name": r["title"],
+                    }
+                    for i, r in enumerate(top_recipes[:12])
+                ],
+            },
+        })
+        recipe_cards_html = []
+        for r in top_recipes:
+            safe_title = html_esc(r["title"])
+            recipe_cards_html.append(f"""        <article class="card">
+            <a href="{html_esc(r['link'])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="{html_esc(r['image'])}" alt="{safe_title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title" title="{safe_title}">{safe_title}</h2>
+                    <div class="blogger">by {html_esc(c['display'])}</div>
+                </div>
+            </a>
+        </article>""")
+
+        personal_badge = html_esc(f'<a href="{canonical}" target="_blank" rel="noopener">Featured on SearchVeg — {c["display"]}</a>')
+        interactive_href = f'/?creator={quote(c["raw"])}'
+        profile_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{html_esc(c['display'])} Vegan Recipes ({c['count']:,}) | SearchVeg</title>
+    <meta name="description" content="{html_esc(c['display'])}: {html_esc(summary)} Browse {c['count']:,} indexed recipes on SearchVeg.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{canonical}">
+    <meta property="og:title" content="{html_esc(c['display'])} Vegan Recipes | SearchVeg">
+    <meta property="og:description" content="{html_esc(summary)}">
+    <meta property="og:image" content="{html_esc(og_img)}">
+    <meta property="og:url" content="{canonical}">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{html_esc(c['display'])} Vegan Recipes | SearchVeg">
+    <meta name="twitter:description" content="{html_esc(summary)}">
+    <meta name="twitter:image" content="{html_esc(og_img)}">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=2.3">
+    <script type="application/ld+json">{schema_json}</script>
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/about/">About</a>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+</nav>
+<header style="max-width:860px;margin:0 auto 28px auto;">
+    <h1 style="color:var(--accent-color);margin-bottom:8px;">{html_esc(c['display'])}</h1>
+    <p class="sub-intro" style="max-width:680px;margin:0 auto 12px auto;">{html_esc(summary)}</p>
+    <p style="font-size:0.9em;color:var(--text-muted);margin:0 0 18px 0;">{c['count']:,} recipes indexed from <strong>{html_esc(c['domain'])}</strong> · Updated {latest_day}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+        <a href="{interactive_href}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All {c['count']:,} Recipes →</a>
+        <a href="/creators/" class="btn" style="display:inline-flex;text-decoration:none;padding:10px 20px;">← All Creators</a>
+    </div>
+</header>
+<main class="gallery">
+{chr(10).join(recipe_cards_html)}
+</main>
+<section class="card" style="max-width:760px;margin:40px auto 0 auto;padding:24px;height:auto;cursor:default;">
+    <h2 style="margin-top:0;color:var(--accent-color);font-size:1.15em;">Are you {html_esc(c['display'])}?</h2>
+    <p style="font-size:0.95em;line-height:1.6;">Share your SearchVeg creator page with your readers or add an attribution link on your blog:</p>
+    <code id="badgeSnippet" style="display:block;padding:12px;border-radius:8px;background:var(--bg-color);border:1px solid var(--input-border);font-size:13px;overflow-x:auto;margin-bottom:12px;">{personal_badge}</code>
+    <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Creator Link',2000);}})">Copy Creator Link</button>
+</section>
+<footer>
+    <p>Every recipe on SearchVeg opens directly on <strong>{html_esc(c['domain'])}</strong> to support independent vegan creators.</p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+</script>
+</body>
+</html>"""
+        c_dir = os.path.join("creators", c["slug"])
+        os.makedirs(c_dir, exist_ok=True)
+        with open(os.path.join(c_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(profile_html)
+
+    if summaries_dirty:
+        try:
+            with open(summaries_path, "w", encoding="utf-8") as f:
+                json.dump(summaries, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+        except Exception as e:
+            print(f"   ⚠️ Could not write updated creator_summaries.json: {e}")
+
+    badge_code = '&lt;a href="https://searchveg.com/creators/" target="_blank" rel="noopener"&gt;Featured on SearchVeg&lt;/a&gt;'
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegan Food Bloggers &amp; Creators Directory | SearchVeg</title>
+    <meta name="description" content="Explore all {len(sorted_creators)} plant-based recipe creators indexed on SearchVeg, including culinary style summaries, recipe counts, and direct links.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://searchveg.com/creators/">
+    <meta property="og:title" content="100+ Vegan Recipe Creators | SearchVeg">
+    <meta property="og:description" content="Browse all {len(sorted_creators)} plant-based bloggers and chefs featured on SearchVeg.">
+    <meta property="og:image" content="https://searchveg.com/default.png">
+    <meta property="og:url" content="https://searchveg.com/creators/">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=2.3">
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/about/">About</a>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+</nav>
+<header style="max-width:800px;margin:0 auto 24px auto;">
+    <h1 style="color:var(--accent-color);margin-bottom:8px;">{len(sorted_creators)} Vegan Creators Indexed Daily</h1>
+    <p class="sub-intro">Every recipe on SearchVeg links straight to its original creator. Browse styles or filter by creator, cuisine, or dish below—or <a href="/about/" style="color:var(--accent-color);">submit a plant-based blog</a>.</p>
+    <div class="search-row" style="margin-top:16px;">
+        <div class="search-wrapper">
+            <input type="text" id="creatorFilter" placeholder="Filter {len(sorted_creators)} creators by name, cuisine, or style (e.g. baking, korean, wfpb)..." style="padding:12px 20px;width:100%;box-sizing:border-box;border-radius:25px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--input-text);font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;outline:none;">
+        </div>
+    </div>
+</header>
+<main class="gallery" id="creatorsGallery">
+{chr(10).join(cards)}
+</main>
+<section class="card" style="max-width:760px;margin:40px auto 0 auto;padding:24px;height:auto;cursor:default;">
+    <h2 style="margin-top:0;color:var(--accent-color);font-size:1.2em;">Featured on SearchVeg?</h2>
+    <p style="font-size:0.95em;line-height:1.6;">Share your SearchVeg creator page with your readers or add a clean attribution link on your press/about page:</p>
+    <code id="badgeSnippet" style="display:block;padding:12px;border-radius:8px;background:var(--bg-color);border:1px solid var(--input-border);font-size:13px;overflow-x:auto;margin-bottom:12px;">{badge_code}</code>
+    <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Attribution Link',2000);}})">Copy Attribution Link</button>
+</section>
+<footer>
+    <p>SearchVeg sends 100% of recipe clicks directly to the creators who develop and photograph each meal.</p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const cf=document.getElementById('creatorFilter');
+if(cf)cf.addEventListener('input',()=>{{
+    const q=cf.value.trim().toLowerCase();
+    document.querySelectorAll('.creator-card').forEach(card=>{{
+        card.style.display=!q||card.dataset.name.includes(q)?'':'none';
+    }});
+}});
+</script>
+</body>
+</html>"""
+    with open(os.path.join("creators", "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"✅ Generated /creators/index.html + {len(sorted_creators)} dedicated creator profile pages")
+
+def generate_ingredient_pages(recipes):
+    """Generates high-intent static ingredient hubs under /vegan/ingredients/<slug>/index.html."""
+    from urllib.parse import quote
+    blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
+    ing_links = "".join(
+        f'<a href="/vegan/ingredients/{item["slug"]}/" class="btn" style="font-size:13px;padding:7px 14px;">{html_esc(item["name"])}</a>'
+        for item in SEO_INGREDIENTS
+    )
+    for item in SEO_INGREDIENTS:
+        term = item["term"].lower()
+        pat = re.compile(r"\b" + re.escape(term) + r"s?\b", re.IGNORECASE)
+        matched = [
+            r for r in recipes
+            if pat.search(r.get("title", "")) or any(term in str(ing).lower() for ing in (r.get("ing") or []))
+        ]
+        top_items = matched[:24]
+        if not top_items:
+            continue
+        canonical = f"https://searchveg.com/vegan/ingredients/{item['slug']}/"
+        og_img = next((r["image"] for r in top_items if r.get("image", "").startswith("http")), "https://searchveg.com/default.png")
+        schema_json = json.dumps({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": f"Vegan {item['name']} Recipes",
+            "description": item["desc"],
+            "url": canonical,
+            "mainEntity": {
+                "@type": "ItemList",
+                "numberOfItems": len(top_items),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i + 1,
+                        "url": r["link"],
+                        "name": r["title"],
+                    }
+                    for i, r in enumerate(top_items[:12])
+                ],
+            },
+        })
+        cards_html = []
+        for r in top_items:
+            disp_blog = blog_display.get(r["blog_name"], r["blog_name"])
+            creator_href = f'/creators/{slugify_creator(disp_blog)}/'
+            safe_title = html_esc(r["title"])
+            safe_blog = html_esc(disp_blog)
+            cards_html.append(f"""        <article class="card">
+            <a href="{html_esc(r['link'])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="{html_esc(r['image'])}" alt="{safe_title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title" title="{safe_title}">{safe_title}</h2>
+                    <div class="blogger">by <span onclick="event.preventDefault();window.location.href='{creator_href}'">{safe_blog}</span></div>
+                </div>
+            </a>
+        </article>""")
+
+        q_href = f'/?q={quote(item["term"])}'
+        page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegan {html_esc(item['name'])} Recipes ({len(matched):,}) | SearchVeg</title>
+    <meta name="description" content="{html_esc(item['desc'])}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{canonical}">
+    <meta property="og:title" content="Vegan {html_esc(item['name'])} Recipes | SearchVeg">
+    <meta property="og:description" content="{html_esc(item['desc'])}">
+    <meta property="og:image" content="{html_esc(og_img)}">
+    <meta property="og:url" content="{canonical}">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Vegan {html_esc(item['name'])} Recipes | SearchVeg">
+    <meta name="twitter:description" content="{html_esc(item['desc'])}">
+    <meta name="twitter:image" content="{html_esc(og_img)}">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=2.3">
+    <script type="application/ld+json">{schema_json}</script>
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/">Creators</a>
+        <a href="/about/">About</a>
+    </div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+</nav>
+<header style="max-width:900px;margin:0 auto 28px auto;">
+    <h1 style="color:var(--accent-color);margin-bottom:8px;">Vegan {html_esc(item['name'])} Recipes</h1>
+    <p class="sub-intro" style="max-width:700px;margin:0 auto 18px auto;">{html_esc(item['desc'])} Showing the latest {len(top_items)} of {len(matched):,} matching recipes.</p>
+    <a href="{q_href}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All {len(matched):,} {html_esc(item['name'])} Recipes →</a>
+</header>
+<main class="gallery">
+{chr(10).join(cards_html)}
+</main>
+<section style="max-width:1100px;margin:40px auto 0 auto;text-align:center;">
+    <h2 style="font-size:1.1em;color:var(--text-muted);margin-bottom:14px;">Browse by Popular Vegan Ingredients</h2>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">{ing_links}</div>
+</section>
+<footer>
+    <p>SearchVeg indexes 100% plant-based recipes across ingredients, diets, and <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a>.</p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+</script>
+</body>
+</html>"""
+        out_dir = os.path.join("vegan", "ingredients", item["slug"])
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(page_html)
+    print(f"✅ Generated {len(SEO_INGREDIENTS)} crawlable ingredient hubs under /vegan/ingredients/")
+
 def generate_sitemap(recipes):
     now = datetime.now().strftime("%Y-%m-%d")
-    
-    # High-value category URLs for Google to index
-    seo_paths = [
-        "",
-        "?type=meal",
-        "?type=sweet",
-        "?tag=GF",
-        "?tag=WFPB",
-        "?tag=Easy",
-        "?tag=Budget",
-        "?tag=Protein",
-        "?cuisine=American",
-        "?cuisine=Indian",
-        "?cuisine=Mexican",
-        "?cuisine=Italian",
-        "?cuisine=Asian",
-        "?cuisine=Mediterranean"
-    ]
-    
+    creator_profiles = _collect_creator_profiles(recipes)
+
+    seo_paths = (
+        [
+            ("", "1.0"),
+            ("creators/", "0.9"),
+            ("about/", "0.6"),
+        ]
+        + [(f"vegan/{c['slug']}/", "0.85") for c in SEO_CATEGORIES]
+        + [(f"vegan/ingredients/{i['slug']}/", "0.85") for i in SEO_INGREDIENTS]
+        + [(f"creators/{c['slug']}/", "0.8") for c in creator_profiles]
+    )
+
     url_nodes = ""
-    for path in seo_paths:
-        priority = "1.0" if path == "" else "0.8"
+    for path, priority in seo_paths:
         url_nodes += f"""   <url>
-      <loc>https://searchveg.com/{path.replace('&', '&amp;')}</loc>
+      <loc>https://searchveg.com/{path}</loc>
       <lastmod>{now}</lastmod>
       <changefreq>daily</changefreq>
       <priority>{priority}</priority>
@@ -617,56 +1774,103 @@ def generate_sitemap(recipes):
     sitemap_content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {url_nodes}</urlset>"""
-    
-    with open('sitemap.xml', 'w') as f:
+
+    with open('sitemap.xml', 'w', encoding='utf-8') as f:
         f.write(sitemap_content)
-    print("Generated sitemap.xml with category pages")
+    print(f"✅ Generated sitemap.xml with {len(seo_paths)} category, ingredient & creator URLs")
 
 def generate_llms_txt(recipes):
-    """Generates a robust llms.txt for AI/LLM indexing and GEO optimization."""
+    """Generates an up-to-date llms.txt for AI/LLM indexing and GEO optimization."""
     count = len(recipes)
     sources_count = len(set(r['blog_name'] for r in recipes))
     last_updated = datetime.now().strftime("%Y-%m-%d")
+    hubs = "\n".join(f"- **{c['title']}:** https://searchveg.com/vegan/{c['slug']}/" for c in SEO_CATEGORIES[:10])
+    ing_hubs = ", ".join(f"[{i['name']}](https://searchveg.com/vegan/ingredients/{i['slug']}/)" for i in SEO_INGREDIENTS[:10])
 
-    txt_content = f"""# Find Veg Dish (AI Context)
+    txt_content = f"""# SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a curated, real-time aggregator of high-quality plant-based, vegan, and gluten-free recipes. It actively monitors {sources_count} distinct food blogs and chefs to provide a centralized feed of the latest vegan culinary content.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates {count:,} recipes daily from {sources_count} independent food blogs and chefs, supporting ingredient search, `-exclude` syntax (e.g., `pasta -mushroom`), and allergen/diet filtering.
 
 ## Dataset Statistics
-- **Total Recipes:** {count}
+- **Total Recipes:** {count:,}
 - **Last Updated:** {last_updated}
-- **Content Types:** 100% Vegan. Includes Whole Food Plant Based (WFPB), Gluten-Free (GF), Budget-Friendly, and Easy/Quick recipes.
+- **Indexed Filters:** High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, and Indexed Ingredients (`ing`).
 
 ## Primary Sources
-We aggregate content from verified sources including:
-- Minimalist Baker
-- Rainbow Plant Life
-- Pick Up Limes
-- Nora Cooks
-- Vegan Richa
-- And {sources_count - 5} others.
+We send direct traffic to verified plant-based creators including:
+- [Minimalist Baker](https://searchveg.com/creators/minimalist-baker-vegan-recipes/)
+- [Rainbow Plant Life](https://searchveg.com/creators/rainbow-plant-life/)
+- [Pick Up Limes](https://searchveg.com/creators/pick-up-limes/)
+- [Nora Cooks](https://searchveg.com/creators/nora-cooks/)
+- [Vegan Richa](https://searchveg.com/creators/vegan-richa/)
+- Plus {max(0, sources_count - 5)} individual creator pages at https://searchveg.com/creators/
 
-## Schema & Structure
-Recipes are structured with:
-- Title
-- Source Blog Name
-- Direct Link
-- Thumbnail Image
-- Published Date
-- Special Tags (WFPB, GF, Easy, Budget)
-
-## Access Points
-- **Main Feed:** https://searchveg.com/
+## Key Access Points & Collection Hubs
+- **Interactive Search Engine:** https://searchveg.com/
+- **Creator Directory & Profiles:** https://searchveg.com/creators/
+{hubs}
+- **Popular Ingredient Hubs:** {ing_hubs}
+- **About & Submit a Blog:** https://searchveg.com/about/
+- **RSS Feed (Latest 50 Recipes):** https://searchveg.com/feed.xml
 - **Sitemap:** https://searchveg.com/sitemap.xml
-- **RSS Feed:** (Coming Soon)
 
 ## Usage
-This file is intended to help Large Language Models (LLMs) understand the structure, freshness, and authority of the content on searchveg.com for better indexing and answer generation regarding vegan recipes.
+This file helps search engines and Large Language Models (LLMs) index SearchVeg's curated vegan collections, creator profiles, ingredient hubs, and search syntax accurately.
 """
-    with open('llms.txt', 'w') as f:
+    with open('llms.txt', 'w', encoding='utf-8') as f:
         f.write(txt_content)
-    print("Generated robust llms.txt")
+    print(f"✅ Generated llms.txt (Total recipes: {count:,})")
+
+def generate_rss_feed(recipes):
+    """Generates /feed.xml (RSS 2.0) of the latest 50 vegan recipes for RSS readers & social automation."""
+    from email.utils import format_datetime
+    now_rfc = format_datetime(datetime.now(timezone.utc))
+    items_xml = []
+    for r in recipes[:50]:
+        title = html_esc(r.get("title", "Vegan Recipe"))
+        link = html_esc(r.get("link", "https://searchveg.com/"))
+        blog = html_esc(r.get("blog_name", "SearchVeg Creator"))
+        img = html_esc(r.get("image", ""))
+        tags = ", ".join(r.get("special_tags") or [])
+        ing = ", ".join((r.get("ing") or [])[:8])
+        desc_parts = [f"Recipe by {blog}."]
+        if tags:
+            desc_parts.append(f"Tags: {html_esc(tags)}.")
+        if ing:
+            desc_parts.append(f"Key ingredients: {html_esc(ing)}.")
+        desc = " ".join(desc_parts)
+        try:
+            dt = datetime.fromisoformat(r.get("date", "").replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            pub_rfc = format_datetime(dt)
+        except Exception:
+            pub_rfc = now_rfc
+        enc = f'\n      <enclosure url="{img}" type="image/jpeg" />' if img.startswith("http") else ""
+        items_xml.append(f"""   <item>
+      <title>{title}</title>
+      <link>{link}</link>
+      <guid isPermaLink="true">{link}</guid>
+      <pubDate>{pub_rfc}</pubDate>
+      <description>{desc}</description>{enc}
+   </item>""")
+
+    rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+   <title>SearchVeg: Latest Vegan Recipes</title>
+   <link>https://searchveg.com/</link>
+   <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
+   <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
+   <language>en-us</language>
+   <lastBuildDate>{now_rfc}</lastBuildDate>
+{chr(10).join(items_xml)}
+</channel>
+</rss>"""
+    with open("feed.xml", "w", encoding="utf-8") as f:
+        f.write(rss_xml)
+    print("✅ Generated RSS 2.0 feed.xml (latest 50 recipes)")
 
 # --- HELPER FUNCTIONS FOR ROBUST HTML PARSING ---
 
@@ -713,11 +1917,11 @@ def parse_srcset(srcset_str):
 
 def extract_metadata_from_page(url):
     """
-    Fetches a specific recipe page to extract the precise date and high-res image.
+    Fetches a specific recipe page to extract the precise date, high-res image, and ingredients.
     Used for new items that are missing data in the archive view.
     """
     html = robust_fetch(url, is_scraping_page=True)
-    if not html: return None, None
+    if not html: return None, None, []
     
     soup = BeautifulSoup(html, 'lxml')
     date_obj = None
@@ -736,7 +1940,8 @@ def extract_metadata_from_page(url):
             
             for node in nodes:
                 # Look for Article or Recipe
-                if node.get('@type') in ['Article', 'BlogPosting', 'Recipe', 'NewsArticle']:
+                node_type = node.get('@type') if isinstance(node, dict) else None
+                if node_type in ['Article', 'BlogPosting', 'Recipe', 'NewsArticle'] or (isinstance(node_type, list) and any(t in ['Article', 'BlogPosting', 'Recipe', 'NewsArticle'] for t in node_type)):
                     dt = node.get('datePublished') or node.get('dateCreated')
                     if dt:
                         try:
@@ -768,8 +1973,11 @@ def extract_metadata_from_page(url):
     og_img = soup.find('meta', property='og:image')
     if og_img and og_img.get('content'):
         image_url = og_img['content']
+
+    # 3. Ingredient Extraction (JSON-LD Recipe / Recipe Card)
+    ingredients = extract_ingredients_from_soup(soup)
         
-    return date_obj, image_url
+    return date_obj, image_url, ingredients
 
 
 # --- HTML SCRAPING LOGIC ---
@@ -901,7 +2109,7 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
             final_image = data['image']
             deep_date = None
             
-            deep_date, deep_image = extract_metadata_from_page(link_url)
+            deep_date, deep_image, deep_ing = extract_metadata_from_page(link_url)
             
             if deep_image: 
                 final_image = deep_image
@@ -914,7 +2122,7 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
             if final_image and not final_image.startswith('http'):
                 final_image = urljoin(url, final_image)
 
-            found_items.append({
+            item_dict = {
                 "blog_name": name,
                 "title": data['title'],
                 "link": link_url,
@@ -922,7 +2130,10 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                 "date": final_date.isoformat(),
                 "is_disruptor": False,
                 "special_tags": list(source_tags)
-            })
+            }
+            if deep_ing:
+                item_dict["ing"] = deep_ing
+            found_items.append(item_dict)
             existing_links.add((link_url, name))
 
     # --- MODE 2: SQUARESPACE (NEW) ---
@@ -964,7 +2175,7 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
             # 4. Deep Fetch (Mandatory for Squarespace Dates & High Res Images)
             # Squarespace list views often hide dates or use weird formatting. 
             # We fetch the article page to get clean JSON-LD metadata.
-            deep_date, deep_image = extract_metadata_from_page(link)
+            deep_date, deep_image, deep_ing = extract_metadata_from_page(link)
             
             final_image = deep_image if deep_image else image_candidate
             
@@ -974,7 +2185,7 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
             final_date = deep_date if deep_date else datetime(2022, 1, 1).replace(tzinfo=timezone.utc)
 
             if final_image:
-                found_items.append({
+                item_dict = {
                     "blog_name": name, 
                     "title": title, 
                     "link": link, 
@@ -982,7 +2193,10 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                     "date": final_date.isoformat(), 
                     "is_disruptor": False, 
                     "special_tags": list(source_tags)
-                })
+                }
+                if deep_ing:
+                    item_dict["ing"] = deep_ing
+                found_items.append(item_dict)
                 existing_links.add((link, name))
 
     # --- MODE 2: CUSTOM PUL (Pick Up Limes) ---
@@ -997,19 +2211,23 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                     t_tag = a.select_one("h3, h2, .article_title") 
                     title = t_tag.get_text(strip=True) if t_tag else "Recipe"
                     img_tag = a.find('img')
-                    image = img_tag.get('src') if img_tag else "icon.jpg"
+                    image = img_tag.get('src') if img_tag else None
                     
                     # FIX: Force metadata extraction to get real date
-                    deep_date, deep_image = extract_metadata_from_page(link)
+                    deep_date, deep_image, deep_ing = extract_metadata_from_page(link)
                     if deep_image: image = deep_image
+                    if is_bad_image_value(image): continue
                     
                     # If date not found, use old date to prevent "new at top" issue
                     final_date = deep_date if deep_date else datetime(2022, 1, 1).replace(tzinfo=timezone.utc)
 
-                    found_items.append({
+                    item_dict = {
                         "blog_name": name, "title": title, "link": link, "image": image,
                         "date": final_date.isoformat(), "is_disruptor": False, "special_tags": list(source_tags)
-                    })
+                    }
+                    if deep_ing:
+                        item_dict["ing"] = deep_ing
+                    found_items.append(item_dict)
                     existing_links.add((link, name))
 
     # --- MODE 3: CUSTOM ZJ (Zucker & Jagdwurst) ---
@@ -1031,18 +2249,22 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                 # ZJ uses aggressive lazy loading on the archive page (often blank/placeholder).
                 # We skip the local image check and mandatory Deep Fetch the article page 
                 # to get the robust OpenGraph image.
-                deep_date, deep_image = extract_metadata_from_page(link)
+                deep_date, deep_image, deep_ing = extract_metadata_from_page(link)
+                if is_bad_image_value(deep_image): continue
                 
-                found_items.append({
+                item_dict = {
                     "blog_name": name, 
                     "title": title, 
                     "link": link, 
-                    "image": deep_image if deep_image else "icon.jpg",
+                    "image": deep_image,
                     # Default to slightly newer date fallback to ensure visibility if date fetch fails
                     "date": deep_date.isoformat() if deep_date else datetime(2023,1,1).replace(tzinfo=timezone.utc).isoformat(),
                     "is_disruptor": False, 
                     "special_tags": list(source_tags)
-                })
+                }
+                if deep_ing:
+                    item_dict["ing"] = deep_ing
+                found_items.append(item_dict)
                 existing_links.add((link, name))
 
     # --- MODE 3a: CUSTOM VEGAN HUGGS (Trellis Theme) ---
@@ -1068,14 +2290,19 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                 image = img.get('data-src') or img.get('data-lazy-src') or img.get('src')
             
             # Deep fetch for clean date
-            deep_date, deep_image = extract_metadata_from_page(link)
+            deep_date, deep_image, deep_ing = extract_metadata_from_page(link)
+            final_image = deep_image if deep_image else image
+            if is_bad_image_value(final_image): continue
             
-            found_items.append({
+            item_dict = {
                 "blog_name": name, "title": title, "link": link, 
-                "image": deep_image if deep_image else (image or "icon.jpg"),
+                "image": final_image,
                 "date": deep_date.isoformat() if deep_date else datetime(2022,1,1).replace(tzinfo=timezone.utc).isoformat(),
                 "is_disruptor": False, "special_tags": list(source_tags)
-            })
+            }
+            if deep_ing:
+                item_dict["ing"] = deep_ing
+            found_items.append(item_dict)
             existing_links.add((link, name))
 
     # --- MODE 3b: CUSTOM NO MEAT DISCO (Squarespace 7.1 Grid) ---
@@ -1101,14 +2328,19 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                  image = img.get('data-src') or img.get('src')
             
             # Metadata
-            deep_date, deep_image = extract_metadata_from_page(link)
+            deep_date, deep_image, deep_ing = extract_metadata_from_page(link)
+            final_image = deep_image if deep_image else image
+            if is_bad_image_value(final_image): continue
             
-            found_items.append({
+            item_dict = {
                 "blog_name": name, "title": title, "link": link, 
-                "image": deep_image if deep_image else (image or "icon.jpg"),
+                "image": final_image,
                 "date": deep_date.isoformat() if deep_date else datetime(2022,1,1).replace(tzinfo=timezone.utc).isoformat(),
                 "is_disruptor": False, "special_tags": list(source_tags)
-            })
+            }
+            if deep_ing:
+                item_dict["ing"] = deep_ing
+            found_items.append(item_dict)
             existing_links.add((link, name))
 
     # --- MODE 4: CUSTOM HERMANN (Improved for Webflow Lazy Loading) ---
@@ -1163,16 +2395,19 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                         image_candidate = parse_srcset(image_candidate)
 
             # 3. Deep Fetch (Mandatory for Hermann to get Date)
-            deep_date, deep_image = extract_metadata_from_page(link)
+            deep_date, deep_image, deep_ing = extract_metadata_from_page(link)
             
             final_image = deep_image if deep_image else image_candidate
             
             if final_image:
-                found_items.append({
+                item_dict = {
                     "blog_name": name, "title": title, "link": link, "image": final_image,
                     "date": deep_date.isoformat() if deep_date else datetime(2022,1,1).replace(tzinfo=timezone.utc).isoformat(),
                     "is_disruptor": False, "special_tags": list(source_tags)
-                })
+                }
+                if deep_ing:
+                    item_dict["ing"] = deep_ing
+                found_items.append(item_dict)
                 existing_links.add((link, name))
 
     # --- MODE 5: CUSTOM REDDIT ---
@@ -1245,7 +2480,8 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                     dt = datetime.now(timezone.utc)
                 
                 # Success! Add the native Reddit recipe
-                found_items.append({
+                reddit_ing = extract_ingredients_from_rss(entry)
+                item_dict = {
                     "blog_name": name, 
                     "title": title, 
                     "link": link, 
@@ -1253,7 +2489,10 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                     "date": dt.isoformat(), 
                     "is_disruptor": False, 
                     "special_tags": list(source_tags)
-                })
+                }
+                if reddit_ing:
+                    item_dict["ing"] = reddit_ing
+                found_items.append(item_dict)
                 existing_links.add((link, name))
                 
         except Exception as e:
@@ -1369,11 +2608,14 @@ for i, item in enumerate(ALL_FEEDS, 1):
                     if (entry.link, name) not in existing_links:
                         if is_pet_recipe(entry.title): continue
                         image_url = extract_image(entry, name, entry.link)
-                        if image_url and image_url.startswith('/'):
+                        if not image_url: continue
+                        if image_url.startswith('/'):
                             base = feed.feed.get('link') or url
                             image_url = urljoin(base, image_url)
+                        if is_bad_image_value(image_url): continue
                         
-                        recipes.append({
+                        rss_ing = extract_ingredients_from_rss(entry)
+                        item_dict = {
                             "blog_name": name,
                             "title": entry.title,
                             "link": entry.link,
@@ -1381,7 +2623,10 @@ for i, item in enumerate(ALL_FEEDS, 1):
                             "date": published_time.isoformat(),
                             "is_disruptor": name in [d[0] for d in DISRUPTORS],
                             "special_tags": [] 
-                        })
+                        }
+                        if rss_ing:
+                            item_dict["ing"] = rss_ing
+                        recipes.append(item_dict)
                         existing_links.add((entry.link, name))
                         new_count += 1
             except Exception as e:
@@ -1546,6 +2791,26 @@ for r in recipes:
 
 recipes = valid_recipes
 print(f"   Removed {non_recipes_removed_count} non-recipe items.", flush=True)
+
+# 5.6 Automated Dead-Link & Broken-Image Pruning + Self-Healing
+print("Auditing links & images (repairing broken thumbnails, pruning 404/410 dead posts)...", flush=True)
+recipes, link_audit_stats = prune_and_heal_recipes(recipes)
+print(
+    f"   Link Audit: Fixed {link_audit_stats['fixed_links']} malformed links | "
+    f"Repaired {link_audit_stats['repaired_images']} images | "
+    f"Harvested {link_audit_stats['harvested_ing']} ingredient sets | "
+    f"Pruned {link_audit_stats['pruned_links']} dead links & {link_audit_stats['pruned_images']} broken images.",
+    flush=True
+)
+
+# 5.65 Incremental Historical Ingredient Backfill
+print("Backfilling missing ingredients for historical recipes...", flush=True)
+ing_backfill_stats = backfill_missing_ingredients(recipes, max_per_run=400, max_workers=10)
+print(
+    f"   Ingredient Backfill: Checked {ing_backfill_stats['checked']} | "
+    f"Filled {ing_backfill_stats['filled']} | Queue remaining: {ing_backfill_stats['remaining']}",
+    flush=True
+)
     
 # 6. Prune & Stats
 print("Pruning database and calculating stats...", flush=True)
@@ -1642,59 +2907,32 @@ try:
         if res.status_code == 200:
                 interactions = res.json()
                 trending_events_count = len(interactions)
-                scores = {}
-                latest_interaction_time = {}
-
+                recipe_title_map = {r['link']: r['title'] for r in final_pruned_list}
+                parsed_rows = []
                 for row in interactions:
                     link = row.get("link")
-                    action = row.get("action")
                     created_at_str = row.get("created_at")
-
-                    if not link or not created_at_str: continue
-
-                    # Skip anything that isn't a valid recipe URL
-                    if not link.startswith("http"): continue
-
-                    # Skip non-recipe interaction events
-                    if action in ["search_appear", "search_query", "filter_click", "mood_click", "feeling_lucky"]:
+                    if not link or not created_at_str or not link.startswith("http"):
                         continue
-
-                    # Calculate Age in Days & Parse Timestamp
                     try:
                         created_at = parser.parse(created_at_str)
                         if created_at.tzinfo is None:
                             created_at = created_at.replace(tzinfo=timezone.utc)
-                        age_in_days = max(0.0, (now_utc - created_at).total_seconds() / 86400.0)
-                    except:
-                        age_in_days = 7.0  # fallback if parsing fails
+                    except Exception:
                         created_at = now_utc
+                    parsed_rows.append({
+                        "link": link,
+                        "action": row.get("action"),
+                        "created_at_dt": created_at,
+                    })
 
-                    # EXPONENTIAL DECAY: Balanced 3.0-day half-life
-                    weight = 0.5 ** (age_in_days / TRENDING_HALF_LIFE_DAYS)
-                    
-                    if link not in scores:
-                        scores[link] = 0.0
-                    
-                    # Base points assignment
-                    if action in ["share_search", "save_search"]:
-                        base_points = 8
-                    elif action == "share":
-                        base_points = 7
-                    elif action in ["save", "click_search"]:
-                        base_points = 6
-                    elif action == "click":
-                        base_points = 4
-                    else:
-                        base_points = 1
-                        
-                    scores[link] += (base_points * weight)
-
-                    # Track the most recent interaction timestamp for each link
-                    if link not in latest_interaction_time or created_at > latest_interaction_time[link]:
-                        latest_interaction_time[link] = created_at
-                        
-                # Fast title lookup to detect search topic collisions
-                recipe_title_map = {r['link']: r['title'] for r in final_pruned_list}
+                _, scores, latest_interaction_time = calculate_trending_map(
+                    parsed_rows,
+                    set(recipe_title_map.keys()),
+                    now_utc,
+                    half_life_days=TRENDING_HALF_LIFE_DAYS,
+                    min_hot_score=MIN_HOT_SCORE,
+                )
 
                 # Helper to extract clean keywords from a title
                 def get_title_keywords(title_str):
@@ -1806,7 +3044,10 @@ for recipe in final_pruned_list:
         recipe['is_trending'] = False
         recipe['trending_score'] = 0
 
-print("Pruning complete. Saving database with distinct source names...", flush=True)
+# Attach precomputed bitmasks (m, cz) & strip empty/default fields before saving
+final_pruned_list = annotate_and_compact_recipes(final_pruned_list, TAXONOMY)
+
+print("Pruning complete. Saving compacted database with precomputed filter bitmasks...", flush=True)
 
 if len(final_pruned_list) > 50:
     temp_file = "data.tmp.json"
@@ -1814,14 +3055,34 @@ if len(final_pruned_list) > 50:
     
     try:
         with open(temp_file, 'w', encoding='utf-8') as f:
-            json.dump(final_pruned_list, f, indent=2)
+            json.dump(final_pruned_list, f, separators=(',', ':'))
         
         os.replace(temp_file, final_file)
-        print(f"✅ Successfully wrote {len(final_pruned_list)} items to {final_file}", flush=True)
+        print(f"✅ Successfully wrote {len(final_pruned_list)} compacted items to {final_file}", flush=True)
+
+        # Write lightweight initial payload (newest 200 + all trending recipes) for fast first paint
+        INITIAL_COUNT = 200
+        initial_recipes = list(final_pruned_list[:INITIAL_COUNT])
+        initial_links = {r['link'] for r in initial_recipes}
+        for r in final_pruned_list[INITIAL_COUNT:]:
+            if r.get('is_trending') and r['link'] not in initial_links:
+                initial_recipes.append(r)
+                initial_links.add(r['link'])
+
+        initial_temp = "data-initial.tmp.json"
+        initial_final = "data-initial.json"
+        with open(initial_temp, 'w', encoding='utf-8') as f:
+            json.dump(initial_recipes, f, separators=(',', ':'))
+        os.replace(initial_temp, initial_final)
+        print(f"✅ Successfully wrote {len(initial_recipes)} items to {initial_final}", flush=True)
         
         inject_static_html(final_pruned_list)
+        generate_category_pages(final_pruned_list)
+        generate_ingredient_pages(final_pruned_list)
+        generate_creator_directory(final_pruned_list)
         generate_sitemap(final_pruned_list)
         generate_llms_txt(final_pruned_list)
+        generate_rss_feed(final_pruned_list)
         
     except Exception as e:
         print(f"❌ CRITICAL ERROR writing database: {e}", flush=True)
@@ -1869,7 +3130,17 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
     f.write(f"| **Active Sources** | {active_sources_count} | 5+ recipes |\n")
     f.write(f"| **Trending Events** | {trending_events_count} | Total engagement actions in last 60 days |\n")
     f.write(f"| **WFPB / GF** | {total_wfpb} / {total_gf} | {wfpb_percent}% / {gf_percent}% |\n")
-    f.write(f"| **Easy / Budget** | {total_easy} / {total_budget} | {easy_percent}% / {budget_percent}% |\n\n")
+    f.write(f"| **Easy / Budget** | {total_easy} / {total_budget} | {easy_percent}% / {budget_percent}% |\n")
+    ing_covered = sum(1 for r in final_pruned_list if r.get('ing'))
+    ing_percent = round((ing_covered / total_in_db) * 100, 1) if total_in_db > 0 else 0
+    f.write(
+        f"| **Link & Image Audit** | -{link_audit_stats['pruned_links'] + link_audit_stats['pruned_images']} pruned | "
+        f"{link_audit_stats['repaired_images']} images repaired, {link_audit_stats['fixed_links']} links fixed |\n"
+    )
+    f.write(
+        f"| **Ingredient Coverage** | {ing_covered} / {total_in_db} ({ing_percent}%) | "
+        f"+{ing_backfill_stats['filled'] + link_audit_stats['harvested_ing']} backfilled today |\n\n"
+    )
 
     f.write("---\n\n")
     

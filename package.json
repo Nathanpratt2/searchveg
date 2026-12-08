@@ -7,10 +7,12 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js",
-    "lint": "node --check server.js"
+    "build": "node --check server.js && node --check app.js",
+    "lint": "node --check server.js && node --check app.js",
+    "test": "python3 tests/test_classifier.py && node tests/verify_core.mjs"
   },
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "express": "^4.21.2"
   }
 }
