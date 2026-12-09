@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Vegan in the Freezer Vegan Recipes", "description": "Make-ahead tofu katsu, freezer-friendly fritters, eggplant meatballs, and batch staples.", "url": "https://searchveg.com/creators/vegan-in-the-freezer/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://veganinthefreezer.com/strawberry-vinaigrette/", "name": "Strawberry Vinaigrette"}, {"@type": "ListItem", "position": 2, "url": "https://veganinthefreezer.com/eggplant-meatballs/", "name": "Eggplant Meatballs"}, {"@type": "ListItem", "position": 3, "url": "https://veganinthefreezer.com/tofu-katsu/", "name": "Tofu Katsu"}, {"@type": "ListItem", "position": 4, "url": "https://veganinthefreezer.com/mexican-quinoa-salad/", "name": "Mexican Quinoa Salad"}, {"@type": "ListItem", "position": 5, "url": "https://veganinthefreezer.com/chickpea-fritters/", "name": "Chickpea Fritters"}, {"@type": "ListItem", "position": 6, "url": "https://veganinthefreezer.com/vegan-whipped-cream/", "name": "Vegan Whipped Cream Recipe"}, {"@type": "ListItem", "position": 7, "url": "https://veganinthefreezer.com/vegan-marshmallows/", "name": "Vegan Marshmallow Recipe"}, {"@type": "ListItem", "position": 8, "url": "https://veganinthefreezer.com/cardamom-spiced-vegan-hot-chocolate/", "name": "Cardamom-Spiced Vegan Hot Chocolate"}, {"@type": "ListItem", "position": 9, "url": "https://veganinthefreezer.com/country-potatoes/", "name": "Country Potatoes"}, {"@type": "ListItem", "position": 10, "url": "https://veganinthefreezer.com/pumpkin-puree/", "name": "Pumpkin Puree"}, {"@type": "ListItem", "position": 11, "url": "https://veganinthefreezer.com/sikil-pak/", "name": "Sikil Pak Recipe"}, {"@type": "ListItem", "position": 12, "url": "https://veganinthefreezer.com/chocolate-covered-almonds/", "name": "Chocolate Covered Almonds"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Vegan in the Freezer</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

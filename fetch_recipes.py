@@ -20,6 +20,15 @@ from recipe_classifier import (
     annotate_and_compact_recipes,
     filter_recipes_by_category,
     calculate_trending_map,
+    canonicalize_url,
+    deduplicate_and_clean_recipes,
+    enrich_missing_ingredients_from_titles,
+    evaluate_feed_alerts,
+    is_non_recipe_title,
+    is_non_recipe_url,
+    is_suspicious_image_url,
+    optimize_image_url,
+    pick_best_hero_image,
 )
 
 TAXONOMY = load_taxonomy()
@@ -120,14 +129,14 @@ TOP_BLOGGERS = [
     ("Sweet Simple Vegan", "https://sweetsimplevegan.com/feed/", []),
     ("Bianca Zapatka", "https://biancazapatka.com/en/feed/", []),
     #("The Cheap Lazy Vegan", "https://thecheaplazyvegan.com/feed/", ["Budget", "Easy"]),
-    #("It Doesn't Taste Like Chicken", "https://itdoesnttastelikechicken.com/feed/", []),
+    ("It Doesn't Taste Like Chicken", "https://itdoesnttastelikechicken.com/feed/", []),
     ("The Post-Punk Kitchen", "https://www.theppk.com/feed/", []),
     ("Steamy Vegan", "https://steamyvegan.com/feed/", []),
     ("Healthier Steps", "https://healthiersteps.com/feed/", []),
     ("Choosing Chia (Vegan Recipes)", "https://choosingchia.com/category/diet/vegan/feed/", ["Easy"]),
     ("Cadry's Kitchen", "https://cadryskitchen.com/feed/", []),
     ("Plant-Based on a Budget", "https://plantbasedonabudget.com/feed/", ["Budget"]),
-    #("Namely Marly", "https://namelymarly.com/category/vegan-recipes/feed/", []),
+    ("Namely Marly", "https://namelymarly.com/category/vegan-recipes/feed/", []),
     ("Gretchen's Vegan Bakery", "https://www.gretchensveganbakery.com/feed/", []),
     ("Vegan Yack Attack", "https://veganyackattack.com/feed/", []),
     ("The Burger Dude", "https://theeburgerdude.com/feed/", []),
@@ -213,7 +222,8 @@ HTML_SOURCES = [
    # ("Vegan Richa GF", "https://www.veganricha.com/category/gluten-free/", ["GF"], "wordpress"),
    # ("The Edgy Veg", ("https://www.theedgyveg.com/recipes/page/{}/", 1, 1), [], "wordpress"),#75 pages
    # ("Cookie and Kate (Vegan Recipes)", "https://cookieandkate.com/category/food-recipes/vegan/", [], "wordpress"),#maxed out
-    ("BOSH! TV", "https://www.bosh.tv/recipes", [], "wordpress"), #maxed out
+    ("BOSH! TV", "https://bosh.tv/recipes", [], "wordpress"),
+    ("Forks Over Knives", "https://www.forksoverknives.com/sitemap_index.xml", ["WFPB"], "custom_sitemap"),
     #("Simple Vegan Blog", "https://simpleveganblog.com/", [], "wordpress"),#maxed
    # ("Hot For Food","https://www.hotforfoodblog.com/category/recipes/page/1/",[],"wordpress"),#maxed out
    # ("My Goodness Kitchen", "https://mygoodnesskitchen.com/recipes/page/1/", [], "wordpress"),
@@ -333,7 +343,7 @@ NON_RECIPE_KEYWORDS = [
     "what do you use", "what's the best", "can i substitute", "substitute for",
     
     # Reddit: Fails (Successes usually have recipes in comments, but fails don't)
-    "fail", "ruined", "disaster", "tastes awful", "tastes bad", "throw it out"
+    "fail", "ruined", "disaster", "tastes awful", "tastes bad", "throw it out",
     
     # Meal Plans & Diaries
     "meal plan", "weekly menu", "menu plan", "what i eat", "what i ate", "wiaw", 
@@ -822,8 +832,8 @@ def prune_and_heal_recipes(recipes_list, recent_limit=250, older_batch_size=400)
     final_cleaned = [r for i, r in enumerate(cleaned) if i not in to_remove]
     return final_cleaned, stats
 
-def backfill_missing_ingredients(recipes_list, max_per_run=400, max_workers=10, cache_path=".ing_checked.json"):
-    """Incrementally harvests structured ingredients for historical recipes missing 'ing'."""
+def backfill_missing_ingredients(recipes_list, max_per_run=1000, max_workers=15, cache_path=".ing_checked.json"):
+    """Incrementally harvests structured ingredients for historical recipes missing full page 'ing'."""
     checked = set()
     if os.path.exists(cache_path):
         try:
@@ -989,6 +999,15 @@ SEO_CATEGORIES = [
         "value": "sweet",
     },
     {
+        "slug": "snacks-sides",
+        "title": "Vegan Snacks, Sides & Drinks",
+        "desc": "Plant-based dips, sauces, breads, dressings, appetizers, smoothies, and quick vegan snacks.",
+        "intro": "Discover crowd-pleasing vegan dips, sauces, homemade breads, crispy sides, smoothies, and snacks curated daily from 100+ creators.",
+        "interactive_query": "?type=snack",
+        "kind": "type",
+        "value": "snack",
+    },
+    {
         "slug": "high-protein",
         "title": "High Protein Vegan Recipes",
         "desc": "Protein-packed plant-based meals featuring tofu, tempeh, lentils, beans, chickpeas, and seitan.",
@@ -1114,6 +1133,231 @@ SEO_CATEGORIES = [
         "kind": "cuisine",
         "value": "Mediterranean",
     },
+    # --- PROGRAMMATIC COMBO & SEASONAL SEO HUBS ---
+    {
+        "slug": "high-protein-dinners",
+        "title": "High-Protein Vegan Dinners",
+        "desc": "Satisfying high-protein plant-based dinners packed with tofu, tempeh, lentils, chickpeas, and seitan.",
+        "intro": "Fuel up with savory high-protein vegan dinner ideas from 100+ trusted creators—curated automatically every day.",
+        "interactive_query": "?type=meal&tag=Protein",
+        "kind": "combo",
+        "type": "meal",
+        "tags": ["Protein"],
+        "faqs": [
+            ("What are the best plant-based protein sources for vegan dinners?", "Tofu, tempeh, seitan, lentils, chickpeas, black beans, edamame, hemp seeds, and quinoa are the highest-protein staples featured across these dinner recipes."),
+            ("How often are these high-protein dinner recipes updated?", "SearchVeg indexes new recipes daily from over 100 vegan food blogs and automatically adds qualifying high-protein meals here."),
+            ("Can I filter these dinners further by gluten-free or nut-free?", "Yes—click 'Search & Filter All Recipes' above to combine High Protein with Gluten Free, Nut Free, Soy Free, or specific cuisines.")
+        ],
+    },
+    {
+        "slug": "gluten-free-desserts",
+        "title": "Gluten-Free Vegan Desserts",
+        "desc": "Indulgent dairy-free and gluten-free vegan cookies, cakes, brownies, pies, and no-bake treats.",
+        "intro": "Craving something sweet without gluten or dairy? Browse verified gluten-free vegan desserts from top plant-based bakers.",
+        "interactive_query": "?type=sweet&tag=GF",
+        "kind": "combo",
+        "type": "sweet",
+        "tags": ["GF"],
+        "faqs": [
+            ("Are all desserts on this page both vegan and gluten-free?", "Yes, every recipe here comes from a 100% plant-based source and is tagged Gluten Free (GF). Always double-check packaged ingredients like oats for certification."),
+            ("What kinds of gluten-free desserts can I find here?", "You will find flourless brownies, almond-flour cookies, oat-based bars, cheesecakes, fruit crisps, and no-bake chocolate truffles."),
+            ("Can I also exclude nuts from gluten-free vegan desserts?", "Yes—open the interactive search view above and turn on the Nut Free diet filter or type -almond -cashew in the search bar.")
+        ],
+    },
+    {
+        "slug": "easy-weeknight-dinners",
+        "title": "Easy Weeknight Vegan Dinners",
+        "desc": "Fast, low-effort vegan weeknight dinners designed for busy schedules with simple pantry ingredients.",
+        "intro": "Skip the stress after work with easy plant-based meals that come together fast with everyday ingredients.",
+        "interactive_query": "?type=meal&tag=Easy",
+        "kind": "combo",
+        "type": "meal",
+        "tags": ["Easy"],
+        "faqs": [
+            ("What makes a dinner qualify as an Easy weeknight meal?", "These dishes come from easy-focused vegan creators or feature quick, beginner-friendly prep like sheet pans, stir-fries, and one-pot pastas."),
+            ("Can I search by ingredients I already have in my fridge?", "Yes! Open the main SearchVeg homepage and click the Fridge button to match recipes against your exact pantry ingredients."),
+            ("Can I save my favorite weeknight dinners for later?", "Click the heart icon on any recipe on SearchVeg to build your own local Saved collections and 7-day meal plan without creating an account.")
+        ],
+    },
+    {
+        "slug": "budget-meals",
+        "title": "Budget-Friendly Vegan Meals",
+        "desc": "Affordable, filling plant-based lunches and dinners built on beans, lentils, rice, pasta, and seasonal veggies.",
+        "intro": "Eat delicious plant-based meals without stretching your grocery bill—featuring pantry-first dinners updated daily.",
+        "interactive_query": "?type=meal&tag=Budget",
+        "kind": "combo",
+        "type": "meal",
+        "tags": ["Budget"],
+        "faqs": [
+            ("Is eating vegan expensive?", "Not at all—pantry staples like dry lentils, canned beans, rice, oats, pasta, tofu, and frozen vegetables make these some of the most affordable dinners you can cook."),
+            ("Which creators specialize in budget vegan recipes?", "SearchVeg indexes dedicated budget-friendly blogs like Plant-Based on a Budget and The Cheap Lazy Vegan alongside affordable meals from 100+ creators."),
+            ("How can I plan a low-cost week of vegan meals?", "Save 5 to 7 meals from this page and use SearchVeg's built-in Weekly Meal Planner to organize your Monday–Sunday menu.")
+        ],
+    },
+    {
+        "slug": "wfpb-meals",
+        "title": "Whole Food Plant-Based (WFPB) Dinners",
+        "desc": "Nourishing, minimally processed whole food plant-based meals rich in vegetables, legumes, and whole grains.",
+        "intro": "Wholesome WFPB lunches and dinners crafted around whole vegetables, beans, herbs, and grains.",
+        "interactive_query": "?type=meal&tag=WFPB",
+        "kind": "combo",
+        "type": "meal",
+        "tags": ["WFPB"],
+        "faqs": [
+            ("What is a Whole Food Plant-Based (WFPB) meal?", "WFPB cooking focuses on unrefined plant foods—vegetables, fruits, legumes, whole grains, nuts, and seeds—while minimizing added oils and refined sugars."),
+            ("Are these recipes oil-free?", "Many WFPB creators cook oil-free or provide simple broth/water sauté swaps right in the recipe instructions."),
+            ("How do I combine WFPB with high-protein or gluten-free filters?", "Click 'Search & Filter All Recipes' above to stack WFPB with High Protein, Gluten Free, or Soy Free.")
+        ],
+    },
+    {
+        "slug": "nut-free-desserts",
+        "title": "Nut-Free Vegan Desserts",
+        "desc": "Delicious dairy-free and nut-free vegan cakes, cookies, brownies, and sweet treats.",
+        "intro": "Enjoy rich plant-based baking without cashews, almonds, peanuts, or tree nuts. Always verify each creator's full ingredient list for allergies.",
+        "interactive_query": "?type=sweet&diet=Nut%20Free",
+        "kind": "combo",
+        "type": "sweet",
+        "diets": ["Nut Free"],
+        "faqs": [
+            ("How does SearchVeg filter nut-free vegan desserts?", "SearchVeg scans both recipe titles and indexed ingredients to exclude peanuts and tree nuts while respecting explicit 'nut-free' recipes."),
+            ("Should people with severe nut allergies still check the original recipe?", "Yes—always verify the full ingredient list and cross-contamination notes on the creator's site before baking."),
+            ("What creamy bases work in nut-free vegan desserts?", "Coconut cream, silken tofu, oat milk, sunflower seed butter, tahini, and avocado are popular creamy nut-free substitutes.")
+        ],
+    },
+    {
+        "slug": "high-protein-gluten-free",
+        "title": "High-Protein Gluten-Free Vegan Recipes",
+        "desc": "Protein-packed, gluten-free plant-based bowls, curries, salads, tofu mains, and lentil dishes.",
+        "intro": "Hit your protein goals while staying 100% gluten-free with tofu, lentils, chickpeas, quinoa, and naturally GF mains.",
+        "interactive_query": "?tag=Protein,GF",
+        "kind": "combo",
+        "tags": ["Protein", "GF"],
+        "faqs": [
+            ("Which vegan proteins are naturally gluten-free?", "Tofu, tempeh (check for gluten-free grain blends), edamame, lentils, chickpeas, black beans, quinoa, hemp seeds, and pumpkin seeds are naturally gluten-free."),
+            ("Are seitan recipes excluded from this collection?", "Yes—this hub only includes recipes tagged Gluten Free (GF) so wheat-based seitan is filtered out."),
+            ("Can I filter these for nut-free or soy-free too?", "Click 'Search & Filter All Recipes' above to layer Nut Free or Soy Free filters on top.")
+        ],
+    },
+    {
+        "slug": "cozy-soups-stews",
+        "title": "Cozy Vegan Soups, Stews & Chilis",
+        "desc": "Warming, hearty vegan soups, creamy stews, lentil dals, and slow-simmered chilis for chilly nights.",
+        "intro": "Ladle up comfort with rich vegan soups, velvety bisques, hearty bean chilis, and spiced curries from top plant-based cooks.",
+        "interactive_query": "?mood=Cozy&type=meal",
+        "kind": "combo",
+        "type": "meal",
+        "moods": ["Cozy"],
+        "keywords": ["soup", "stew", "chili", "chowder", "bisque", "dal", "curry", "ramen", "broth"],
+        "faqs": [
+            ("Do vegan soups and stews freeze well for meal prep?", "Most lentil soups, bean chilis, and tomato-based stews freeze beautifully for up to 3 months—leave pasta or fresh greens out until reheating."),
+            ("How do you make vegan soups creamy without heavy cream?", "Blended white beans, cashews, coconut milk, silken tofu, or pureed potatoes create a velvety texture without dairy."),
+            ("Can I exclude specific veggies like mushrooms from soup results?", "Yes! In the interactive search bar, type `soup -mushroom` to hide any recipe containing mushrooms.")
+        ],
+    },
+    {
+        "slug": "quick-30-minute",
+        "title": "Quick 30-Minute & One-Pot Vegan Meals",
+        "desc": "Speedy 15-, 20-, and 30-minute plant-based dinners plus effortless one-pot and sheet-pan meals.",
+        "intro": "Dinner on the table fast—explore one-pot pastas, quick stir-fries, sheet-pan mains, and 30-minute vegan recipes.",
+        "interactive_query": "?q=one%20pot",
+        "kind": "combo",
+        "type": "meal",
+        "keywords": ["15-minute", "15 minute", "20-minute", "20 minute", "30-minute", "30 minute", "quick", "one-pot", "one pot", "one-pan", "one pan", "sheet pan", "sheet-pan", "5-minute", "10-minute"],
+        "faqs": [
+            ("What kinds of dishes are included in Quick & One-Pot Meals?", "This collection highlights 10-, 15-, 20-, and 30-minute dinners as well as one-pot pastas, skillet mains, and sheet-pan meals."),
+            ("How do I cut prep time even further on weeknights?", "Keep pre-washed greens, canned chickpeas or black beans, extra-firm tofu, quick-cooking noodles, and jarred marinara or curry paste on hand."),
+            ("Can I combine quick meals with High Protein or Gluten Free?", "Click through to the interactive search view above to stack any diet or cuisine filter.")
+        ],
+    },
+    {
+        "slug": "meal-prep",
+        "title": "Vegan Meal Prep Recipes",
+        "desc": "Make-ahead plant-based bowls, overnight oats, freezer-friendly mains, and batch-cook lunches.",
+        "intro": "Prep once, eat well all week—discover make-ahead vegan bowls, freezer meals, overnight oats, and packable lunches.",
+        "interactive_query": "?q=meal%20prep",
+        "kind": "combo",
+        "keywords": ["meal prep", "make-ahead", "make ahead", "freezer", "overnight oats", "buddha bowl", "grain bowl", "burrito bowl", "mason jar", "batch"],
+        "faqs": [
+            ("What vegan recipes hold up best in the fridge for 4–5 days?", "Grain bowls, lentil curries, bean chilis, baked tofu, chickpea salads, and overnight oats stay fresh and flavorful all week."),
+            ("How do I keep meal-prep salads and bowls from getting soggy?", "Store dressings, crunchy toppings, and fresh avocado in separate small containers until you are ready to eat."),
+            ("Does SearchVeg have a weekly meal planner?", "Yes! Open the homepage and click 'Meal Plan' to drag or assign recipes to Monday through Sunday and share your weekly plan.")
+        ],
+    },
+    {
+        "slug": "holiday-mains",
+        "title": "Festive Vegan Holiday Mains & Roasts",
+        "desc": "Showstopping plant-based Thanksgiving and Christmas centerpieces—roasts, Wellingtons, pot pies, and stuffings.",
+        "intro": "Impress every guest at the table with savory nut roasts, mushroom Wellingtons, rich gravies, and festive holiday centerpieces.",
+        "interactive_query": "?mood=Impress&type=meal",
+        "kind": "combo",
+        "type": "meal",
+        "keywords": ["roast", "wellington", "stuffing", "thanksgiving", "christmas", "holiday", "festive", "pot pie", "gravy", "cranberry", "shepherd's pie", "shepherds pie", "loaf"],
+        "faqs": [
+            ("What makes a great vegan centerpiece for Thanksgiving or Christmas?", "Mushroom Wellingtons, lentil nut roasts, stuffed squash, savory pot pies, and glazed tofu roasts are crowd-pleasing centerpieces even non-vegans love."),
+            ("Can holiday vegan mains be made ahead of time?", "Most lentil loaves, stuffings, and pot pies can be assembled a day ahead and baked right before dinner."),
+            ("Looking for vegan holiday desserts too?", "Check out our dedicated Vegan Holiday Baking hub for festive pies, gingerbread cookies, and cakes.")
+        ],
+    },
+    {
+        "slug": "holiday-baking",
+        "title": "Vegan Holiday Baking & Festive Desserts",
+        "desc": "Gingerbread cookies, peppermint brownies, pumpkin pies, holiday cakes, and dairy-free seasonal sweets.",
+        "intro": "Fill the kitchen with warm spice—browse vegan gingerbread, peppermint treats, holiday pies, and festive cookie boxes.",
+        "interactive_query": "?type=sweet&q=gingerbread",
+        "kind": "combo",
+        "type": "sweet",
+        "keywords": ["gingerbread", "peppermint", "christmas", "holiday", "pumpkin pie", "pecan pie", "apple pie", "apple crisp", "cranberry", "eggnog", "sugar cookie", "shortbread", "yule", "candy cane", "panforte"],
+        "faqs": [
+            ("Can I bake classic holiday cookies without eggs or butter?", "Yes—flax eggs, applesauce, plant butter, and coconut oil replicate chewy sugar cookies, flaky pie crusts, and crisp gingerbread effortlessly."),
+            ("Which vegan holiday treats ship well as gifts?", "Shortbread, biscotti, gingerbread snaps, fudge bars, panforte, and chocolate-dipped truffles travel cleanly in tins."),
+            ("Are there gluten-free holiday baking options?", "Click 'Search & Filter All Recipes' and toggle Gluten Free to filter down to GF festive desserts.")
+        ],
+    },
+    {
+        "slug": "summer-salads-grilling",
+        "title": "Fresh Summer Vegan Salads & Grilling",
+        "desc": "Crisp seasonal salads, BBQ tofu skewers, refreshing slaws, chilled gazpachos, and bright summer bowls.",
+        "intro": "Keep it light and vibrant with crunchy summer salads, smoky grilled plant-based mains, and fresh herb dressings.",
+        "interactive_query": "?mood=Fresh",
+        "kind": "combo",
+        "moods": ["Fresh"],
+        "keywords": ["salad", "slaw", "grilled", "grill", "bbq", "barbecue", "summer", "gazpacho", "ceviche", "skewer", "watermelon", "peach", "berry", "mango"],
+        "faqs": [
+            ("What vegan proteins grill best without falling apart?", "Pressed extra-firm tofu slabs, marinated tempeh strips, portobello mushrooms, seitan skewers, and sturdy veggie burgers hold great grill marks."),
+            ("How do you make a vegan salad filling enough for dinner?", "Pair crisp greens with roasted chickpeas, crispy tofu, quinoa, avocado, toasted seeds, and a creamy tahini or herb dressing."),
+            ("Are these recipes updated through summer?", "Yes—SearchVeg pulls fresh seasonal recipes daily from over 100 creators.")
+        ],
+    },
+    {
+        "slug": "healthy-snacks",
+        "title": "Healthy WFPB & High-Protein Vegan Snacks",
+        "desc": "Wholesome dips, roasted chickpeas, protein energy balls, smoothies, and whole-food plant-based snacks.",
+        "intro": "Beat afternoon cravings with nourishing snacks, dips, and drinks packed with whole-food ingredients and plant protein.",
+        "interactive_query": "?type=snack&tag=Protein",
+        "kind": "combo",
+        "type": "snack",
+        "any_tags": ["WFPB", "Protein"],
+        "faqs": [
+            ("What are the best high-protein vegan snacks?", "Hummus with veggies, roasted chickpeas, edamame, peanut butter energy bites, hemp-seed smoothies, and savory tofu poppers are top choices."),
+            ("Are these snacks good for work or school lunches?", "Many energy balls, crackers, granolas, and dips pack cleanly in airtight containers—use the Nut Free filter if packing for nut-free schools."),
+            ("Can I browse all dips, sauces, and drinks too?", "Visit our full Vegan Snacks, Sides & Drinks collection to explore over 4,500 recipes.")
+        ],
+    },
+    {
+        "slug": "comfort-dinners",
+        "title": "Vegan Comfort Food Dinners",
+        "desc": "Rich, cozy plant-based mac and cheese, creamy pastas, loaded burgers, lasagnas, and crispy tacos.",
+        "intro": "Indulgent, crowd-pleasing vegan comfort dinners—from baked mac and cheese to loaded burgers and creamy pastas.",
+        "interactive_query": "?type=meal&mood=Comfort",
+        "kind": "combo",
+        "type": "meal",
+        "moods": ["Comfort"],
+        "faqs": [
+            ("What makes vegan comfort food taste rich without dairy?", "Cashew creams, nutritional yeast, miso paste, roasted garlic, smoked paprika, and plant cheeses deliver deep savory richness."),
+            ("Are these recipes good for cooking for non-vegan family and friends?", "Yes—lasagna, creamy pastas, smash burgers, and enchiladas are some of the highest-rated crowd-pleasers on SearchVeg."),
+            ("Can I filter comfort dinners for gluten-free or nut-free?", "Click 'Search & Filter All Recipes' above to add Gluten Free, Nut Free, or High Protein.")
+        ],
+    },
 ]
 
 def html_esc(s):
@@ -1128,7 +1372,7 @@ def filter_recipes_for_category(recipes, cat):
     return filter_recipes_by_category(recipes, cat, TAXONOMY)
 
 def generate_category_pages(recipes):
-    """Generates crawlable static SEO landing pages under /vegan/<slug>/index.html."""
+    """Generates crawlable static SEO landing pages under /vegan/<slug>/index.html (single + combo hubs + FAQPage schema)."""
     from urllib.parse import quote
     os.makedirs("vegan", exist_ok=True)
     blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
@@ -1140,7 +1384,7 @@ def generate_category_pages(recipes):
     for cat in SEO_CATEGORIES:
         matched = filter_recipes_for_category(recipes, cat)
         top_items = matched[:24]
-        og_img = top_items[0]["image"] if top_items else "https://searchveg.com/default.png"
+        og_img = pick_best_hero_image(top_items)
         canonical = f"https://searchveg.com/vegan/{cat['slug']}/"
 
         item_list = [{
@@ -1151,24 +1395,51 @@ def generate_category_pages(recipes):
             "image": r["image"]
         } for i, r in enumerate(top_items)]
 
-        schema_json = json.dumps({
-            "@context": "https://schema.org",
-            "@graph": [
-                {
-                    "@type": "BreadcrumbList",
-                    "itemListElement": [
-                        {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://searchveg.com/"},
-                        {"@type": "ListItem", "position": 2, "name": cat["title"], "item": canonical}
-                    ]
-                },
-                {
-                    "@type": "ItemList",
-                    "name": cat["title"],
-                    "numberOfItems": len(matched),
-                    "itemListElement": item_list
-                }
-            ]
-        })
+        graph = [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://searchveg.com/"},
+                    {"@type": "ListItem", "position": 2, "name": cat["title"], "item": canonical}
+                ]
+            },
+            {
+                "@type": "CollectionPage",
+                "name": cat["title"],
+                "description": cat["desc"],
+                "url": canonical,
+            },
+            {
+                "@type": "ItemList",
+                "name": cat["title"],
+                "numberOfItems": len(matched),
+                "itemListElement": item_list
+            }
+        ]
+
+        faqs = cat.get("faqs") or []
+        faq_section_html = ""
+        if faqs:
+            graph.append({
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a}
+                    } for q, a in faqs
+                ]
+            })
+            faq_items = "\n".join(
+                f"""        <details class="seo-faq-item"><summary>{html_esc(q)}</summary><p>{html_esc(a)}</p></details>"""
+                for q, a in faqs
+            )
+            faq_section_html = f"""<section class="seo-faq-section" style="max-width:860px;margin:42px auto 0 auto;text-align:left;">
+    <h2 style="font-size:1.25em;color:var(--text-color);margin-bottom:14px;">Frequently Asked Questions</h2>
+{faq_items}
+</section>"""
+
+        schema_json = json.dumps({"@context": "https://schema.org", "@graph": graph})
 
         cards_html = []
         for r in top_items:
@@ -1213,7 +1484,7 @@ def generate_category_pages(recipes):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.1">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -1226,9 +1497,13 @@ def generate_category_pages(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:900px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">{html_esc(cat['title'])}</h1>
@@ -1238,16 +1513,21 @@ def generate_category_pages(recipes):
 <main class="gallery">
 {chr(10).join(cards_html)}
 </main>
+{faq_section_html}
 <section style="max-width:1100px;margin:40px auto 0 auto;text-align:center;">
     <h2 style="font-size:1.1em;color:var(--text-muted);margin-bottom:14px;">Explore More Vegan Collections</h2>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">{pill_links}</div>
 </section>
 <footer>
-    <p>SearchVeg aggregates 100% plant-based recipes from independent creators. <a href="/creators/" style="color:var(--accent-color);">Browse all 100+ Creators</a></p>
+    <p>SearchVeg aggregates 100% plant-based recipes from independent creators. <a href="/digest/" style="color:var(--accent-color);">Weekly Digest</a> · <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a> · <a href="/blog/" style="color:var(--accent-color);">Blog</a> · <a href="/privacy/" style="color:var(--accent-color);">Privacy</a></p>
 </footer>
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
 </body>
 </html>"""
@@ -1255,7 +1535,7 @@ if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.inn
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(page_html)
-    print(f"✅ Generated {len(SEO_CATEGORIES)} crawlable category pages under /vegan/")
+    print(f"✅ Generated {len(SEO_CATEGORIES)} crawlable category & combo pages under /vegan/")
 
 def _gemini_summarize_creator(name, titles, tags):
     """Generates a crisp 1-sentence summary for a brand-new creator using Gemini API when GEMINI_API_KEY is set."""
@@ -1373,8 +1653,10 @@ def _collect_creator_profiles(recipes):
             entry["titles"].append(r["title"])
         if r.get("date", "") > entry["latest"]:
             entry["latest"] = r.get("date", "")
-            if r.get("image"):
+            if r.get("image") and not is_suspicious_image_url(r.get("image")):
                 entry["sample_img"] = r.get("image")
+        elif is_suspicious_image_url(entry["sample_img"]) and not is_suspicious_image_url(r.get("image")):
+            entry["sample_img"] = r.get("image")
         if r.get("is_trending"):
             entry["trending"] = True
         for t in (r.get("special_tags") or []):
@@ -1494,7 +1776,7 @@ def generate_creator_directory(recipes):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -1507,9 +1789,13 @@ def generate_creator_directory(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">{html_esc(c['display'])}</h1>
@@ -1535,6 +1821,10 @@ def generate_creator_directory(recipes):
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
 </body>
 </html>"""
@@ -1570,7 +1860,7 @@ if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.inn
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
 </head>
 <body>
 <script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
@@ -1582,9 +1872,13 @@ if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.inn
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:800px;margin:0 auto 24px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">{len(sorted_creators)} Vegan Creators Indexed Daily</h1>
@@ -1610,6 +1904,10 @@ if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.inn
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 const cf=document.getElementById('creatorFilter');
 if(cf)cf.addEventListener('input',()=>{{
     const q=cf.value.trim().toLowerCase();
@@ -1703,7 +2001,7 @@ def generate_ingredient_pages(recipes):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -1716,9 +2014,13 @@ def generate_ingredient_pages(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:900px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Vegan {html_esc(item['name'])} Recipes</h1>
@@ -1733,11 +2035,15 @@ def generate_ingredient_pages(recipes):
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">{ing_links}</div>
 </section>
 <footer>
-    <p>SearchVeg indexes 100% plant-based recipes across ingredients, diets, and <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a>.</p>
+    <p>SearchVeg indexes 100% plant-based recipes across ingredients, diets, and <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a> · <a href="/blog/" style="color:var(--accent-color);">Blog</a> · <a href="/privacy/" style="color:var(--accent-color);">Privacy</a></p>
 </footer>
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
 </body>
 </html>"""
@@ -1750,13 +2056,22 @@ if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.inn
 def generate_sitemap(recipes):
     now = datetime.now().strftime("%Y-%m-%d")
     creator_profiles = _collect_creator_profiles(recipes)
+    blog_paths = []
+    if os.path.isdir("_posts"):
+        for fname in sorted(os.listdir("_posts")):
+            m = re.match(r"^(\d{4})-(\d{2})-(\d{2})-(.+)\.md$", fname)
+            if m:
+                blog_paths.append((f"{m.group(1)}/{m.group(2)}/{m.group(3)}/{m.group(4)}.html", "0.7"))
 
     seo_paths = (
         [
             ("", "1.0"),
+            ("digest/", "0.9"),
             ("creators/", "0.9"),
+            ("blog/", "0.75"),
             ("about/", "0.6"),
         ]
+        + blog_paths
         + [(f"vegan/{c['slug']}/", "0.85") for c in SEO_CATEGORIES]
         + [(f"vegan/ingredients/{i['slug']}/", "0.85") for i in SEO_INGREDIENTS]
         + [(f"creators/{c['slug']}/", "0.8") for c in creator_profiles]
@@ -1777,25 +2092,198 @@ def generate_sitemap(recipes):
 
     with open('sitemap.xml', 'w', encoding='utf-8') as f:
         f.write(sitemap_content)
-    print(f"✅ Generated sitemap.xml with {len(seo_paths)} category, ingredient & creator URLs")
+    print(f"✅ Generated sitemap.xml with {len(seo_paths)} category, ingredient, digest & creator URLs")
+
+def generate_weekly_digest_page(recipes):
+    """Generates /digest/index.html (Top 10 Trending + Creator of the Week + Fresh Picks) and /spotlight.json."""
+    from urllib.parse import quote
+    os.makedirs("digest", exist_ok=True)
+    blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
+    summaries = {}
+    if os.path.exists("creator_summaries.json"):
+        try:
+            with open("creator_summaries.json", "r", encoding="utf-8") as f:
+                summaries = json.load(f)
+        except Exception:
+            summaries = {}
+
+    trending = [r for r in recipes if r.get("is_trending")]
+    trending.sort(key=lambda r: (r.get("trending_score", 0), r.get("date", "")), reverse=True)
+    if len(trending) < 10:
+        seen_links = {r["link"] for r in trending}
+        for r in recipes:
+            if r["link"] not in seen_links:
+                trending.append(r)
+                seen_links.add(r["link"])
+                if len(trending) >= 10:
+                    break
+    top_10 = trending[:10]
+
+    # Deterministic weekly Creator of the Week from active, well-populated creators
+    profiles = _collect_creator_profiles(recipes)
+    eligible = [c for c in profiles if c["count"] >= 40 and not is_suspicious_image_url(c.get("sample_img"))]
+    if not eligible:
+        eligible = profiles
+    iso_week = datetime.now(timezone.utc).isocalendar()
+    week_seed = iso_week[0] * 53 + iso_week[1]
+    featured_creator = eligible[week_seed % len(eligible)] if eligible else None
+    creator_summary = ""
+    if featured_creator:
+        creator_summary = summaries.get(featured_creator["display"]) or _fallback_creator_summary(
+            featured_creator["titles"], featured_creator["tags"]
+        )
+
+    # Write lightweight spotlight.json for homepage Spotlight & Weekly Digest strip
+    spotlight_payload = {
+        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "week_label": f"Week {iso_week[1]}, {iso_week[0]}",
+        "total_recipes": len(recipes),
+        "creator": {
+            "name": featured_creator["display"],
+            "slug": featured_creator["slug"],
+            "count": featured_creator["count"],
+            "domain": featured_creator["domain"],
+            "image": featured_creator["sample_img"],
+            "summary": creator_summary,
+        } if featured_creator else None,
+        "top_trending": [
+            {
+                "title": r["title"],
+                "blog_name": blog_display.get(r["blog_name"], r["blog_name"]),
+                "link": r["link"],
+                "image": r["image"],
+            } for r in top_10[:5]
+        ],
+    }
+    with open("spotlight.json", "w", encoding="utf-8") as f:
+        json.dump(spotlight_payload, f, separators=(",", ":"))
+
+    cards_html = []
+    for idx, r in enumerate(top_10, start=1):
+        display_blog = blog_display.get(r["blog_name"], r["blog_name"])
+        safe_title = html_esc(r["title"])
+        safe_blog = html_esc(display_blog)
+        creator_href = f'/?creator={quote(r["blog_name"])}'
+        cards_html.append(f"""        <article class="card">
+            <a href="{html_esc(r['link'])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="{html_esc(r['image'])}" alt="{safe_title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <div class="meta-row"><span class="trending-badge">#{idx} Trending</span></div>
+                    <h2 class="title" title="{safe_title}">{safe_title}</h2>
+                    <div class="blogger">by <span onclick="event.preventDefault();window.location.href='{creator_href}'">{safe_blog}</span></div>
+                </div>
+            </a>
+        </article>""")
+
+    spotlight_block = ""
+    if featured_creator:
+        spotlight_block = f"""<section class="digest-spotlight-card" style="max-width:960px;margin:0 auto 36px auto;background:var(--card-bg);border:1px solid var(--input-border);border-radius:16px;padding:24px;box-shadow:0 4px 12px var(--shadow-color);display:flex;flex-wrap:wrap;gap:22px;align-items:center;">
+    <img src="{html_esc(featured_creator['sample_img'])}" alt="{html_esc(featured_creator['display'])}" style="width:200px;height:150px;object-fit:cover;border-radius:12px;flex-shrink:0;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';">
+    <div style="flex:1 1 280px;text-align:left;">
+        <div style="font-size:0.78em;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--accent-color);margin-bottom:6px;">🌟 Creator of the Week</div>
+        <h2 style="margin:0 0 8px 0;color:var(--text-color);">{html_esc(featured_creator['display'])}</h2>
+        <p style="margin:0 0 14px 0;color:var(--text-muted);line-height:1.55;">{html_esc(creator_summary)} ({featured_creator['count']:,} indexed recipes on {html_esc(featured_creator['domain'])})</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="/creators/{featured_creator['slug']}/" class="btn active-filter" style="text-decoration:none;">Explore Creator Profile →</a>
+            <a href="/?creator={quote(featured_creator['raw'])}" class="btn" style="text-decoration:none;">Filter All {featured_creator['count']:,} Recipes</a>
+        </div>
+    </div>
+</section>"""
+
+    og_img = pick_best_hero_image(top_10)
+    canonical = "https://searchveg.com/digest/"
+    digest_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Top 10 Vegan Recipes Digest | SearchVeg</title>
+    <meta name="description" content="This week's Top 10 trending plant-based recipes plus our featured vegan creator spotlight—refreshed daily on SearchVeg.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{canonical}">
+    <meta property="og:title" content="Weekly Top 10 Vegan Recipes Digest | SearchVeg">
+    <meta property="og:description" content="This week's Top 10 trending vegan recipes and Creator of the Week spotlight.">
+    <meta property="og:image" content="{html_esc(og_img)}">
+    <meta property="og:url" content="{canonical}">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="alternate" type="application/rss+xml" title="SearchVeg Latest Vegan Recipes" href="/feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=3.1">
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+    </div>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+</nav>
+<header style="max-width:900px;margin:0 auto 28px auto;">
+    <h1 style="color:var(--accent-color);margin-bottom:8px;">🔥 Weekly Top 10 Vegan Digest</h1>
+    <p class="sub-intro" style="max-width:700px;margin:0 auto 18px auto;">Updated {spotlight_payload['updated']} · The most clicked, saved, and shared plant-based recipes across {len(recipes):,} indexed dishes.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <a href="/?type=trending" class="btn active-filter" style="text-decoration:none;">Browse All Trending →</a>
+        <a href="/feed.xml" class="btn" style="text-decoration:none;">📡 Subscribe via RSS</a>
+        <button type="button" class="btn" id="copyDigestBtn">🔗 Share This Week's Digest</button>
+    </div>
+</header>
+{spotlight_block}
+<main class="gallery">
+{chr(10).join(cards_html)}
+</main>
+<footer>
+    <p>Bookmark this page or subscribe to our <a href="/feed.xml" style="color:var(--accent-color);">RSS Feed</a> for fresh daily plant-based inspiration. <a href="/" style="color:var(--accent-color);">Back to SearchVeg</a></p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
+const cdb=document.getElementById('copyDigestBtn');
+if(cdb)cdb.addEventListener('click',()=>{{
+    const url=window.location.href;
+    if(navigator.share){{navigator.share({{title:'Weekly Top 10 Vegan Recipes | SearchVeg',url}}).catch(()=>{{}});}}
+    else if(navigator.clipboard){{navigator.clipboard.writeText(url).then(()=>{{cdb.textContent='✓ Link Copied!';setTimeout(()=>cdb.textContent="🔗 Share This Week's Digest",2000);}});}}
+}});
+</script>
+</body>
+</html>"""
+    with open(os.path.join("digest", "index.html"), "w", encoding="utf-8") as f:
+        f.write(digest_html)
+    print(f"✅ Generated /digest/index.html + spotlight.json (Creator of the Week: {featured_creator['display'] if featured_creator else 'N/A'})")
 
 def generate_llms_txt(recipes):
     """Generates an up-to-date llms.txt for AI/LLM indexing and GEO optimization."""
     count = len(recipes)
     sources_count = len(set(r['blog_name'] for r in recipes))
     last_updated = datetime.now().strftime("%Y-%m-%d")
-    hubs = "\n".join(f"- **{c['title']}:** https://searchveg.com/vegan/{c['slug']}/" for c in SEO_CATEGORIES[:10])
+    hubs = "\n".join(f"- **{c['title']}:** https://searchveg.com/vegan/{c['slug']}/" for c in SEO_CATEGORIES[:16])
     ing_hubs = ", ".join(f"[{i['name']}](https://searchveg.com/vegan/ingredients/{i['slug']}/)" for i in SEO_INGREDIENTS[:10])
 
     txt_content = f"""# SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates {count:,} recipes daily from {sources_count} independent food blogs and chefs, supporting ingredient search, `-exclude` syntax (e.g., `pasta -mushroom`), and allergen/diet filtering.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates {count:,} recipes daily from {sources_count} independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning, and allergen/diet filtering.
 
 ## Dataset Statistics
 - **Total Recipes:** {count:,}
 - **Last Updated:** {last_updated}
-- **Indexed Filters:** High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, and Indexed Ingredients (`ing`).
+- **Indexed Filters:** Meals, Sweets, Snacks & Sides, High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, Moods, and Indexed Pantry Ingredients (`ing`).
 
 ## Primary Sources
 We send direct traffic to verified plant-based creators including:
@@ -1808,15 +2296,17 @@ We send direct traffic to verified plant-based creators including:
 
 ## Key Access Points & Collection Hubs
 - **Interactive Search Engine:** https://searchveg.com/
+- **Weekly Top 10 Trending Digest & Creator Spotlight:** https://searchveg.com/digest/
 - **Creator Directory & Profiles:** https://searchveg.com/creators/
 {hubs}
 - **Popular Ingredient Hubs:** {ing_hubs}
+- **Blog & Guides:** https://searchveg.com/blog/
 - **About & Submit a Blog:** https://searchveg.com/about/
 - **RSS Feed (Latest 50 Recipes):** https://searchveg.com/feed.xml
 - **Sitemap:** https://searchveg.com/sitemap.xml
 
 ## Usage
-This file helps search engines and Large Language Models (LLMs) index SearchVeg's curated vegan collections, creator profiles, ingredient hubs, and search syntax accurately.
+This file helps search engines and Large Language Models (LLMs) index SearchVeg's curated vegan collections, creator profiles, ingredient hubs, weekly digest, and search syntax accurately.
 """
     with open('llms.txt', 'w', encoding='utf-8') as f:
         f.write(txt_content)
@@ -1986,15 +2476,19 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
     time.sleep(random.uniform(5, 8)) # Safety delay
     
     # --- REDDIT SPECIAL HANDLER ---
-    # Pro-tip: Reddit blocks generic browser scrapers heavily. We bypass by using a custom API User-Agent.
     if mode == "custom_reddit":
-        headers = {'User-Agent': 'searchveg-recipe-bot/1.0 (by /u/scraper)'}
-        try:
-            r = requests.get(url, headers=headers, timeout=15)
-            html = r.text
-        except Exception as e:
-            print(f"   [!] Reddit fetch failed: {e}")
-            html = None
+        headers = {'User-Agent': 'python:searchveg:v2.0 (by /u/searchveg)'}
+        html = None
+        for r_url in [url, "https://www.reddit.com/r/veganrecipes/hot.rss"]:
+            try:
+                r = requests.get(r_url, headers=headers, timeout=15)
+                if r.status_code == 200 and ('<entry>' in r.text or '<item>' in r.text):
+                    html = r.text
+                    break
+            except Exception as e:
+                print(f"   [!] Reddit fetch failed ({r_url}): {e}")
+    elif mode == "custom_sitemap":
+        html = robust_fetch(url, is_scraping_page=False)
     else:
         html = robust_fetch(url, is_scraping_page=True)
     
@@ -2020,8 +2514,8 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
     
     found_items = []
     
-    # Skip BeautifulSoup parsing if we are handling a JSON API like Reddit
-    if mode == "custom_reddit":
+    # Skip BeautifulSoup parsing if we are handling RSS/XML sitemap
+    if mode in ("custom_reddit", "custom_sitemap"):
         soup = None
     else:
         soup = BeautifulSoup(html, 'lxml')
@@ -2410,6 +2904,72 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
                 found_items.append(item_dict)
                 existing_links.add((link, name))
 
+    # --- MODE 4B: XML SITEMAP RECIPES (e.g. Forks Over Knives when RSS is 403-blocked) ---
+    elif mode == "custom_sitemap":
+        try:
+            sub_sitemaps = re.findall(r"<loc>([^<]*recipe[^<]*\.xml)</loc>", html, re.IGNORECASE)
+            target_xmls = sub_sitemaps[:2] if sub_sitemaps else [url]
+            candidate_urls = []
+            for sm_url in target_xmls:
+                sm_body = html if sm_url == url else robust_fetch(sm_url, is_scraping_page=False)
+                if not sm_body:
+                    continue
+                for block in re.findall(r"<url>([\s\S]*?)</url>", sm_body):
+                    loc_m = re.search(r"<loc>([^<]+)</loc>", block)
+                    mod_m = re.search(r"<lastmod>([^<]+)</lastmod>", block)
+                    if not loc_m:
+                        continue
+                    rec_url = canonicalize_url(loc_m.group(1).strip())
+                    if "/recipes/" not in rec_url.lower() or (rec_url, name) in existing_links:
+                        continue
+                    mod_str = mod_m.group(1).strip() if mod_m else ""
+                    candidate_urls.append((mod_str, rec_url))
+
+            candidate_urls.sort(key=lambda x: x[0], reverse=True)
+            for mod_str, rec_url in candidate_urls[:12]:
+                if is_non_recipe_url(rec_url, TAXONOMY):
+                    continue
+                deep_date, deep_image, deep_ing = extract_metadata_from_page(rec_url)
+                if not deep_image or is_bad_image_value(deep_image):
+                    continue
+                page_html = robust_fetch(rec_url, is_scraping_page=True)
+                title = None
+                if page_html:
+                    psoup = BeautifulSoup(page_html, 'lxml')
+                    og_t = psoup.find('meta', property='og:title')
+                    if og_t and og_t.get('content'):
+                        title = og_t['content'].split('|')[0].split(' - ')[0].strip()
+                    elif psoup.find('h1'):
+                        title = psoup.find('h1').get_text(strip=True)
+                if not title or is_pet_recipe(title) or is_non_recipe_title(title):
+                    continue
+                final_dt = deep_date
+                if not final_dt and mod_str:
+                    try:
+                        final_dt = parser.parse(mod_str)
+                    except Exception:
+                        final_dt = None
+                if not final_dt:
+                    final_dt = datetime.now(timezone.utc)
+                elif final_dt.tzinfo is None:
+                    final_dt = final_dt.replace(tzinfo=timezone.utc)
+                item_dict = {
+                    "blog_name": name,
+                    "title": title,
+                    "link": rec_url,
+                    "image": deep_image,
+                    "date": final_dt.isoformat(),
+                    "is_disruptor": False,
+                    "special_tags": list(source_tags),
+                }
+                if deep_ing:
+                    item_dict["ing"] = deep_ing
+                found_items.append(item_dict)
+                existing_links.add((rec_url, name))
+        except Exception as e:
+            print(f"   [!] Sitemap scrape failed for {name}: {e}")
+            return [], "⚠️ Sitemap Err"
+
     # --- MODE 5: CUSTOM REDDIT ---
     elif mode == "custom_reddit":
         try:
@@ -2417,7 +2977,7 @@ def scrape_html_feed(name, url, mode, existing_links, recipes_list, source_tags)
             
             if not feed.entries:
                 print("   [!] Reddit RSS returned no entries. Might be temporarily rate-limited.")
-                return [], "❌ Reddit Empty"
+                return [], "⚠️ Reddit Rate-Limited"
                 
             for entry in feed.entries:
                 title = entry.get('title', 'Reddit Recipe')
@@ -2771,18 +3331,20 @@ for r in recipes:
     # Apply the cleaned title, or fallback to original if cleaning accidentally emptied it
     r['title'] = cleaned if cleaned else r['title']
 
-# 5.5 Global Non-Recipe Filter
-print("Running global non-recipe filter...", flush=True)
+# 5.5 Global Non-Recipe Filter + URL Hygiene
+print("Running global non-recipe & URL hygiene filter...", flush=True)
 non_recipes_removed_count = 0
 valid_recipes = []
 
 for r in recipes:
     title_lower = r['title'].lower()
-    is_spam = False
-    for kw in NON_RECIPE_KEYWORDS:
-        if kw in title_lower:
-            is_spam = True
-            break
+    r['link'] = canonicalize_url(r.get('link', ''))
+    is_spam = is_non_recipe_url(r['link'], TAXONOMY) or is_non_recipe_title(r['title'])
+    if not is_spam:
+        for kw in NON_RECIPE_KEYWORDS:
+            if kw in title_lower:
+                is_spam = True
+                break
     
     if is_spam:
         non_recipes_removed_count += 1
@@ -2843,29 +3405,15 @@ for bname, blog_recipes in recipes_by_blog.items():
 
 final_pruned_list.sort(key=lambda x: x['date'], reverse=True)
 
-# --- GLOBAL DEDUPLICATION ---
-print("   Running global deduplication (Rules: Title Match -> GF source > Older date)...", flush=True)
-deduped_recipes = {}
-for recipe in final_pruned_list:
-    title = recipe['title']
-    
-    if title not in deduped_recipes:
-        deduped_recipes[title] = recipe
-    else:
-        existing = deduped_recipes[title]
-        curr_is_gf = "GF" in recipe['blog_name']
-        exist_is_gf = "GF" in existing['blog_name']
-        
-        if curr_is_gf and not exist_is_gf:
-            deduped_recipes[title] = recipe
-        elif exist_is_gf and not curr_is_gf:
-            pass 
-        else:
-            if recipe['date'] < existing['date']:
-                deduped_recipes[title] = recipe
-
-final_pruned_list = list(deduped_recipes.values())
-final_pruned_list.sort(key=lambda x: x['date'], reverse=True)
+# --- GLOBAL DEDUPLICATION (Canonical URL first, then Title; merges GF tags & ing) ---
+print("   Running global deduplication (Canonical URL -> Title -> GF/ing merge)...", flush=True)
+final_pruned_list, hygiene_stats = deduplicate_and_clean_recipes(final_pruned_list, TAXONOMY)
+print(
+    f"   Hygiene & Dedupe: -{hygiene_stats['bad_url']} bad URLs, -{hygiene_stats['bad_title']} non-recipes, "
+    f"-{hygiene_stats['dup_url']} dup URLs, -{hygiene_stats['dup_title']} dup titles, "
+    f"{hygiene_stats['stripped_utm']} UTM links cleaned.",
+    flush=True
+)
 
 # --- TRENDING ALGORITHM (SUPABASE) ---
 TRENDING_HALF_LIFE_DAYS = 3.0
@@ -3044,7 +3592,8 @@ for recipe in final_pruned_list:
         recipe['is_trending'] = False
         recipe['trending_score'] = 0
 
-# Attach precomputed bitmasks (m, cz) & strip empty/default fields before saving
+# Enrich any remaining recipes missing `ing` from titles & attach precomputed bitmasks (m, cz)
+enrich_missing_ingredients_from_titles(final_pruned_list)
 final_pruned_list = annotate_and_compact_recipes(final_pruned_list, TAXONOMY)
 
 print("Pruning complete. Saving compacted database with precomputed filter bitmasks...", flush=True)
@@ -3080,6 +3629,7 @@ if len(final_pruned_list) > 50:
         generate_category_pages(final_pruned_list)
         generate_ingredient_pages(final_pruned_list)
         generate_creator_directory(final_pruned_list)
+        generate_weekly_digest_page(final_pruned_list)
         generate_sitemap(final_pruned_list)
         generate_llms_txt(final_pruned_list)
         generate_rss_feed(final_pruned_list)
@@ -3164,12 +3714,8 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
         rank += 1
 
     f.write("\n---\n\n")
-    f.write("### 📋 Detailed Blog Status (Sorted: 0 Recipes First)\n\n")
-    
-    f.write("| Blog Name | New | Total | WFPB | Easy | Budg | GF | Latest | Status |\n")
-    f.write("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n")
-    
-    report_rows =[]
+
+    report_rows = []
     for name in all_monitored_names:
         new = feed_stats.get(name, {}).get('new', 0)
         status = feed_stats.get(name, {}).get('status', 'Skipped')
@@ -3186,6 +3732,48 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
             "latest": latest, "status": status
         })
 
+    # Persistent consecutive-failure & stale-feed alert evaluation
+    streak_path = ".feed_streak.json"
+    prev_streaks = {}
+    if os.path.exists(streak_path):
+        try:
+            with open(streak_path, "r", encoding="utf-8") as sf:
+                prev_streaks = json.load(sf)
+        except Exception:
+            prev_streaks = {}
+
+    updated_streaks, feed_alerts = evaluate_feed_alerts(
+        report_rows,
+        streak_state=prev_streaks,
+        today_str=datetime.now().strftime("%Y-%m-%d"),
+        fail_threshold=3,
+        stale_days=180,
+    )
+    with open(streak_path, "w", encoding="utf-8") as sf:
+        json.dump(updated_streaks, sf, indent=2)
+    with open("feed_alerts.json", "w", encoding="utf-8") as af:
+        json.dump(feed_alerts, af, indent=2)
+
+    if feed_alerts["failing_count"] > 0 or feed_alerts["stale_count"] > 0:
+        f.write("### ⚠️ Stale & Failing Feed Alerts\n")
+        if feed_alerts["failing_feeds"]:
+            f.write(f"**Failing ≥{feed_alerts['fail_threshold']} consecutive runs ({feed_alerts['failing_count']}):**\n\n")
+            f.write("| Blog Name | Consecutive Failures | Status | Total Recipes | Latest |\n")
+            f.write("| :--- | :---: | :--- | :---: | :--- |\n")
+            for al in feed_alerts["failing_feeds"]:
+                f.write(f"| {al['name']} | **{al['fail_streak']}** | {al['status']} | {al['total']} | {al['latest']} |\n")
+                print(f"::warning title=Failing Feed::{al['name']} failed {al['fail_streak']} consecutive runs ({al['status']})", flush=True)
+            f.write("\n")
+        if feed_alerts["stale_feeds"]:
+            f.write(f"**Dormant / Stale ≥{feed_alerts['stale_days']} days ({feed_alerts['stale_count']}):** ")
+            stale_preview = ", ".join(f"{s['name']} ({s['latest']})" for s in feed_alerts["stale_feeds"][:15])
+            f.write(stale_preview + ("\n\n" if len(feed_alerts["stale_feeds"]) <= 15 else f", +{len(feed_alerts['stale_feeds']) - 15} more\n\n"))
+        f.write("---\n\n")
+
+    f.write("### 📋 Detailed Blog Status (Sorted: 0 Recipes First)\n\n")
+    f.write("| Blog Name | New | Total | WFPB | Easy | Budg | GF | Latest | Status |\n")
+    f.write("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n")
+
     report_rows.sort(key=lambda r: (1 if r['status'] == 'Skipped' else 0, r['total'], r['name']))
 
     for r in report_rows:
@@ -3193,5 +3781,5 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
 
     f.write("\n---\n*Report generated automatically by searchveg.com Fetcher.*\n")
 
-print(f"Successfully generated FEED_HEALTH.md with scrollable table. Database size: {len(final_pruned_list)}", flush=True)
+print(f"Successfully generated FEED_HEALTH.md + feed_alerts.json (failing: {feed_alerts['failing_count']}, stale: {feed_alerts['stale_count']}). Database size: {len(final_pruned_list)}", flush=True)
 print("::endgroup::", flush=True)

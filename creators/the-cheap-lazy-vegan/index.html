@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Cheap Lazy Vegan Vegan Recipes (242) | SearchVeg</title>
-    <meta name="description" content="The Cheap Lazy Vegan: Ultra-budget Korean stews, 20-minute student meals, and minimal-effort bakes. Browse 242 indexed recipes on SearchVeg.">
+    <title>The Cheap Lazy Vegan Vegan Recipes (240) | SearchVeg</title>
+    <meta name="description" content="The Cheap Lazy Vegan: Ultra-budget Korean stews, 20-minute student meals, and minimal-effort bakes. Browse 240 indexed recipes on SearchVeg.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://searchveg.com/creators/the-cheap-lazy-vegan/">
     <meta property="og:title" content="The Cheap Lazy Vegan Vegan Recipes | SearchVeg">
@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Cheap Lazy Vegan Vegan Recipes", "description": "Ultra-budget Korean stews, 20-minute student meals, and minimal-effort bakes.", "url": "https://searchveg.com/creators/the-cheap-lazy-vegan/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://thecheaplazyvegan.com/sweet-potato-brownies-recipe/", "name": "Sweet Potato Brownies Recipe"}, {"@type": "ListItem", "position": 2, "url": "https://thecheaplazyvegan.com/pumpkin-gnocchi-recipe/", "name": "Pumpkin Gnocchi Recipe"}, {"@type": "ListItem", "position": 3, "url": "https://thecheaplazyvegan.com/butternut-squash-mash/", "name": "Butternut Squash Mash"}, {"@type": "ListItem", "position": 4, "url": "https://thecheaplazyvegan.com/vegan-hot-pot/", "name": "Vegan Hot Pot"}, {"@type": "ListItem", "position": 5, "url": "https://thecheaplazyvegan.com/vegan-kimchi-stew/", "name": "Vegan Kimchi Stew"}, {"@type": "ListItem", "position": 6, "url": "https://thecheaplazyvegan.com/cabbage-dumplings/", "name": "Cabbage Dumplings"}, {"@type": "ListItem", "position": 7, "url": "https://thecheaplazyvegan.com/vegan-zaru-soba/", "name": "Vegan Zaru Soba"}, {"@type": "ListItem", "position": 8, "url": "https://thecheaplazyvegan.com/vegan-dubai-chewy-cookies/", "name": "Vegan Dubai Chewy Cookies"}, {"@type": "ListItem", "position": 9, "url": "https://thecheaplazyvegan.com/bok-choy-bibimbap/", "name": "Bok Choy Bibimbap"}, {"@type": "ListItem", "position": 10, "url": "https://thecheaplazyvegan.com/vegan-budae-jjigae/", "name": "Vegan Budae Jjigae"}, {"@type": "ListItem", "position": 11, "url": "https://thecheaplazyvegan.com/vegan-stroganoff/", "name": "Vegan Stroganoff"}, {"@type": "ListItem", "position": 12, "url": "https://thecheaplazyvegan.com/vegan-tofu-meatballs/", "name": "Vegan Tofu Meatballs"}]}}</script>
 </head>
 <body>
@@ -33,16 +33,20 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">The Cheap Lazy Vegan</h1>
     <p class="sub-intro" style="max-width:680px;margin:0 auto 12px auto;">Ultra-budget Korean stews, 20-minute student meals, and minimal-effort bakes.</p>
-    <p style="font-size:0.9em;color:var(--text-muted);margin:0 0 18px 0;">242 recipes indexed from <strong>thecheaplazyvegan.com</strong> · Updated 2026-12-03</p>
+    <p style="font-size:0.9em;color:var(--text-muted);margin:0 0 18px 0;">240 recipes indexed from <strong>thecheaplazyvegan.com</strong> · Updated 2026-12-03</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-        <a href="/?creator=The%20Cheap%20Lazy%20Vegan" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All 242 Recipes →</a>
+        <a href="/?creator=The%20Cheap%20Lazy%20Vegan" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All 240 Recipes →</a>
         <a href="/creators/" class="btn" style="display:inline-flex;text-decoration:none;padding:10px 20px;">← All Creators</a>
     </div>
 </header>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

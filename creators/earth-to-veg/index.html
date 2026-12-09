@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Earth to Veg Vegan Recipes", "description": "Chinese-inspired tofu stir-fries, mushroom soups, and high-protein veggie sides.", "url": "https://searchveg.com/creators/earth-to-veg/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://earthtoveg.com/oyster-mushroom-soup/", "name": "Oyster Mushroom Soup"}, {"@type": "ListItem", "position": 2, "url": "https://earthtoveg.com/strawberry-coconut-smoothie/", "name": "Strawberry Coconut Smoothie"}, {"@type": "ListItem", "position": 3, "url": "https://earthtoveg.com/broccoli-stalk-salad/", "name": "High-Protein Broccoli Stalk Salad"}, {"@type": "ListItem", "position": 4, "url": "https://earthtoveg.com/napa-cabbage-soup-with-mushrooms/", "name": "Napa Cabbage Soup with Mushrooms"}, {"@type": "ListItem", "position": 5, "url": "https://earthtoveg.com/bok-choy-tofu-stir-fry/", "name": "Bok Choy Tofu Stir Fry (\u9752\u83dc\u7092\u8c46\u5e72)"}, {"@type": "ListItem", "position": 6, "url": "https://earthtoveg.com/godshe-goan-mung-bean-pudding/", "name": "Godshe (Goan Mung Bean Pudding)"}, {"@type": "ListItem", "position": 7, "url": "https://earthtoveg.com/strawberry-avocado-ice-cream-avocado-sorbet/", "name": "Strawberry Avocado Ice Cream (Avocado Sorbet)"}, {"@type": "ListItem", "position": 8, "url": "https://earthtoveg.com/vegan-hamburger-helper/", "name": "Vegan Hamburger Helper (Cheeseburger Pasta)"}, {"@type": "ListItem", "position": 9, "url": "https://earthtoveg.com/lepenice-sauerkraut-mashed-potatoes/", "name": "Lepenice (Czech Mashed Potatoes with Sauerkraut)"}, {"@type": "ListItem", "position": 10, "url": "https://earthtoveg.com/nasu-dengaku-eggplant-air-fryer/", "name": "Nasu Dengaku (Air Fryer Japanese Eggplant) with Miso Glaze"}, {"@type": "ListItem", "position": 11, "url": "https://earthtoveg.com/calc/beans/", "name": "Beans Conversion Calculator (Dried, Canned, and Cooked Beans) \u00bb"}, {"@type": "ListItem", "position": 12, "url": "https://earthtoveg.com/coriander-chutney-tofu-scramble/", "name": "Coconut Coriander Chutney Tofu Scramble"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Earth to Veg</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

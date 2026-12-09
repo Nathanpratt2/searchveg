@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About SearchVeg</title>
     
-    <!-- Link to the main stylesheet (../ goes up one level) -->
-    <link rel="stylesheet" href="../style.css?v=1.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     
-    <link rel="icon" href="../logo.png" type="image/png">
+    <link rel="icon" href="/logo.png" type="image/png">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,24 +24,26 @@
 
 <!-- NAVIGATION BAR -->
 <nav class="main-nav">
-    <a href="../index.html" class="nav-brand-link logo-link" title="Home">
-        <!-- Image source points up one level with ../ -->
-        <img src="../default.png?v=2" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
+    <a href="/index.html" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
         <script>
-            // 2. PREVENT LOGO FLASH: Swaps logo instantly (using ../ for subfolders)
             if(localStorage.getItem('theme') === 'dark') {
-                document.getElementById('navLogoImg').src = '../default_darkmode.png?v=2';
+                document.getElementById('navLogoImg').src = '/default_darkmode.png?v=2.1';
             }
         </script>
     </a>
     
     <div class="nav-links" id="navLinks">
-        <a href="../index.html">Find a Recipe</a>
-        <a href="../creators/">Creators</a>
-        <a href="#" class="active-nav">About</a>
+        <a href="/index.html">Find a Recipe</a>
+        <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/" class="active-nav">About</a>
     </div>
 
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 
 <!-- MAIN CONTENT CONTAINER -->
@@ -71,6 +72,9 @@
         <h2 style="color: var(--text-color);">Come for the Recipes, Stay for the Content 📚 </h2>
         <p style="line-height: 1.8; color: var(--text-color);">
             Our blog features curated guides, deep dives into nutrition, and practical kitchen tips to help you on your vegan journey. You will find things such as guides for must buy items, shopping smarter, and simplified recipes for things you thought were more difficult to make.
+        </p>
+        <p style="margin-top: 14px;">
+            <a href="/blog/" class="btn" style="display: inline-flex; text-decoration: none;">Read the SearchVeg Blog →</a>
         </p>
         <hr style="border: 0; border-top: 1px solid var(--input-border); margin: 30px 0;">
       
@@ -110,23 +114,31 @@
     let isLongPress = false;
     const logoLink = document.querySelector('.logo-link');
 
-    function toggleDarkMode() {
-        document.body.classList.toggle('dark-mode');
-        // Visual feedback
-        if("vibrate" in navigator) navigator.vibrate(50);
-        
-        const logoImg = document.getElementById('navLogoImg');
-
-        // Save preference (optional, but good UX)
-        if(document.body.classList.contains('dark-mode')) {
-            localStorage.setItem('theme', 'dark');
-            // Ensure the paths have ../ since we are in the about/ folder
-            if (logoImg) logoImg.src = '../default_darkmode.png?v=2';
-        } else {
-            localStorage.removeItem('theme');
-            if (logoImg) logoImg.src = '../default.png?v=2';
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    function syncThemeToggleUI() {
+        const isDark = document.body.classList.contains('dark-mode');
+        if (themeToggleBtn) {
+            themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
+            themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
         }
     }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        if("vibrate" in navigator) navigator.vibrate(50);
+        const logoImg = document.getElementById('navLogoImg');
+        if(document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            if (logoImg) logoImg.src = '/default_darkmode.png?v=2.1';
+        } else {
+            localStorage.removeItem('theme');
+            if (logoImg) logoImg.src = '/default.png?v=2.1';
+        }
+        syncThemeToggleUI();
+    }
+    syncThemeToggleUI();
+    if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleDarkMode);
 
     function startPress(e) {
         isLongPress = false;

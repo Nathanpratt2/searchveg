@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Justine Cooks Vegan Vegan Recipes", "description": "Vibrant salads, superfood lemonades, and indulgent no-bake pecan cheesecakes.", "url": "https://searchveg.com/creators/justine-cooks-vegan/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://justinecooksvegan.com/no-bake-oreo-caramel-pecan-cheesecake/", "name": "No-Bake Oreo Caramel Pecan Cheesecake"}, {"@type": "ListItem", "position": 2, "url": "https://justinecooksvegan.com/kale-bok-choy-salad-with-roasted-asparagus-ginger-sesame-dressing/", "name": "Kale Bok Choy Salad with Roasted Asparagus & Ginger Sesame Dressing"}, {"@type": "ListItem", "position": 3, "url": "https://justinecooksvegan.com/superfood-lemonade-refined-sugar-free/", "name": "Superfood Lemonade (refined-sugar free)"}, {"@type": "ListItem", "position": 4, "url": "https://justinecooksvegan.com/pina-colada-electrolyte-mocktail/", "name": "Pi\u0144a Colada Electrolyte Mocktail"}, {"@type": "ListItem", "position": 5, "url": "https://justinecooksvegan.com/dragonfruit-ginger-brazilian-lemonade/", "name": "Dragonfruit Ginger Brazilian Lemonade"}, {"@type": "ListItem", "position": 6, "url": "https://justinecooksvegan.com/immune-boosting-chopped-salad-with-spirulina-rosemary-dressing/", "name": "Immune Boosting Chopped Salad with Spirulina Rosemary Dressing"}, {"@type": "ListItem", "position": 7, "url": "https://justinecooksvegan.com/roasted-balsamic-brussels-sprouts-with-dried-cranberries-erewhon-inspired/", "name": "Roasted Balsamic Brussels Sprouts with Dried Cranberries (Erewhon inspired)"}, {"@type": "ListItem", "position": 8, "url": "https://justinecooksvegan.com/creamy-lentil-bolognese-vegan-protein-packed-pasta/", "name": "Creamy Lentil Bolognese (vegan & protein packed pasta)"}, {"@type": "ListItem", "position": 9, "url": "https://justinecooksvegan.com/anti-inflammatory-curried-chickpea-salad/", "name": "Anti-Inflammatory Curried Chickpea Salad"}, {"@type": "ListItem", "position": 10, "url": "https://justinecooksvegan.com/vegan-pumpkin-cheesecake-nice-cream/", "name": "Vegan Pumpkin Cheesecake Nice Cream"}, {"@type": "ListItem", "position": 11, "url": "https://justinecooksvegan.com/dense-butter-bean-salad-with-herby-vinaigrette-over-whipped-vegan-feta/", "name": "Dense Butter Bean Salad with Herby Vinaigrette Over Whipped Vegan Feta"}, {"@type": "ListItem", "position": 12, "url": "https://justinecooksvegan.com/vegan-peanut-butter-ice-cream-no-churn/", "name": "Vegan Peanut Butter Ice Cream (No Churn)"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Justine Cooks Vegan</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

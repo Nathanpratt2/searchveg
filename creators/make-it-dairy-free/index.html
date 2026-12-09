@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Make It Dairy Free Vegan Recipes", "description": "Rich family-approved comfort dinners, pillowy rolls, and classic dairy-free favorites.", "url": "https://searchveg.com/creators/make-it-dairy-free/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://makeitdairyfree.com/sweet-potato-and-roasted-cauliflower-stew/", "name": "Sweet Potato and Roasted Cauliflower Stew"}, {"@type": "ListItem", "position": 2, "url": "https://makeitdairyfree.com/vegan-parker-house-dinner-rolls/", "name": "Vegan Parker House Dinner Rolls"}, {"@type": "ListItem", "position": 3, "url": "https://makeitdairyfree.com/vegan-sweet-potato-ricotta-lasagna-roll-ups/", "name": "Vegan Sweet Potato Ricotta Lasagna Roll-Ups"}, {"@type": "ListItem", "position": 4, "url": "https://makeitdairyfree.com/jammy-roasted-onions-green-beans-with-thyme-gravy/", "name": "Jammy Roasted Onions & Green Beans with Thyme Gravy"}, {"@type": "ListItem", "position": 5, "url": "https://makeitdairyfree.com/hot-honey-cabbage-and-butter-beans/", "name": "Hot \u201cHoney\u201d Cabbage and Butter Beans"}, {"@type": "ListItem", "position": 6, "url": "https://makeitdairyfree.com/caramelized-onion-butter-squash-soup/", "name": "Caramelized Onion Butter Squash Soup"}, {"@type": "ListItem", "position": 7, "url": "https://makeitdairyfree.com/vegan-toffee-pudding/", "name": "Vegan Toffee Pudding"}, {"@type": "ListItem", "position": 8, "url": "https://makeitdairyfree.com/healthy-vegan-hamburger-helper/", "name": "Healthy Vegan Hamburger Helper"}, {"@type": "ListItem", "position": 9, "url": "https://makeitdairyfree.com/vegan-cinnamon-swirl-baked-oatmeal/", "name": "Vegan Cinnamon Swirl Baked Oatmeal"}, {"@type": "ListItem", "position": 10, "url": "https://makeitdairyfree.com/saucy-apple-cider-baked-beans/", "name": "Saucy Apple Cider Baked Beans"}, {"@type": "ListItem", "position": 11, "url": "https://makeitdairyfree.com/high-protein-smashed-edamame-toast/", "name": "High Protein Smashed Edamame Toast"}, {"@type": "ListItem", "position": 12, "url": "https://makeitdairyfree.com/sweet-chili-pineapple-tofu-meatballs/", "name": "Sweet Chili Pineapple Tofu Meatballs"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Make It Dairy Free</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

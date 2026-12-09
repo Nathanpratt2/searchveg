@@ -94,5 +94,24 @@
     "Comfort": ["burger", "pizza", "pasta", "mac and cheese", "mac & cheese", "fried", "potato", "gravy", "casserole", "grilled cheese", "nachos", "wings", "tots", "fries", "sloppy joe", "nugget", "tender"],
     "Impress": ["lasagna", "risotto", "wellington", "gnocchi", "ravioli", "galette", "paella", "roast", "truffle", "scallops", "steak", "fancy", "gourmet", "elevated", "quiche", "wine", "carbonara", "bourguignon", "en croute", "hasselback", "saffron", "arancini", "centerpiece", "signature", "decadent", "braised", "reduction", "glaze", "gretchen's", "addicted", "hermann", "rainbow", "little blog of vegan", "vegnews"],
     "Cozy": ["soup", "stew", "chili", "curry", "dal", "ramen", "pho", "chowder", "bisque", "casserole", "risotto", "porridge", "pot pie", "shepherd", "congee", "broth", "bolognese", "gumbo", "jambalaya"]
-  }
+  },
+  "SNACK_SIDE_DRINK_KEYWORDS": [
+    "dip", "hummus", "salsa", "guacamole", "sauce", "dressing", "gravy", "chutney", "pesto", "spread",
+    "cheese", "mayo", "aioli", "tzatziki", "baba ganoush", "marinade", "glaze", "condiment", "seasoning",
+    "spice mix", "snack", "chips", "cracker", "crackers", "popcorn", "trail mix", "granola", "energy ball",
+    "energy bite", "protein ball", "bliss ball", "jerky", "pretzel", "crouton", "pickled", "pickle",
+    "kimchi", "sauerkraut", "bread", "focaccia", "naan", "pita", "biscuit", "bagel", "flatbread",
+    "tortilla", "side dish", "mashed", "mash", "slaw", "coleslaw", "fries", "wedges", "tots", "latke",
+    "hashbrown", "edamame", "bruschetta", "crostini", "appetizer", "starter", "bite", "bites",
+    "smoothie", "shake", "latte", "tea", "chai", "coffee", "juice", "lemonade", "cocktail", "mocktail",
+    "hot chocolate", "cocoa", "matcha", "horchata", "milk", "toddy", "punch", "cider", "sangria",
+    "eggnog", "liqueur", "applesauce", "compote", "curd", "butter", "cream", "ricotta", "yogurt",
+    "parmesan", "bacon", "scallion", "roasted", "air fryer", "crispy", "oatmeal", "overnight oats",
+    "chia pudding", "porridge", "jam", "jelly", "syrup"
+  ],
+  "NON_RECIPE_DOMAINS": [
+    "cloudflare.com", "developers.cloudflare.com", "instagram.com", "youtube.com", "youtu.be",
+    "facebook.com", "twitter.com", "x.com", "pinterest.com", "tiktok.com", "amazon.com", "amzn.to",
+    "huffingtonpost.ca", "huffpost.com", "foxlightdesigns.com"
+  ]
 }

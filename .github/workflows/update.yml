@@ -87,6 +87,36 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python fetch_recipes.py
 
+      - name: Publish Feed Health Summary
+        if: steps.check_window.outputs.skip_run != 'true' && always()
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not summary_path or not os.path.exists("feed_alerts.json"):
+              raise SystemExit(0)
+          with open("feed_alerts.json", "r", encoding="utf-8") as f:
+              alerts = json.load(f)
+          lines = [
+              "## 🌿 SearchVeg Daily Feed Health Summary",
+              f"- **Updated:** {alerts.get('updated', 'N/A')}",
+              f"- **Failing feeds (≥{alerts.get('fail_threshold', 3)} runs):** {alerts.get('failing_count', 0)}",
+              f"- **Stale feeds (≥{alerts.get('stale_days', 180)} days):** {alerts.get('stale_count', 0)}",
+              "",
+          ]
+          if alerts.get("failing_feeds"):
+              lines.append("### ⚠️ Failing Feeds Requiring Attention")
+              for item in alerts["failing_feeds"]:
+                  lines.append(f"- **{item['name']}** — {item['fail_streak']} consecutive failures ({item['status']})")
+              lines.append("")
+          if alerts.get("stale_feeds"):
+              lines.append("### 🕒 Top Dormant Feeds")
+              for item in alerts["stale_feeds"][:10]:
+                  lines.append(f"- **{item['name']}** — last post {item['latest']} ({item['days_since_post']} days ago)")
+          with open(summary_path, "a", encoding="utf-8") as out:
+              out.write("\n".join(lines) + "\n")
+          EOF
+
       - name: Commit and push changes
         if: steps.check_window.outputs.skip_run != 'true'
         run: |

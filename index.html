@@ -26,6 +26,7 @@
                 var type = params.get('type');
                 if (type === 'meal') { title = "Vegan Dinner & Meal Ideas | SearchVeg"; desc = "Discover savory vegan meals, dinners, and lunch ideas from top plant-based blogs."; canonicalPath = "?type=meal"; }
                 if (type === 'sweet') { title = "Vegan Sweets & Desserts | SearchVeg"; desc = "Indulge in the best vegan desserts, cookies, cakes, and sweets."; canonicalPath = "?type=sweet"; }
+                if (type === 'snack') { title = "Vegan Snacks, Sides & Drinks | SearchVeg"; desc = "Discover vegan dips, sauces, sides, breads, snacks, and plant-based drinks."; canonicalPath = "?type=snack"; }
                 if (type === 'trending') { title = "Trending Vegan Recipes | SearchVeg"; desc = "The most clicked and saved plant-based recipes right now."; canonicalPath = "?type=trending"; }
             } else if (params.has('cuisine')) {
                 var c = params.get('cuisine').split(',')[0];
@@ -39,6 +40,13 @@
             } else if (params.has('mood')) {
                 var m = params.get('mood').split(',')[0];
                 title = m + " Vegan Recipes | SearchVeg"; desc = "Explore " + m.toLowerCase() + " plant-based recipes on SearchVeg."; canonicalPath = "?mood=" + encodeURIComponent(m);
+            } else if (params.has('fridge')) {
+                var fr = params.get('fridge');
+                title = "Recipes with " + fr + " | SearchVeg"; desc = "Vegan recipes matching your fridge ingredients: " + fr + ".";
+                var metaRobotsF = document.getElementById('metaRobots');
+                if (metaRobotsF) metaRobotsF.content = "noindex, follow";
+            } else if (params.has('plan') || params.get('view') === 'plan') {
+                title = "Weekly Vegan Meal Plan | SearchVeg"; desc = "Plan and share your Monday-Sunday plant-based meals on SearchVeg.";
             } else if (params.has('q')) {
                 var q = params.get('q');
                 title = q + " - Search | SearchVeg"; desc = "Best vegan recipes matching " + q + ".";
@@ -104,7 +112,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=2.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
         
 </head>
 <body>
@@ -117,7 +125,7 @@
 
 <nav class="main-nav">
     <!-- Hidden H1 removed: SEO weight is moved to the visible dynamic H1 below -->
-    <a href="index.html" class="nav-brand-link logo-link" title="Home">
+    <a href="/index.html" class="nav-brand-link logo-link" title="Home">
         <!-- IMAGE OPTIMIZATION: FetchPriority High & Async Decoding for LCP -->
         <img src="default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
         <script>
@@ -131,10 +139,14 @@
     <div class="nav-links" id="navLinks">
         <a href="/index.html" class="active-nav">Find a Recipe</a>
         <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
 
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 
 <header>
@@ -154,7 +166,7 @@
 
             <!-- 5. INPUT UX: Input Mode and Enter Key Hint -->
             <!-- Placeholder set to empty to prevent flash before TypeWriter starts -->
-            <input type="text" id="searchInput" placeholder="" inputmode="search" enterkeyhint="search" style="padding-left: 42px;">
+            <input type="text" id="searchInput" placeholder="" inputmode="search" enterkeyhint="search" autocomplete="off" style="padding-left: 42px;">
             
             <!-- NEW SHARE BUTTON -->
             <button id="shareSearchBtn" class="search-bar-btn" title="Share this search URL" aria-label="Share Search">
@@ -164,6 +176,7 @@
 </button>
             
             <button id="clearBtn" class="search-bar-btn" title="Clear Search">✕</button>
+            <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions" style="display:none;"></div>
         </div>
     </div>
 
@@ -202,10 +215,13 @@
         </button>
 
         <button id="recentBtn" class="btn" style="display:none;" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
+        <button id="planBtn" class="btn" onclick="toggleMealPlanView(event)">📅 Meal Plan</button>
+        <button id="fridgeBtn" class="btn" onclick="toggleFridgePanel(event)">🥕 Fridge</button>
         <button id="newSinceBtn" class="btn" style="display:none;" onclick="toggleType(event, 'new_since')">🆕 New</button>
         <button id="trendingBtn" class="btn" onclick="toggleType(event, 'trending')">🔥 Trending</button>
         <a href="?type=meal" class="btn" id="mealsBtn" onclick="toggleType(event, 'meal')">🍝 Meals</a>
         <a href="?type=sweet" class="btn" id="sweetsBtn" onclick="toggleType(event, 'sweet')">🍪 Sweets</a>
+        <a href="?type=snack" class="btn" id="snacksBtn" onclick="toggleType(event, 'snack')">🥨 Snacks &amp; Sides</a>
 
         <!-- MOOD DROPDOWN BUTTON -->
         <button id="moodsBtn" class="btn" onclick="toggleSubMenu(event, 'mood')">
@@ -278,6 +294,26 @@
     </div>
 </div>
 
+<div id="fridgePanel" class="fridge-panel" style="display:none;" aria-label="What's in My Fridge Ingredient Finder">
+    <div class="fridge-header">
+        <div>
+            <p class="fridge-title">🥕 What's in Your Fridge?</p>
+            <p class="fridge-subtitle">Enter 2–5 ingredients you already have—we'll rank recipes by best pantry match.</p>
+        </div>
+        <button type="button" class="clear-chips-btn" onclick="clearFridgeIngredients()">Clear Pantry</button>
+    </div>
+    <div class="fridge-input-row">
+        <input type="text" id="fridgeInput" class="fridge-input" placeholder="e.g. tofu, broccoli, garlic, rice..." autocomplete="off">
+    </div>
+    <div class="fridge-quick-chips" id="fridgeQuickChips"></div>
+</div>
+
+<div id="savedCollectionsBar" class="saved-collections-bar" style="display:none;" aria-label="Saved Recipe Collections"></div>
+
+<div id="mealPlanPanel" class="meal-plan-panel" style="display:none;" aria-label="Weekly Meal Planner"></div>
+
+<div id="resultsBar" class="results-bar" style="display:none;" aria-live="polite"></div>
+
 <!-- 7. SEMANTIC OUTLINE: aria-busy indicates loading state -->
 <main id="gallery" class="gallery" aria-busy="true" aria-label="Recipe Gallery">
     <!-- SEO & PERFORMANCE: Skeleton Screens for Layout Stability & Initial Crawl -->
@@ -287,6 +323,7 @@
             <p>
                 <a href="?type=meal">Vegan Meals</a> | 
                 <a href="?type=sweet">Vegan Sweets</a> | 
+                <a href="?type=snack">Snacks &amp; Sides</a> | 
                 <a href="?tag=Budget">Budget Recipes</a> | 
                 <a href="?tag=Easy">Easy Recipes</a> |
                 <a href="?tag=GF">Gluten Free</a> |
@@ -296,17 +333,6 @@
                 <h3>Latest Recipes:</h3>
                 <!-- SEO_STATIC_START -->
 
-                <a href="https://dreenaburton.com/vegan-jam-bars/">Raspberry-Coconut Crumble Bars (Dreena Burton)</a><br>
-                <a href="https://www.eatfigsnotpigs.com/vegan-giniling-shepherds-pie/">Vegan Giniling Shepherd’s Pie (Eat Figs, Not Pigs)</a><br>
-                <a href="https://avirtualvegan.com/easy-vegan-shortbread/">Easy Vegan Shortbread (A Virtual Vegan)</a><br>
-                <a href="https://www.theconsciousplantkitchen.com/chocolate-pistachio-date-muffins/">Chocolate Pistachio Date Muffins (No Added Sugar) (The Conscious Plant Kitchen)</a><br>
-                <a href="https://dreenaburton.com/vegan-chocolate-chip-cookies/">Dreena’s Vegan Chocolate Chip Cookies – Now Oil-Free (Dreena Burton)</a><br>
-                <a href="https://www.theppk.com/2026/12/banana-gingerbread-cupcakes/">Banana Gingerbread Cupcakes (The Post-Punk Kitchen)</a><br>
-                <a href="https://drveganblog.com/mini-hasselback-potatoes/">Mini Hasselback Potatoes with Garlic Butter (Dr. Vegan)</a><br>
-                <a href="https://steamyvegan.com/cheddar-onion-lentil-patties/">Cheddar Onion Lentil Patties (Steamy Vegan)</a><br>
-                <a href="https://vegnews.com/recipes/vegan-salted-vanilla-bean-and-cashew-butter-fudge">No-Bake Cashew Butter Vanilla Fudge (VegNews)</a><br>
-                <a href="https://vegnews.com/recipes/cheesy-vegan-asparagus-straws">Cheesy Vegan Asparagus Straws in Puff Pastry (VegNews)</a><br>
-                <a href="https://www.thelittleblogofvegan.com/2026/12/mini-vegan-sticky-toffee-pudding-cakes.html">Mini Vegan Sticky Toffee Pudding Cakes (The Little Blog of Vegan)</a><br>
                 <a href="https://plantyou.com/garlic-dip/">Garlic Dip (PlantYou)</a><br>
                 <a href="https://plantyou.com/bread-dipping-oil/">Bread Dipping Oil (PlantYou)</a><br>
                 <a href="https://plantyou.com/vegan-lentil-and-nut-roast/">Vegan Lentil and Nut Roast (PlantYou)</a><br>
@@ -315,9 +341,7 @@
                 <a href="https://vegnews.com/recipes/vegan-marzipan-challah">Marzipan-Filled Vegan Challah (VegNews)</a><br>
                 <a href="https://vegnews.com/recipes/vegan-sesame-ginger-edamame-crunch-salad">Sesame Ginger Edamame Crunch Salad (VegNews)</a><br>
                 <a href="https://vegnews.com/recipes/golden-vegan-jackfruit-empanaditas">Golden Jackfruit Empanaditas (VegNews)</a><br>
-                <a href="https://vegnews.com/recipes/simple-vegan-stir-fry-bowl">Easy Stir-Fry Bowl With Broccoli, Snow Peas, and Tofu (VegNews)</a><br>
                 <a href="https://plantyou.com/slow-cooker-hot-chocolate/">Slow Cooker Hot Chocolate (PlantYou)</a><br>
-                <a href="https://www.connoisseurusveg.com/vegan-pot-roast/">Vegan Pot Roast (Connoisseurus Veg)</a><br>
                 <a href="https://plantbasedonabudget.com/peanut-butter-cornflake-cookies-no-bake/">No-Bake Peanut Butter Cornflake Cookies (Plant-Based on a Budget)</a><br>
                 <a href="https://sweetsimplevegan.com/slow-cooker-marry-me-gnocchi-soup/">Slow Cooker Marry Me Gnocchi Soup (Easy &amp; Vegan) (Sweet Simple Vegan)</a><br>
                 <a href="https://vegnews.com/recipes/vegan-banoffee-pie">No-Bake Caramelly Banoffee Pie (VegNews)</a><br>
@@ -356,6 +380,19 @@
                 <a href="https://vegnews.com/recipes/vegan-spinach-noodle-kugel">Baked Vegan Spinach Noodle Kugel (VegNews)</a><br>
                 <a href="https://www.theppk.com/2026/12/vegan-fig-newtons/">Vegan Fig Newtons (The Post-Punk Kitchen)</a><br>
                 <a href="https://www.connoisseurusveg.com/potato-pizza/">Potato Pizza (Connoisseurus Veg)</a><br>
+                <a href="https://www.theconsciousplantkitchen.com/dark-chocolate-orange-almond-cookies/">Dark Chocolate Orange Almond Cookies (3 Ingredients, 4g Protein, No Eggs) (The Conscious Plant Kitchen)</a><br>
+                <a href="https://www.theppk.com/2026/12/vegan-slice-and-bake-cookies/">Chocolate-Dipped Icebox Cookies (Slice-and-Bake) (The Post-Punk Kitchen)</a><br>
+                <a href="https://vegnews.com/recipes/vegan-latkes">The Crispiest Vegan Potato Latkes (VegNews)</a><br>
+                <a href="https://vegnews.com/recipes/vegan-and-gluten-free-waffles">The Perfect Gluten-Free Vegan Waffles (VegNews)</a><br>
+                <a href="https://dreenaburton.com/gluten-free-thumbprint-cookies/">Gluten-Free Jam Thumbprint Cookies (Oil-Free &amp; Nut-Free) (Dreena Burton)</a><br>
+                <a href="https://www.thelittleblogofvegan.com/2026/12/mini-vegan-sugar-cookie-cheesecakes.html">Mini Vegan Sugar Cookie Cheesecakes (The Little Blog of Vegan)</a><br>
+                <a href="https://www.eatfigsnotpigs.com/vegan-baked-spaghetti/">Vegan Cajun-Inspired Baked Spaghetti (Eat Figs, Not Pigs)</a><br>
+                <a href="https://vegnews.com/recipes/vegan-chocolate-mousse-cacao-nibs-cherry-compote">Chocolate Coconut Mousse With Candied Cacao Nibs and Cherry Compote (VegNews)</a><br>
+                <a href="https://vegnews.com/recipes/vegan-garlic-bread-dippers-creamy-garlic-sauces">Vegan Garlic Bread Dippers With Jalapeño Cheddar and Creamy Garlic Dipping Sauces (VegNews)</a><br>
+                <a href="https://vegnews.com/recipes/vegan-chewy-ginger-snap-cookies">Vegan Chewy Ginger Snap Cookies (VegNews)</a><br>
+                <a href="https://jessicainthekitchen.com/rum-balls/">Rum Balls (Jessica in the Kitchen)</a><br>
+                <a href="https://dreenaburton.com/holiday-kale-slaw/">Holiday Kale-Slaw with Curried Dressing (Nut-Free) (Dreena Burton)</a><br>
+                <a href="https://dreenaburton.com/chocolate-pumpkin-pie/">Vegan Chocolate Pumpkin Pie (Dreena Burton)</a><br>
                 <!-- SEO_STATIC_END -->
             </div>
         </div>
@@ -382,11 +419,24 @@
 
 <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="natethevegan" data-description="Support me on Buy me a coffee!" data-message="" data-color="#769F37" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
 
+<section id="spotlightSection" class="spotlight-section" style="display:none;" aria-label="Weekly Spotlight and Digest"></section>
+
 <footer>
     <p>SearchVeg brings together the best plant-based cooking from top bloggers. Discover easy vegan dinner ideas, high-protein plant-based meals, WFPB (Whole Food Plant Based) dishes, gluten-free sweets, and budget-friendly vegan food. Updated daily. Soy free and Nut free filters are not designed as strict allergen filters and you should read each source recipe thoroughly before proceeding to make the recipe. </p>
     
     <div class="footer-topics">
+        <a href="/digest/">Weekly Top 10 Digest</a>
         <a href="/vegan/trending/">Trending Vegan</a>
+        <a href="/vegan/high-protein-dinners/">High-Protein Dinners</a>
+        <a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a>
+        <a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a>
+        <a href="/vegan/meal-prep/">Meal Prep Recipes</a>
+        <a href="/vegan/gluten-free-desserts/">Gluten-Free Desserts</a>
+        <a href="/vegan/budget-meals/">Budget Meals</a>
+        <a href="/vegan/cozy-soups-stews/">Cozy Soups &amp; Stews</a>
+        <a href="/vegan/holiday-mains/">Holiday Mains</a>
+        <a href="/vegan/holiday-baking/">Holiday Baking</a>
+        <a href="/vegan/summer-salads-grilling/">Summer Salads</a>
         <a href="/vegan/easy/">Easy Vegan Recipes</a>
         <a href="/vegan/high-protein/">High Protein Vegan</a>
         <a href="/vegan/wfpb/">Whole Food Plant Based</a>
@@ -396,6 +446,7 @@
         <a href="/vegan/soy-free/">Soy Free Vegan</a>
         <a href="/vegan/sweets/">Vegan Desserts</a>
         <a href="/vegan/meals/">Vegan Dinners</a>
+        <a href="/vegan/snacks-sides/">Snacks &amp; Sides</a>
         <a href="/vegan/mexican/">Mexican Vegan</a>
         <a href="/vegan/italian/">Italian Vegan</a>
         <a href="/vegan/indian/">Indian Vegan</a>
@@ -407,11 +458,17 @@
         <a href="/vegan/ingredients/cauliflower/">Cauliflower Recipes</a>
         <a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a>
         <a href="/creators/">100+ Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/privacy/">Privacy Policy</a>
         <a href="/feed.xml">RSS Feed</a>
     </div>
 </footer>
 
-<script src="/app.js?v=1.0"></script>
+<div id="similarSheetOverlay" class="similar-sheet-overlay" role="dialog" aria-modal="true" aria-labelledby="similarSheetTitle">
+    <div id="similarSheet" class="similar-sheet"></div>
+</div>
+
+<script src="/app.js?v=2.2"></script>
 
 </body>
 </html>

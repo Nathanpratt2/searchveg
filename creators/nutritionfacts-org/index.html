@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "NutritionFacts.org Vegan Recipes", "description": "Evidence-based whole-food plant-based stews, kale salads, and antioxidant-rich bowls.", "url": "https://searchveg.com/creators/nutritionfacts-org/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://nutritionfacts.org/video/healthy-easy-recipes-black-bean-stew-kale-salad-and-molasses-cookies/", "name": "Healthy, Easy Recipes: Black Bean Stew, Kale Salad, and Molasses Cookies"}, {"@type": "ListItem", "position": 2, "url": "https://nutritionfacts.org/recipe/roasted-chickpea-and-kale-salad-with-sweet-potatoes-and-apple/", "name": "Roasted Chickpea and Kale Salad with Sweet Potatoes and Apple"}, {"@type": "ListItem", "position": 3, "url": "https://nutritionfacts.org/recipe/pinto-bean-and-sweet-potato-enchiladas/", "name": "Pinto Bean and Sweet Potato Enchiladas"}, {"@type": "ListItem", "position": 4, "url": "https://nutritionfacts.org/recipe/spiralized-zucchini-noodles-with-spinach-walnut-pesto/", "name": "Spiralized Zucchini Noodles with Spinach\u2013Walnut Pesto"}, {"@type": "ListItem", "position": 5, "url": "https://nutritionfacts.org/recipe/banana-walnut-cake-with-blackberry-almond-butter-sauce/", "name": "Banana\u2013Walnut Cake with Blackberry\u2013Almond Butter Sauce"}, {"@type": "ListItem", "position": 6, "url": "https://nutritionfacts.org/recipe/blackberry-almond-butter-sauce/", "name": "Blackberry\u2013Almond Butter Sauce"}, {"@type": "ListItem", "position": 7, "url": "https://nutritionfacts.org/recipe/singapore-style-noodles-with-tempeh/", "name": "Singapore-Style Noodles with Tempeh"}, {"@type": "ListItem", "position": 8, "url": "https://nutritionfacts.org/recipe/kale-and-millet-stuffed-bell-peppers/", "name": "Kale and Millet\u2013Stuffed Bell Peppers"}, {"@type": "ListItem", "position": 9, "url": "https://nutritionfacts.org/video/recipe-lentil-walnut-burgers-with-cheesy-sauce/", "name": "Recipe: Lentil\u2013Walnut Burgers with Cheesy Sauce"}, {"@type": "ListItem", "position": 10, "url": "https://nutritionfacts.org/recipe/lentil-walnut-burgers-with-cheesy-sauce/", "name": "Lentil\u2013Walnut Burgers with Cheesy Sauce"}, {"@type": "ListItem", "position": 11, "url": "https://nutritionfacts.org/recipe/chickpea-flour-vegetable-frittata/", "name": "Chickpea Flour Vegetable Frittata"}, {"@type": "ListItem", "position": 12, "url": "https://nutritionfacts.org/recipe/cheesy-sauce/", "name": "Cheesy Sauce"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">NutritionFacts.org</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

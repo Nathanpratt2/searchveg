@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "ZardyPlants Vegan Recipes", "description": "Quick 30-minute whole-food soups, braised tofu, and naturally wholesome cookies.", "url": "https://searchveg.com/creators/zardyplants/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://zardyplants.com/recipes/easy-minestrone-soup-30-minute-vegan-recipe/", "name": "Easy Minestrone Soup (30-Minute Vegan Recipe)"}, {"@type": "ListItem", "position": 2, "url": "https://zardyplants.com/recipes/chocolate-chip-cookies-with-pistachios-dairy-free/", "name": "Chocolate Chip Cookies with Pistachios (Dairy Free)"}, {"@type": "ListItem", "position": 3, "url": "https://zardyplants.com/recipes/chewy-vegan-pumpkin-cookies-pumpkin-spice-topping/", "name": "Chewy Vegan Pumpkin Cookies + Pumpkin Spice Topping"}, {"@type": "ListItem", "position": 4, "url": "https://zardyplants.com/recipes/easy-braised-tofu-recipe-ready-in-30-minutes/", "name": "Easy Braised Tofu Recipe (Ready in 30 Minutes)"}, {"@type": "ListItem", "position": 5, "url": "https://zardyplants.com/recipes/easy-sauteed-cabbage-with-garlic-healthy-recipe/", "name": "Easy Saut\u00e9ed Cabbage with Garlic (Healthy Recipe)"}, {"@type": "ListItem", "position": 6, "url": "https://zardyplants.com/recipes/easy-blueberry-fruit-syrup-recipe-simple/", "name": "Easy Blueberry Fruit Syrup Recipe (Simple)"}, {"@type": "ListItem", "position": 7, "url": "https://zardyplants.com/recipes/lemon-caper-pasta-recipe-with-garlic-butter-sauce/", "name": "Lemon Caper Pasta Recipe (with Garlic Butter Sauce)"}, {"@type": "ListItem", "position": 8, "url": "https://zardyplants.com/recipes/homemade-chocolate-coconut-ice-cream-bars-dairy-free/", "name": "Homemade Chocolate Coconut Ice Cream Bars (Dairy Free)"}, {"@type": "ListItem", "position": 9, "url": "https://zardyplants.com/recipes/desserts/10-minute-caramelized-bananas-recipe-quick-and-easy/", "name": "10-Minute Caramelized Bananas Recipe (Quick and Easy)"}, {"@type": "ListItem", "position": 10, "url": "https://zardyplants.com/recipes/easy-banana-chia-pudding-recipe-vegan/", "name": "Easy Banana Chia Pudding Recipe (Vegan)"}, {"@type": "ListItem", "position": 11, "url": "https://zardyplants.com/recipes/creamy-quick-and-easy-butter-miso-noodles-recipe/", "name": "Creamy Quick and Easy Butter Miso Noodles Recipe"}, {"@type": "ListItem", "position": 12, "url": "https://zardyplants.com/recipes/snacks-and-apps/peanut-butter-granola-bars-no-bake-and-healthy/", "name": "Peanut Butter Granola Bars (No Bake and Healthy)"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">ZardyPlants</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

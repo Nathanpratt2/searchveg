@@ -20,8 +20,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Chef Bai Vegan Recipes", "description": "Colorful wellness smoothies, protein breakfast bars, and energizing everyday snacks.", "url": "https://searchveg.com/creators/chef-bai/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.chefbai.kitchen/blog/breakfastcheesecakebars", "name": "Breakfast Cheesecake Protein Bars"}, {"@type": "ListItem", "position": 2, "url": "https://www.chefbai.kitchen/blog?category=On%20The%20Side", "name": "ON THE SIDE"}, {"@type": "ListItem", "position": 3, "url": "https://www.chefbai.kitchen/blog?category=Mornin'%20Sunshine", "name": "MORNIN\u2019 SUNSHINE"}, {"@type": "ListItem", "position": 4, "url": "https://www.chefbai.kitchen/blog?offset=1719265827977&reversePaginate=true", "name": "Newer Posts"}, {"@type": "ListItem", "position": 5, "url": "https://www.chefbai.kitchen/blog/mochachiapuddings", "name": "Mocha Chia Puddings"}, {"@type": "ListItem", "position": 6, "url": "https://www.chefbai.kitchen/blog/simplesalad-dillhempdressing", "name": "Simple Salad With Dill Hemp Dressing"}, {"@type": "ListItem", "position": 7, "url": "https://www.chefbai.kitchen/blog/sandiegostylechili", "name": "San Diego Style Chili"}, {"@type": "ListItem", "position": 8, "url": "https://www.chefbai.kitchen/blog?category=Mid-day%20Munchies", "name": "MID-DAY MUNCHIES"}, {"@type": "ListItem", "position": 9, "url": "https://www.chefbai.kitchen/blog/minipearandvanillapies", "name": "Mini Pear and Vanilla Pies"}, {"@type": "ListItem", "position": 10, "url": "https://www.chefbai.kitchen/blog/vegancaviarwithtrufflecream", "name": "Vegan Caviar With Truffle Cream"}, {"@type": "ListItem", "position": 11, "url": "https://www.chefbai.kitchen/blog/toastedcoconutbananabread", "name": "Toasted Coconut Banana Bread"}, {"@type": "ListItem", "position": 12, "url": "https://www.chefbai.kitchen/blog/bistrosalad", "name": "The Bistro Salad (Plant-based Ni\u00e7oise Salad)"}]}}</script>
+    <link rel="stylesheet" href="/style.css?v=3.1">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Chef Bai Vegan Recipes", "description": "Colorful wellness smoothies, protein breakfast bars, and energizing everyday snacks.", "url": "https://searchveg.com/creators/chef-bai/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.chefbai.kitchen/blog/breakfastcheesecakebars", "name": "Breakfast Cheesecake Protein Bars"}, {"@type": "ListItem", "position": 2, "url": "https://www.chefbai.kitchen/blog?category=On+The+Side", "name": "ON THE SIDE"}, {"@type": "ListItem", "position": 3, "url": "https://www.chefbai.kitchen/blog?category=Mornin%27+Sunshine", "name": "MORNIN\u2019 SUNSHINE"}, {"@type": "ListItem", "position": 4, "url": "https://www.chefbai.kitchen/blog?offset=1719265827977&reversePaginate=true", "name": "Newer Posts"}, {"@type": "ListItem", "position": 5, "url": "https://www.chefbai.kitchen/blog/mochachiapuddings", "name": "Mocha Chia Puddings"}, {"@type": "ListItem", "position": 6, "url": "https://www.chefbai.kitchen/blog/simplesalad-dillhempdressing", "name": "Simple Salad With Dill Hemp Dressing"}, {"@type": "ListItem", "position": 7, "url": "https://www.chefbai.kitchen/blog/sandiegostylechili", "name": "San Diego Style Chili"}, {"@type": "ListItem", "position": 8, "url": "https://www.chefbai.kitchen/blog?category=Mid-day+Munchies", "name": "MID-DAY MUNCHIES"}, {"@type": "ListItem", "position": 9, "url": "https://www.chefbai.kitchen/blog/minipearandvanillapies", "name": "Mini Pear and Vanilla Pies"}, {"@type": "ListItem", "position": 10, "url": "https://www.chefbai.kitchen/blog/vegancaviarwithtrufflecream", "name": "Vegan Caviar With Truffle Cream"}, {"@type": "ListItem", "position": 11, "url": "https://www.chefbai.kitchen/blog/toastedcoconutbananabread", "name": "Toasted Coconut Banana Bread"}, {"@type": "ListItem", "position": 12, "url": "https://www.chefbai.kitchen/blog/bistrosalad", "name": "The Bistro Salad (Plant-based Ni\u00e7oise Salad)"}]}}</script>
 </head>
 <body>
 <script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Chef Bai</h1>
@@ -57,7 +61,7 @@
             </a>
         </article>
         <article class="card">
-            <a href="https://www.chefbai.kitchen/blog?category=On%20The%20Side" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+            <a href="https://www.chefbai.kitchen/blog?category=On+The+Side" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="http://static1.squarespace.com/static/5f199ea8c32b8a238cc35d35/t/65aef5e72eb8706fef6a4207/1705965031247/LOGO+2023.png?format=1500w" alt="ON THE SIDE" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title" title="ON THE SIDE">ON THE SIDE</h2>
@@ -66,7 +70,7 @@
             </a>
         </article>
         <article class="card">
-            <a href="https://www.chefbai.kitchen/blog?category=Mornin&#039;%20Sunshine" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+            <a href="https://www.chefbai.kitchen/blog?category=Mornin%27+Sunshine" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="http://static1.squarespace.com/static/5f199ea8c32b8a238cc35d35/t/65aef5e72eb8706fef6a4207/1705965031247/LOGO+2023.png?format=1500w" alt="MORNIN’ SUNSHINE" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title" title="MORNIN’ SUNSHINE">MORNIN’ SUNSHINE</h2>
@@ -111,7 +115,7 @@
             </a>
         </article>
         <article class="card">
-            <a href="https://www.chefbai.kitchen/blog?category=Mid-day%20Munchies" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+            <a href="https://www.chefbai.kitchen/blog?category=Mid-day+Munchies" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="http://static1.squarespace.com/static/5f199ea8c32b8a238cc35d35/t/65aef5e72eb8706fef6a4207/1705965031247/LOGO+2023.png?format=1500w" alt="MID-DAY MUNCHIES" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title" title="MID-DAY MUNCHIES">MID-DAY MUNCHIES</h2>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

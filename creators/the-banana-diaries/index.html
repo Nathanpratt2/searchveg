@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Banana Diaries Vegan Recipes", "description": "Bakery-worthy stuffed doughnuts, layered latte cakes, and vegan French silk pies.", "url": "https://searchveg.com/creators/the-banana-diaries/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://thebananadiaries.com/vegan-pumpkin-doughnuts/", "name": "Cinnamon \u2018Cheesecake\u2019 Stuffed Vegan Pumpkin Doughnuts"}, {"@type": "ListItem", "position": 2, "url": "https://thebananadiaries.com/vegan-dirty-chai-latte-cake-recipe/", "name": "MOIST Dirty Chai Latte Cake with Toffee \u2018Cream Cheese\u2019 Frosting- Vegan!"}, {"@type": "ListItem", "position": 3, "url": "https://thebananadiaries.com/6-ingredient-vegan-french-silk-pie/", "name": "6-Ingredient Vegan French Silk Pie"}, {"@type": "ListItem", "position": 4, "url": "https://thebananadiaries.com/fried-vegan-cinnamon-sugar-doughnuts-with-yeast/", "name": "Pillowy Fried Vegan Cinnamon Sugar Doughnuts with Yeast"}, {"@type": "ListItem", "position": 5, "url": "https://thebananadiaries.com/vegan-caramel-ice-cream-recipe/", "name": "NO CHURN 2 Ingredient Vegan Caramel Ice Cream Recipe"}, {"@type": "ListItem", "position": 6, "url": "https://thebananadiaries.com/vegan-brownie-peanut-butter-mousse-cake-ve/", "name": "Decadent Brownie Peanut Butter Mousse Cake \u2013 Vegan!"}, {"@type": "ListItem", "position": 7, "url": "https://thebananadiaries.com/vegan-brownie-coffee-toffee-bar-crunch-ice-cream-recipe/", "name": "No Churn NO BAKE Brownie Coffee Toffee Bar Crunch Ice Cream \u2013 Vegan & Dairy Free"}, {"@type": "ListItem", "position": 8, "url": "https://thebananadiaries.com/vegan-blueberry-peach-fritter-cake/", "name": "Moist Brown Sugar Blueberry Peach Fritter Cake \u2013 Vegan!"}, {"@type": "ListItem", "position": 9, "url": "https://thebananadiaries.com/vegan-cookie-dough-stuffed-brownies/", "name": "Small Batch Cookie Dough-Stuffed Brownies \u2013 No eggs, No dairy!"}, {"@type": "ListItem", "position": 10, "url": "https://thebananadiaries.com/small-batch-brown-butter-double-chocolate-chip-cookies-no-eggs-no-dairy/", "name": "Small Batch \u2018Brown Butter\u2019 Double Chocolate Chip Cookies \u2013 NO eggs, no dairy!"}, {"@type": "ListItem", "position": 11, "url": "https://thebananadiaries.com/grilled-marinated-tofu/", "name": "Ridiculously Juicy Grilled Balsamic Marinated Tofu"}, {"@type": "ListItem", "position": 12, "url": "https://thebananadiaries.com/vegan-salted-caramel-latte-cake/", "name": "MOIST Salted Caramel Latte Cake \u2013 Made Vegan!"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">The Banana Diaries</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

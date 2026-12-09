@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "What Jew You Want to Eat Vegan Recipes", "description": "Crispy veganized Jewish and Israeli classics\u2014fried artichokes, pita, and schug.", "url": "https://searchveg.com/creators/what-jew-you-want-to-eat/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://whatjewwannaeat.com/roman-jewish-fried-artichokes-aka-carciofi-alla-giudia/", "name": "Roman Jewish Fried Artichokes aka Carciofi Alla Giudia"}, {"@type": "ListItem", "position": 2, "url": "https://whatjewwannaeat.com/schug/", "name": "Schug"}, {"@type": "ListItem", "position": 3, "url": "https://whatjewwannaeat.com/whole-wheat-zaatar-pita/", "name": "Whole Wheat Za\u2019atar Pita"}, {"@type": "ListItem", "position": 4, "url": "https://whatjewwannaeat.com/everything-bagel-ranch-dairy-and-dairy-free-versions/", "name": "Everything Bagel Ranch \u2013 Dairy and Dairy-Free Versions"}, {"@type": "ListItem", "position": 5, "url": "https://whatjewwannaeat.com/quick-amba-sauce-recipe/", "name": "Quick Amba Sauce Recipe"}, {"@type": "ListItem", "position": 6, "url": "https://whatjewwannaeat.com/avocado-bagel-toast-with-zaatar-roasted-chickpeas-and-preserved-lemons/", "name": "Avocado Bagel Toast with Za\u2019atar Roasted Chickpeas and Preserved Lemons"}, {"@type": "ListItem", "position": 7, "url": "https://whatjewwannaeat.com/marinated-eggplant-and-zucchini-with-persimmon-italian-wine-pairings/", "name": "Marinated Eggplant and Zucchini with Persimmon + Italian Wine Pairings"}, {"@type": "ListItem", "position": 8, "url": "https://whatjewwannaeat.com/tahini-chocolate-avocado-mousse-with-cardamom-whipped-cream/", "name": "Tahini Chocolate Avocado Mousse with Cardamom Whipped Cream"}, {"@type": "ListItem", "position": 9, "url": "https://whatjewwannaeat.com/beet-hummus-with-rainbow-crudite/", "name": "Beet Hummus with Rainbow Crudites"}, {"@type": "ListItem", "position": 10, "url": "https://whatjewwannaeat.com/roasted-shawarma-cauliflower-steaks-with-harissa-tahini/", "name": "Roasted Shawarma Cauliflower Steaks with Harissa Tahini"}, {"@type": "ListItem", "position": 11, "url": "https://whatjewwannaeat.com/sabich-crostini/", "name": "Sabich Crostini"}, {"@type": "ListItem", "position": 12, "url": "https://whatjewwannaeat.com/modern-borscht-beet-parsnip-puree/", "name": "Modern Borscht: Beet and Parsnip Puree"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">What Jew You Want to Eat</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

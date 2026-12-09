@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Hidden Veggies Vegan Recipes", "description": "Budget-friendly oat-milk cheeses, festive roasts, and family comfort skillets.", "url": "https://searchveg.com/creators/the-hidden-veggies/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://thehiddenveggies.com/vegan-holiday-roast/", "name": "Vegan Holiday Roast"}, {"@type": "ListItem", "position": 2, "url": "https://thehiddenveggies.com/oat-milk-cheese/", "name": "Oat Milk Cheese"}, {"@type": "ListItem", "position": 3, "url": "https://thehiddenveggies.com/oat-milk-alfredo/", "name": "Oat Milk Alfredo Sauce"}, {"@type": "ListItem", "position": 4, "url": "https://thehiddenveggies.com/vegan-chicken-and-broccoli-rice/", "name": "Vegan Chicken and Broccoli Rice Skillet"}, {"@type": "ListItem", "position": 5, "url": "https://thehiddenveggies.com/vegan-bulgogi-korean-beef-bowls/", "name": "Vegan Bulgogi (Korean Beef Bowls)"}, {"@type": "ListItem", "position": 6, "url": "https://thehiddenveggies.com/cherry-tomato-orzo/", "name": "Cherry Tomato Orzo"}, {"@type": "ListItem", "position": 7, "url": "https://thehiddenveggies.com/vegan-meals-with-cooked-vegetables/", "name": "Vegan Meals with Cooked Vegetables"}, {"@type": "ListItem", "position": 8, "url": "https://thehiddenveggies.com/easy-vegan-cheese-sauce/", "name": "Easy Vegan Cheese Sauce"}, {"@type": "ListItem", "position": 9, "url": "https://thehiddenveggies.com/easy-vegan-queso-dip/", "name": "Easy Vegan Queso Dip"}, {"@type": "ListItem", "position": 10, "url": "https://thehiddenveggies.com/tofu-blt-sandwich/", "name": "Tofu BLT Sandwich"}, {"@type": "ListItem", "position": 11, "url": "https://thehiddenveggies.com/crunchy-kale-salad/", "name": "Crunchy Kale Salad"}, {"@type": "ListItem", "position": 12, "url": "https://thehiddenveggies.com/nutritional-yeast-salad-dressing/", "name": "Nutritional Yeast Salad Dressing"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">The Hidden Veggies</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

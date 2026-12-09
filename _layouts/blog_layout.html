@@ -6,7 +6,7 @@
     <title>{{ page.title }} | SearchVeg</title>
     
     <!-- CSS & Fonts -->
-    <link rel="stylesheet" href="https://searchveg.com/style.css?v={{ site.time | date: '%s' }}">
+    <link rel="stylesheet" href="https://searchveg.com/style.css?v=3.1">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="https://searchveg.com/logo.png" type="image/png">
 
@@ -86,18 +86,32 @@
 </head>
 <body>
 
+<script>
+    if(localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+</script>
 <nav class="main-nav">
-    <a href="https://searchveg.com/index.html" class="nav-brand-link logo-link">
-        <img src="https://searchveg.com/default.png?v=2" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+    <a href="https://searchveg.com/index.html" class="nav-brand-link logo-link" title="Home">
+        <img src="https://searchveg.com/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>
+            if(localStorage.getItem('theme') === 'dark') {
+                document.getElementById('navLogoImg').src = 'https://searchveg.com/default_darkmode.png?v=2.1';
+            }
+        </script>
     </a>
     
     <div class="nav-links" id="navLinks">
         <a href="https://searchveg.com/index.html">Find a Recipe</a>
+        <a href="https://searchveg.com/creators/">Creators</a>
+        <a href="https://searchveg.com/blog/" class="active-nav">Blog</a>
         <a href="https://searchveg.com/about/">About</a>
     </div>
 
-    <!-- NEW: The Hamburger Button was missing here! -->
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 
 <main class="blog-wrapper">
@@ -121,13 +135,44 @@
 </footer>
 
 <script>
-    // 1. Dark Mode Logic
-    if(localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-        document.getElementById('navLogoImg').src = 'https://searchveg.com/default_darkmode.png?v=2';
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    function syncThemeToggleUI() {
+        const isDark = document.body.classList.contains('dark-mode');
+        if (themeToggleBtn) {
+            themeToggleBtn.textContent = isDark ? '☀️' : '🌙';
+            themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            themeToggleBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        }
+    }
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        if ("vibrate" in navigator) navigator.vibrate(50);
+        const logoImg = document.getElementById('navLogoImg');
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            if (logoImg) logoImg.src = 'https://searchveg.com/default_darkmode.png?v=2.1';
+        } else {
+            localStorage.removeItem('theme');
+            if (logoImg) logoImg.src = 'https://searchveg.com/default.png?v=2.1';
+        }
+        syncThemeToggleUI();
+    }
+    syncThemeToggleUI();
+    if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleDarkMode);
+
+    let pressTimer, isLongPress = false;
+    const logoLink = document.querySelector('.logo-link');
+    if (logoLink) {
+        const startPress = () => { isLongPress = false; pressTimer = setTimeout(() => { isLongPress = true; toggleDarkMode(); }, 1000); };
+        const cancelPress = () => clearTimeout(pressTimer);
+        logoLink.addEventListener('mousedown', startPress);
+        logoLink.addEventListener('touchstart', startPress);
+        logoLink.addEventListener('mouseup', cancelPress);
+        logoLink.addEventListener('mouseleave', cancelPress);
+        logoLink.addEventListener('touchend', cancelPress);
+        logoLink.addEventListener('click', (e) => { if (isLongPress) { e.preventDefault(); isLongPress = false; } });
     }
 
-    // 2. NEW: Navigation Logic (Required for mobile menu to open)
     const hamburgerBtn = document.getElementById('hamburgerBtn');
     const navLinks = document.getElementById('navLinks');
     

@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
 </head>
 <body>
 <script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
@@ -28,9 +28,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:800px;margin:0 auto 24px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">116 Vegan Creators Indexed Daily</h1>
@@ -42,19 +46,9 @@
     </div>
 </header>
 <main class="gallery" id="creatorsGallery">
-        <article class="card creator-card" data-name="the post-punk kitchen theppk.com iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.">
-            <a href="/creators/the-post-punk-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.theppk.com/wp-content/uploads/2026/12/Banana-Gingerbread-Cupcakes-11-683x1024.jpg" alt="The Post-Punk Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">The Post-Punk Kitchen</h2>
-                    <p class="creator-summary">Iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.</p>
-                    <div class="blogger">350 recipes · theppk.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="vegnews vegnews.com trend-driven vegan comfort food, festive holiday bakes, and bold global mains.">
             <a href="/creators/vegnews/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://vegnews.com/media/W1siZiIsIjIwNzQzL1ZlZ05ld3MuU2FsdGVkVmFuaWxsYUNhc2hld0J1dHRlckZ1ZGdlLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SaltedVanillaCashewButterFudge.jpg?sha=97ded2e37cdf907e" alt="VegNews" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://vegnews.com/media/W1siZiIsIjE2OTc1L1ZlZ05ld3MuTWFyemlwYW5DaGFsbGFoLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.MarzipanChallah.jpg?sha=1b3abb6158bc9192" alt="VegNews" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">VegNews</h2>
                     <p class="creator-summary">Trend-driven vegan comfort food, festive holiday bakes, and bold global mains.</p>
@@ -62,23 +56,23 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="from my bowl frommybowl.com family-friendly vegan bowls, lentil burgers, creamy pastas, and 30-minute weeknight meals.">
-            <a href="/creators/from-my-bowl/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://frommybowl.com/wp-content/uploads/2026/11/Featured_Earl_Grey_Sugar_Cookies_Vegan_FromMyBowl-1.jpg" alt="From My Bowl" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="the post-punk kitchen theppk.com iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.">
+            <a href="/creators/the-post-punk-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.theppk.com/wp-content/uploads/2026/12/Gingerbread-Waffles-6-1024x683.jpg" alt="The Post-Punk Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">From My Bowl</h2>
-                    <p class="creator-summary">Family-friendly vegan bowls, lentil burgers, creamy pastas, and 30-minute weeknight meals.</p>
-                    <div class="blogger">291 recipes · frommybowl.com</div>
+                    <h2 class="title">The Post-Punk Kitchen</h2>
+                    <p class="creator-summary">Iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.</p>
+                    <div class="blogger">349 recipes · theppk.com</div>
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="the burger dude theeburgerdude.com indulgent vegan comfort food and fast-food copycats—smash burgers, biscuits, and pastas.">
-            <a href="/creators/the-burger-dude/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://theeburgerdude.com/wp-content/uploads/2026/11/Cheddar-Bay-Biscuits-NEW-1-1024x1024.jpg" alt="The Burger Dude" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="from my bowl frommybowl.com family-friendly vegan bowls, lentil burgers, creamy pastas, and 30-minute weeknight meals.">
+            <a href="/creators/from-my-bowl/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://frommybowl.com/wp-content/uploads/2026/09/Incredible_Lentil_Burgers_Vegan_FromMyBowl-18.jpg" alt="From My Bowl" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">The Burger Dude</h2>
-                    <p class="creator-summary">Indulgent vegan comfort food and fast-food copycats—smash burgers, biscuits, and pastas.</p>
-                    <div class="blogger">235 recipes · theeburgerdude.com</div>
+                    <h2 class="title">From My Bowl</h2>
+                    <p class="creator-summary">Family-friendly vegan bowls, lentil burgers, creamy pastas, and 30-minute weeknight meals.</p>
+                    <div class="blogger">284 recipes · frommybowl.com</div>
                 </div>
             </a>
         </article>
@@ -88,7 +82,17 @@
                 <div class="info">
                     <h2 class="title">Elavegan</h2>
                     <p class="creator-summary">Gluten-free and soy-free vegan staples, yeast-free breads, homemade cheeses, and comfort meals.</p>
-                    <div class="blogger">230 recipes · elavegan.com</div>
+                    <div class="blogger">228 recipes · elavegan.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="the burger dude theeburgerdude.com indulgent vegan comfort food and fast-food copycats—smash burgers, biscuits, and pastas.">
+            <a href="/creators/the-burger-dude/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://theeburgerdude.com/wp-content/uploads/2026/11/Cheddar-Bay-Biscuits-NEW-1-1024x1024.jpg" alt="The Burger Dude" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">The Burger Dude</h2>
+                    <p class="creator-summary">Indulgent vegan comfort food and fast-food copycats—smash burgers, biscuits, and pastas.</p>
+                    <div class="blogger">227 recipes · theeburgerdude.com</div>
                 </div>
             </a>
         </article>
@@ -104,7 +108,7 @@
         </article>
         <article class="card creator-card" data-name="the conscious plant kitchen theconsciousplantkitchen.com protein-packed vegan snacks, no-bake truffles, and wholesome refined-sugar-free sweet treats.">
             <a href="/creators/the-conscious-plant-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/08/Chocolate-Pistachio-Date-Muffins-768x768.jpg" alt="The Conscious Plant Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/12/Chocolate-Peanut-Butter-Protein-Truffles-768x768.jpg" alt="The Conscious Plant Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">The Conscious Plant Kitchen</h2>
                     <p class="creator-summary">Protein-packed vegan snacks, no-bake truffles, and wholesome refined-sugar-free sweet treats.</p>
@@ -134,11 +138,11 @@
         </article>
         <article class="card creator-card" data-name="connoisseurus veg connoisseurusveg.com cozy comfort dinners, creamy soups, and crowd-pleasing classics using pantry staples.">
             <a href="/creators/connoisseurus-veg/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/vegan-pot-roast-9-of-11.jpg" alt="Connoisseurus Veg" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/buckeyes-4-of-8.jpg" alt="Connoisseurus Veg" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Connoisseurus Veg</h2>
                     <p class="creator-summary">Cozy comfort dinners, creamy soups, and crowd-pleasing classics using pantry staples.</p>
-                    <div class="blogger">334 recipes · connoisseurusveg.com</div>
+                    <div class="blogger">333 recipes · connoisseurusveg.com</div>
                 </div>
             </a>
         </article>
@@ -152,16 +156,6 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="vegan richa veganricha.com bold indian curries, instant pot dals, spiced flatbreads, and global comfort food.">
-            <a href="/creators/vegan-richa/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.veganricha.com/wp-content/uploads/2026/10/magic-bars-veganricha-3175.jpg" alt="Vegan Richa" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Vegan Richa</h2>
-                    <p class="creator-summary">Bold Indian curries, Instant Pot dals, spiced flatbreads, and global comfort food.</p>
-                    <div class="blogger">317 recipes · veganricha.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="lazy cat kitchen lazycatkitchen.com vibrant mediterranean and european plant-based dishes, tarts, and colorful seasonal plates.">
             <a href="/creators/lazy-cat-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://cdn77-s3.lazycatkitchen.com/wp-content/uploads/2026/12/vegan-panforte-cut-close-up.jpg" alt="Lazy Cat Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -172,23 +166,23 @@
                 </div>
             </a>
         </article>
+        <article class="card creator-card" data-name="vegan richa veganricha.com bold indian curries, instant pot dals, spiced flatbreads, and global comfort food.">
+            <a href="/creators/vegan-richa/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.veganricha.com/wp-content/uploads/2026/10/magic-bars-veganricha-3175.jpg" alt="Vegan Richa" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Vegan Richa</h2>
+                    <p class="creator-summary">Bold Indian curries, Instant Pot dals, spiced flatbreads, and global comfort food.</p>
+                    <div class="blogger">308 recipes · veganricha.com</div>
+                </div>
+            </a>
+        </article>
         <article class="card creator-card" data-name="healthy little vittles healthylittlevittles.com gluten-free vegan comfort baking, cozy baked oatmeals, and nourishing seasonal stews.">
             <a href="/creators/healthy-little-vittles/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://healthylittlevittles.com/wp-content/uploads/2026/11/Cranberry-Almond-Croissant-Baked-Oatmeal-new.png" alt="Healthy Little Vittles" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Healthy Little Vittles</h2>
                     <p class="creator-summary">Gluten-free vegan comfort baking, cozy baked oatmeals, and nourishing seasonal stews.</p>
-                    <div class="blogger">306 recipes · healthylittlevittles.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="plant-based on a budget plantbasedonabudget.com frugal, kid-friendly vegan meals, cheap skillet dinners, and simple cookies.">
-            <a href="/creators/plant-based-on-a-budget/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://plantbasedonabudget.com/wp-content/uploads/2026/01/No-Bake-Peanut-Butter-Cornflake-Cookies-PBOAB-11.jpg" alt="Plant-Based on a Budget" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Plant-Based on a Budget</h2>
-                    <p class="creator-summary">Frugal, kid-friendly vegan meals, cheap skillet dinners, and simple cookies.</p>
-                    <div class="blogger">299 recipes · plantbasedonabudget.com</div>
+                    <div class="blogger">305 recipes · healthylittlevittles.com</div>
                 </div>
             </a>
         </article>
@@ -199,16 +193,6 @@
                     <h2 class="title">Full of Plants</h2>
                     <p class="creator-summary">Creative French-inspired cooking, homemade vegan jerky and cheeses, and inventive desserts.</p>
                     <div class="blogger">297 recipes · fullofplants.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="ann arbor vegan kitchen annarborvegankitchen.com wholesome whole-food plant-based stews, cozy pasta bakes, and fruit-sweetened treats.">
-            <a href="/creators/ann-arbor-vegan-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://i0.wp.com/annarborvegankitchen.com/wp-content/uploads/2026/09/DSC02798-2.jpg?fit=1200%2C763&amp;ssl=1" alt="Ann Arbor Vegan Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Ann Arbor Vegan Kitchen</h2>
-                    <p class="creator-summary">Wholesome whole-food plant-based stews, cozy pasta bakes, and fruit-sweetened treats.</p>
-                    <div class="blogger">295 recipes · annarborvegankitchen.com</div>
                 </div>
             </a>
         </article>
@@ -232,16 +216,6 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="eat figs, not pigs eatfigsnotpigs.com bold vegan comfort food—cajun pastas, filipino noodle soups, and entertaining fare.">
-            <a href="/creators/eat-figs-not-pigs/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/12/Ginilling-Shepherds-Pie_2077-1024x654.jpg" alt="Eat Figs, Not Pigs" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Eat Figs, Not Pigs</h2>
-                    <p class="creator-summary">Bold vegan comfort food—Cajun pastas, Filipino noodle soups, and entertaining fare.</p>
-                    <div class="blogger">290 recipes · eatfigsnotpigs.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="it doesn&#039;t taste like chicken itdoesnttastelikechicken.com fast vegan meat substitutes, creamy potato soups, and crave-worthy comfort staples.">
             <a href="/creators/it-doesn-t-taste-like-chicken/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://itdoesnttastelikechicken.com/wp-content/uploads/2026/09/Easy-Vegan-Apple-Cobbler-facebook.jpg" alt="It Doesn&#039;t Taste Like Chicken" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -252,13 +226,33 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="a virtual vegan avirtualvegan.com scratch-made tofu marinades, creamy chia puddings, galettes, and reliable everyday staples.">
-            <a href="/creators/a-virtual-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://avirtualvegan.com/wp-content/uploads/2026/12/Easy-Vegan-Shortbread-4.jpg" alt="A Virtual Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="plant-based on a budget plantbasedonabudget.com frugal, kid-friendly vegan meals, cheap skillet dinners, and simple cookies.">
+            <a href="/creators/plant-based-on-a-budget/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://plantbasedonabudget.com/wp-content/uploads/2026/01/No-Bake-Peanut-Butter-Cornflake-Cookies-PBOAB-11.jpg" alt="Plant-Based on a Budget" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">A Virtual Vegan</h2>
-                    <p class="creator-summary">Scratch-made tofu marinades, creamy chia puddings, galettes, and reliable everyday staples.</p>
-                    <div class="blogger">277 recipes · avirtualvegan.com</div>
+                    <h2 class="title">Plant-Based on a Budget</h2>
+                    <p class="creator-summary">Frugal, kid-friendly vegan meals, cheap skillet dinners, and simple cookies.</p>
+                    <div class="blogger">284 recipes · plantbasedonabudget.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="eat figs, not pigs eatfigsnotpigs.com bold vegan comfort food—cajun pastas, filipino noodle soups, and entertaining fare.">
+            <a href="/creators/eat-figs-not-pigs/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/11/Cajun-Inspired-Baked-Spaghetti_2045-1024x683.jpg" alt="Eat Figs, Not Pigs" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Eat Figs, Not Pigs</h2>
+                    <p class="creator-summary">Bold vegan comfort food—Cajun pastas, Filipino noodle soups, and entertaining fare.</p>
+                    <div class="blogger">284 recipes · eatfigsnotpigs.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="ann arbor vegan kitchen annarborvegankitchen.com wholesome whole-food plant-based stews, cozy pasta bakes, and fruit-sweetened treats.">
+            <a href="/creators/ann-arbor-vegan-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://i0.wp.com/annarborvegankitchen.com/wp-content/uploads/2026/09/DSC02798-2.jpg?fit=1200%2C763&amp;ssl=1" alt="Ann Arbor Vegan Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Ann Arbor Vegan Kitchen</h2>
+                    <p class="creator-summary">Wholesome whole-food plant-based stews, cozy pasta bakes, and fruit-sweetened treats.</p>
+                    <div class="blogger">284 recipes · annarborvegankitchen.com</div>
                 </div>
             </a>
         </article>
@@ -272,23 +266,13 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="my darling vegan mydarlingvegan.com decadent vegan holiday bakes, crispy smashed potatoes, and festive entertaining recipes.">
-            <a href="/creators/my-darling-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.mydarlingvegan.com/wp-content/uploads/2026/12/smashed-potatoes-top.jpg" alt="My Darling Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">My Darling Vegan</h2>
-                    <p class="creator-summary">Decadent vegan holiday bakes, crispy smashed potatoes, and festive entertaining recipes.</p>
-                    <div class="blogger">277 recipes · mydarlingvegan.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="messy vegan cook messyvegancook.com authentic southeast asian dishes, handmade tofu, and adventurous comfort noodle bowls.">
             <a href="/creators/messy-vegan-cook/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://messyvegancook.com/wp-content/uploads/2025/12/tom-kha-pasta-bake.jpg" alt="Messy Vegan Cook" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Messy Vegan Cook</h2>
                     <p class="creator-summary">Authentic Southeast Asian dishes, handmade tofu, and adventurous comfort noodle bowls.</p>
-                    <div class="blogger">275 recipes · messyvegancook.com</div>
+                    <div class="blogger">274 recipes · messyvegancook.com</div>
                 </div>
             </a>
         </article>
@@ -298,7 +282,17 @@
                 <div class="info">
                     <h2 class="title">Unconventional Baker</h2>
                     <p class="creator-summary">Refined-sugar-free, gluten-free raw cakes, fruit tarts, and allergen-friendly botanical bakes.</p>
-                    <div class="blogger">274 recipes · unconventionalbaker.com</div>
+                    <div class="blogger">273 recipes · unconventionalbaker.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="a virtual vegan avirtualvegan.com scratch-made tofu marinades, creamy chia puddings, galettes, and reliable everyday staples.">
+            <a href="/creators/a-virtual-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://avirtualvegan.com/wp-content/uploads/2026/08/blended-raspberry-chia-pudding-2.jpg" alt="A Virtual Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">A Virtual Vegan</h2>
+                    <p class="creator-summary">Scratch-made tofu marinades, creamy chia puddings, galettes, and reliable everyday staples.</p>
+                    <div class="blogger">272 recipes · avirtualvegan.com</div>
                 </div>
             </a>
         </article>
@@ -338,7 +332,7 @@
                 <div class="info">
                     <h2 class="title">Yup It&#039;s Vegan</h2>
                     <p class="creator-summary">Thoughtfully spiced everyday mains, brown-rice pilafs, tempeh, and hearty seasonal soups.</p>
-                    <div class="blogger">267 recipes · yupitsvegan.com</div>
+                    <div class="blogger">266 recipes · yupitsvegan.com</div>
                 </div>
             </a>
         </article>
@@ -348,17 +342,7 @@
                 <div class="info">
                     <h2 class="title">The Foodie Takes Flight</h2>
                     <p class="creator-summary">Flavor-loaded East and Southeast Asian noodles, crispy tofu bowls, and dumplings.</p>
-                    <div class="blogger">264 recipes · thefoodietakesflight.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="plant power couple plantpowercouple.com savory sheet-pan tofu bowls, homemade bouillon, and playful grill-ready comfort food.">
-            <a href="/creators/plant-power-couple/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.plantpowercouple.com/wp-content/uploads/2026/11/vegan-turkey-bouillon-2-683x1024.jpg" alt="Plant Power Couple" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Plant Power Couple</h2>
-                    <p class="creator-summary">Savory sheet-pan tofu bowls, homemade bouillon, and playful grill-ready comfort food.</p>
-                    <div class="blogger">262 recipes · plantpowercouple.com</div>
+                    <div class="blogger">262 recipes · thefoodietakesflight.com</div>
                 </div>
             </a>
         </article>
@@ -368,7 +352,7 @@
                 <div class="info">
                     <h2 class="title">Veggiekins</h2>
                     <p class="creator-summary">Wholesome gluten-free Asian-fusion bowls, high-protein tofu puddings, and seasonal pies.</p>
-                    <div class="blogger">260 recipes · veggiekinsblog.com</div>
+                    <div class="blogger">259 recipes · veggiekinsblog.com</div>
                 </div>
             </a>
         </article>
@@ -388,17 +372,7 @@
                 <div class="info">
                     <h2 class="title">Hot For Food</h2>
                     <p class="creator-summary">Cheeky restaurant-style comfort classics—bagel boards, beet lox, brunch, and bar snacks.</p>
-                    <div class="blogger">257 recipes · hotforfoodblog.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="rainbow plant life rainbowplantlife.com chef-level indian-fusion curries, deeply flavorful soups, and foolproof holiday showstoppers.">
-            <a href="/creators/rainbow-plant-life/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://rainbowplantlife.com/wp-content/uploads/2026/11/ginger-cookies-hero-1.jpg" alt="Rainbow Plant Life" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Rainbow Plant Life</h2>
-                    <p class="creator-summary">Chef-level Indian-fusion curries, deeply flavorful soups, and foolproof holiday showstoppers.</p>
-                    <div class="blogger">256 recipes · rainbowplantlife.com</div>
+                    <div class="blogger">255 recipes · hotforfoodblog.com</div>
                 </div>
             </a>
         </article>
@@ -408,17 +382,27 @@
                 <div class="info">
                     <h2 class="title">Sweet Simple Vegan</h2>
                     <p class="creator-summary">Cozy slow-cooker soups, nostalgic comfort copycats, and dump-and-bake family casseroles.</p>
-                    <div class="blogger">255 recipes · sweetsimplevegan.com</div>
+                    <div class="blogger">254 recipes · sweetsimplevegan.com</div>
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="choosing chia (vegan recipes) choosingchia.com wholesome 10-minute sweet snacks, stuffed dates, granola, and protein bites.">
-            <a href="/creators/choosing-chia-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://choosingchia.com/jessh-jessh/uploads/2026/05/chocolat-chia-jam-bites-6.jpg" alt="Choosing Chia (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="my darling vegan mydarlingvegan.com decadent vegan holiday bakes, crispy smashed potatoes, and festive entertaining recipes.">
+            <a href="/creators/my-darling-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.mydarlingvegan.com/wp-content/uploads/2026/12/smashed-potatoes-top.jpg" alt="My Darling Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">Choosing Chia (Vegan Recipes)</h2>
-                    <p class="creator-summary">Wholesome 10-minute sweet snacks, stuffed dates, granola, and protein bites.</p>
-                    <div class="blogger">253 recipes · choosingchia.com</div>
+                    <h2 class="title">My Darling Vegan</h2>
+                    <p class="creator-summary">Decadent vegan holiday bakes, crispy smashed potatoes, and festive entertaining recipes.</p>
+                    <div class="blogger">253 recipes · mydarlingvegan.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="rainbow plant life rainbowplantlife.com chef-level indian-fusion curries, deeply flavorful soups, and foolproof holiday showstoppers.">
+            <a href="/creators/rainbow-plant-life/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://rainbowplantlife.com/wp-content/uploads/2026/11/ginger-cookies-hero-1.jpg" alt="Rainbow Plant Life" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Rainbow Plant Life</h2>
+                    <p class="creator-summary">Chef-level Indian-fusion curries, deeply flavorful soups, and foolproof holiday showstoppers.</p>
+                    <div class="blogger">252 recipes · rainbowplantlife.com</div>
                 </div>
             </a>
         </article>
@@ -432,13 +416,13 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="the first mess thefirstmess.com seasonal farmers-market cooking, deeply flavorful skillet stews, and rustic roasts.">
-            <a href="/creators/the-first-mess/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://thefirstmess.com/wp-content/uploads/2026/12/vegan-nut-roast-with-roasted-beets-french-lentils-pomegranate-glaze-02.jpg" alt="The First Mess" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="choosing chia (vegan recipes) choosingchia.com wholesome 10-minute sweet snacks, stuffed dates, granola, and protein bites.">
+            <a href="/creators/choosing-chia-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://choosingchia.com/jessh-jessh/uploads/2026/05/chocolat-chia-jam-bites-6.jpg" alt="Choosing Chia (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">The First Mess</h2>
-                    <p class="creator-summary">Seasonal farmers-market cooking, deeply flavorful skillet stews, and rustic roasts.</p>
-                    <div class="blogger">251 recipes · thefirstmess.com</div>
+                    <h2 class="title">Choosing Chia (Vegan Recipes)</h2>
+                    <p class="creator-summary">Wholesome 10-minute sweet snacks, stuffed dates, granola, and protein bites.</p>
+                    <div class="blogger">252 recipes · choosingchia.com</div>
                 </div>
             </a>
         </article>
@@ -452,13 +436,23 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="sweet potato soul sweetpotatosoul.com soulful southern-inspired vegan cooking, vibrant smoothies, and veggie-forward plates.">
-            <a href="/creators/sweet-potato-soul/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://sweetpotatosoul.com/wp-content/uploads/2026/11/Lexus-TZ-Picnic-Basket.jpg" alt="Sweet Potato Soul" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="the first mess thefirstmess.com seasonal farmers-market cooking, deeply flavorful skillet stews, and rustic roasts.">
+            <a href="/creators/the-first-mess/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://thefirstmess.com/wp-content/uploads/2026/12/vegan-nut-roast-with-roasted-beets-french-lentils-pomegranate-glaze-02.jpg" alt="The First Mess" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">Sweet Potato Soul</h2>
-                    <p class="creator-summary">Soulful Southern-inspired vegan cooking, vibrant smoothies, and veggie-forward plates.</p>
-                    <div class="blogger">247 recipes · sweetpotatosoul.com</div>
+                    <h2 class="title">The First Mess</h2>
+                    <p class="creator-summary">Seasonal farmers-market cooking, deeply flavorful skillet stews, and rustic roasts.</p>
+                    <div class="blogger">246 recipes · thefirstmess.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="plant power couple plantpowercouple.com savory sheet-pan tofu bowls, homemade bouillon, and playful grill-ready comfort food.">
+            <a href="/creators/plant-power-couple/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.plantpowercouple.com/wp-content/uploads/2026/11/vegan-turkey-bouillon-2-683x1024.jpg" alt="Plant Power Couple" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Plant Power Couple</h2>
+                    <p class="creator-summary">Savory sheet-pan tofu bowls, homemade bouillon, and playful grill-ready comfort food.</p>
+                    <div class="blogger">246 recipes · plantpowercouple.com</div>
                 </div>
             </a>
         </article>
@@ -492,13 +486,13 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="the cheap lazy vegan thecheaplazyvegan.com ultra-budget korean stews, 20-minute student meals, and minimal-effort bakes.">
-            <a href="/creators/the-cheap-lazy-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://thecheaplazyvegan.com/wp-content/uploads/2026/11/Sweet-Potato-Brownies-1024x819.jpg" alt="The Cheap Lazy Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="sweet potato soul sweetpotatosoul.com soulful southern-inspired vegan cooking, vibrant smoothies, and veggie-forward plates.">
+            <a href="/creators/sweet-potato-soul/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://sweetpotatosoul.com/wp-content/uploads/2026/11/Lexus-TZ-Picnic-Basket.jpg" alt="Sweet Potato Soul" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">The Cheap Lazy Vegan</h2>
-                    <p class="creator-summary">Ultra-budget Korean stews, 20-minute student meals, and minimal-effort bakes.</p>
-                    <div class="blogger">242 recipes · thecheaplazyvegan.com</div>
+                    <h2 class="title">Sweet Potato Soul</h2>
+                    <p class="creator-summary">Soulful Southern-inspired vegan cooking, vibrant smoothies, and veggie-forward plates.</p>
+                    <div class="blogger">242 recipes · sweetpotatosoul.com</div>
                 </div>
             </a>
         </article>
@@ -522,13 +516,33 @@
                 </div>
             </a>
         </article>
+        <article class="card creator-card" data-name="the cheap lazy vegan thecheaplazyvegan.com ultra-budget korean stews, 20-minute student meals, and minimal-effort bakes.">
+            <a href="/creators/the-cheap-lazy-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://thecheaplazyvegan.com/wp-content/uploads/2026/11/Sweet-Potato-Brownies-1024x819.jpg" alt="The Cheap Lazy Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">The Cheap Lazy Vegan</h2>
+                    <p class="creator-summary">Ultra-budget Korean stews, 20-minute student meals, and minimal-effort bakes.</p>
+                    <div class="blogger">240 recipes · thecheaplazyvegan.com</div>
+                </div>
+            </a>
+        </article>
         <article class="card creator-card" data-name="the edgy veg theedgyveg.com nostalgic veganized junk food, rich chocolate cookies, and flavor-first comfort classics.">
             <a href="/creators/the-edgy-veg/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://www.theedgyveg.com/wp-content/uploads/2024/03/Shallots-Confit-01.jpg" alt="The Edgy Veg" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">The Edgy Veg</h2>
                     <p class="creator-summary">Nostalgic veganized junk food, rich chocolate cookies, and flavor-first comfort classics.</p>
-                    <div class="blogger">241 recipes · theedgyveg.com</div>
+                    <div class="blogger">240 recipes · theedgyveg.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="the little blog of vegan thelittleblogofvegan.com whimsical frosted layer cakes, seasonal cookie cheesecakes, and festive vegan patisserie.">
+            <a href="/creators/the-little-blog-of-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/12/vegan-candy-cane-cake-1440x2159.jpg" alt="The Little Blog of Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">The Little Blog of Vegan</h2>
+                    <p class="creator-summary">Whimsical frosted layer cakes, seasonal cookie cheesecakes, and festive vegan patisserie.</p>
+                    <div class="blogger">237 recipes · thelittleblogofvegan.com</div>
                 </div>
             </a>
         </article>
@@ -538,17 +552,7 @@
                 <div class="info">
                     <h2 class="title">Rhian&#039;s Recipes</h2>
                     <p class="creator-summary">Foolproof gluten-free desserts—self-saucing puddings, flans, and fruity cobblers.</p>
-                    <div class="blogger">239 recipes · rhiansrecipes.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="the little blog of vegan thelittleblogofvegan.com whimsical frosted layer cakes, seasonal cookie cheesecakes, and festive vegan patisserie.">
-            <a href="/creators/the-little-blog-of-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/11/sticky-toffee-pudding-cakes-1440x2159.jpg" alt="The Little Blog of Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">The Little Blog of Vegan</h2>
-                    <p class="creator-summary">Whimsical frosted layer cakes, seasonal cookie cheesecakes, and festive vegan patisserie.</p>
-                    <div class="blogger">238 recipes · thelittleblogofvegan.com</div>
+                    <div class="blogger">237 recipes · rhiansrecipes.com</div>
                 </div>
             </a>
         </article>
@@ -558,7 +562,7 @@
                 <div class="info">
                     <h2 class="title">Cookie and Kate (Vegan Recipes)</h2>
                     <p class="creator-summary">Crisp, fresh vegetable sides, roasted potatoes, and wholesome pantry staples.</p>
-                    <div class="blogger">238 recipes · cookieandkate.com</div>
+                    <div class="blogger">237 recipes · cookieandkate.com</div>
                 </div>
             </a>
         </article>
@@ -578,7 +582,7 @@
                 <div class="info">
                     <h2 class="title">BOSH! TV</h2>
                     <p class="creator-summary">Big-flavor crowd-pleasers—crispy tempeh curries, BBQ seitan ribs, and winter warmers.</p>
-                    <div class="blogger">237 recipes · bosh.tv</div>
+                    <div class="blogger">235 recipes · bosh.tv</div>
                 </div>
             </a>
         </article>
@@ -598,7 +602,7 @@
                 <div class="info">
                     <h2 class="title">Cadry&#039;s Kitchen</h2>
                     <p class="creator-summary">Crispy air-fryer tofu nuggets, buffalo cauliflower tacos, and snappy weeknight staples.</p>
-                    <div class="blogger">230 recipes · cadryskitchen.com</div>
+                    <div class="blogger">229 recipes · cadryskitchen.com</div>
                 </div>
             </a>
         </article>
@@ -608,7 +612,7 @@
                 <div class="info">
                     <h2 class="title">Minimalist Baker (Vegan Recipes)</h2>
                     <p class="creator-summary">10-ingredient-or-less skillets, 1-pot bolognese, and no-bake treats in 30 minutes.</p>
-                    <div class="blogger">226 recipes · minimalistbaker.com</div>
+                    <div class="blogger">224 recipes · minimalistbaker.com</div>
                 </div>
             </a>
         </article>
@@ -628,7 +632,7 @@
                 <div class="info">
                     <h2 class="title">Nora Cooks</h2>
                     <p class="creator-summary">Ultra-reliable comfort classics—creamy white bean soups, cornbread, and fail-safe baking.</p>
-                    <div class="blogger">221 recipes · noracooks.com</div>
+                    <div class="blogger">218 recipes · noracooks.com</div>
                 </div>
             </a>
         </article>
@@ -658,7 +662,7 @@
                 <div class="info">
                     <h2 class="title">Gimme Some Oven (Vegan Recipes)</h2>
                     <p class="creator-summary">Fresh crisp sides, air-fryer veggies, falafel, and bright Mediterranean salads.</p>
-                    <div class="blogger">211 recipes · gimmesomeoven.com</div>
+                    <div class="blogger">210 recipes · gimmesomeoven.com</div>
                 </div>
             </a>
         </article>
@@ -674,11 +678,11 @@
         </article>
         <article class="card creator-card" data-name="steamy vegan steamyvegan.com cozy one-pot lentil dals, lasagna soups, and warming comfort bowls.">
             <a href="/creators/steamy-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://steamyvegan.com/wp-content/uploads/2026/12/cheddar-onion-lentil-patties.jpg" alt="Steamy Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://steamyvegan.com/wp-content/uploads/2026/12/lentil-mushroom-stew.png" alt="Steamy Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Steamy Vegan</h2>
                     <p class="creator-summary">Cozy one-pot lentil dals, lasagna soups, and warming comfort bowls.</p>
-                    <div class="blogger">209 recipes · steamyvegan.com</div>
+                    <div class="blogger">207 recipes · steamyvegan.com</div>
                 </div>
             </a>
         </article>
@@ -688,17 +692,7 @@
                 <div class="info">
                     <h2 class="title">Vegan Punks</h2>
                     <p class="creator-summary">Punchy British-Indian curries, crispy enoki mushrooms, pakoras, and tofu classics.</p>
-                    <div class="blogger">206 recipes · veganpunks.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="vegan heaven veganheaven.org weeknight yaki udon, creamy bean soups, and 30-minute international favorites.">
-            <a href="/creators/vegan-heaven/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://veganheaven.org/wp-content/uploads/2026/10/Tuscan-White-Bean-Soup-12.jpg" alt="Vegan Heaven" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Vegan Heaven</h2>
-                    <p class="creator-summary">Weeknight yaki udon, creamy bean soups, and 30-minute international favorites.</p>
-                    <div class="blogger">205 recipes · veganheaven.org</div>
+                    <div class="blogger">204 recipes · veganpunks.com</div>
                 </div>
             </a>
         </article>
@@ -708,7 +702,7 @@
                 <div class="info">
                     <h2 class="title">Flora &amp; Vino</h2>
                     <p class="creator-summary">Wholesome sunbutter muffins, oat cookies, and nourishing nut-free snack bars.</p>
-                    <div class="blogger">203 recipes · floraandvino.com</div>
+                    <div class="blogger">202 recipes · floraandvino.com</div>
                 </div>
             </a>
         </article>
@@ -722,23 +716,23 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="simple vegan blog simpleveganblog.com minimalist pantry staples, crisp dressings, vegan blts, and easy starters.">
-            <a href="/creators/simple-vegan-blog/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://simpleveganblog.com/wp-content/uploads/2026/11/christmas-recipes-social.jpg" alt="Simple Vegan Blog" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="vegan heaven veganheaven.org weeknight yaki udon, creamy bean soups, and 30-minute international favorites.">
+            <a href="/creators/vegan-heaven/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://veganheaven.org/wp-content/uploads/2026/10/Tuscan-White-Bean-Soup-12.jpg" alt="Vegan Heaven" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">Simple Vegan Blog</h2>
-                    <p class="creator-summary">Minimalist pantry staples, crisp dressings, vegan BLTs, and easy starters.</p>
-                    <div class="blogger">195 recipes · simpleveganblog.com</div>
+                    <h2 class="title">Vegan Heaven</h2>
+                    <p class="creator-summary">Weeknight yaki udon, creamy bean soups, and 30-minute international favorites.</p>
+                    <div class="blogger">192 recipes · veganheaven.org</div>
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="dreena burton dreenaburton.com nut-free, oil-free whole-food family favorites, date-sweetened treats, and crisp slaws.">
-            <a href="/creators/dreena-burton/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://dreenaburton.com/wp-content/uploads/2026/12/Jam_Crumble_Bars-1-scaled.jpg" alt="Dreena Burton" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+        <article class="card creator-card" data-name="simple vegan blog simpleveganblog.com minimalist pantry staples, crisp dressings, vegan blts, and easy starters.">
+            <a href="/creators/simple-vegan-blog/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://simpleveganblog.com/wp-content/uploads/2026/10/vegan-pumpkin-bars-social.jpg" alt="Simple Vegan Blog" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
-                    <h2 class="title">Dreena Burton</h2>
-                    <p class="creator-summary">Nut-free, oil-free whole-food family favorites, date-sweetened treats, and crisp slaws.</p>
-                    <div class="blogger">188 recipes · dreenaburton.com</div>
+                    <h2 class="title">Simple Vegan Blog</h2>
+                    <p class="creator-summary">Minimalist pantry staples, crisp dressings, vegan BLTs, and easy starters.</p>
+                    <div class="blogger">192 recipes · simpleveganblog.com</div>
                 </div>
             </a>
         </article>
@@ -748,7 +742,17 @@
                 <div class="info">
                     <h2 class="title">The Stingy Vegan</h2>
                     <p class="creator-summary">Ultra-affordable bean, lentil, and barley soups built from humble pantry staples.</p>
-                    <div class="blogger">188 recipes · thestingyvegan.com</div>
+                    <div class="blogger">187 recipes · thestingyvegan.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="dreena burton dreenaburton.com nut-free, oil-free whole-food family favorites, date-sweetened treats, and crisp slaws.">
+            <a href="/creators/dreena-burton/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://dreenaburton.com/wp-content/uploads/2026/12/stuffed-dates-1.jpg" alt="Dreena Burton" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Dreena Burton</h2>
+                    <p class="creator-summary">Nut-free, oil-free whole-food family favorites, date-sweetened treats, and crisp slaws.</p>
+                    <div class="blogger">185 recipes · dreenaburton.com</div>
                 </div>
             </a>
         </article>
@@ -758,7 +762,7 @@
                 <div class="info">
                     <h2 class="title">Holistic Chef Academy</h2>
                     <p class="creator-summary">Culinary-school technique meets plant-forward bites, fermentations, and superfood plates.</p>
-                    <div class="blogger">185 recipes · holisticchefacademy.com</div>
+                    <div class="blogger">182 recipes · holisticchefacademy.com</div>
                 </div>
             </a>
         </article>
@@ -768,7 +772,7 @@
                 <div class="info">
                     <h2 class="title">Watch Learn Eat</h2>
                     <p class="creator-summary">Quick gluten-free baked oatmeals, dairy-free pancakes, and simple family breakfasts.</p>
-                    <div class="blogger">185 recipes · watchlearneat.com</div>
+                    <div class="blogger">181 recipes · watchlearneat.com</div>
                 </div>
             </a>
         </article>
@@ -779,16 +783,6 @@
                     <h2 class="title">Ambitious Kitchen (Vegan Recipes)</h2>
                     <p class="creator-summary">Wholesome kale crunch salads, almond-butter crisps, and feel-good sides.</p>
                     <div class="blogger">178 recipes · ambitiouskitchen.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="love and lemons (vegan recipes) loveandlemons.com bright produce-forward sides, homemade harissa, crispy rice, and entertaining spreads.">
-            <a href="/creators/love-and-lemons-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://cdn.loveandlemons.com/wp-content/uploads/2026/10/apple-cider-margarita-recipe.jpg" alt="Love and Lemons (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Love and Lemons (Vegan Recipes)</h2>
-                    <p class="creator-summary">Bright produce-forward sides, homemade harissa, crispy rice, and entertaining spreads.</p>
-                    <div class="blogger">170 recipes · loveandlemons.com</div>
                 </div>
             </a>
         </article>
@@ -818,17 +812,27 @@
                 <div class="info">
                     <h2 class="title">Ambitious Kitchen</h2>
                     <p class="creator-summary">Nourishing one-pot yellow curries, lighter casseroles, and cozy sweet treats.</p>
-                    <div class="blogger">161 recipes · ambitiouskitchen.com</div>
+                    <div class="blogger">160 recipes · ambitiouskitchen.com</div>
                 </div>
             </a>
         </article>
         <article class="card creator-card" data-name="sarah&#039;s vegan kitchen sarahsvegankitchen.com 15-minute miso ramen, jammy garlic tofu, and sheet-pan gnocchi dinners.">
             <a href="/creators/sarah-s-vegan-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://sarahsvegankitchen.com/wp-content/uploads/2026/11/Blind-Baked-Crust.jpg" alt="Sarah&#039;s Vegan Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://sarahsvegankitchen.com/wp-content/uploads/2026/10/Cashew-Cream-2.jpg" alt="Sarah&#039;s Vegan Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Sarah&#039;s Vegan Kitchen</h2>
                     <p class="creator-summary">15-minute miso ramen, jammy garlic tofu, and sheet-pan gnocchi dinners.</p>
-                    <div class="blogger">152 recipes · sarahsvegankitchen.com</div>
+                    <div class="blogger">151 recipes · sarahsvegankitchen.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="love and lemons (vegan recipes) loveandlemons.com bright produce-forward sides, homemade harissa, crispy rice, and entertaining spreads.">
+            <a href="/creators/love-and-lemons-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://cdn.loveandlemons.com/wp-content/uploads/2026/10/apple-cider-margarita-recipe.jpg" alt="Love and Lemons (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Love and Lemons (Vegan Recipes)</h2>
+                    <p class="creator-summary">Bright produce-forward sides, homemade harissa, crispy rice, and entertaining spreads.</p>
+                    <div class="blogger">149 recipes · loveandlemons.com</div>
                 </div>
             </a>
         </article>
@@ -882,16 +886,6 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="pinch of yum (vegan recipes) pinchofyum.com crisp pasta salads, chewy cookies, and crowd-tested plant-based staples.">
-            <a href="/creators/pinch-of-yum-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://pinchofyum.com/tachyon/Pasta-Salad-Serving-Bowl-Square.jpg" alt="Pinch of Yum (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Pinch of Yum (Vegan Recipes)</h2>
-                    <p class="creator-summary">Crisp pasta salads, chewy cookies, and crowd-tested plant-based staples.</p>
-                    <div class="blogger">104 recipes · pinchofyum.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="jessica in the kitchen jessicainthekitchen.com cacio e pepe beans, homemade nut butters, and caribbean-touched comfort food.">
             <a href="/creators/jessica-in-the-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://jessicainthekitchen.com/wp-content/uploads/2026/10/Rum-Balls6178-267x400.jpg" alt="Jessica in the Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -899,6 +893,16 @@
                     <h2 class="title">Jessica in the Kitchen</h2>
                     <p class="creator-summary">Cacio e pepe beans, homemade nut butters, and Caribbean-touched comfort food.</p>
                     <div class="blogger">103 recipes · jessicainthekitchen.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="pinch of yum (vegan recipes) pinchofyum.com crisp pasta salads, chewy cookies, and crowd-tested plant-based staples.">
+            <a href="/creators/pinch-of-yum-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://pinchofyum.com/tachyon/Pasta-Salad-Serving-Bowl-Square.jpg" alt="Pinch of Yum (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Pinch of Yum (Vegan Recipes)</h2>
+                    <p class="creator-summary">Crisp pasta salads, chewy cookies, and crowd-tested plant-based staples.</p>
+                    <div class="blogger">103 recipes · pinchofyum.com</div>
                 </div>
             </a>
         </article>
@@ -918,7 +922,7 @@
                 <div class="info">
                     <h2 class="title">Pinch of Yum</h2>
                     <p class="creator-summary">Bright air-fryer broccoli, gochujang tofu bowls, and bold weeknight veggies.</p>
-                    <div class="blogger">93 recipes · pinchofyum.com</div>
+                    <div class="blogger">91 recipes · pinchofyum.com</div>
                 </div>
             </a>
         </article>
@@ -934,11 +938,11 @@
         </article>
         <article class="card creator-card" data-name="dr. vegan drveganblog.com viral crispy potato stacks, shawarma rice bowls, and 20-minute mediterranean plates.">
             <a href="/creators/dr-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://drveganblog.com/wp-content/uploads/2026/12/slice-mini-hasselback-potatoes.webp" alt="Dr. Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://drveganblog.com/wp-content/uploads/2026/11/garlic-cloves-in-olive-oil.webp" alt="Dr. Vegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Dr. Vegan</h2>
                     <p class="creator-summary">Viral crispy potato stacks, shawarma rice bowls, and 20-minute Mediterranean plates.</p>
-                    <div class="blogger">74 recipes · drveganblog.com</div>
+                    <div class="blogger">72 recipes · drveganblog.com</div>
                 </div>
             </a>
         </article>
@@ -1008,7 +1012,7 @@
                 <div class="info">
                     <h2 class="title">Justine Snacks</h2>
                     <p class="creator-summary">Creative produce-driven bean bowls, charred brussels sprouts, and bold salads.</p>
-                    <div class="blogger">47 recipes · justinesnacks.com</div>
+                    <div class="blogger">46 recipes · justinesnacks.com</div>
                 </div>
             </a>
         </article>
@@ -1038,7 +1042,7 @@
                 <div class="info">
                     <h2 class="title">Justine Snacks (Vegan Recipes)</h2>
                     <p class="creator-summary">Chili crisp beans, glazed tofu bowls, and inventive veggie-forward plates.</p>
-                    <div class="blogger">38 recipes · justinesnacks.com</div>
+                    <div class="blogger">36 recipes · justinesnacks.com</div>
                 </div>
             </a>
         </article>
@@ -1064,11 +1068,11 @@
         </article>
         <article class="card creator-card" data-name="alison roman (vegan) alisoneroman.com punchy dinner-party greens, stovetop jams, and bold citrus salads.">
             <a href="/creators/alison-roman-vegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.alisoneroman.com/content/images/2025/09/Opengraph-1.png" alt="Alison Roman (Vegan)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <img src="https://www.alisoneroman.com/content/images/size/w1200/static1-squarespace-com/static/541b1515e4b0a990b33a796e/5f91d9339d0f796956dd8fe6/6735f8db2eef626d3c0c3d81/1734707100871/31a6dc81-b4e5-4ddd-bd34-4e690a416c7a-format-1500w.jpg" alt="Alison Roman (Vegan)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
                 <div class="info">
                     <h2 class="title">Alison Roman (Vegan)</h2>
                     <p class="creator-summary">Punchy dinner-party greens, stovetop jams, and bold citrus salads.</p>
-                    <div class="blogger">29 recipes · alisoneroman.com</div>
+                    <div class="blogger">28 recipes · alisoneroman.com</div>
                 </div>
             </a>
         </article>
@@ -1098,7 +1102,7 @@
                 <div class="info">
                     <h2 class="title">The Happy Pear</h2>
                     <p class="creator-summary">Quick protein bars, gochujang cabbage bowls, and Irish family staples.</p>
-                    <div class="blogger">21 recipes · thehappypear.ie</div>
+                    <div class="blogger">20 recipes · thehappypear.ie</div>
                 </div>
             </a>
         </article>
@@ -1215,6 +1219,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 const cf=document.getElementById('creatorFilter');
 if(cf)cf.addEventListener('input',()=>{
     const q=cf.value.trim().toLowerCase();

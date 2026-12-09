@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Mouthwatering Vegan Vegan Recipes", "description": "Rich European-style pies, cheesy potato rosti, and comforting homestyle stews.", "url": "https://searchveg.com/creators/mouthwatering-vegan/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://www.mouthwateringvegan.com/vegan-life-magazine/starters-snacks/", "name": "Starters & Snacks"}, {"@type": "ListItem", "position": 2, "url": "https://www.mouthwateringvegan.com/vegan-life-magazine/pies-quiches/", "name": "Pies & Quiches"}, {"@type": "ListItem", "position": 3, "url": "https://www.mouthwateringvegan.com/2021/04/06/broccoli-cheese-quiche/", "name": "Broccoli Cheese Quiche"}, {"@type": "ListItem", "position": 4, "url": "https://www.mouthwateringvegan.com/2021/03/15/melt-in-your-mouth-lentil-carrot-vegetable-stew/", "name": "Melt In Your Mouth Lentil, Carrot Vegetable Stew"}, {"@type": "ListItem", "position": 5, "url": "https://www.mouthwateringvegan.com/vegan-life-magazine/vegan-cheese-2/", "name": "Vegan Cheese"}, {"@type": "ListItem", "position": 6, "url": "https://www.mouthwateringvegan.com/2021/03/15/my-cheesy-rosti-potato-frittata/", "name": "My Cheesy Rosti (Potato Frittata)"}, {"@type": "ListItem", "position": 7, "url": "https://www.mouthwateringvegan.com/2021/03/11/vegan-potatoes-au-gratin-dauphinoise/", "name": "Vegan Potatoes au Gratin (Dauphinoise)"}, {"@type": "ListItem", "position": 8, "url": "https://www.mouthwateringvegan.com/2021/03/10/carrot-mushroom-stew-2/", "name": "Carrot & Mushroom Stew"}, {"@type": "ListItem", "position": 9, "url": "https://www.mouthwateringvegan.com/vegan-life-magazine/greek-middle-eastern/", "name": "Greek & Middle Eastern"}, {"@type": "ListItem", "position": 10, "url": "https://www.mouthwateringvegan.com/2021/01/06/golden-vegan-gluten-free-rice-balls-arancini/", "name": "Golden Vegan Gluten Free Rice Balls \u2013 Arancini"}, {"@type": "ListItem", "position": 11, "url": "https://www.mouthwateringvegan.com/2020/10/12/cauliflower-mushroom-mac-and-cheese/", "name": "Cauliflower Mushroom Mac and Cheese"}, {"@type": "ListItem", "position": 12, "url": "https://www.mouthwateringvegan.com/2020/10/11/rice-lentils-with-spinach-pilafi-me-fakes/", "name": "Rice & Lentils with Spinach (Pilafi me Fakes)"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Mouthwatering Vegan</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

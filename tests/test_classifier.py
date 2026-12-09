@@ -16,12 +16,19 @@ from recipe_classifier import (  # noqa: E402
     MASK_IMPRESS,
     MASK_MEAL,
     MASK_PROTEIN,
+    MASK_SNACK,
     MASK_SWEET,
     annotate_and_compact_recipes,
     calculate_trending_map,
+    canonicalize_url,
     compute_recipe_masks,
+    deduplicate_and_clean_recipes,
+    evaluate_feed_alerts,
     filter_recipes_by_category,
+    is_non_recipe_title,
+    is_non_recipe_url,
     load_taxonomy,
+    optimize_image_url,
 )
 
 
@@ -146,6 +153,122 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertIn("https://a.com/2", hot)
         self.assertNotIn("https://unknown.com/x", scores)
 
+    def test_snack_sides_drinks_classification(self):
+        snack_titles = [
+            "Creamy Garlic Hummus Dip",
+            "Matcha Oat Milk Latte",
+            "Crispy Homemade Sourdough Crackers",
+            "Maple Pecan Granola",
+            "5-Minute Tahini Dressing",
+        ]
+        for title in snack_titles:
+            m, _ = compute_recipe_masks({"title": title, "blog_name": "Test"}, self.tax)
+            self.assertTrue(bool(m & MASK_SNACK), f"Expected MASK_SNACK for: {title}")
+
+        meal_m, _ = compute_recipe_masks({"title": "Creamy Mushroom Risotto", "blog_name": "Test"}, self.tax)
+        self.assertFalse(bool(meal_m & MASK_SNACK), "Main meal risotto should not be MASK_SNACK")
+
+        filtered = filter_recipes_by_category(
+            [
+                {"title": "Garlic Dip", "blog_name": "Test", "m": MASK_SNACK},
+                {"title": "Mushroom Risotto", "blog_name": "Test", "m": MASK_MEAL},
+            ],
+            {"kind": "type", "value": "snack"},
+            self.tax,
+        )
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(filtered[0]["title"], "Garlic Dip")
+
+    def test_hygiene_canonicalization_and_deduplication(self):
+        self.assertEqual(
+            canonicalize_url("https://example.com/tacos/?utm_source=rss&utm_medium=feed&page=2"),
+            "https://example.com/tacos/?page=2",
+        )
+        self.assertTrue(is_non_recipe_url("https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-520/", self.tax))
+        self.assertTrue(is_non_recipe_url("https://www.instagram.com/veganblog/", self.tax))
+        self.assertTrue(is_non_recipe_url("https://www.youtube.com/watch?v=123", self.tax))
+        self.assertTrue(is_non_recipe_url("https://example.com/", self.tax))
+        self.assertTrue(is_non_recipe_url("https://example.com/2026/05/", self.tax))
+        self.assertFalse(is_non_recipe_url("https://plantyou.com/garlic-dip/", self.tax))
+
+        self.assertTrue(is_non_recipe_title("11 Vegan Cookie Recipes"))
+        self.assertTrue(is_non_recipe_title("Best Foods for Gut Health"))
+        self.assertFalse(is_non_recipe_title("5-Minute Garlic Dip"))
+
+        sample = [
+            {
+                "blog_name": "Vegan Richa",
+                "title": "Vegan Magic Bars",
+                "link": "https://www.veganricha.com/magic-bars/?utm_source=rss",
+                "date": "2026-12-01T00:00:00+00:00",
+                "special_tags": ["Easy"],
+                "ing": ["coconut", "pecan"],
+            },
+            {
+                "blog_name": "Vegan Richa GF",
+                "title": "Vegan Magic Bars (5 Layer)",
+                "link": "https://www.veganricha.com/magic-bars/",
+                "date": "2026-12-02T00:00:00+00:00",
+                "special_tags": ["GF"],
+            },
+            {
+                "blog_name": "Bad",
+                "title": "Cloudflare Error 520",
+                "link": "https://developers.cloudflare.com/error-520/",
+                "date": "2026-12-02T00:00:00+00:00",
+            },
+        ]
+        cleaned, stats = deduplicate_and_clean_recipes(sample, self.tax)
+        self.assertEqual(len(cleaned), 1)
+        self.assertEqual(stats["bad_url"], 1)
+        self.assertEqual(stats["dup_url"], 1)
+        self.assertEqual(cleaned[0]["link"], "https://www.veganricha.com/magic-bars/")
+        self.assertEqual(sorted(cleaned[0]["special_tags"]), ["Easy", "GF"])
+        self.assertEqual(cleaned[0]["ing"], ["coconut", "pecan"])
+
+    def test_combo_categories_and_image_guardrails(self):
+        from recipe_classifier import (
+            extract_ingredients_from_text,
+            is_suspicious_image_url,
+            pick_best_hero_image,
+        )
+
+        ings = extract_ingredients_from_text("Creamy Garlic Tofu & Broccoli Curry with Coconut Milk")
+        self.assertIn("tofu", ings)
+        self.assertIn("broccoli", ings)
+        self.assertIn("garlic", ings)
+        self.assertIn("coconut", ings)
+
+        self.assertTrue(is_suspicious_image_url("https://example.com/pixel-1x1.gif"))
+        self.assertTrue(is_suspicious_image_url("https://example.com/avatar-gravatar.jpg"))
+        self.assertFalse(is_suspicious_image_url("https://example.com/tofu-curry-1200x800.jpg"))
+
+        hero = pick_best_hero_image([
+            {"image": "https://example.com/site-logo.png"},
+            {"image": "https://example.com/tofu-bowl.jpg"},
+        ])
+        self.assertEqual(hero, "https://example.com/tofu-bowl.jpg")
+
+        sample = [
+            {"title": "High-Protein Crispy Tofu Stir Fry", "blog_name": "Test", "special_tags": ["Easy"], "m": MASK_MEAL | MASK_PROTEIN, "cz": 16},
+            {"title": "Gluten-Free Chocolate Chip Cookies", "blog_name": "Test", "special_tags": ["GF"], "m": MASK_SWEET, "cz": 0},
+        ]
+        hp_dinners = filter_recipes_by_category(
+            sample,
+            {"kind": "combo", "type": "meal", "tags": ["Protein"]},
+            self.tax,
+        )
+        self.assertEqual(len(hp_dinners), 1)
+        self.assertEqual(hp_dinners[0]["title"], "High-Protein Crispy Tofu Stir Fry")
+
+        gf_desserts = filter_recipes_by_category(
+            sample,
+            {"kind": "combo", "type": "sweet", "tags": ["GF"]},
+            self.tax,
+        )
+        self.assertEqual(len(gf_desserts), 1)
+        self.assertEqual(gf_desserts[0]["title"], "Gluten-Free Chocolate Chip Cookies")
+
     def test_production_data_integrity(self):
         data_path = os.path.join(ROOT, "data.json")
         init_path = os.path.join(ROOT, "data-initial.json")
@@ -154,10 +277,87 @@ class TestRecipeClassifier(unittest.TestCase):
         with open(data_path, "r", encoding="utf-8") as f:
             recipes = json.load(f)
         self.assertGreater(len(recipes), 1000)
+        snack_total = sum(1 for r in recipes if r.get("m", 0) & MASK_SNACK)
+        self.assertGreater(snack_total, 1000)
+        ing_populated = sum(1 for r in recipes if isinstance(r.get("ing"), list) and len(r["ing"]) > 0)
+        self.assertGreater(ing_populated / len(recipes), 0.60, "Expected >60% ingredient coverage in data.json")
         for r in recipes[:500]:
             self.assertIn("m", r)
             self.assertIsInstance(r["m"], int)
             self.assertTrue(r.get("link", "").startswith("http"))
+            self.assertNotIn("utm_", r["link"].lower())
+            self.assertNotIn("cloudflare.com", r["link"].lower())
+
+    def test_image_optimization_and_feed_alerts(self):
+        # Jetpack Photon
+        self.assertIn(
+            "w=600",
+            optimize_image_url("https://i0.wp.com/example.com/photo.jpg?resize=1200%2C800&ssl=1", 600),
+        )
+        self.assertNotIn(
+            "resize=",
+            optimize_image_url("https://i0.wp.com/example.com/photo.jpg?resize=1200%2C800&ssl=1", 600),
+        )
+        # Blogger / GoogleUserContent
+        self.assertEqual(
+            optimize_image_url("https://1.bp.blogspot.com/-abc/def/s1600/pasta.jpg", 600),
+            "https://1.bp.blogspot.com/-abc/def/s600/pasta.jpg",
+        )
+        # Squarespace CDN
+        self.assertIn(
+            "format=750w",
+            optimize_image_url("https://images.squarespace-cdn.com/content/v1/abc/cake.jpg", 600),
+        )
+        # Cloudinary
+        self.assertIn(
+            "/upload/w_600,f_auto,q_auto/",
+            optimize_image_url("https://res.cloudinary.com/demo/image/upload/v1/tacos.jpg", 600),
+        )
+        # Imgix
+        imgix_opt = optimize_image_url("https://demo.imgix.net/bowl.jpg?w=1800", 600)
+        self.assertIn("w=600", imgix_opt)
+        self.assertIn("auto=format", imgix_opt)
+        # Reddit preview
+        self.assertIn(
+            "width=640",
+            optimize_image_url("https://preview.redd.it/abc123.jpg?auto=webp&s=xyz", 600),
+        )
+        # Existing ?w= larger than target
+        self.assertIn("w=600", optimize_image_url("https://cdn.example.com/a.jpg?w=1400", 600))
+        # Plain WordPress upload stays untouched
+        plain = "https://minimalistbaker.com/wp-content/uploads/2025/01/soup.jpg"
+        self.assertEqual(optimize_image_url(plain, 600), plain)
+
+        # Feed alert streak tracking & staleness
+        rows = [
+            {"name": "Broken Blog", "status": "❌ HTTP 403", "total": 10, "latest": "2026-12-01"},
+            {"name": "Recovered Blog", "status": "✅ OK", "total": 40, "latest": "2026-12-08"},
+            {"name": "Paused Blog", "status": "Skipped", "total": 25, "latest": "2026-11-01"},
+            {"name": "Dormant Blog", "status": "✅ OK", "total": 120, "latest": "2025-01-10"},
+        ]
+        prev_streaks = {
+            "Broken Blog": {"fail_streak": 2, "last_ok": "2026-12-01", "last_status": "❌ HTTP 403"},
+            "Recovered Blog": {"fail_streak": 4, "last_ok": "2026-11-20", "last_status": "❌ Timeout"},
+            "Paused Blog": {"fail_streak": 3, "last_ok": "2026-11-01", "last_status": "❌ Error"},
+        }
+        new_streaks, alerts = evaluate_feed_alerts(
+            rows,
+            streak_state=prev_streaks,
+            today_str="2026-12-09",
+            fail_threshold=3,
+            stale_days=180,
+        )
+        self.assertEqual(new_streaks["Broken Blog"]["fail_streak"], 3)
+        self.assertEqual(new_streaks["Recovered Blog"]["fail_streak"], 0)
+        self.assertEqual(new_streaks["Paused Blog"]["fail_streak"], 3)
+        failing_names = {f["name"] for f in alerts["failing_feeds"]}
+        self.assertIn("Broken Blog", failing_names)
+        self.assertIn("Paused Blog", failing_names)
+        self.assertNotIn("Recovered Blog", failing_names)
+        stale_names = {s["name"] for s in alerts["stale_feeds"]}
+        self.assertIn("Dormant Blog", stale_names)
+        self.assertNotIn("Recovered Blog", stale_names)
+
 
 
 if __name__ == "__main__":

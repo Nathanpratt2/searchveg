@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=2.3">
+    <link rel="stylesheet" href="/style.css?v=3.1">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "School Night Vegan Vegan Recipes", "description": "Rich British comfort classics, flaky sausage rolls, and sticky toffee puddings.", "url": "https://searchveg.com/creators/school-night-vegan/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://schoolnightvegan.com/home/vegan-pumpkin-sticky-toffee-pudding/", "name": "Vegan Pumpkin Sticky Toffee Pudding"}, {"@type": "ListItem", "position": 2, "url": "https://schoolnightvegan.com/home/roasted-butternut-squash-with-apricot-and-harissa/", "name": "Sticky Roasted Butternut Squash with Apricot & Harissa"}, {"@type": "ListItem", "position": 3, "url": "https://schoolnightvegan.com/home/vegan-sausage-rolls/", "name": "Vegan Sausage Rolls with Mushrooms and Tofu"}, {"@type": "ListItem", "position": 4, "url": "https://schoolnightvegan.com/home/vegan-cornbread-stuffing/", "name": "Easy Vegan Cornbread Stuffing with Apricots & Pecans"}, {"@type": "ListItem", "position": 5, "url": "https://schoolnightvegan.com/home/vegan-sweet-potato-soup/", "name": "Creamy Vegan Sweet Potato Soup (Coconut Free!)"}, {"@type": "ListItem", "position": 6, "url": "https://schoolnightvegan.com/home/vegan-cornbread/", "name": "Easy Vegan Cornbread Recipe \u2013 Delicious and Moist"}, {"@type": "ListItem", "position": 7, "url": "https://schoolnightvegan.com/home/vegan-pumpkin-scones/", "name": "Vegan Pumpkin Scones (Starbucks Copycat Recipe)"}, {"@type": "ListItem", "position": 8, "url": "https://schoolnightvegan.com/home/vegan-thai-drunken-noodles/", "name": "Easy Vegan Thai Drunken Noodles (Pad Kee Mao)"}, {"@type": "ListItem", "position": 9, "url": "https://schoolnightvegan.com/home/vegan-pumpkin-mac-and-cheese/", "name": "Vegan Pumpkin Mac and Cheese with Miso and Sage"}, {"@type": "ListItem", "position": 10, "url": "https://schoolnightvegan.com/home/vegan-green-bean-casserole/", "name": "Vegan Green Bean Casserole with Gluten Free Option"}, {"@type": "ListItem", "position": 11, "url": "https://schoolnightvegan.com/home/vegan-apple-crisp-apple-crumble/", "name": "Easy Vegan Apple Crisp Recipe (Apple Crumble)"}, {"@type": "ListItem", "position": 12, "url": "https://schoolnightvegan.com/home/vegan-roasted-sweet-potatoes/", "name": "Vegan Roasted Sweet Potatoes, Sticky and Maple Glazed"}]}}</script>
 </head>
 <body>
@@ -33,9 +33,13 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
 </nav>
 <header style="max-width:860px;margin:0 auto 28px auto;">
     <h1 style="color:var(--accent-color);margin-bottom:8px;">School Night Vegan</h1>
@@ -276,6 +280,10 @@
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 </body>
 </html>

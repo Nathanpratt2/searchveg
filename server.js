@@ -237,6 +237,13 @@ const MASK_FRESH = 32;
 const MASK_COMFORT = 64;
 const MASK_IMPRESS = 128;
 const MASK_COZY = 256;
+const MASK_SNACK = 512;
+
+const SNACK_ALWAYS_KWS = [
+  'dip', 'hummus', 'salsa', 'guacamole', 'dressing', 'smoothie', 'latte',
+  'cocktail', 'mocktail', 'crackers', 'popcorn', 'granola',
+  'energy ball', 'energy bite', 'bliss ball',
+];
 
 const FREE_NEGATION_RE = /\b(?:nut|peanut|almond|cashew|walnut|pecan|hazelnut|pistachio|macadamia|soy|soya|tofu|gluten|dairy|oil|sugar)[-\s]?free\b/gi;
 
@@ -274,6 +281,16 @@ function computeMasksForServer(recipe, tax) {
   const isFalseMeal = tax.FALSE_MEALS_IN_SWEETS.some((k) => title.includes(k));
   const isStrictSavory = tax.STRICT_SAVORY.some((k) => title.includes(k));
   if (hasSweet && (!hasMeal || isFalseMeal) && !isStrictSavory) m |= MASK_SWEET;
+
+  const snackKws = tax.SNACK_SIDE_DRINK_KEYWORDS || [];
+  const hasSnackKw = snackKws.some((k) => title.includes(k));
+  if (
+    (hasSnackKw && !(m & MASK_MEAL) && !(m & MASK_SWEET)) ||
+    (isSide && !(m & MASK_SWEET)) ||
+    SNACK_ALWAYS_KWS.some((k) => title.includes(k))
+  ) {
+    m |= MASK_SNACK;
+  }
 
   const proteinHay = `${title} ${ingText}`;
   if (tax.PROTEIN_KEYWORDS.some((k) => proteinHay.includes(k))) m |= MASK_PROTEIN;
@@ -349,16 +366,35 @@ function splitCsv(val) {
     .filter(Boolean);
 }
 
+function stemIngredient(ing) {
+  const s = String(ing || '').toLowerCase().trim();
+  if (s.length <= 3) return s;
+  return s.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
+}
+
+function recipeMatchesPantryItem(recipe, item) {
+  const raw = item.toLowerCase().trim();
+  if (!raw) return false;
+  const stem = stemIngredient(raw);
+  const title = (recipe.title || '').toLowerCase();
+  const ingList = Array.isArray(recipe.ing) ? recipe.ing : [];
+  if (ingList.some((x) => x === raw || x.includes(raw) || (stem.length >= 3 && x.includes(stem)))) {
+    return true;
+  }
+  return title.includes(raw) || (stem.length >= 3 && title.includes(stem));
+}
+
 function filterRecipesFromQuery(recipes, query) {
   if (!recipes.length) return [];
   const tax = getTaxonomy();
   const blogDisplay = tax.BLOG_DISPLAY_MAP || {};
-  const { type, tag, cuisine, mood, diet, creator, q } = query;
+  const { type, tag, cuisine, mood, diet, creator, q, fridge } = query;
 
   const tags = splitCsv(tag);
   const cuisines = splitCsv(cuisine);
   const moods = splitCsv(mood);
   const diets = splitCsv(diet);
+  const fridgeItems = splitCsv(fridge).map((s) => s.toLowerCase()).filter(Boolean);
   const creatorClean = (creator || '').toLowerCase().trim();
 
   const rawTokens = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -372,6 +408,7 @@ function filterRecipesFromQuery(recipes, query) {
     if (type === 'trending' && !r.is_trending) return false;
     if (type === 'meal' && !(m & MASK_MEAL)) return false;
     if (type === 'sweet' && !(m & MASK_SWEET)) return false;
+    if (type === 'snack' && !(m & MASK_SNACK)) return false;
 
     if (tags.length > 0) {
       const rTags = r.special_tags || [];
@@ -419,8 +456,55 @@ function filterRecipesFromQuery(recipes, query) {
     return true;
   });
 
+  if (fridgeItems.length > 0) {
+    const withMatches = [];
+    for (let i = 0; i < results.length; i++) {
+      const r = results[i];
+      const matchedIngs = fridgeItems.filter((item) => recipeMatchesPantryItem(r, item));
+      if (matchedIngs.length > 0) {
+        withMatches.push({ r, idx: i, count: matchedIngs.length, matchedIngs });
+      }
+    }
+    withMatches.sort((a, b) => b.count - a.count || (b.r.trending_score || 0) - (a.r.trending_score || 0) || a.idx - b.idx);
+    return withMatches.map((x) => ({ ...x.r, fridge_matches: x.matchedIngs }));
+  }
+
   if (type === 'trending') {
     results = [...results].sort((a, b) => (b.trending_score || 0) - (a.trending_score || 0));
+  } else if (positiveTerms.length > 0 && query.sort !== 'newest') {
+    const phrase = positiveTerms.join(' ');
+    const scored = results.map((r, idx) => {
+      const title = (r.title || '').toLowerCase().replace(/-/g, ' ');
+      const dispBlog = (blogDisplay[r.blog_name] || r.blog_name || '').toLowerCase().replace(/-/g, ' ');
+      const ingText = Array.isArray(r.ing) ? r.ing.join(' ').toLowerCase() : '';
+      let score = 0;
+      if (title === phrase) score += 1000;
+      else if (title.startsWith(phrase)) score += 600;
+      else if (title.includes(phrase)) score += 420;
+      const titleWords = title.split(/\s+/).filter(Boolean);
+      let exactWordHits = 0;
+      let partialHits = 0;
+      for (const qt of positiveTerms) {
+        if (titleWords.includes(qt)) {
+          exactWordHits++;
+          score += 90;
+        } else if (title.includes(qt)) {
+          partialHits++;
+          score += 45;
+        } else if (ingText && ingText.includes(qt)) {
+          score += 25;
+        }
+      }
+      if (exactWordHits === positiveTerms.length) score += 220;
+      else if (exactWordHits + partialHits === positiveTerms.length) score += 120;
+      if (dispBlog === phrase) score += 300;
+      else if (dispBlog.includes(phrase)) score += 100;
+      if (r.is_trending) score += 25;
+      if (r.trending_score) score += Math.min(35, r.trending_score * 3);
+      return { r, idx, score };
+    });
+    scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+    results = scored.map((x) => x.r);
   }
   return results;
 }
@@ -440,8 +524,8 @@ function pickPreviewRecipe(query) {
 app.get(['/', '/index.html'], (req, res, next) => {
   try {
     let html = getIndexHtmlTemplate();
-    const { type, tag, cuisine, mood, diet, creator, q, collection } = req.query;
-    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection);
+    const { type, tag, cuisine, mood, diet, creator, q, collection, fridge, plan, view } = req.query;
+    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || plan || view === 'plan');
 
     if (hasFilter) {
       let title = 'SearchVeg: Find the Best Vegan Recipes';
@@ -450,6 +534,13 @@ app.get(['/', '/index.html'], (req, res, next) => {
       if (collection) {
         title = 'Shared Vegan Recipe Collection | SearchVeg';
         desc = 'Open this curated collection of vegan recipes on SearchVeg and save your favorites.';
+      } else if (plan || view === 'plan') {
+        title = 'Weekly Vegan Meal Plan | SearchVeg';
+        desc = 'Open this shared Monday–Sunday plant-based meal plan on SearchVeg.';
+      } else if (fridge) {
+        const prettyFridge = String(fridge).split(',').map((s) => s.trim()).filter(Boolean).join(', ');
+        title = `Vegan Recipes with ${prettyFridge} | SearchVeg`;
+        desc = `Discover plant-based recipes ranked by your fridge ingredients: ${prettyFridge}.`;
       } else if (creator) {
         const cleanCreator = String(creator).replace(/ GF$/, '');
         title = `${cleanCreator} Vegan Recipes | SearchVeg`;
@@ -466,6 +557,9 @@ app.get(['/', '/index.html'], (req, res, next) => {
       } else if (type === 'sweet') {
         title = 'Vegan Sweets & Desserts | SearchVeg';
         desc = 'Indulge in dairy-free vegan desserts, cookies, cakes, and treats.';
+      } else if (type === 'snack') {
+        title = 'Vegan Snacks, Sides & Drinks | SearchVeg';
+        desc = 'Discover vegan dips, sauces, sides, breads, snacks, and plant-based drinks.';
       } else if (cuisine) {
         const primary = String(cuisine).split(',')[0];
         title = `Vegan ${primary} Recipes | SearchVeg`;
@@ -617,6 +711,125 @@ app.get('/api/search', (req, res) => {
   }
 });
 
+// Cross-creator similar recipe discovery endpoint
+const SIMILAR_STOPWORDS = new Set([
+  'vegan', 'plant', 'based', 'recipe', 'recipes', 'easy', 'best', 'the', 'and', 'with',
+  'for', 'from', 'homemade', 'classic', 'simple', 'quick', 'healthy', 'delicious', 'creamy',
+  'crispy', 'baked', 'roasted', 'instant', 'pot', 'minute', 'minutes', 'ingredient', 'ingredients',
+  'gluten', 'free', 'dairy', 'oil', 'one', 'bowl', 'style', 'how', 'make', 'super', 'ultimate',
+]);
+
+app.get('/api/similar', (req, res) => {
+  try {
+    const link = String(req.query.link || '').trim();
+    const limit = Math.min(24, Math.max(1, Number.parseInt(String(req.query.limit || '8'), 10) || 8));
+    if (!link) return res.status(400).json({ error: 'Missing required query param: link' });
+
+    const recipes = getRecipesForMeta();
+    const tax = getTaxonomy();
+    const blogDisplay = tax.BLOG_DISPLAY_MAP || {};
+    const cuisineNamesByBit = Object.fromEntries(
+      Object.entries(tax.CUISINE_BITS || {}).map(([name, bit]) => [bit, name])
+    );
+
+    const target = recipes.find((r) => r.link === link);
+    if (!target) return res.status(404).json({ error: 'Recipe not found.' });
+
+    const tMasks = computeMasksForServer(target, tax);
+    const tIngs = new Set(Array.isArray(target.ing) ? target.ing.map((x) => String(x).toLowerCase()) : []);
+    const extractWords = (title) =>
+      String(title || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 3 && !SIMILAR_STOPWORDS.has(w))
+        .map(stemIngredient);
+    const tWords = new Set(extractWords(target.title));
+    const tCourse = tMasks.m & (MASK_MEAL | MASK_SWEET | MASK_SNACK);
+    const tBlog = blogDisplay[target.blog_name] || target.blog_name;
+
+    const scored = [];
+    for (let i = 0; i < recipes.length; i++) {
+      const cand = recipes[i];
+      if (!cand || cand.link === target.link) continue;
+      const cMasks = computeMasksForServer(cand, tax);
+      const cCourse = cMasks.m & (MASK_MEAL | MASK_SWEET | MASK_SNACK);
+
+      let score = 0;
+      const reasons = [];
+      if (tCourse && (cCourse & tCourse)) score += 18;
+      else if (tCourse && cCourse) score -= 20;
+
+      if (tIngs.size > 0 && Array.isArray(cand.ing)) {
+        let shared = 0;
+        for (const ingRaw of cand.ing) {
+          const ing = String(ingRaw).toLowerCase();
+          if (tIngs.has(ing)) {
+            shared++;
+            if (reasons.length < 2) reasons.push(ing);
+          }
+        }
+        score += Math.min(shared, 4) * 18;
+      }
+
+      const sharedCz = tMasks.cz & cMasks.cz;
+      if (sharedCz) {
+        for (const [bitStr, cname] of Object.entries(cuisineNamesByBit)) {
+          if (sharedCz & Number(bitStr)) {
+            score += 14;
+            if (reasons.length < 3) reasons.push(cname);
+          }
+        }
+      }
+
+      if (tWords.size > 0) {
+        const seenW = new Set();
+        let wordHits = 0;
+        for (const w of extractWords(cand.title)) {
+          if (tWords.has(w) && !seenW.has(w)) {
+            seenW.add(w);
+            wordHits++;
+            if (reasons.length < 3 && !reasons.includes(w)) reasons.push(w);
+          }
+        }
+        score += Math.min(wordHits, 3) * 11;
+      }
+
+      if (score < 24) continue;
+      if ((tMasks.m & MASK_PROTEIN) && (cMasks.m & MASK_PROTEIN)) score += 4;
+      if ((tMasks.m & MASK_COZY) && (cMasks.m & MASK_COZY)) score += 4;
+      if ((tMasks.m & MASK_COMFORT) && (cMasks.m & MASK_COMFORT)) score += 4;
+      if ((tMasks.m & MASK_FRESH) && (cMasks.m & MASK_FRESH)) score += 4;
+
+      const cBlog = blogDisplay[cand.blog_name] || cand.blog_name;
+      if (cBlog !== tBlog) score += 12;
+      if (cand.is_trending) score += 3;
+
+      scored.push({ cand, score, cBlog, reason: reasons.slice(0, 3).join(' · ') || 'Similar style' });
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    const out = [];
+    const perCreator = new Map();
+    for (const item of scored) {
+      if (out.length >= limit) break;
+      const cnt = perCreator.get(item.cBlog) || 0;
+      if (cnt >= 2) continue;
+      perCreator.set(item.cBlog, cnt + 1);
+      out.push({ ...item.cand, similar_reason: item.reason, similar_score: item.score });
+    }
+
+    return res.json({
+      source: { title: target.title, blog_name: tBlog, link: target.link },
+      total: out.length,
+      recipes: out,
+    });
+  } catch (err) {
+    console.error('Similar API error:', err);
+    return res.status(500).json({ error: 'Failed to compute similar recipes.' });
+  }
+});
+
 // Cached gzip static responder for large data & runtime assets
 function serveCompressedAsset(fileName, contentType) {
   return (req, res, next) => {
@@ -652,6 +865,7 @@ function serveCompressedAsset(fileName, contentType) {
 app.get('/data.json', serveCompressedAsset('data.json', 'application/json; charset=utf-8'));
 app.get('/data-initial.json', serveCompressedAsset('data-initial.json', 'application/json; charset=utf-8'));
 app.get('/taxonomy.json', serveCompressedAsset('taxonomy.json', 'application/json; charset=utf-8'));
+app.get('/spotlight.json', serveCompressedAsset('spotlight.json', 'application/json; charset=utf-8'));
 app.get('/app.js', serveCompressedAsset('app.js', 'application/javascript; charset=utf-8'));
 
 // Serve static site files
