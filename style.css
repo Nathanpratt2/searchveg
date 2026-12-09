@@ -192,30 +192,58 @@
             animation: diceSpin 0.5s ease-in-out forwards;
         }
 
-        /* --- SCROLLING CONTROLS --- */
+        /* --- SCROLLING CONTROLS & KITCHEN TOOLS BAR --- */
         .controls {
             display: flex;
             align-items: center;
-            gap: 10px; 
-            margin-top: 15px;
+            gap: 8px;
+            margin: 14px auto 0 auto;
+            max-width: 1200px;
             width: 100%;
-            flex-wrap: nowrap; 
-            overflow-x: auto; 
-            -webkit-overflow-scrolling: touch; 
-            padding-bottom: 5px; 
-            scrollbar-width: none; 
+            box-sizing: border-box;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 2px 4px 6px 4px;
+            scrollbar-width: none;
             justify-content: flex-start;
-            padding-left: 5px; 
-            padding-right: 5px;
         }
-        
         .controls::-webkit-scrollbar { display: none; }
 
-        /* --- CUISINE SUB-MENU STYLES --- */
+        .tools-bar {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 6px auto 0 auto;
+            max-width: 1080px;
+            width: 100%;
+            box-sizing: border-box;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 2px 4px 6px 4px;
+            scrollbar-width: none;
+            justify-content: flex-start;
+        }
+        .tools-bar::-webkit-scrollbar { display: none; }
+
+        .tool-btn {
+            padding: 7px 14px;
+            font-size: 13px;
+            background-color: var(--bg-color);
+            border-color: var(--input-border);
+            box-shadow: none;
+        }
+        body.dark-mode .tool-btn {
+            background-color: #242424;
+            border-color: #3c3c3c;
+        }
+
+        /* --- SUB-MENU STYLES --- */
         .sub-controls-wrapper {
             display: grid;
             grid-template-rows: 0fr;
-            transition: grid-template-rows 0.3s ease;
+            transition: grid-template-rows 0.25s ease;
             width: 100%;
         }
         .sub-controls-wrapper.open {
@@ -227,18 +255,21 @@
         .sub-controls-inner {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 5px 5px 15px 5px;
+            gap: 8px;
+            padding: 6px 4px 10px 4px;
             flex-wrap: nowrap;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             justify-content: flex-start;
+            max-width: 1080px;
+            margin: 0 auto;
+            box-sizing: border-box;
         }
         .sub-controls-inner::-webkit-scrollbar { display: none; }
-        
+
         .dropdown-arrow {
-            transition: transform 0.3s ease;
+            transition: transform 0.25s ease;
             width: 16px;
             height: 16px;
             fill: currentColor;
@@ -248,25 +279,14 @@
             transform: rotate(180deg);
         }
 
-        @media (min-width: 550px) {
-            .controls, .sub-controls-inner {
+        /* On desktop, wrap gracefully and center so leftmost items are NEVER clipped */
+        @media (min-width: 768px) {
+            .controls,
+            .tools-bar,
+            .sub-controls-inner {
+                flex-wrap: wrap;
+                overflow-x: visible;
                 justify-content: center;
-            }
-        }
-        
-        @media (max-width: 549px) {
-            .controls::after, .sub-controls-inner::after {
-                content: '';
-                position: absolute;
-                right: 0;
-                top: 0;
-                bottom: 0;
-                width: 30px;
-                background: linear-gradient(to right, rgba(248, 249, 250, 0), var(--bg-color) 80%);
-                pointer-events: none; 
-            }
-            .sub-controls-inner::after {
-                z-index: 10;
             }
         }
 
@@ -1133,6 +1153,80 @@ body.dark-mode .fridge-chip.selected {
     white-space: nowrap;
 }
 
+/* --- IN SEASON MONTHLY PRODUCE PANEL --- */
+.seasonal-panel .fridge-header {
+    align-items: flex-start;
+}
+
+.seasonal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.seasonal-hub-link {
+    font-size: 0.78em;
+    font-weight: 600;
+    color: var(--accent-color);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-color);
+    transition: all 0.15s ease;
+}
+
+.seasonal-hub-link:hover {
+    background-color: var(--accent-color);
+    color: #fff;
+}
+
+.seasonal-month-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    scrollbar-width: thin;
+}
+
+.seasonal-month-pill {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.74em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.seasonal-month-pill:hover {
+    border-color: var(--accent-color);
+    color: var(--text-color);
+}
+
+.seasonal-month-pill.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+}
+
+body.dark-mode .seasonal-month-pill {
+    border-color: #444;
+    color: #bbb;
+}
+
+body.dark-mode .seasonal-month-pill.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+}
+
 /* --- SAVED COLLECTIONS BAR & CARD CONTROLS --- */
 .saved-collections-bar {
     max-width: 1400px;
@@ -1269,10 +1363,22 @@ body.dark-mode .card-plan-select {
     .meal-plan-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-    .meal-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 460px) {
-    .meal-plan-grid { grid-template-columns: 1fr; }
+    .meal-plan-panel {
+        padding: 14px;
+    }
+    .meal-plan-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 10px;
+        padding-bottom: 6px;
+    }
+    .plan-day-col {
+        flex: 0 0 228px;
+        scroll-snap-align: start;
+        min-height: 124px;
+    }
 }
 
 .plan-day-col {
@@ -1652,8 +1758,19 @@ body.dark-mode .grocery-aisle-card {
         padding: 0;
     }
     .similar-sheet {
-        border-radius: 18px 18px 0 0;
+        border-radius: 20px 20px 0 0;
         max-height: 86vh;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .similar-sheet::before {
+        content: '';
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background-color: var(--input-border);
+        margin: 10px auto 0 auto;
+        flex-shrink: 0;
     }
 }
 
@@ -1702,13 +1819,98 @@ body.dark-mode .grocery-aisle-card {
 .similar-sheet-body {
     padding: 16px 20px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
 @media (max-width: 600px) {
-    .similar-sheet-body { grid-template-columns: 1fr; }
+    .similar-sheet-body {
+        grid-template-columns: 1fr;
+        padding: 12px 14px;
+    }
+    .similar-sheet-header {
+        padding: 12px 14px;
+    }
+}
+
+/* --- MOBILE APP POLISH (<= 640px) --- */
+@media (max-width: 640px) {
+    body {
+        padding: 12px;
+        padding-bottom: 72px;
+    }
+    .main-nav {
+        margin: -12px -12px 14px -12px;
+        padding: 8px 14px;
+        gap: 12px;
+    }
+    .nav-logo {
+        height: 44px;
+    }
+    header {
+        margin-bottom: 14px;
+    }
+    .sub-intro {
+        font-size: 0.84em;
+        margin-bottom: 10px;
+    }
+    .icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+    .btn {
+        padding: 8px 14px;
+        font-size: 13px;
+    }
+    .tool-btn {
+        padding: 6px 12px;
+        font-size: 12.5px;
+    }
+    #shareSavedBtn {
+        width: 36px;
+        height: 36px;
+    }
+    .gallery {
+        margin-top: 14px;
+        gap: 14px;
+    }
+    .card img {
+        height: 220px;
+    }
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(4px);
+    }
+    body.dark-mode .action-btn {
+        background: rgba(30, 30, 30, 0.9);
+    }
+    .heart-btn { top: 10px; }
+    .share-btn { top: 56px; }
+    .similar-btn { top: 102px; }
+    .fridge-panel {
+        padding: 13px 14px;
+        margin: 10px auto 8px auto;
+    }
+    .fridge-input,
+    .collection-create-input {
+        font-size: 16px;
+    }
+    .grocery-add-row {
+        max-width: 100%;
+    }
+    .grocery-drawer {
+        margin-top: 0;
+        margin-bottom: 14px;
+        padding-top: 0;
+        padding-bottom: 14px;
+        border-top: none;
+        border-bottom: 1px solid var(--input-border);
+    }
 }
 
 .similar-card {

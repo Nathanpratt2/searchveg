@@ -108,9 +108,27 @@ const hamburgerBtn = document.getElementById('hamburgerBtn');
 const navLinks = document.getElementById('navLinks');
 
 if (hamburgerBtn && navLinks) {
-    hamburgerBtn.addEventListener('click', function() {
-        navLinks.classList.toggle('active');
-        this.innerText = this.innerText === '☰' ? '✕' : '☰';
+    const closeMobileMenu = () => {
+        navLinks.classList.remove('active');
+        hamburgerBtn.innerText = '☰';
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+    };
+    hamburgerBtn.setAttribute('aria-expanded', 'false');
+    hamburgerBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const isOpen = navLinks.classList.toggle('active');
+        this.innerText = isOpen ? '✕' : '☰';
+        this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+        if (navLinks.classList.contains('active') && !e.target.closest('.main-nav')) {
+            closeMobileMenu();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+            closeMobileMenu();
+        }
     });
 }
 
@@ -254,11 +272,29 @@ let activeDiets = new Set();
 let activeSubMenu = null;
 let activeFridgeItems = [];
 let isFridgePanelOpen = false;
+let activeSeasonMonth = null;
+let activeSeasonProduce = null;
+let isSeasonalPanelOpen = false;
 let isMealPlanView = false;
 let activeSavedFolder = 'ALL';
 let collectionTitle = '';
 let pendingSharedPlan = null;
 const brokenImageSet = new Set();
+
+const DEFAULT_SEASONAL_CALENDAR = {
+    1: { month: 'January', season: 'Winter', emoji: '❄️', tagline: 'Bright winter citrus, hearty roots & cozy greens', items: ['orange', 'kale', 'sweet potato', 'cabbage', 'potato', 'beet', 'squash', 'cauliflower'] },
+    2: { month: 'February', season: 'Winter', emoji: '❄️', tagline: 'Crisp crucifers, citrus & comforting root vegetables', items: ['kale', 'orange', 'lemon', 'cabbage', 'beet', 'carrot', 'sweet potato', 'cauliflower'] },
+    3: { month: 'March', season: 'Spring', emoji: '🌱', tagline: 'Early spring greens, bright lemon & tender stalks', items: ['spinach', 'broccoli', 'lemon', 'carrot', 'cabbage', 'mushroom', 'leek', 'asparagus'] },
+    4: { month: 'April', season: 'Spring', emoji: '🌱', tagline: 'Peak asparagus, artichokes, spinach & early berries', items: ['asparagus', 'spinach', 'lemon', 'broccoli', 'artichoke', 'strawberry', 'carrot', 'leek'] },
+    5: { month: 'May', season: 'Spring', emoji: '🌸', tagline: 'Sweet strawberries, fresh basil, asparagus & tender greens', items: ['strawberry', 'asparagus', 'spinach', 'zucchini', 'lemon', 'avocado', 'basil', 'artichoke'] },
+    6: { month: 'June', season: 'Summer', emoji: '☀️', tagline: 'Sun-ripened berries, sweet corn, cherries & summer squash', items: ['strawberry', 'blueberry', 'zucchini', 'tomato', 'corn', 'basil', 'cherry', 'peach'] },
+    7: { month: 'July', season: 'Summer', emoji: '☀️', tagline: 'Juicy tomatoes, peaches, sweet corn & crisp cucumbers', items: ['tomato', 'zucchini', 'corn', 'peach', 'blueberry', 'raspberry', 'basil', 'cucumber'] },
+    8: { month: 'August', season: 'Summer', emoji: '☀️', tagline: 'Peak summer tomatoes, eggplant, mangoes & sweet peppers', items: ['tomato', 'corn', 'eggplant', 'zucchini', 'peach', 'mango', 'basil', 'pepper'] },
+    9: { month: 'September', season: 'Fall', emoji: '🍂', tagline: 'Crisp orchard apples, early squash, pears & late tomatoes', items: ['apple', 'pumpkin', 'squash', 'eggplant', 'tomato', 'pear', 'corn', 'sweet potato'] },
+    10: { month: 'October', season: 'Fall', emoji: '🍂', tagline: 'Peak pumpkin, roasted squash, apples & Brussels sprouts', items: ['pumpkin', 'apple', 'squash', 'sweet potato', 'brussels sprout', 'cauliflower', 'cranberry', 'pear'] },
+    11: { month: 'November', season: 'Fall', emoji: '🍂', tagline: 'Cozy sweet potatoes, cranberries, squash & holiday greens', items: ['pumpkin', 'sweet potato', 'cranberry', 'brussels sprout', 'squash', 'apple', 'kale', 'pecan'] },
+    12: { month: 'December', season: 'Winter', emoji: '❄️', tagline: 'Festive cranberries, winter squash, citrus & ruby beets', items: ['cranberry', 'sweet potato', 'brussels sprout', 'squash', 'orange', 'kale', 'beet', 'pomegranate'] }
+};
 
 const BATCH_SIZE = 48;
 const PLAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -287,13 +323,40 @@ function showToast(message) {
     if (!toast) {
         toast = document.createElement('div');
         toast.id = 'svToast';
-        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:600;z-index:2000;box-shadow:0 4px 12px rgba(0,0,0,0.25);opacity:0;transition:opacity 0.2s ease;pointer-events:none;';
+        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);text-align:center;line-height:1.35;background:#333;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:600;z-index:3000;box-shadow:0 4px 12px rgba(0,0,0,0.25);opacity:0;transition:opacity 0.2s ease;pointer-events:none;';
         document.body.appendChild(toast);
     }
     toast.textContent = message;
     toast.style.opacity = '1';
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+}
+
+function closeOtherDrawers(keep) {
+    if (keep !== 'fridge' && isFridgePanelOpen) {
+        isFridgePanelOpen = false;
+        syncFridgeUI();
+    }
+    if (keep !== 'seasonal' && isSeasonalPanelOpen) {
+        isSeasonalPanelOpen = false;
+        syncSeasonalUI();
+    }
+    if (keep !== 'plan' && isMealPlanView) {
+        isMealPlanView = false;
+        renderMealPlanPanel();
+        updateURL();
+        resetView(currentContext);
+    }
+    if (keep !== 'submenu' && activeSubMenu) {
+        const wrapper = document.getElementById('subControlsWrapper');
+        if (wrapper) wrapper.classList.remove('open');
+        document.querySelectorAll('.dropdown-arrow').forEach(a => a.classList.remove('open'));
+        ['moodChips', 'cuisineChips', 'dietChips'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        activeSubMenu = null;
+    }
 }
 
 // --- FAVORITES & COLLECTIONS LOGIC ---
@@ -353,13 +416,8 @@ function updateSavedCount() {
     if (!btn) return;
     const count = savedRecipesMap.size;
     btn.innerText = `💚 Saved (${count})`;
-    if (count === 0 && !isSavedView) {
-        btn.style.opacity = '0.6';
-        btn.style.pointerEvents = 'none';
-    } else {
-        btn.style.opacity = '1';
-        btn.style.pointerEvents = 'auto';
-    }
+    btn.style.opacity = (count === 0 && !isSavedView) ? '0.68' : '1';
+    btn.style.pointerEvents = 'auto';
 }
 
 function assignRecipeFolder(recipeLink, folderName) {
@@ -494,7 +552,10 @@ function toggleSavedView(e) {
         savedBtn.classList.remove('active-filter');
         shareSavedBtn.style.display = 'none';
     } else {
-        if (savedRecipesMap.size === 0) return;
+        if (savedRecipesMap.size === 0) {
+            showToast("Tap the ♡ on any recipe card to save favorites here!");
+            return;
+        }
         isSavedView = true;
         isRecentView = false;
         collectionLinks = null;
@@ -950,8 +1011,8 @@ function renderMealPlanPanel() {
                 <button type="button" class="clear-chips-btn" id="clearPlanBtn">Clear</button>
             </div>
         </div>
-        <div class="meal-plan-grid">${colsHtml}</div>
         ${renderGroceryDrawerHtml()}
+        <div class="meal-plan-grid">${colsHtml}</div>
     `;
     panel.style.display = 'block';
     updatePlanButtonBadge();
@@ -1013,7 +1074,9 @@ function renderMealPlanPanel() {
 
 function toggleMealPlanView(e) {
     if (e) e.preventDefault();
-    isMealPlanView = !isMealPlanView;
+    const opening = !isMealPlanView;
+    if (opening) closeOtherDrawers('plan');
+    isMealPlanView = opening;
     renderMealPlanPanel();
     updateURL();
     // Re-render visible cards so "+ Plan" day selectors appear/hide cleanly
@@ -1084,9 +1147,11 @@ function syncFridgeUI() {
 
 function toggleFridgePanel(e) {
     if (e) e.preventDefault();
-    isFridgePanelOpen = !isFridgePanelOpen;
+    const opening = !isFridgePanelOpen;
+    if (opening) closeOtherDrawers('fridge');
+    isFridgePanelOpen = opening;
     syncFridgeUI();
-    if (isFridgePanelOpen) {
+    if (isFridgePanelOpen && window.innerWidth > 768) {
         const input = document.getElementById('fridgeInput');
         if (input) setTimeout(() => input.focus(), 50);
     }
@@ -1111,6 +1176,156 @@ function clearFridgeIngredients() {
     const input = document.getElementById('fridgeInput');
     if (input) input.value = '';
     syncFridgeUI();
+    applyFilters(true);
+}
+
+// --- IN SEASON MONTHLY PRODUCE FILTER ---
+function getCurrentMonthNum() {
+    return new Date().getMonth() + 1;
+}
+
+function getSeasonInfo(monthNum) {
+    const m = (monthNum >= 1 && monthNum <= 12) ? monthNum : getCurrentMonthNum();
+    const cal = (sharedTaxonomy && sharedTaxonomy.SEASONAL_CALENDAR) || DEFAULT_SEASONAL_CALENDAR;
+    const entry = cal[String(m)] || cal[m] || DEFAULT_SEASONAL_CALENDAR[m];
+    return { ...entry, monthNum: m };
+}
+
+function buildSeasonTermRegex(term) {
+    const t = String(term || '').trim().toLowerCase();
+    if (!t) return null;
+    const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (t.endsWith('y') && t.length > 3) {
+        const stem = t.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`\\b${stem}(?:y|ies)\\b`, 'i');
+    }
+    return new RegExp(`\\b${esc}(?:e?s)?\\b`, 'i');
+}
+
+const _seasonRegexCache = new Map();
+function recipeMatchesSeasonItem(recipe, term) {
+    const t = String(term || '').trim().toLowerCase();
+    if (!t) return false;
+    const ingList = Array.isArray(recipe.ing) ? recipe.ing : [];
+    for (let i = 0; i < ingList.length; i++) {
+        if (String(ingList[i]).toLowerCase() === t) return true;
+    }
+    let re = _seasonRegexCache.get(t);
+    if (!re) {
+        re = buildSeasonTermRegex(t);
+        _seasonRegexCache.set(t, re);
+    }
+    if (!re) return false;
+    if (re.test(recipe.title || '')) return true;
+    if (ingList.length > 0 && re.test(ingList.join(' | '))) return true;
+    return false;
+}
+
+function formatProduceLabel(term) {
+    return String(term || '').replace(/\b\w/g, ch => ch.toUpperCase());
+}
+
+function syncSeasonalUI() {
+    const panel = document.getElementById('seasonalPanel');
+    const btn = document.getElementById('seasonalBtn');
+    const curInfo = getSeasonInfo(activeSeasonMonth || getCurrentMonthNum());
+    if (btn) {
+        btn.classList.toggle('active-filter', isSeasonalPanelOpen || Boolean(activeSeasonMonth));
+        if (activeSeasonMonth && activeSeasonProduce) {
+            btn.innerText = `${curInfo.emoji} ${formatProduceLabel(activeSeasonProduce)}`;
+        } else if (activeSeasonMonth) {
+            btn.innerText = `${curInfo.emoji} ${curInfo.month}`;
+        } else {
+            btn.innerText = `${curInfo.emoji} In Season`;
+        }
+    }
+    if (!panel) return;
+    panel.style.display = isSeasonalPanelOpen ? 'block' : 'none';
+    if (isSeasonalPanelOpen) {
+        renderSeasonalPanel();
+    }
+}
+
+function renderSeasonalPanel() {
+    const panel = document.getElementById('seasonalPanel');
+    if (!panel) return;
+    const curMonth = getCurrentMonthNum();
+    const displayMonth = activeSeasonMonth || curMonth;
+    const info = getSeasonInfo(displayMonth);
+    const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const monthPillsHtml = shortMonths.map((abbr, idx) => {
+        const mNum = idx + 1;
+        const isSel = mNum === displayMonth;
+        const nowDot = mNum === curMonth ? '• ' : '';
+        return `<button type="button" class="seasonal-month-pill${isSel ? ' active' : ''}" onclick="selectSeasonMonth(${mNum})">${nowDot}${abbr}</button>`;
+    }).join('');
+
+    const allSelected = Boolean(activeSeasonMonth === displayMonth && !activeSeasonProduce);
+    const produceChipsHtml = [
+        `<button type="button" class="fridge-chip${allSelected ? ' selected' : ''}" onclick="toggleSeasonalProduce(null)">${info.emoji} All ${escapeHtmlText(info.month)} Produce</button>`,
+        ...(info.items || []).map(item => {
+            const isSel = activeSeasonMonth === displayMonth && activeSeasonProduce === item;
+            return `<button type="button" class="fridge-chip${isSel ? ' selected' : ''}" onclick="toggleSeasonalProduce('${escapeHtmlText(item)}')">${escapeHtmlText(formatProduceLabel(item))}</button>`;
+        })
+    ].join('');
+
+    panel.innerHTML = `
+        <div class="fridge-header">
+            <div>
+                <p class="fridge-title">${info.emoji} What's In Season — ${escapeHtmlText(info.month)} (${escapeHtmlText(info.season)})</p>
+                <p class="fridge-subtitle">${escapeHtmlText(info.tagline)}</p>
+            </div>
+            <div class="seasonal-header-actions">
+                <a href="/vegan/in-season/" class="seasonal-hub-link">Full Guide →</a>
+                ${activeSeasonMonth ? `<button type="button" class="clear-chips-btn" onclick="clearSeasonalFilter()">Clear</button>` : ''}
+            </div>
+        </div>
+        <div class="seasonal-month-row" role="tablist" aria-label="Choose month">${monthPillsHtml}</div>
+        <div class="fridge-quick-chips">${produceChipsHtml}</div>
+    `;
+}
+
+function toggleSeasonalPanel(e) {
+    if (e) e.preventDefault();
+    const opening = !isSeasonalPanelOpen;
+    if (opening) closeOtherDrawers('seasonal');
+    isSeasonalPanelOpen = opening;
+    if (isSeasonalPanelOpen && !activeSeasonMonth) {
+        activeSeasonMonth = getCurrentMonthNum();
+        activeSeasonProduce = null;
+        syncSeasonalUI();
+        applyFilters(true);
+        return;
+    }
+    syncSeasonalUI();
+}
+
+function selectSeasonMonth(monthNum) {
+    activeSeasonMonth = monthNum;
+    activeSeasonProduce = null;
+    isSeasonalPanelOpen = true;
+    syncSeasonalUI();
+    applyFilters(true);
+}
+
+function toggleSeasonalProduce(produceTerm) {
+    const displayMonth = activeSeasonMonth || getCurrentMonthNum();
+    activeSeasonMonth = displayMonth;
+    if (!produceTerm) {
+        activeSeasonProduce = null;
+    } else {
+        activeSeasonProduce = activeSeasonProduce === produceTerm ? null : produceTerm;
+    }
+    syncSeasonalUI();
+    applyFilters(true);
+}
+
+function clearSeasonalFilter() {
+    activeSeasonMonth = null;
+    activeSeasonProduce = null;
+    isSeasonalPanelOpen = false;
+    syncSeasonalUI();
     applyFilters(true);
 }
 
@@ -1329,6 +1544,7 @@ function toggleRecentView(e) {
         if (savedBtn) savedBtn.classList.remove('active-filter');
         if (shareSavedBtn) shareSavedBtn.style.display = 'none';
     }
+    renderSavedCollectionsBar();
     applyFilters(true);
 }
 
@@ -1418,6 +1634,7 @@ initVisitTracker();
 loadSavedRecipes();
 loadMealPlan();
 renderFridgeQuickChips();
+syncSeasonalUI();
 
 // --- UTILS ---
 function debounce(func, wait) {
@@ -1584,7 +1801,7 @@ function hydrateFullData(fullData) {
         }
     }
 
-    if (currentContext.length === 0 || renderedCount === 0 || activeFridgeItems.length > 0 || (term.length > 0 && activeSort === 'relevant' && !isStrictSearch && !isShuffled)) {
+    if (currentContext.length === 0 || renderedCount === 0 || activeFridgeItems.length > 0 || activeSeasonMonth || (term.length > 0 && activeSort === 'relevant' && !isStrictSearch && !isShuffled)) {
         resetView(filtered);
         return;
     }
@@ -1740,7 +1957,7 @@ function cancelPress() {
 
 if (logoLink) {
     logoLink.addEventListener('mousedown', startPress);
-    logoLink.addEventListener('touchstart', startPress);
+    logoLink.addEventListener('touchstart', startPress, { passive: true });
     logoLink.addEventListener('mouseup', cancelPress);
     logoLink.addEventListener('mouseleave', cancelPress);
     logoLink.addEventListener('touchend', cancelPress);
@@ -1764,6 +1981,9 @@ function parseURLState() {
     activeSubMenu = null;
     activeFridgeItems = [];
     isFridgePanelOpen = false;
+    activeSeasonMonth = null;
+    activeSeasonProduce = null;
+    isSeasonalPanelOpen = false;
     isSavedView = false;
     isRecentView = false;
     isMealPlanView = false;
@@ -1813,6 +2033,16 @@ function parseURLState() {
         isFridgePanelOpen = activeFridgeItems.length > 0;
         const fi = document.getElementById('fridgeInput');
         if (fi) fi.value = activeFridgeItems.join(', ');
+    }
+
+    if (params.has('season')) {
+        const sm = parseInt(params.get('season'), 10);
+        if (sm >= 1 && sm <= 12) {
+            activeSeasonMonth = sm;
+            isSeasonalPanelOpen = true;
+            const prod = (params.get('produce') || '').trim().toLowerCase();
+            if (prod) activeSeasonProduce = prod;
+        }
     }
 
     if (params.has('creator')) {
@@ -1896,6 +2126,7 @@ function parseURLState() {
     updateCuisinesButtonState();
     updateParentButtonStates();
     syncFridgeUI();
+    syncSeasonalUI();
     renderSavedCollectionsBar();
     renderMealPlanPanel();
     applyFilters(false);
@@ -1918,6 +2149,10 @@ function updateURL() {
         }
     }
     if (activeFridgeItems.length > 0) params.set('fridge', activeFridgeItems.join(','));
+    if (activeSeasonMonth) {
+        params.set('season', String(activeSeasonMonth));
+        if (activeSeasonProduce) params.set('produce', activeSeasonProduce);
+    }
     if (isSavedView) params.set('view', 'saved');
     else if (isRecentView) params.set('view', 'recent');
     else if (isMealPlanView) params.set('view', 'plan');
@@ -1977,6 +2212,18 @@ function updateSEO(currentRecipes = []) {
         title = `Recipes with ${listStr} | SearchVeg`;
         desc = `Best vegan recipes matching ingredients in your fridge: ${listStr}.`;
         breadcrumbName = `Fridge: ${listStr}`;
+    } else if (activeSeasonMonth) {
+        const sInfo = getSeasonInfo(activeSeasonMonth);
+        if (activeSeasonProduce) {
+            const pLabel = formatProduceLabel(activeSeasonProduce);
+            title = `In Season ${sInfo.month}: Vegan ${pLabel} Recipes | SearchVeg`;
+            desc = `Peak ${sInfo.month} plant-based ${pLabel.toLowerCase()} recipes across 100+ vegan creators.`;
+            breadcrumbName = `${sInfo.month}: ${pLabel}`;
+        } else {
+            title = `What's In Season: ${sInfo.month} Vegan Recipes | SearchVeg`;
+            desc = `${sInfo.tagline}. Fresh peak-season ${sInfo.month} plant-based dishes.`;
+            breadcrumbName = `In Season: ${sInfo.month}`;
+        }
     } else if (isMealPlanView) {
         title = "Weekly Vegan Meal Plan | SearchVeg";
         desc = "Plan and share your Monday–Sunday plant-based dinners on SearchVeg.";
@@ -2118,8 +2365,12 @@ function clearAllFilters() {
     activeDiets.clear();
     activeFridgeItems = [];
     isFridgePanelOpen = false;
+    activeSeasonMonth = null;
+    activeSeasonProduce = null;
+    isSeasonalPanelOpen = false;
     isSavedView = false;
     isRecentView = false;
+    isMealPlanView = false;
     activeSavedFolder = 'ALL';
     collectionLinks = null;
     collectionTitle = '';
@@ -2137,8 +2388,9 @@ function clearAllFilters() {
     activeSubMenu = null;
 
     syncFridgeUI();
+    syncSeasonalUI();
     renderSavedCollectionsBar();
-    updatePlanButtonBadge();
+    renderMealPlanPanel();
     applyFilters(true);
 }
 
@@ -2166,6 +2418,9 @@ function computeRelaxationSuggestions() {
     });
     if (activeFridgeItems.length > 0) {
         candidates.push({ kind: 'fridge', value: 'fridge', label: 'Fridge filter', override: { activeFridgeItems: [] } });
+    }
+    if (activeSeasonMonth) {
+        candidates.push({ kind: 'season', value: String(activeSeasonMonth), label: 'In Season filter', override: { activeSeasonMonth: null, activeSeasonProduce: null } });
     }
     if (rawSearch) {
         candidates.push({ kind: 'search', value: rawSearch, label: `"${rawSearch}"`, override: { rawInput: '' } });
@@ -2267,6 +2522,7 @@ function createCard(recipe, isLcp = false) {
 
     const startCardPress = (e) => {
         if (e.button === 2) return;
+        if (e.target && e.target.closest('button, select, input, .action-btn, .card-saved-controls')) return;
         wasSecretTriggered = false;
         if (e.type === 'mousedown') {
             startX = e.clientX;
@@ -2672,6 +2928,7 @@ function findSimilarRecipes(target, limit = 8) {
 function closeSimilarSheet() {
     const overlay = document.getElementById('similarSheetOverlay');
     if (overlay) overlay.classList.remove('open');
+    document.body.style.overflow = '';
 }
 
 function openSimilarSheet(recipe) {
@@ -2718,6 +2975,7 @@ function openSimilarSheet(recipe) {
     `;
 
     overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
 
     sheet.querySelector('#closeSimilarSheetBtn')?.addEventListener('click', closeSimilarSheet);
     sheet.querySelector('#searchMoreSimilarBtn')?.addEventListener('click', () => {
@@ -2950,6 +3208,7 @@ function toggleSubMenu(e, menuName) {
         if (btn) btn.querySelector('.dropdown-arrow').classList.remove('open');
         activeSubMenu = null;
     } else {
+        if (e) closeOtherDrawers('submenu');
         Object.keys(sections).forEach(k => {
             const ch = document.getElementById(sections[k].chips);
             const bt = document.getElementById(sections[k].btn);
@@ -3011,6 +3270,8 @@ function computeFilteredRecipes(overrides = null) {
     const effMoods = (overrides && overrides.activeMoods !== undefined) ? overrides.activeMoods : activeMoods;
     const effDiets = (overrides && overrides.activeDiets !== undefined) ? overrides.activeDiets : activeDiets;
     const effFridge = (overrides && overrides.activeFridgeItems !== undefined) ? overrides.activeFridgeItems : activeFridgeItems;
+    const effSeasonMonth = (overrides && overrides.activeSeasonMonth !== undefined) ? overrides.activeSeasonMonth : activeSeasonMonth;
+    const effSeasonProduce = (overrides && overrides.activeSeasonProduce !== undefined) ? overrides.activeSeasonProduce : activeSeasonProduce;
     const isPreviewRun = Boolean(overrides);
 
     const excludeTerms = [];
@@ -3057,6 +3318,10 @@ function computeFilteredRecipes(overrides = null) {
     const hasSearch = term.length > 0 || excludeRegexes.length > 0;
     const strictTerm = rawInput.toLowerCase().replace(/-/g, ' ').trim();
     const useFridge = effFridge.length > 0;
+    const useSeason = Boolean(effSeasonMonth);
+    const seasonItems = useSeason
+        ? (effSeasonProduce ? [effSeasonProduce] : (getSeasonInfo(effSeasonMonth).items || []))
+        : [];
 
     // 2. Single-pass filter over recipes using precomputed masks + text/exclusions + fridge
     const filtered = [];
@@ -3122,6 +3387,17 @@ function computeFilteredRecipes(overrides = null) {
             delete r._fridgeMatches;
         }
 
+        if (useSeason) {
+            let sHits = 0;
+            for (let s = 0; s < seasonItems.length; s++) {
+                if (recipeMatchesSeasonItem(r, seasonItems[s])) sHits++;
+            }
+            if (sHits === 0) continue;
+            if (!isPreviewRun) r._seasonHits = sHits;
+        } else if (!isPreviewRun && r._seasonHits) {
+            delete r._seasonHits;
+        }
+
         filtered.push(r);
     }
 
@@ -3142,6 +3418,11 @@ function computeFilteredRecipes(overrides = null) {
             }));
             scored.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
             for (let i = 0; i < scored.length; i++) filtered[i] = scored[i].recipe;
+        } else if (useSeason && !effSeasonProduce) {
+            filtered.sort((a, b) =>
+                ((b._seasonHits || 0) - (a._seasonHits || 0)) ||
+                ((b.trending_score || 0) - (a.trending_score || 0))
+            );
         }
     }
 
@@ -3162,6 +3443,8 @@ function removeFilterChip(kind, value) {
         applyFilters(true);
     } else if (kind === 'fridge') {
         clearFridgeIngredients();
+    } else if (kind === 'season') {
+        clearSeasonalFilter();
     } else if (kind === 'type') {
         toggleType(null, value);
     } else if (kind === 'tag') {
@@ -3191,6 +3474,13 @@ function renderResultsBar(totalCount, term) {
     }
     if (activeFridgeItems.length > 0) {
         chips.push({ kind: 'fridge', value: 'fridge', label: `🥕 Fridge: ${activeFridgeItems.join(', ')}` });
+    }
+    if (activeSeasonMonth) {
+        const sInfo = getSeasonInfo(activeSeasonMonth);
+        const sLabel = activeSeasonProduce
+            ? `${sInfo.emoji} ${sInfo.month}: ${formatProduceLabel(activeSeasonProduce)}`
+            : `${sInfo.emoji} In Season: ${sInfo.month}`;
+        chips.push({ kind: 'season', value: String(activeSeasonMonth), label: sLabel });
     }
     if (isSavedView) chips.push({ kind: 'saved', value: 'saved', label: activeSavedFolder === 'ALL' ? 'Saved' : `Saved: ${activeSavedFolder}` });
     if (isRecentView) chips.push({ kind: 'recent', value: 'recent', label: 'Recent' });
@@ -3356,8 +3646,14 @@ function filterByBlogger(e, bloggerName) {
     activeMoods.clear();
     activeDiets.clear();
     activeSubMenu = null;
+    activeFridgeItems = [];
+    isFridgePanelOpen = false;
+    activeSeasonMonth = null;
+    activeSeasonProduce = null;
+    isSeasonalPanelOpen = false;
     isSavedView = false;
     isRecentView = false;
+    isMealPlanView = false;
     collectionLinks = null;
     collectionTitle = '';
 
@@ -3376,7 +3672,10 @@ function filterByBlogger(e, bloggerName) {
     });
     updateCuisinesButtonState();
     updateParentButtonStates();
+    syncFridgeUI();
+    syncSeasonalUI();
     renderSavedCollectionsBar();
+    renderMealPlanPanel();
 
     const displayBlogger = BLOG_DISPLAY_MAP[bloggerName] || bloggerName;
     searchInput.value = displayBlogger;

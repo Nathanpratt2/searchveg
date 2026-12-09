@@ -45,6 +45,16 @@
                 title = "Recipes with " + fr + " | SearchVeg"; desc = "Vegan recipes matching your fridge ingredients: " + fr + ".";
                 var metaRobotsF = document.getElementById('metaRobots');
                 if (metaRobotsF) metaRobotsF.content = "noindex, follow";
+            } else if (params.has('season')) {
+                var mNames = ["","January","February","March","April","May","June","July","August","September","October","November","December"];
+                var sm = parseInt(params.get('season'), 10);
+                var mLabel = (sm >= 1 && sm <= 12) ? mNames[sm] : "Seasonal";
+                var prod = params.get('produce');
+                title = prod
+                    ? ("In Season " + mLabel + ": Vegan " + prod.replace(/\b\w/g, function(ch){ return ch.toUpperCase(); }) + " Recipes | SearchVeg")
+                    : ("What's In Season: " + mLabel + " Vegan Recipes | SearchVeg");
+                desc = "Fresh peak-season " + mLabel + " plant-based recipes indexed from 100+ vegan creators.";
+                canonicalPath = "?season=" + encodeURIComponent(params.get('season')) + (prod ? "&produce=" + encodeURIComponent(prod) : "");
             } else if (params.has('plan') || params.get('view') === 'plan') {
                 title = "Weekly Vegan Meal Plan | SearchVeg"; desc = "Plan and share your Monday-Sunday plant-based meals on SearchVeg.";
             } else if (params.has('q')) {
@@ -112,7 +122,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/style.css?v=3.2">
+    <link rel="stylesheet" href="/style.css?v=3.4">
         
 </head>
 <body>
@@ -180,9 +190,9 @@
         </div>
     </div>
 
-   <div class="controls">
-        <button id="shuffleIconBtn" class="icon-btn" onclick="shuffleRecipes()" title="Shuffle Recipes">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+   <div class="controls" aria-label="Recipe Filters">
+        <button id="shuffleIconBtn" class="icon-btn" onclick="shuffleRecipes()" title="Shuffle Recipes" aria-label="Shuffle Recipes">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <polyline points="17 4 21 7 17 10" />
   <polyline points="17 14 21 17 17 20" />
   <path d="M3 7h3c2.5 0 4.5 10 7.5 10h3.5" />
@@ -191,8 +201,8 @@
         </button>
 
         <!-- LUCKY BUTTON -->
-        <button id="luckyBtn" class="icon-btn" onclick="feelingLucky()" title="I'm Feeling Lucky">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="luckyBtn" class="icon-btn" onclick="feelingLucky()" title="I'm Feeling Lucky" aria-label="I'm Feeling Lucky">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                <line x1="12" y1="22.08" x2="12" y2="12"></line>
@@ -205,18 +215,6 @@
             </svg>
         </button>
 
-        <button id="installBtn" class="btn" style="display:none; color: #769F37; border-color: #769F37;" onclick="installPWA()">📲 Install App</button>
-        <!-- SAVED BUTTON -->
-        <a href="?view=saved" class="btn" id="savedBtn" onclick="toggleSavedView(event)">💚 Saved (0)</a>
-        
-        <!-- SHARE LIST BUTTON -->
-        <button id="shareSavedBtn" class="btn" onclick="shareSavedList()" title="Share Collection" style="display:none;">
-            <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
-        </button>
-
-        <button id="recentBtn" class="btn" style="display:none;" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
-        <button id="planBtn" class="btn" onclick="toggleMealPlanView(event)">📅 Meal Plan</button>
-        <button id="fridgeBtn" class="btn" onclick="toggleFridgePanel(event)">🥕 Fridge</button>
         <button id="newSinceBtn" class="btn" style="display:none;" onclick="toggleType(event, 'new_since')">🆕 New</button>
         <button id="trendingBtn" class="btn" onclick="toggleType(event, 'trending')">🔥 Trending</button>
         <a href="?type=meal" class="btn" id="mealsBtn" onclick="toggleType(event, 'meal')">🍝 Meals</a>
@@ -240,6 +238,18 @@
             🥗 Diet
             <svg class="dropdown-arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
         </button>      
+    </div>
+
+    <div class="tools-bar" aria-label="Kitchen Tools">
+        <button id="fridgeBtn" class="btn tool-btn" onclick="toggleFridgePanel(event)">🥕 Fridge</button>
+        <button id="seasonalBtn" class="btn tool-btn" onclick="toggleSeasonalPanel(event)">🌿 In Season</button>
+        <button id="planBtn" class="btn tool-btn" onclick="toggleMealPlanView(event)">📅 Meal Plan</button>
+        <a href="?view=saved" class="btn tool-btn" id="savedBtn" onclick="toggleSavedView(event)">💚 Saved (0)</a>
+        <button id="shareSavedBtn" class="btn" onclick="shareSavedList()" title="Share Collection" aria-label="Share Saved Collection" style="display:none;">
+            <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+        </button>
+        <button id="recentBtn" class="btn tool-btn" style="display:none;" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
+        <button id="installBtn" class="btn tool-btn" style="display:none; color: #769F37; border-color: #769F37;" onclick="installPWA()">📲 Install App</button>
     </div>
 
     <!-- HORIZONTAL SCROLLING CHIPS (3 Sections) -->
@@ -307,6 +317,8 @@
     </div>
     <div class="fridge-quick-chips" id="fridgeQuickChips"></div>
 </div>
+
+<div id="seasonalPanel" class="fridge-panel seasonal-panel" style="display:none;" aria-label="In Season Monthly Produce Filter"></div>
 
 <div id="savedCollectionsBar" class="saved-collections-bar" style="display:none;" aria-label="Saved Recipe Collections"></div>
 
@@ -451,12 +463,18 @@
         <a href="/vegan/italian/">Italian Vegan</a>
         <a href="/vegan/indian/">Indian Vegan</a>
         <a href="/vegan/asian/">Asian Vegan</a>
+        <a href="/vegan/in-season/">In Season Now</a>
+        <a href="/vegan/ingredients/">All 37 Ingredients</a>
         <a href="/vegan/ingredients/tofu/">Tofu Recipes</a>
         <a href="/vegan/ingredients/chickpea/">Chickpea Recipes</a>
         <a href="/vegan/ingredients/lentil/">Lentil Recipes</a>
         <a href="/vegan/ingredients/sweet-potato/">Sweet Potato Recipes</a>
         <a href="/vegan/ingredients/cauliflower/">Cauliflower Recipes</a>
         <a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a>
+        <a href="/vegan/ingredients/jackfruit/">Jackfruit Recipes</a>
+        <a href="/vegan/ingredients/squash/">Winter Squash</a>
+        <a href="/vegan/ingredients/kale/">Kale Recipes</a>
+        <a href="/vegan/ingredients/zucchini/">Zucchini Recipes</a>
         <a href="/creators/">100+ Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/privacy/">Privacy Policy</a>
@@ -468,7 +486,7 @@
     <div id="similarSheet" class="similar-sheet"></div>
 </div>
 
-<script src="/app.js?v=2.2"></script>
+<script src="/app.js?v=2.4"></script>
 
 </body>
 </html>

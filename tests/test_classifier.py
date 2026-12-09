@@ -25,9 +25,11 @@ from recipe_classifier import (  # noqa: E402
     deduplicate_and_clean_recipes,
     evaluate_feed_alerts,
     filter_recipes_by_category,
+    filter_seasonal_recipes,
     is_non_recipe_title,
     is_non_recipe_url,
     load_taxonomy,
+    match_ingredient_term,
     optimize_image_url,
 )
 
@@ -357,6 +359,41 @@ class TestRecipeClassifier(unittest.TestCase):
         stale_names = {s["name"] for s in alerts["stale_feeds"]}
         self.assertIn("Dormant Blog", stale_names)
         self.assertNotIn("Recovered Blog", stale_names)
+
+    def test_ingredient_word_boundary_and_seasonal_calendar(self):
+        # Word-boundary & plural matching (no false substring collisions)
+        self.assertTrue(match_ingredient_term({"title": "Creamy Baked Oats"}, "oat"))
+        self.assertFalse(match_ingredient_term({"title": "Crispy Chocolate Coated Almonds"}, "oat"))
+        self.assertTrue(match_ingredient_term({"title": "Holiday Stuffed Squash with Cranberries"}, "cranberry"))
+        self.assertTrue(match_ingredient_term({"title": "Tuscan White Bean Stew"}, "cannellini", aliases=["white bean"]))
+        self.assertTrue(match_ingredient_term({"title": "Quick Green Bowl", "ing": ["jackfruit", "lime"]}, "jackfruit"))
+
+        # Seasonal calendar coverage for all 12 months
+        cal = self.tax.get("SEASONAL_CALENDAR") or {}
+        self.assertEqual(len(cal), 12)
+        for m in range(1, 13):
+            self.assertIn(str(m), cal)
+            self.assertGreaterEqual(len(cal[str(m)]["items"]), 6)
+
+        sample = [
+            {"title": "Roasted Sweet Potato & Cranberry Kale Salad", "ing": ["sweet potato", "cranberry", "kale"], "trending_score": 2.0},
+            {"title": "Maple Brussels Sprouts", "ing": ["brussels sprout"], "trending_score": 1.0},
+            {"title": "Fresh Summer Tomato Basil Zucchini Pasta", "ing": ["tomato", "basil", "zucchini"], "trending_score": 5.0},
+        ]
+        dec_info, dec_matches = filter_seasonal_recipes(sample, self.tax, month=12)
+        self.assertEqual(dec_info["month"], "December")
+        self.assertEqual(len(dec_matches), 2)
+        self.assertEqual(dec_matches[0]["title"], "Roasted Sweet Potato & Cranberry Kale Salad")
+
+        dec_cran_info, dec_cran = filter_seasonal_recipes(sample, self.tax, month=12, produce="cranberry")
+        self.assertEqual(dec_cran_info["month"], "December")
+        self.assertEqual(len(dec_cran), 1)
+
+        jul_info, jul_matches = filter_seasonal_recipes(sample, self.tax, month=7)
+        self.assertEqual(jul_info["month"], "July")
+        self.assertEqual(len(jul_matches), 1)
+        self.assertEqual(jul_matches[0]["title"], "Fresh Summer Tomato Basil Zucchini Pasta")
+
 
 
 

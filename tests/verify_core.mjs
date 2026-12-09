@@ -12,20 +12,25 @@ const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
 const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
-// 1. Structural assertions: modularization, unified CSS v3.2, SW cache v6, and new feature hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=2.2"></script>'), 'index.html must load /app.js?v=2.2');
-assert.ok(indexHtml.includes('/style.css?v=3.2'), 'index.html must load /style.css?v=3.2');
+// 1. Structural assertions: modularization, unified CSS v3.4, SW cache v8, and mobile UX hooks
+assert.ok(indexHtml.includes('<script src="/app.js?v=2.4"></script>'), 'index.html must load /app.js?v=2.4');
+assert.ok(indexHtml.includes('/style.css?v=3.4'), 'index.html must load /style.css?v=3.4');
+assert.ok(indexHtml.includes('class="tools-bar"'), 'index.html must split secondary kitchen tools into .tools-bar');
 assert.ok(indexHtml.includes('id="resultsBar"'), 'index.html must include #resultsBar');
 assert.ok(indexHtml.includes('id="snacksBtn"'), 'index.html must include Snacks & Sides button');
 assert.ok(indexHtml.includes('id="fridgeBtn"'), 'index.html must include Fridge button');
+assert.ok(indexHtml.includes('id="seasonalBtn"'), 'index.html must include In Season button');
+assert.ok(indexHtml.includes('id="seasonalPanel"'), 'index.html must include In Season panel');
 assert.ok(indexHtml.includes('id="planBtn"'), 'index.html must include Meal Plan button');
 assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must include Similar Recipes quick-sheet');
 assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include autocomplete container');
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
-assert.ok(indexHtml.length < 42000, `index.html should stay slim (<42KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=2.2'"), 'sw.js must precache /app.js?v=2.2');
-assert.ok(swJs.includes("'/style.css?v=3.2'"), 'sw.js must precache /style.css?v=3.2');
+assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
+assert.ok(swJs.includes("'/app.js?v=2.4'"), 'sw.js must precache /app.js?v=2.4');
+assert.ok(swJs.includes("'/style.css?v=3.4'"), 'sw.js must precache /style.css?v=3.4');
+assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
+assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
 assert.ok(swJs.includes("'/spotlight.json'"), 'sw.js must precache /spotlight.json');
 assert.ok(swJs.includes("'/digest/'"), 'sw.js must precache /digest/');
 assert.ok(swJs.includes("'/taxonomy.json'"), 'sw.js must precache /taxonomy.json');
@@ -36,6 +41,9 @@ assert.ok(appJs.includes('sv_meal_plan'), 'app.js must include local weekly meal
 assert.ok(appJs.includes('sv_grocery_checked'), 'app.js must include weekly grocery list persistence');
 assert.ok(appJs.includes('optimizeCardImageUrl'), 'app.js must include responsive card image URL optimizer');
 assert.ok(appJs.includes('findSimilarRecipes'), 'app.js must include cross-creator similar recipe matcher');
+assert.ok(appJs.includes('DEFAULT_SEASONAL_CALENDAR'), 'app.js must include 12-month seasonal produce calendar');
+assert.ok(appJs.includes('toggleSeasonalPanel'), 'app.js must include interactive In Season filter');
+assert.ok(appJs.includes('closeOtherDrawers'), 'app.js must coordinate drawers so only one panel opens at once');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
 
 // Verify Cloudflare junk was purged from Watch Learn Eat profile page
@@ -137,6 +145,9 @@ const pagesToCheck = [
   '/about/',
   '/privacy/',
   '/digest/',
+  '/vegan/in-season/',
+  '/vegan/ingredients/',
+  '/vegan/ingredients/jackfruit/',
   '/vegan/snacks-sides/',
   '/vegan/high-protein-dinners/',
 ];
@@ -144,16 +155,22 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = route === '/' ? '/style.css?v=3.2' : '/style.css?v=3.1';
+  const expectedCss = route === '/' ? '/style.css?v=3.4' : '/style.css?v=3.1';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
   assert.ok(html.includes('/blog/'), `${route} must include /blog/ in navigation`);
   assert.ok(html.includes('id="themeToggleBtn"'), `${route} must include visible dark-mode toggle`);
-  if (route === '/vegan/high-protein-dinners/') {
-    assert.ok(html.includes('FAQPage'), 'Combo SEO hub must include FAQPage JSON-LD schema');
-    assert.ok(html.includes('seo-faq-item'), 'Combo SEO hub must render visible FAQ accordion items');
+  if (route === '/vegan/high-protein-dinners/' || route === '/vegan/ingredients/jackfruit/' || route === '/vegan/in-season/') {
+    assert.ok(html.includes('FAQPage'), `${route} must include FAQPage JSON-LD schema`);
+    assert.ok(html.includes('seo-faq-item'), `${route} must render visible FAQ accordion items`);
+  }
+  if (route === '/vegan/ingredients/jackfruit/') {
+    assert.ok(html.includes('Popular Fridge Pairings'), 'Ingredient hub must render Fridge pairings');
+  }
+  if (route === '/vegan/in-season/') {
+    assert.ok(html.includes('12-Month Seasonal Vegan Produce Guide'), 'Seasonal hub must render 12-month guide');
   }
 }
-console.log(`✓ Unified nav, CSS v3.2/v3.1, FAQPage combo hub & Digest verified across ${pagesToCheck.length} routes`);
+console.log(`✓ Unified nav, CSS v3.4/v3.1, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
 
 const spotRes = await fetch(`${BASE}/spotlight.json`);
 assert.equal(spotRes.status, 200);
@@ -246,4 +263,20 @@ for (let i = 0; i < simData.recipes.length; i++) {
   }
 }
 
-console.log(`✓ Live Express endpoints, Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), & search relevance verified`);
+// Seasonal API & OG check
+const ogSeasonRes = await fetch(`${BASE}/?season=12&produce=cranberry`);
+assert.equal(ogSeasonRes.status, 200);
+assert.ok((await ogSeasonRes.text()).includes('In Season December: Vegan Cranberry Recipes'));
+
+const seasonalApiRes = await fetch(`${BASE}/api/seasonal?month=12&limit=6`);
+assert.equal(seasonalApiRes.status, 200);
+const seasonalApiData = await seasonalApiRes.json();
+assert.equal(seasonalApiData.month, 'December');
+assert.ok(seasonalApiData.total > 500 && seasonalApiData.recipes.length === 6);
+
+const seasonalSearchRes = await fetch(`${BASE}/api/search?season=7&produce=tomato&limit=8`);
+assert.equal(seasonalSearchRes.status, 200);
+const seasonalSearchData = await seasonalSearchRes.json();
+assert.ok(seasonalSearchData.total > 200 && seasonalSearchData.recipes.length === 8);
+
+console.log(`✓ Live Express endpoints, Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), & search relevance verified`);

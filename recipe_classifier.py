@@ -714,3 +714,64 @@ def evaluate_feed_alerts(report_rows, streak_state=None, today_str=None, fail_th
     }
     return streaks, alerts
 
+
+def _build_ingredient_regex(term):
+    t = str(term or "").strip().lower()
+    if not t:
+        return None
+    if t.endswith("y") and len(t) > 3:
+        stem = re.escape(t[:-1])
+        return re.compile(rf"\b{stem}(?:y|ies)\b", re.IGNORECASE)
+    return re.compile(rf"\b{re.escape(t)}(?:e?s)?\b", re.IGNORECASE)
+
+
+def match_ingredient_term(recipe, term, aliases=None):
+    """Matches a single ingredient term (or alias) against a recipe title and `ing` array using word boundaries."""
+    terms = [term] + list(aliases or [])
+    title = str(recipe.get("title") or "")
+    ing_list = [str(i).lower() for i in (recipe.get("ing") or [])]
+    ing_blob = " | ".join(ing_list)
+    for t in terms:
+        tl = str(t or "").strip().lower()
+        if not tl:
+            continue
+        if tl in ing_list:
+            return True
+        pat = _build_ingredient_regex(tl)
+        if pat and (pat.search(title) or (ing_blob and pat.search(ing_blob))):
+            return True
+    return False
+
+
+def filter_seasonal_recipes(recipes, taxonomy, month=None, produce=None):
+    """Returns (season_info, matched_recipes) for a given calendar month (1-12) and optional produce item."""
+    from datetime import datetime as _dt
+
+    calendar = taxonomy.get("SEASONAL_CALENDAR") or {}
+    m_num = int(month) if month is not None else _dt.utcnow().month
+    if m_num < 1 or m_num > 12:
+        m_num = _dt.utcnow().month
+    season_info = dict(calendar.get(str(m_num)) or {
+        "month": _dt(2026, m_num, 1).strftime("%B"),
+        "season": "Seasonal",
+        "emoji": "🌿",
+        "tagline": "Fresh peak-season vegan produce",
+        "items": [],
+    })
+    season_info["month_num"] = m_num
+    items = list(season_info.get("items") or [])
+
+    if produce:
+        target = str(produce).strip().lower()
+        matched = [r for r in recipes if match_ingredient_term(r, target)]
+        return season_info, matched
+
+    scored = []
+    for idx, r in enumerate(recipes):
+        hits = [it for it in items if match_ingredient_term(r, it)]
+        if hits:
+            scored.append((len(hits), float(r.get("trending_score") or 0), -idx, r, hits))
+    scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    return season_info, [x[3] for x in scored]
+
+

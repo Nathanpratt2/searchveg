@@ -24,9 +24,11 @@ from recipe_classifier import (
     deduplicate_and_clean_recipes,
     enrich_missing_ingredients_from_titles,
     evaluate_feed_alerts,
+    filter_seasonal_recipes,
     is_non_recipe_title,
     is_non_recipe_url,
     is_suspicious_image_url,
+    match_ingredient_term,
     optimize_image_url,
     pick_best_hero_image,
 )
@@ -1624,6 +1626,27 @@ SEO_INGREDIENTS = [
     {"slug": "tahini", "name": "Tahini", "term": "tahini", "desc": "Velvety tahini dressings, roasted veggie bowls, noodles, and halvah-inspired bakes."},
     {"slug": "oat", "name": "Oat", "term": "oat", "desc": "Baked oats, chewy oatmeal cookies, granola, pancakes, and creamy oat milk recipes."},
     {"slug": "coconut", "name": "Coconut", "term": "coconut", "desc": "Creamy coconut curries, laksa, chia puddings, and dairy-free coconut desserts."},
+    {"slug": "potato", "name": "Potato", "term": "potato", "desc": "Crispy roasted potatoes, creamy vegan mashed potatoes, soups, curries, and skillet hashes."},
+    {"slug": "peanut", "name": "Peanut & Peanut Butter", "term": "peanut", "desc": "Savory peanut noodles, Thai satay sauces, cookies, energy bites, and creamy smoothies."},
+    {"slug": "apple", "name": "Apple", "term": "apple", "desc": "Warm vegan apple crisps, pies, cinnamon muffins, autumn salads, and baked oatmeal."},
+    {"slug": "banana", "name": "Banana", "term": "banana", "desc": "Fluffy vegan banana bread, nice cream, pancakes, muffins, and naturally sweet treats."},
+    {"slug": "tomato", "name": "Tomato", "term": "tomato", "desc": "Roasted tomato soups, rich marinara pastas, bruschetta, curries, and summer salads."},
+    {"slug": "squash", "name": "Butternut & Winter Squash", "term": "squash", "desc": "Velvety butternut squash soups, roasted autumn bowls, creamy pasta sauces, and stuffed halves."},
+    {"slug": "strawberry", "name": "Strawberry", "term": "strawberry", "desc": "Fresh vegan strawberry shortcakes, chia jams, smoothies, tarts, and summer salads."},
+    {"slug": "carrot", "name": "Carrot", "term": "carrot", "desc": "Spiced vegan carrot cakes, maple-roasted carrots, ginger soups, and smoky carrot lox."},
+    {"slug": "kale", "name": "Kale", "term": "kale", "desc": "Massaged kale Caesar salads, crispy kale chips, Tuscan white bean soups, and pesto pastas."},
+    {"slug": "blueberry", "name": "Blueberry", "term": "blueberry", "desc": "Vegan blueberry muffins, pancakes, cobblers, lemon loaf cakes, and breakfast bowls."},
+    {"slug": "zucchini", "name": "Zucchini", "term": "zucchini", "desc": "Tender zucchini bread, grilled summer pasta, crispy fritters, stuffed boats, and curries."},
+    {"slug": "cashew", "name": "Cashew", "term": "cashew", "desc": "Ultra-creamy cashew Alfredo, dairy-free cheesecakes, sour cream, queso, and rich curries."},
+    {"slug": "white-bean", "name": "White Bean & Cannellini", "term": "cannellini", "aliases": ["white bean"], "desc": "Creamy Tuscan white bean stews, garlicky dips, soups, salads, and high-protein skillet meals."},
+    {"slug": "miso", "name": "Miso", "term": "miso", "desc": "Umami-packed vegan miso ramen, glazed eggplant, savory dressings, pastas, and cozy broths."},
+    {"slug": "cabbage", "name": "Cabbage", "term": "cabbage", "desc": "Charred cabbage steaks, crunchy slaws, stir-fried noodles, dumpling bowls, and hearty soups."},
+    {"slug": "cranberry", "name": "Cranberry", "term": "cranberry", "desc": "Tart vegan cranberry sauces, holiday bakes, scones, stuffed squash, and festive salads."},
+    {"slug": "eggplant", "name": "Eggplant", "term": "eggplant", "desc": "Silky roasted eggplant curries, baba ganoush, crispy parmesan, miso-glazed bowls, and pasta."},
+    {"slug": "brussels-sprout", "name": "Brussels Sprout", "term": "brussels sprout", "desc": "Caramelized maple-balsamic Brussels sprouts, shaved salads, air-fried sides, and sheet-pan meals."},
+    {"slug": "jackfruit", "name": "Jackfruit", "term": "jackfruit", "desc": "Tender pulled BBQ jackfruit sandwiches, carnitas tacos, curries, pot pies, and empanadas."},
+    {"slug": "seitan", "name": "Seitan", "term": "seitan", "desc": "High-protein homemade seitan steaks, crispy wings, gyros, stir-fries, and holiday roasts."},
+    {"slug": "edamame", "name": "Edamame", "term": "edamame", "desc": "Protein-rich vegan edamame crunch salads, sesame noodle bowls, fried rice, and quick snacks."},
 ]
 
 def _collect_creator_profiles(recipes):
@@ -1922,46 +1945,137 @@ if(cf)cf.addEventListener('input',()=>{{
         f.write(html)
     print(f"✅ Generated /creators/index.html + {len(sorted_creators)} dedicated creator profile pages")
 
+def _card_img_tag(raw_img, safe_title):
+    opt = optimize_image_url(raw_img, 600)
+    raw_esc = html_esc(raw_img)
+    opt_esc = html_esc(opt)
+    if opt and opt != raw_img:
+        err_js = f"if(!this.dataset.rawTried){{this.dataset.rawTried='1';this.src='{raw_esc}';return;}}this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';"
+    else:
+        err_js = "this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';"
+    return f'<img src="{opt_esc}" alt="{safe_title}" loading="lazy" sizes="(max-width: 600px) 92vw, 380px" referrerpolicy="no-referrer" onerror="{err_js}">'
+
 def generate_ingredient_pages(recipes):
-    """Generates high-intent static ingredient hubs under /vegan/ingredients/<slug>/index.html."""
+    """Generates high-intent static ingredient hubs under /vegan/ingredients/<slug>/index.html + /vegan/ingredients/index.html."""
+    from collections import Counter
     from urllib.parse import quote
     blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
     ing_links = "".join(
         f'<a href="/vegan/ingredients/{item["slug"]}/" class="btn" style="font-size:13px;padding:7px 14px;">{html_esc(item["name"])}</a>'
         for item in SEO_INGREDIENTS
     )
+    directory_entries = []
+
     for item in SEO_INGREDIENTS:
         term = item["term"].lower()
-        pat = re.compile(r"\b" + re.escape(term) + r"s?\b", re.IGNORECASE)
-        matched = [
-            r for r in recipes
-            if pat.search(r.get("title", "")) or any(term in str(ing).lower() for ing in (r.get("ing") or []))
-        ]
+        aliases = item.get("aliases") or []
+        matched = [r for r in recipes if match_ingredient_term(r, term, aliases)]
         top_items = matched[:24]
         if not top_items:
             continue
+
+        # Compute top co-occurring pantry pairings from `ing` arrays
+        pair_counts = Counter()
+        self_terms = {term} | {a.lower() for a in aliases}
+        for r in matched:
+            for ing_tok in (r.get("ing") or []):
+                low = str(ing_tok).strip().lower()
+                if not low or low in self_terms or any(st in low for st in self_terms):
+                    continue
+                pair_counts[low] += 1
+        top_pairings = [p for p, _ in pair_counts.most_common(6)]
+
         canonical = f"https://searchveg.com/vegan/ingredients/{item['slug']}/"
-        og_img = next((r["image"] for r in top_items if r.get("image", "").startswith("http")), "https://searchveg.com/default.png")
-        schema_json = json.dumps({
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
-            "name": f"Vegan {item['name']} Recipes",
-            "description": item["desc"],
-            "url": canonical,
-            "mainEntity": {
+        og_img = pick_best_hero_image(top_items)
+        directory_entries.append({
+            "slug": item["slug"],
+            "name": item["name"],
+            "term": item["term"],
+            "desc": item["desc"],
+            "count": len(matched),
+            "hero": og_img,
+        })
+
+        pretty_pairs = ", ".join(p.title() for p in top_pairings[:4]) if top_pairings else "garlic, greens, and herbs"
+        faqs = [
+            (
+                f"How many vegan {item['name'].lower()} recipes are indexed on SearchVeg?",
+                f"SearchVeg currently indexes {len(matched):,} 100% plant-based {item['name'].lower()} recipes across 100+ independent vegan creators, updated daily."
+            ),
+            (
+                f"What ingredients pair best with {item['name'].lower()} in vegan cooking?",
+                f"Across our indexed recipes, {item['name'].lower()} pairs most frequently with {pretty_pairs}. Click any pairing chip above to launch Fridge Mode with both ingredients."
+            ),
+            (
+                f"Can I filter vegan {item['name'].lower()} recipes for Gluten-Free, High-Protein, or Nut-Free?",
+                f"Yes! Click 'Search & Filter All {len(matched):,} {item['name']} Recipes' above to combine {item['name'].lower()} with Gluten-Free, High-Protein, WFPB, Nut-Free, or Soy-Free filters."
+            ),
+        ]
+
+        graph = [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://searchveg.com/"},
+                    {"@type": "ListItem", "position": 2, "name": "Vegan Ingredients", "item": "https://searchveg.com/vegan/ingredients/"},
+                    {"@type": "ListItem", "position": 3, "name": f"Vegan {item['name']} Recipes", "item": canonical},
+                ],
+            },
+            {
+                "@type": "CollectionPage",
+                "name": f"Vegan {item['name']} Recipes",
+                "description": item["desc"],
+                "url": canonical,
+            },
+            {
                 "@type": "ItemList",
-                "numberOfItems": len(top_items),
+                "name": f"Vegan {item['name']} Recipes",
+                "numberOfItems": len(matched),
                 "itemListElement": [
                     {
                         "@type": "ListItem",
                         "position": i + 1,
                         "url": r["link"],
                         "name": r["title"],
+                        "image": r.get("image", ""),
                     }
-                    for i, r in enumerate(top_items[:12])
+                    for i, r in enumerate(top_items[:16])
                 ],
             },
-        })
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a},
+                    }
+                    for q, a in faqs
+                ],
+            },
+        ]
+        schema_json = json.dumps({"@context": "https://schema.org", "@graph": graph})
+
+        pairing_html = ""
+        if top_pairings:
+            pair_chips = "".join(
+                f'<a href="/?fridge={quote(term + "," + p)}" class="btn" style="font-size:12.5px;padding:6px 13px;text-decoration:none;">🥕 {html_esc(item["name"])} + {html_esc(p.title())}</a>'
+                for p in top_pairings
+            )
+            pairing_html = f"""    <div style="margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Popular Fridge Pairings:</span>
+        {pair_chips}
+    </div>"""
+
+        faq_items = "\n".join(
+            f"""        <details class="seo-faq-item"><summary>{html_esc(q)}</summary><p>{html_esc(a)}</p></details>"""
+            for q, a in faqs
+        )
+        faq_section_html = f"""<section class="seo-faq-section" style="max-width:860px;margin:42px auto 0 auto;text-align:left;">
+    <h2 style="font-size:1.25em;color:var(--text-color);margin-bottom:14px;">Frequently Asked Questions</h2>
+{faq_items}
+</section>"""
+
         cards_html = []
         for r in top_items:
             disp_blog = blog_display.get(r["blog_name"], r["blog_name"])
@@ -1970,7 +2084,7 @@ def generate_ingredient_pages(recipes):
             safe_blog = html_esc(disp_blog)
             cards_html.append(f"""        <article class="card">
             <a href="{html_esc(r['link'])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="{html_esc(r['image'])}" alt="{safe_title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                {_card_img_tag(r.get('image', ''), safe_title)}
                 <div class="info">
                     <h2 class="title" title="{safe_title}">{safe_title}</h2>
                     <div class="blogger">by <span onclick="event.preventDefault();window.location.href='{creator_href}'">{safe_blog}</span></div>
@@ -1979,6 +2093,7 @@ def generate_ingredient_pages(recipes):
         </article>""")
 
         q_href = f'/?q={quote(item["term"])}'
+        fridge_href = f'/?fridge={quote(item["term"])}'
         page_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2022,20 +2137,26 @@ def generate_ingredient_pages(recipes):
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
 </nav>
-<header style="max-width:900px;margin:0 auto 28px auto;">
+<header style="max-width:940px;margin:0 auto 28px auto;">
+    <p style="font-size:13px;color:var(--text-muted);margin:0 0 8px 0;"><a href="/" style="color:var(--accent-color);text-decoration:none;">Home</a> › <a href="/vegan/ingredients/" style="color:var(--accent-color);text-decoration:none;">Ingredients</a> › {html_esc(item['name'])}</p>
     <h1 style="color:var(--accent-color);margin-bottom:8px;">Vegan {html_esc(item['name'])} Recipes</h1>
-    <p class="sub-intro" style="max-width:700px;margin:0 auto 18px auto;">{html_esc(item['desc'])} Showing the latest {len(top_items)} of {len(matched):,} matching recipes.</p>
-    <a href="{q_href}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All {len(matched):,} {html_esc(item['name'])} Recipes →</a>
+    <p class="sub-intro" style="max-width:720px;margin:0 auto 18px auto;">{html_esc(item['desc'])} Showing the latest {len(top_items)} of {len(matched):,} matching recipes.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <a href="{q_href}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 22px;">Search &amp; Filter All {len(matched):,} {html_esc(item['name'])} Recipes →</a>
+        <a href="{fridge_href}" class="btn" style="display:inline-flex;text-decoration:none;padding:10px 18px;">🥕 Open in Fridge Mode</a>
+    </div>
+{pairing_html}
 </header>
 <main class="gallery">
 {chr(10).join(cards_html)}
 </main>
+{faq_section_html}
 <section style="max-width:1100px;margin:40px auto 0 auto;text-align:center;">
-    <h2 style="font-size:1.1em;color:var(--text-muted);margin-bottom:14px;">Browse by Popular Vegan Ingredients</h2>
+    <h2 style="font-size:1.1em;color:var(--text-muted);margin-bottom:14px;">Browse All {len(SEO_INGREDIENTS)} Vegan Ingredient Hubs</h2>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">{ing_links}</div>
 </section>
 <footer>
-    <p>SearchVeg indexes 100% plant-based recipes across ingredients, diets, and <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a> · <a href="/blog/" style="color:var(--accent-color);">Blog</a> · <a href="/privacy/" style="color:var(--accent-color);">Privacy</a></p>
+    <p>SearchVeg indexes 100% plant-based recipes across <a href="/vegan/ingredients/" style="color:var(--accent-color);">Ingredients</a> · <a href="/vegan/in-season/" style="color:var(--accent-color);">In Season Now</a> · <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a> · <a href="/blog/" style="color:var(--accent-color);">Blog</a> · <a href="/privacy/" style="color:var(--accent-color);">Privacy</a></p>
 </footer>
 <script>
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
@@ -2051,7 +2172,329 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(page_html)
-    print(f"✅ Generated {len(SEO_INGREDIENTS)} crawlable ingredient hubs under /vegan/ingredients/")
+
+    # Generate /vegan/ingredients/index.html directory hub
+    directory_entries.sort(key=lambda x: (-x["count"], x["name"]))
+    dir_cards = []
+    for ent in directory_entries:
+        safe_name = html_esc(ent["name"])
+        dir_cards.append(f"""        <article class="card creator-card" data-name="{html_esc((ent['name'] + ' ' + ent['desc']).lower())}">
+            <a href="/vegan/ingredients/{ent['slug']}/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                {_card_img_tag(ent['hero'], f'Vegan {safe_name} Recipes')}
+                <div class="info">
+                    <h2 class="title">Vegan {safe_name} Recipes</h2>
+                    <p style="margin:6px 0 10px 0;font-size:0.84em;line-height:1.45;color:var(--text-muted);">{html_esc(ent['desc'])}</p>
+                    <div class="blogger" style="margin-top:auto;">{ent['count']:,} recipes indexed →</div>
+                </div>
+            </a>
+        </article>""")
+
+    dir_canonical = "https://searchveg.com/vegan/ingredients/"
+    dir_schema = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://searchveg.com/"},
+                    {"@type": "ListItem", "position": 2, "name": "Vegan Ingredients Directory", "item": dir_canonical},
+                ],
+            },
+            {
+                "@type": "CollectionPage",
+                "name": "Browse Vegan Recipes by Ingredient",
+                "description": f"Explore {len(directory_entries)} curated vegan ingredient hubs—from tofu, chickpeas, and lentils to jackfruit, squash, and miso.",
+                "url": dir_canonical,
+            },
+        ],
+    })
+    dir_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Vegan Recipes by Ingredient ({len(directory_entries)} Staples) | SearchVeg</title>
+    <meta name="description" content="Explore {len(directory_entries)} high-intent vegan ingredient hubs—from tofu, chickpeas, and lentils to jackfruit, miso, and seasonal produce.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{dir_canonical}">
+    <meta property="og:title" content="Browse Vegan Recipes by Ingredient | SearchVeg">
+    <meta property="og:description" content="Explore {len(directory_entries)} plant-based ingredient recipe hubs indexed daily from 100+ creators.">
+    <meta property="og:image" content="https://searchveg.com/default.png">
+    <meta property="og:url" content="{dir_canonical}">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=3.1">
+    <script type="application/ld+json">{dir_schema}</script>
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+    </div>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+</nav>
+<header style="max-width:860px;margin:0 auto 24px auto;">
+    <h1 style="color:var(--accent-color);margin-bottom:8px;">Browse Vegan Recipes by Ingredient</h1>
+    <p class="sub-intro">Pick any of {len(directory_entries)} top plant-based staples to explore curated recipes and pantry pairings—or see <a href="/vegan/in-season/" style="color:var(--accent-color);font-weight:600;">what's in season right now</a>.</p>
+    <div class="search-row" style="margin-top:16px;">
+        <div class="search-wrapper">
+            <input type="text" id="ingFilter" placeholder="Filter {len(directory_entries)} ingredients (e.g. tofu, jackfruit, miso, squash)..." style="padding:12px 20px;width:100%;box-sizing:border-box;border-radius:25px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--input-text);font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;outline:none;">
+        </div>
+    </div>
+</header>
+<main class="gallery">
+{chr(10).join(dir_cards)}
+</main>
+<footer>
+    <p>SearchVeg indexes 100% plant-based recipes across <a href="/vegan/in-season/" style="color:var(--accent-color);">In Season Now</a> · <a href="/digest/" style="color:var(--accent-color);">Weekly Digest</a> · <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a> · <a href="/privacy/" style="color:var(--accent-color);">Privacy</a></p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
+const inf=document.getElementById('ingFilter');
+if(inf)inf.addEventListener('input',()=>{{
+    const q=inf.value.trim().toLowerCase();
+    document.querySelectorAll('.creator-card').forEach(c=>{{c.style.display=!q||c.dataset.name.includes(q)?'':'none';}});
+}});
+</script>
+</body>
+</html>"""
+    os.makedirs(os.path.join("vegan", "ingredients"), exist_ok=True)
+    with open(os.path.join("vegan", "ingredients", "index.html"), "w", encoding="utf-8") as f:
+        f.write(dir_html)
+    print(f"✅ Generated /vegan/ingredients/ directory + {len(directory_entries)} crawlable ingredient hubs")
+
+
+def generate_seasonal_page(recipes, month=None):
+    """Generates the auto-updating monthly /vegan/in-season/index.html produce hub."""
+    from urllib.parse import quote
+    blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
+    calendar = TAXONOMY.get("SEASONAL_CALENDAR") or {}
+    season_info, matched = filter_seasonal_recipes(recipes, TAXONOMY, month=month)
+    m_num = season_info["month_num"]
+    month_name = season_info["month"]
+    season_name = season_info["season"]
+    emoji = season_info.get("emoji", "🌿")
+    tagline = season_info.get("tagline", "Fresh peak-season vegan produce")
+    produce_items = season_info.get("items") or []
+    top_items = matched[:24]
+    og_img = pick_best_hero_image(top_items)
+    canonical = "https://searchveg.com/vegan/in-season/"
+
+    ing_slug_by_term = {}
+    for item in SEO_INGREDIENTS:
+        ing_slug_by_term[item["term"].lower()] = item["slug"]
+        for al in (item.get("aliases") or []):
+            ing_slug_by_term[al.lower()] = item["slug"]
+
+    produce_chips_html = []
+    for p in produce_items:
+        slug = ing_slug_by_term.get(p.lower())
+        interactive_url = f"/?season={m_num}&produce={quote(p)}"
+        label = p.title()
+        if slug:
+            produce_chips_html.append(
+                f'<a href="{interactive_url}" class="btn" style="font-size:13px;padding:7px 14px;text-decoration:none;">{emoji} {html_esc(label)}</a>'
+            )
+        else:
+            produce_chips_html.append(
+                f'<a href="{interactive_url}" class="btn" style="font-size:13px;padding:7px 14px;text-decoration:none;">{emoji} {html_esc(label)}</a>'
+            )
+
+    month_cards_html = []
+    for k in range(1, 13):
+        info = calendar.get(str(k))
+        if not info:
+            continue
+        is_cur = (k == m_num)
+        border_style = "border:2px solid var(--accent-color);" if is_cur else "border:1px solid var(--input-border);"
+        badge = ' <span style="font-size:11px;background:var(--accent-color);color:#fff;padding:2px 7px;border-radius:999px;vertical-align:middle;">Now</span>' if is_cur else ""
+        items_preview = ", ".join(it.title() for it in info.get("items", [])[:5])
+        month_cards_html.append(
+            f'<a href="/?season={k}" style="display:block;text-decoration:none;color:inherit;background:var(--card-bg);{border_style}border-radius:14px;padding:14px 16px;text-align:left;">'
+            f'<div style="font-weight:700;font-size:0.95em;color:var(--text-color);margin-bottom:4px;">{info.get("emoji","🌿")} {html_esc(info["month"])}{badge}</div>'
+            f'<div style="font-size:0.8em;color:var(--text-muted);line-height:1.45;">{html_esc(items_preview)}</div>'
+            f'</a>'
+        )
+
+    pretty_produce = ", ".join(it.title() for it in produce_items[:6])
+    faqs = [
+        (
+            f"What fruits and vegetables are in season in {month_name}?",
+            f"Peak {month_name} plant-based produce includes {pretty_produce}. Cooking with in-season produce delivers better flavor, lower grocery costs, and fresher nutrition."
+        ),
+        (
+            "Does this seasonal vegan recipe page update automatically?",
+            "Yes! SearchVeg automatically rotates this hub and the homepage 'In Season' produce filter on the 1st of every month to highlight peak produce."
+        ),
+        (
+            "What if I live in the Southern Hemisphere or want to plan ahead?",
+            "You can click any month in the 12-Month Seasonal Calendar below—or open the 'In Season' panel on the homepage to switch months in one click."
+        ),
+    ]
+
+    graph = [
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://searchveg.com/"},
+                {"@type": "ListItem", "position": 2, "name": f"In Season Now ({month_name})", "item": canonical},
+            ],
+        },
+        {
+            "@type": "CollectionPage",
+            "name": f"What's In Season: {month_name} Vegan Recipes",
+            "description": f"{tagline}. Browse {len(matched):,} peak {month_name} seasonal vegan recipes across 100+ creators.",
+            "url": canonical,
+        },
+        {
+            "@type": "ItemList",
+            "name": f"{month_name} Seasonal Vegan Recipes",
+            "numberOfItems": len(matched),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": i + 1,
+                    "url": r["link"],
+                    "name": r["title"],
+                    "image": r.get("image", ""),
+                }
+                for i, r in enumerate(top_items[:16])
+            ],
+        },
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in faqs
+            ],
+        },
+    ]
+    schema_json = json.dumps({"@context": "https://schema.org", "@graph": graph})
+
+    cards_html = []
+    for r in top_items:
+        disp_blog = blog_display.get(r["blog_name"], r["blog_name"])
+        creator_href = f'/creators/{slugify_creator(disp_blog)}/'
+        safe_title = html_esc(r["title"])
+        safe_blog = html_esc(disp_blog)
+        cards_html.append(f"""        <article class="card">
+            <a href="{html_esc(r['link'])}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                {_card_img_tag(r.get('image', ''), safe_title)}
+                <div class="info">
+                    <h2 class="title" title="{safe_title}">{safe_title}</h2>
+                    <div class="blogger">by <span onclick="event.preventDefault();window.location.href='{creator_href}'">{safe_blog}</span></div>
+                </div>
+            </a>
+        </article>""")
+
+    faq_items = "\n".join(
+        f"""        <details class="seo-faq-item"><summary>{html_esc(q)}</summary><p>{html_esc(a)}</p></details>"""
+        for q, a in faqs
+    )
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What's In Season: {html_esc(month_name)} Vegan Recipes ({len(matched):,}) | SearchVeg</title>
+    <meta name="description" content="{html_esc(tagline)}. Explore {len(matched):,} peak {html_esc(month_name)} seasonal vegan recipes featuring {html_esc(pretty_produce)}.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{canonical}">
+    <meta property="og:title" content="{emoji} {html_esc(month_name)} Seasonal Vegan Recipes | SearchVeg">
+    <meta property="og:description" content="{html_esc(tagline)} — {len(matched):,} peak-season plant-based dishes.">
+    <meta property="og:image" content="{html_esc(og_img)}">
+    <meta property="og:url" content="{canonical}">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{emoji} {html_esc(month_name)} Seasonal Vegan Recipes | SearchVeg">
+    <meta name="twitter:description" content="{html_esc(tagline)}">
+    <meta name="twitter:image" content="{html_esc(og_img)}">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=3.1">
+    <script type="application/ld+json">{schema_json}</script>
+</head>
+<body>
+<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+    </div>
+    <div class="nav-actions">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+</nav>
+<header style="max-width:940px;margin:0 auto 28px auto;">
+    <p style="font-size:13px;font-weight:700;color:var(--accent-color);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 6px 0;">{emoji} {html_esc(season_name)} Produce Spotlight · Auto-Updated Monthly</p>
+    <h1 style="color:var(--accent-color);margin:0 0 8px 0;">What's In Season in {html_esc(month_name)}</h1>
+    <p class="sub-intro" style="max-width:720px;margin:0 auto 18px auto;">{html_esc(tagline)}. Showing {len(top_items)} of {len(matched):,} peak-season vegan recipes.</p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px;">
+        {"".join(produce_chips_html)}
+    </div>
+    <a href="/?season={m_num}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Filter All {len(matched):,} {html_esc(month_name)} Seasonal Recipes →</a>
+</header>
+<main class="gallery">
+{chr(10).join(cards_html)}
+</main>
+<section style="max-width:1100px;margin:44px auto 0 auto;text-align:center;">
+    <h2 style="font-size:1.2em;color:var(--text-color);margin-bottom:6px;">12-Month Seasonal Vegan Produce Guide</h2>
+    <p style="font-size:0.88em;color:var(--text-muted);margin:0 0 18px 0;">Planning ahead or cooking in the Southern Hemisphere? Jump straight to any month's peak produce.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+        {"".join(month_cards_html)}
+    </div>
+</section>
+<section class="seo-faq-section" style="max-width:860px;margin:42px auto 0 auto;text-align:left;">
+    <h2 style="font-size:1.25em;color:var(--text-color);margin-bottom:14px;">Frequently Asked Questions</h2>
+{faq_items}
+</section>
+<footer>
+    <p>SearchVeg indexes 100% plant-based recipes across <a href="/vegan/ingredients/" style="color:var(--accent-color);">All Ingredients</a> · <a href="/digest/" style="color:var(--accent-color);">Weekly Digest</a> · <a href="/creators/" style="color:var(--accent-color);">100+ Creators</a> · <a href="/privacy/" style="color:var(--accent-color);">Privacy</a></p>
+</footer>
+<script>
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
+</script>
+</body>
+</html>"""
+    out_dir = os.path.join("vegan", "in-season")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page_html)
+    print(f"✅ Generated /vegan/in-season/index.html ({month_name}: {len(matched):,} seasonal recipes)")
 
 def generate_sitemap(recipes):
     now = datetime.now().strftime("%Y-%m-%d")
@@ -2066,6 +2509,8 @@ def generate_sitemap(recipes):
     seo_paths = (
         [
             ("", "1.0"),
+            ("vegan/in-season/", "0.9"),
+            ("vegan/ingredients/", "0.9"),
             ("digest/", "0.9"),
             ("creators/", "0.9"),
             ("blog/", "0.75"),
@@ -2092,7 +2537,7 @@ def generate_sitemap(recipes):
 
     with open('sitemap.xml', 'w', encoding='utf-8') as f:
         f.write(sitemap_content)
-    print(f"✅ Generated sitemap.xml with {len(seo_paths)} category, ingredient, digest & creator URLs")
+    print(f"✅ Generated sitemap.xml with {len(seo_paths)} category, ingredient, seasonal, digest & creator URLs")
 
 def generate_weekly_digest_page(recipes):
     """Generates /digest/index.html (Top 10 Trending + Creator of the Week + Fresh Picks) and /spotlight.json."""
@@ -2273,17 +2718,17 @@ def generate_llms_txt(recipes):
     sources_count = len(set(r['blog_name'] for r in recipes))
     last_updated = datetime.now().strftime("%Y-%m-%d")
     hubs = "\n".join(f"- **{c['title']}:** https://searchveg.com/vegan/{c['slug']}/" for c in SEO_CATEGORIES[:16])
-    ing_hubs = ", ".join(f"[{i['name']}](https://searchveg.com/vegan/ingredients/{i['slug']}/)" for i in SEO_INGREDIENTS[:10])
+    ing_hubs = ", ".join(f"[{i['name']}](https://searchveg.com/vegan/ingredients/{i['slug']}/)" for i in SEO_INGREDIENTS[:16])
 
     txt_content = f"""# SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates {count:,} recipes daily from {sources_count} independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning, and allergen/diet filtering.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates {count:,} recipes daily from {sources_count} independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), monthly In-Season Produce filtering (`?season=12`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning with Grocery Lists, Similar Recipes across creators, and allergen/diet filtering.
 
 ## Dataset Statistics
 - **Total Recipes:** {count:,}
 - **Last Updated:** {last_updated}
-- **Indexed Filters:** Meals, Sweets, Snacks & Sides, High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, Moods, and Indexed Pantry Ingredients (`ing`).
+- **Indexed Filters:** Meals, Sweets, Snacks & Sides, High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, Moods, Monthly Seasonal Produce, and Indexed Pantry Ingredients (`ing`).
 
 ## Primary Sources
 We send direct traffic to verified plant-based creators including:
@@ -2296,6 +2741,8 @@ We send direct traffic to verified plant-based creators including:
 
 ## Key Access Points & Collection Hubs
 - **Interactive Search Engine:** https://searchveg.com/
+- **What's In Season Now (Monthly Produce Hub):** https://searchveg.com/vegan/in-season/
+- **All Vegan Ingredient Hubs ({len(SEO_INGREDIENTS)} Staples):** https://searchveg.com/vegan/ingredients/
 - **Weekly Top 10 Trending Digest & Creator Spotlight:** https://searchveg.com/digest/
 - **Creator Directory & Profiles:** https://searchveg.com/creators/
 {hubs}
@@ -3628,6 +4075,7 @@ if len(final_pruned_list) > 50:
         inject_static_html(final_pruned_list)
         generate_category_pages(final_pruned_list)
         generate_ingredient_pages(final_pruned_list)
+        generate_seasonal_page(final_pruned_list)
         generate_creator_directory(final_pruned_list)
         generate_weekly_digest_page(final_pruned_list)
         generate_sitemap(final_pruned_list)

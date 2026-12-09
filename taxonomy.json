@@ -113,5 +113,91 @@
     "cloudflare.com", "developers.cloudflare.com", "instagram.com", "youtube.com", "youtu.be",
     "facebook.com", "twitter.com", "x.com", "pinterest.com", "tiktok.com", "amazon.com", "amzn.to",
     "huffingtonpost.ca", "huffpost.com", "foxlightdesigns.com"
-  ]
+  ],
+  "SEASONAL_CALENDAR": {
+    "1": {
+      "month": "January",
+      "season": "Winter",
+      "emoji": "❄️",
+      "tagline": "Bright winter citrus, hearty roots & cozy greens",
+      "items": ["orange", "kale", "sweet potato", "cabbage", "potato", "beet", "squash", "cauliflower"]
+    },
+    "2": {
+      "month": "February",
+      "season": "Winter",
+      "emoji": "❄️",
+      "tagline": "Crisp crucifers, citrus & comforting root vegetables",
+      "items": ["kale", "orange", "lemon", "cabbage", "beet", "carrot", "sweet potato", "cauliflower"]
+    },
+    "3": {
+      "month": "March",
+      "season": "Spring",
+      "emoji": "🌱",
+      "tagline": "Early spring greens, bright lemon & tender stalks",
+      "items": ["spinach", "broccoli", "lemon", "carrot", "cabbage", "mushroom", "leek", "asparagus"]
+    },
+    "4": {
+      "month": "April",
+      "season": "Spring",
+      "emoji": "🌱",
+      "tagline": "Peak asparagus, artichokes, spinach & early berries",
+      "items": ["asparagus", "spinach", "lemon", "broccoli", "artichoke", "strawberry", "carrot", "leek"]
+    },
+    "5": {
+      "month": "May",
+      "season": "Spring",
+      "emoji": "🌸",
+      "tagline": "Sweet strawberries, fresh basil, asparagus & tender greens",
+      "items": ["strawberry", "asparagus", "spinach", "zucchini", "lemon", "avocado", "basil", "artichoke"]
+    },
+    "6": {
+      "month": "June",
+      "season": "Summer",
+      "emoji": "☀️",
+      "tagline": "Sun-ripened berries, sweet corn, cherries & summer squash",
+      "items": ["strawberry", "blueberry", "zucchini", "tomato", "corn", "basil", "cherry", "peach"]
+    },
+    "7": {
+      "month": "July",
+      "season": "Summer",
+      "emoji": "☀️",
+      "tagline": "Juicy tomatoes, peaches, sweet corn & crisp cucumbers",
+      "items": ["tomato", "zucchini", "corn", "peach", "blueberry", "raspberry", "basil", "cucumber"]
+    },
+    "8": {
+      "month": "August",
+      "season": "Summer",
+      "emoji": "☀️",
+      "tagline": "Peak summer tomatoes, eggplant, mangoes & sweet peppers",
+      "items": ["tomato", "corn", "eggplant", "zucchini", "peach", "mango", "basil", "pepper"]
+    },
+    "9": {
+      "month": "September",
+      "season": "Fall",
+      "emoji": "🍂",
+      "tagline": "Crisp orchard apples, early squash, pears & late tomatoes",
+      "items": ["apple", "pumpkin", "squash", "eggplant", "tomato", "pear", "corn", "sweet potato"]
+    },
+    "10": {
+      "month": "October",
+      "season": "Fall",
+      "emoji": "🍂",
+      "tagline": "Peak pumpkin, roasted squash, apples & Brussels sprouts",
+      "items": ["pumpkin", "apple", "squash", "sweet potato", "brussels sprout", "cauliflower", "cranberry", "pear"]
+    },
+    "11": {
+      "month": "November",
+      "season": "Fall",
+      "emoji": "🍂",
+      "tagline": "Cozy sweet potatoes, cranberries, squash & holiday greens",
+      "items": ["pumpkin", "sweet potato", "cranberry", "brussels sprout", "squash", "apple", "kale", "pecan"]
+    },
+    "12": {
+      "month": "December",
+      "season": "Winter",
+      "emoji": "❄️",
+      "tagline": "Festive cranberries, winter squash, citrus & ruby beets",
+      "items": ["cranberry", "sweet potato", "brussels sprout", "squash", "orange", "kale", "beet", "pomegranate"]
+    }
+  }
 }

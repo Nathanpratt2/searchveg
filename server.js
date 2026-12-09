@@ -384,11 +384,40 @@ function recipeMatchesPantryItem(recipe, item) {
   return title.includes(raw) || (stem.length >= 3 && title.includes(stem));
 }
 
+const _serverSeasonRegexCache = new Map();
+function recipeMatchesSeasonItem(recipe, term) {
+  const t = String(term || '').trim().toLowerCase();
+  if (!t) return false;
+  const ingList = Array.isArray(recipe.ing) ? recipe.ing : [];
+  if (ingList.some((x) => String(x).toLowerCase() === t)) return true;
+  let re = _serverSeasonRegexCache.get(t);
+  if (!re) {
+    const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (t.endsWith('y') && t.length > 3) {
+      const stem = t.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      re = new RegExp(`\\b${stem}(?:y|ies)\\b`, 'i');
+    } else {
+      re = new RegExp(`\\b${esc}(?:e?s)?\\b`, 'i');
+    }
+    _serverSeasonRegexCache.set(t, re);
+  }
+  if (re.test(recipe.title || '')) return true;
+  return ingList.length > 0 && re.test(ingList.join(' | '));
+}
+
+function getSeasonEntry(tax, monthRaw) {
+  const cal = (tax && tax.SEASONAL_CALENDAR) || {};
+  const mNum = Number.parseInt(String(monthRaw || ''), 10);
+  const effective = mNum >= 1 && mNum <= 12 ? mNum : new Date().getUTCMonth() + 1;
+  const entry = cal[String(effective)];
+  return entry ? { ...entry, monthNum: effective } : null;
+}
+
 function filterRecipesFromQuery(recipes, query) {
   if (!recipes.length) return [];
   const tax = getTaxonomy();
   const blogDisplay = tax.BLOG_DISPLAY_MAP || {};
-  const { type, tag, cuisine, mood, diet, creator, q, fridge } = query;
+  const { type, tag, cuisine, mood, diet, creator, q, fridge, season, produce } = query;
 
   const tags = splitCsv(tag);
   const cuisines = splitCsv(cuisine);
@@ -396,6 +425,11 @@ function filterRecipesFromQuery(recipes, query) {
   const diets = splitCsv(diet);
   const fridgeItems = splitCsv(fridge).map((s) => s.toLowerCase()).filter(Boolean);
   const creatorClean = (creator || '').toLowerCase().trim();
+  const seasonEntry = season ? getSeasonEntry(tax, season) : null;
+  const produceClean = String(produce || '').trim().toLowerCase();
+  const seasonTargets = seasonEntry
+    ? (produceClean ? [produceClean] : (seasonEntry.items || []))
+    : [];
 
   const rawTokens = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const positiveTerms = rawTokens.filter((t) => !t.startsWith('-') && t.length > 0);
@@ -453,6 +487,10 @@ function filterRecipesFromQuery(recipes, query) {
       if (!positiveTerms.every((term) => haystack.includes(term))) return false;
     }
 
+    if (seasonTargets.length > 0) {
+      if (!seasonTargets.some((it) => recipeMatchesSeasonItem(r, it))) return false;
+    }
+
     return true;
   });
 
@@ -467,6 +505,15 @@ function filterRecipesFromQuery(recipes, query) {
     }
     withMatches.sort((a, b) => b.count - a.count || (b.r.trending_score || 0) - (a.r.trending_score || 0) || a.idx - b.idx);
     return withMatches.map((x) => ({ ...x.r, fridge_matches: x.matchedIngs }));
+  }
+
+  if (seasonTargets.length > 0 && !produceClean && positiveTerms.length === 0 && type !== 'trending') {
+    const scoredSeason = results.map((r, idx) => {
+      const hits = seasonTargets.filter((it) => recipeMatchesSeasonItem(r, it));
+      return { r, idx, count: hits.length };
+    });
+    scoredSeason.sort((a, b) => b.count - a.count || (b.r.trending_score || 0) - (a.r.trending_score || 0) || a.idx - b.idx);
+    results = scoredSeason.map((x) => x.r);
   }
 
   if (type === 'trending') {
@@ -524,8 +571,8 @@ function pickPreviewRecipe(query) {
 app.get(['/', '/index.html'], (req, res, next) => {
   try {
     let html = getIndexHtmlTemplate();
-    const { type, tag, cuisine, mood, diet, creator, q, collection, fridge, plan, view } = req.query;
-    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || plan || view === 'plan');
+    const { type, tag, cuisine, mood, diet, creator, q, collection, fridge, plan, view, season, produce } = req.query;
+    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || plan || view === 'plan' || season);
 
     if (hasFilter) {
       let title = 'SearchVeg: Find the Best Vegan Recipes';
@@ -541,6 +588,17 @@ app.get(['/', '/index.html'], (req, res, next) => {
         const prettyFridge = String(fridge).split(',').map((s) => s.trim()).filter(Boolean).join(', ');
         title = `Vegan Recipes with ${prettyFridge} | SearchVeg`;
         desc = `Discover plant-based recipes ranked by your fridge ingredients: ${prettyFridge}.`;
+      } else if (season) {
+        const sEntry = getSeasonEntry(getTaxonomy(), season);
+        const mLabel = sEntry ? sEntry.month : 'Seasonal';
+        const prodClean = String(produce || '').trim();
+        const prodPretty = prodClean.replace(/\b\w/g, (ch) => ch.toUpperCase());
+        title = prodPretty
+          ? `In Season ${mLabel}: Vegan ${prodPretty} Recipes | SearchVeg`
+          : `What's In Season: ${mLabel} Vegan Recipes | SearchVeg`;
+        desc = sEntry
+          ? `${sEntry.tagline}. Explore peak ${mLabel} seasonal vegan recipes on SearchVeg.`
+          : `Explore fresh seasonal vegan recipes on SearchVeg.`;
       } else if (creator) {
         const cleanCreator = String(creator).replace(/ GF$/, '');
         title = `${cleanCreator} Vegan Recipes | SearchVeg`;
@@ -708,6 +766,34 @@ app.get('/api/search', (req, res) => {
   } catch (err) {
     console.error('Search API error:', err);
     return res.status(500).json({ error: 'Failed to search recipes.' });
+  }
+});
+
+// Monthly seasonal produce endpoint
+app.get('/api/seasonal', (req, res) => {
+  try {
+    const tax = getTaxonomy();
+    const sEntry = getSeasonEntry(tax, req.query.month);
+    if (!sEntry) return res.status(404).json({ error: 'Seasonal calendar unavailable.' });
+    const recipes = getRecipesForMeta();
+    const matched = filterRecipesFromQuery(recipes, {
+      season: String(sEntry.monthNum),
+      produce: req.query.produce || '',
+    });
+    const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || '24'), 10) || 24));
+    return res.json({
+      month_num: sEntry.monthNum,
+      month: sEntry.month,
+      season: sEntry.season,
+      emoji: sEntry.emoji,
+      tagline: sEntry.tagline,
+      items: sEntry.items,
+      total: matched.length,
+      recipes: matched.slice(0, limit),
+    });
+  } catch (err) {
+    console.error('Seasonal API error:', err);
+    return res.status(500).json({ error: 'Failed to load seasonal recipes.' });
   }
 });
 
