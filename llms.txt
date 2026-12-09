@@ -1,11 +1,11 @@
 # SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,644 recipes daily from 118 independent food blogs and chefs, supporting ingredient search, `-exclude` syntax (e.g., `pasta -mushroom`), and allergen/diet filtering.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,662 recipes daily from 118 independent food blogs and chefs, supporting ingredient search, `-exclude` syntax (e.g., `pasta -mushroom`), and allergen/diet filtering.
 
 ## Dataset Statistics
-- **Total Recipes:** 21,644
-- **Last Updated:** 2026-12-08
+- **Total Recipes:** 21,662
+- **Last Updated:** 2026-12-09
 - **Indexed Filters:** High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, and Indexed Ingredients (`ing`).
 
 ## Primary Sources
