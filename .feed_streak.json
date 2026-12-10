@@ -3,7 +3,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-07"
+    "latest": "2026-12-10"
   },
   "Ambitious Kitchen": {
     "fail_streak": 0,
@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-10"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -93,13 +93,13 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-11-10"
   },
   "The Conscious Plant Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-10"
   },
   "Vegan Richa GF": {
     "fail_streak": 0,
@@ -225,13 +225,13 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-07"
+    "latest": "2026-12-10"
   },
   "The Burger Dude": {
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-04"
+    "latest": "2026-12-10"
   },
   "The Banana Diaries": {
     "fail_streak": 0,
@@ -243,7 +243,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-10"
+    "latest": "2026-11-19"
   },
   "Bianca Zapatka": {
     "fail_streak": 0,
@@ -345,7 +345,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-28"
+    "latest": "2026-12-10"
   },
   "The Foodie Takes Flight": {
     "fail_streak": 0,
@@ -357,7 +357,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-03"
+    "latest": "2026-12-10"
   },
   "Yup It's Vegan": {
     "fail_streak": 0,
@@ -452,7 +452,7 @@
   "Ann Arbor Vegan Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-10",
-    "last_status": "\u2705 OK (13)",
+    "last_status": "\u2705 OK",
     "latest": "2026-11-18"
   },
   "The Whole Food Plant Based Cooking Show": {
@@ -489,7 +489,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-30"
+    "latest": "2026-10-02"
   },
   "The Loopy Whisk (Vegan Recipes)": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 1,
+    "fail_streak": 2,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -597,7 +597,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-08"
+    "latest": "2026-12-10"
   },
   "Plant Power Couple": {
     "fail_streak": 0,
@@ -609,7 +609,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-06"
+    "latest": "2026-12-10"
   },
   "Running on Real Food": {
     "fail_streak": 0,
@@ -657,7 +657,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-18"
+    "latest": "2026-12-10"
   },
   "ZardyPlants": {
     "fail_streak": 0,
@@ -681,7 +681,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-01"
+    "latest": "2026-11-19"
   },
   "Rainbow Plant Life GF": {
     "fail_streak": 0,
@@ -693,7 +693,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-08"
+    "latest": "2026-12-10"
   },
   "The Cheap Lazy Vegan": {
     "fail_streak": 0,
@@ -706,5 +706,65 @@
     "last_ok": "2026-12-10",
     "last_status": "\u2705 OK",
     "latest": "2026-12-09"
+  },
+  "Veggie Inspired": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-07-11"
+  },
+  "Domestic Gothess": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-12-09"
+  },
+  "The Vegan Larder": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-12-10"
+  },
+  "Vegan Huggs": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-10-20"
+  },
+  "Dora's Table": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-03-07"
+  },
+  "Plant-Based Folk": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-11-17"
+  },
+  "Vegan Cocotte": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-11-24"
+  },
+  "The Viet Vegan": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-05-28"
+  },
+  "Shane & Simple": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-12-09"
+  },
+  "WoonHeng": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-10",
+    "last_status": "\u2705 OK",
+    "latest": "2026-06-21"
   }
 }

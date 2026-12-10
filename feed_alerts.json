@@ -3,7 +3,7 @@
   "fail_threshold": 3,
   "stale_days": 180,
   "failing_count": 0,
-  "stale_count": 40,
+  "stale_count": 42,
   "failing_feeds": [],
   "stale_feeds": [
     {
@@ -239,6 +239,18 @@
       "days_since_post": 286,
       "latest": "2026-02-27",
       "total": 181
+    },
+    {
+      "name": "Dora's Table",
+      "days_since_post": 278,
+      "latest": "2026-03-07",
+      "total": 22
+    },
+    {
+      "name": "The Viet Vegan",
+      "days_since_post": 196,
+      "latest": "2026-05-28",
+      "total": 15
     },
     {
       "name": "Choosing Chia (Vegan Recipes)",

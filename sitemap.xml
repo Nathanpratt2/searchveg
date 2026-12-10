@@ -475,19 +475,13 @@
       <priority>0.85</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegnews/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/the-post-punk-kitchen/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/from-my-bowl/</loc>
+      <loc>https://searchveg.com/creators/gretchen-s-vegan-bakery/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -499,13 +493,19 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-burger-dude/</loc>
+      <loc>https://searchveg.com/creators/my-vegan-minimalist/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/my-vegan-minimalist/</loc>
+      <loc>https://searchveg.com/creators/jessica-in-the-kitchen/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/domestic-gothess/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -517,13 +517,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/reddit/</loc>
+      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/gretchen-s-vegan-bakery/</loc>
+      <loc>https://searchveg.com/creators/reddit/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -559,13 +559,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/full-of-plants/</loc>
+      <loc>https://searchveg.com/creators/it-doesn-t-taste-like-chicken/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-whole-food-plant-based-cooking-show/</loc>
+      <loc>https://searchveg.com/creators/full-of-plants/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -577,19 +577,25 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/it-doesn-t-taste-like-chicken/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/plant-based-on-a-budget/</loc>
+      <loc>https://searchveg.com/creators/the-whole-food-plant-based-cooking-show/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
       <loc>https://searchveg.com/creators/eat-figs-not-pigs/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/from-my-bowl/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/plant-based-on-a-budget/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -655,13 +661,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/veggiekins/</loc>
+      <loc>https://searchveg.com/creators/healthygirl-kitchen/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/healthygirl-kitchen/</loc>
+      <loc>https://searchveg.com/creators/veggiekins/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -673,7 +679,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/sweet-simple-vegan/</loc>
+      <loc>https://searchveg.com/creators/namely-marly/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/pick-up-limes/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -685,13 +697,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/rainbow-plant-life/</loc>
+      <loc>https://searchveg.com/creators/sweet-simple-vegan/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/pick-up-limes/</loc>
+      <loc>https://searchveg.com/creators/rainbow-plant-life/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -709,25 +721,19 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-first-mess/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/plant-power-couple/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/gaz-oakley/</loc>
+      <loc>https://searchveg.com/creators/the-first-mess/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/zardyplants/</loc>
+      <loc>https://searchveg.com/creators/gaz-oakley/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -745,19 +751,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/namely-marly/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/running-on-real-food/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/the-cheap-lazy-vegan/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/zardyplants/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -775,13 +775,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/rhian-s-recipes/</loc>
+      <loc>https://searchveg.com/creators/cookie-and-kate-vegan-recipes/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/cookie-and-kate-vegan-recipes/</loc>
+      <loc>https://searchveg.com/creators/rhian-s-recipes/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -793,7 +793,19 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/running-on-real-food/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/bosh-tv/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/the-burger-dude/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -823,13 +835,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/nora-cooks/</loc>
+      <loc>https://searchveg.com/creators/addicted-to-dates/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/addicted-to-dates/</loc>
+      <loc>https://searchveg.com/creators/nora-cooks/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -889,13 +901,19 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/dreena-burton/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/the-stingy-vegan/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/dreena-burton/</loc>
+      <loc>https://searchveg.com/creators/ambitious-kitchen-vegan-recipes/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -908,12 +926,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/watch-learn-eat/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/ambitious-kitchen-vegan-recipes/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -949,6 +961,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/the-hidden-veggies/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/the-veg-space/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
@@ -967,19 +985,7 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-hidden-veggies/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/high-carb-hannah/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/jessica-in-the-kitchen/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1081,12 +1087,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/domestic-gothess/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/mary-s-test-kitchen/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
@@ -1123,12 +1123,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/veggie-inspired/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/shane-simple/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
@@ -1136,6 +1130,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/vegan-cocotte/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/veggie-inspired/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1165,13 +1165,19 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/elsa-s-wholesome-life/</loc>
+      <loc>https://searchveg.com/creators/the-vegan-larder/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
       <loc>https://searchveg.com/creators/a-couple-cooks-vegan-recipes/</loc>
+      <lastmod>2026-12-10</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/elsa-s-wholesome-life/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1190,12 +1196,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/plantifully-based/</loc>
-      <lastmod>2026-12-10</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/the-vegan-larder/</loc>
       <lastmod>2026-12-10</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
