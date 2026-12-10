@@ -1,11 +1,11 @@
 # SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,451 recipes daily from 118 independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), monthly In-Season Produce filtering (`?season=12`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning with Grocery Lists, Similar Recipes across creators, and allergen/diet filtering.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,493 recipes daily from 118 independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), monthly In-Season Produce filtering (`?season=12`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning with Grocery Lists, Similar Recipes across creators, and allergen/diet filtering.
 
 ## Dataset Statistics
-- **Total Recipes:** 21,451
-- **Last Updated:** 2026-12-09
+- **Total Recipes:** 21,493
+- **Last Updated:** 2026-12-10
 - **Indexed Filters:** Meals, Sweets, Snacks & Sides, High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, Moods, Monthly Seasonal Produce, and Indexed Pantry Ingredients (`ing`).
 
 ## Primary Sources
