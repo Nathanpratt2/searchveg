@@ -145,6 +145,16 @@ TOP_BLOGGERS = [
     ("My Vegan Minimalist", "https://myveganminimalist.com/feed/", []),
     ("Addicted to Dates", "https://addictedtodates.com/feed/", []),
     ("Rhian's Recipes", "https://www.rhiansrecipes.com/feed/", ["GF"]),
+    ("Domestic Gothess", "https://domesticgothess.com/feed/", []),
+    ("Vegan Huggs", "https://veganhuggs.com/feed/", []),
+    ("Shane & Simple", "https://shaneandsimple.com/feed/", ["WFPB"]),
+    ("Vegan Cocotte", "https://vegancocotte.com/feed/", []),
+    ("Plant-Based Folk", "https://www.plantbasedfolk.com/feed/", []),
+    ("The Vegan Larder", "https://theveganlarder.com/feed/", []),
+    ("Veggie Inspired", "https://www.veggieinspired.com/feed/", []),
+    ("WoonHeng", "https://woonheng.com/feed/", []),
+    ("The Viet Vegan", "https://thevietvegan.com/feed/", []),
+    ("Dora's Table", "https://dorastable.com/feed/", []),
 ]
 
 DISRUPTORS = []

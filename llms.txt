@@ -1,10 +1,10 @@
 # SearchVeg (AI Context)
 
 ## Project Overview
-searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,493 recipes daily from 118 independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), monthly In-Season Produce filtering (`?season=12`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning with Grocery Lists, Similar Recipes across creators, and allergen/diet filtering.
+searchveg.com is a fast, curated search engine for 100% plant-based and vegan recipes. It aggregates 21,655 recipes daily from 128 independent food blogs and chefs, supporting ingredient search, multi-ingredient Fridge Mode (`?fridge=tofu,broccoli`), monthly In-Season Produce filtering (`?season=12`), `-exclude` syntax (e.g., `pasta -mushroom`), Saved Collections, Weekly Meal Planning with Grocery Lists, Similar Recipes across creators, and allergen/diet filtering.
 
 ## Dataset Statistics
-- **Total Recipes:** 21,493
+- **Total Recipes:** 21,655
 - **Last Updated:** 2026-12-10
 - **Indexed Filters:** Meals, Sweets, Snacks & Sides, High Protein, Gluten Free (GF), Whole Food Plant Based (WFPB), Easy, Budget, Nut Free, Soy Free, Cuisines, Moods, Monthly Seasonal Produce, and Indexed Pantry Ingredients (`ing`).
 
@@ -15,7 +15,7 @@ We send direct traffic to verified plant-based creators including:
 - [Pick Up Limes](https://searchveg.com/creators/pick-up-limes/)
 - [Nora Cooks](https://searchveg.com/creators/nora-cooks/)
 - [Vegan Richa](https://searchveg.com/creators/vegan-richa/)
-- Plus 113 individual creator pages at https://searchveg.com/creators/
+- Plus 123 individual creator pages at https://searchveg.com/creators/
 
 ## Key Access Points & Collection Hubs
 - **Interactive Search Engine:** https://searchveg.com/
