@@ -6,7 +6,55 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 10 Dec 2026 23:36:19 +0000</lastBuildDate>
+   <lastBuildDate>Fri, 11 Dec 2026 17:05:18 +0000</lastBuildDate>
+   <item>
+      <title>Dairy-Free White Chocolate Peppermint Bark Pudding</title>
+      <link>https://vegnews.com/recipes/vegan-chocolate-peppermint-bark-pudding</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-peppermint-bark-pudding</guid>
+      <pubDate>Fri, 11 Dec 2026 16:20:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwNjQ3L1ZlZ05ld3MuQ2hvY29sYXRlUGVwcGVybWludHB1ZGRpbmcuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.ChocolatePeppermintpudding.jpg?sha=1744c3ac40f41280" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Salty, Yeasted Pretzel Focaccia</title>
+      <link>https://vegnews.com/recipes/salty-yeasted-vegan-pretzel-focaccia</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/salty-yeasted-vegan-pretzel-focaccia</guid>
+      <pubDate>Fri, 11 Dec 2026 16:15:00 +0000</pubDate>
+      <description>Recipe by VegNews.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjM4MjY2L1ZlZ05ld3MuVmVnYW5Gb2NhY2NpYS5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.VeganFocaccia.jpg?sha=498043d455d625d1" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Plant-Based Sushi Sandwich With Crispy Tofu</title>
+      <link>https://vegnews.com/recipes/vegan-sushi-sandwich-with-crispy-tofu-and-pickled-beets</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-sushi-sandwich-with-crispy-tofu-and-pickled-beets</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: beet, rice, tofu.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjM3MDIxL1ZlZ05ld3MuU3VzaGlTYW5kd2ljaGVzLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SushiSandwiches.jpg?sha=40069781357c979c" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Tofu Curry</title>
+      <link>https://simpleveganblog.com/tofu-curry/</link>
+      <guid isPermaLink="true">https://simpleveganblog.com/tofu-curry/</guid>
+      <pubDate>Fri, 11 Dec 2026 14:31:23 +0000</pubDate>
+      <description>Recipe by Simple Vegan Blog. Key ingredients: coconut, tofu.</description>
+      <enclosure url="https://simpleveganblog.com/wp-content/uploads/2026/12/tofu-curry-social.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Cranberry Orange Cake</title>
+      <link>https://www.thelittleblogofvegan.com/2026/12/vegan-cranberry-orange-cake.html</link>
+      <guid isPermaLink="true">https://www.thelittleblogofvegan.com/2026/12/vegan-cranberry-orange-cake.html</guid>
+      <pubDate>Fri, 11 Dec 2026 13:55:47 +0000</pubDate>
+      <description>Recipe by The Little Blog of Vegan. Key ingredients: apple, soy.</description>
+      <enclosure url="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/12/cranberry-orange-cake-vegan-1-1440x2158.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Christmas Cookies</title>
+      <link>https://www.connoisseurusveg.com/vegan-christmas-cookies/</link>
+      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-christmas-cookies/</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Recipe by Connoisseurus Veg. Key ingredients: chocolate, ginger, maple, matcha, peanut.</description>
+      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/12/vegan-christmas-cookies-6-of-10.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Meat Sauce</title>
       <link>https://theeburgerdude.com/vegan-meat-sauce/</link>
@@ -358,54 +406,6 @@
       <pubDate>Mon, 07 Dec 2026 16:10:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: avocado, coconut, corn, garlic, jackfruit.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjI5NTI4L1ZlZ05ld3MuRW1wYW5kaXRhcy5naWYiXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Empanditas.jpg?sha=5be3317109b59c08" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Easy Stir-Fry Bowl With Broccoli, Snow Peas, and Tofu</title>
-      <link>https://vegnews.com/recipes/simple-vegan-stir-fry-bowl</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/simple-vegan-stir-fry-bowl</guid>
-      <pubDate>Mon, 07 Dec 2026 15:45:00 +0000</pubDate>
-      <description>Recipe by VegNews. Tags: Easy. Key ingredients: broccoli, garlic, ginger, quinoa, rice, tofu.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjExNzQ4L1ZlZ05ld3MuU2ltcGxlU3RpckZyeUJvd2wuRkVBVDIucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.SimpleStirFryBowl.FEAT2.jpg?sha=65fffa672409d73d" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Slow Cooker Hot Chocolate</title>
-      <link>https://plantyou.com/slow-cooker-hot-chocolate/</link>
-      <guid isPermaLink="true">https://plantyou.com/slow-cooker-hot-chocolate/</guid>
-      <pubDate>Mon, 07 Dec 2026 15:13:43 +0000</pubDate>
-      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: cashew, chocolate, coconut.</description>
-      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/DSC06557-scaled.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>French Onion Pasta</title>
-      <link>https://jessicainthekitchen.com/french-onion-pasta/</link>
-      <guid isPermaLink="true">https://jessicainthekitchen.com/french-onion-pasta/</guid>
-      <pubDate>Mon, 07 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, asparagus, beet, broccoli, cannellini, cashew, garlic, lemon.</description>
-      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/11/One-Pot-French-Onion-Pasta-with-Cremini-Mushrooms-17-267x400.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Pot Roast</title>
-      <link>https://www.connoisseurusveg.com/vegan-pot-roast/</link>
-      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pot-roast/</guid>
-      <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Key ingredients: brussels sprout, cabbage, cannellini, carrot, cauliflower, chickpea, garlic, mushroom.</description>
-      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/vegan-pot-roast-9-of-11.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Mexican Wedding Cookies</title>
-      <link>https://itdoesnttastelikechicken.com/vegan-mexican-wedding-cookies/</link>
-      <guid isPermaLink="true">https://itdoesnttastelikechicken.com/vegan-mexican-wedding-cookies/</guid>
-      <pubDate>Mon, 07 Dec 2026 11:00:00 +0000</pubDate>
-      <description>Recipe by It Doesn&#039;t Taste Like Chicken. Key ingredients: pecan.</description>
-      <enclosure url="https://itdoesnttastelikechicken.com/wp-content/uploads/2026/11/Mexican-Wedding-Cookies-15.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>No-Bake Peanut Butter Cornflake Cookies</title>
-      <link>https://plantbasedonabudget.com/peanut-butter-cornflake-cookies-no-bake/</link>
-      <guid isPermaLink="true">https://plantbasedonabudget.com/peanut-butter-cornflake-cookies-no-bake/</guid>
-      <pubDate>Mon, 07 Dec 2026 01:00:00 +0000</pubDate>
-      <description>Recipe by Plant-Based on a Budget. Tags: Budget, Easy. Key ingredients: corn, peanut.</description>
-      <enclosure url="https://plantbasedonabudget.com/wp-content/uploads/2026/01/No-Bake-Peanut-Butter-Cornflake-Cookies-PBOAB-11.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
