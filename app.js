@@ -195,8 +195,193 @@ let isSavedView = false;
 let isStrictSearch = false;
 let activeSort = 'relevant';
 
+// --- AUTO-SCHEDULED SEASONAL THEMES (Thanksgiving · Dec Holiday · Veganuary) ---
+const SEASONAL_FX_KEY = 'sv_seasonal_fx';
+const SEASONAL_THEMES = {
+    thanksgiving: {
+        type: 'thanksgiving',
+        btnLabel: '🍂 Thanksgiving',
+        chipLabel: '🍂 Thanksgiving',
+        fxLabelOn: '🍂 Leaves',
+        fxLabelOff: '🍂 Leaves Off',
+        moteGlyphs: ['🍁', '🍂', '•'],
+        themeColor: '#B45309',
+        seoTitle: 'Vegan Thanksgiving Recipes | SearchVeg',
+        seoDesc: 'Plant-based Thanksgiving roasts, stuffing, gravy, sides, and pies from 100+ creators.',
+        breadcrumb: 'Thanksgiving',
+        vibes: [
+            'Thanksgiving: Roast, Stuffing, Gravy...',
+            'Cranberry Sauce & Pecan Pie 🥧',
+            'Sweet Potato Casserole & Mashed Potatoes?',
+            'Try, "Mushroom gravy" or "Stuffing"'
+        ],
+        popularSuggestions: ['Stuffing', 'Pumpkin Pie', 'Mushroom Gravy', 'Cranberry Sauce'],
+        keywords: [
+            'thanksgiving', 'stuffing', 'gravy', 'cranberry', 'green bean casserole',
+            'sweet potato casserole', 'mashed potato', 'pumpkin pie', 'pecan pie',
+            'apple pie', 'apple crisp', 'roast', 'wellington', 'seitan roast',
+            'butternut', 'brussels sprout', 'cornbread', 'biscuit', 'dinner roll', 'autumn'
+        ],
+        logoSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 7.5L5 6.5L7.5 11L3.5 12.5L8 15L7 18.5L12 16.5L17 18.5L16 15L20.5 12.5L16.5 11L19 6.5L14.5 7.5L12 2Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 16.5V22"/></svg>'
+    },
+    holiday: {
+        type: 'holiday',
+        btnLabel: '🎄 Holiday',
+        chipLabel: '🎄 Holiday',
+        fxLabelOn: '❄️ Snow',
+        fxLabelOff: '❄️ Snow Off',
+        moteGlyphs: ['❄', '❅', '•'],
+        themeColor: '#2F5D3A',
+        seoTitle: 'Vegan Holiday Recipes & Baking | SearchVeg',
+        seoDesc: 'Festive plant-based mains, roasts, gingerbread, cookies, and winter holiday recipes.',
+        breadcrumb: 'Holiday',
+        vibes: [
+            'Holiday: Gingerbread, Roasts, Cookies...',
+            'Vegan Christmas Cookies 🎄',
+            'Cozy Hot Cocoa & Cranberry?',
+            'Try, "Sugar cookies" or "Wellington"'
+        ],
+        popularSuggestions: ['Gingerbread', 'Sugar Cookies', 'Vegan Roast', 'Hot Chocolate'],
+        keywords: [
+            'christmas', 'holiday', 'gingerbread', 'peppermint', 'eggnog', 'egg nog',
+            'cranberry', 'roast', 'wellington', 'sugar cookie', 'shortbread', 'trifle',
+            'yule', 'hot chocolate', 'hot cocoa', 'mulled', 'cinnamon roll', 'stollen',
+            'fruit cake', 'fruitcake', 'snickerdoodle', 'latke', 'challah', 'cheesecake',
+            'brussels sprout', 'gravy', 'stuffing', 'snowball', 'thumbprint', 'pecan pie',
+            'candy cane', 'festive'
+        ],
+        logoSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L7 10H10.5L6 16H18L13.5 10H17L12 3Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 16V21"/><circle cx="12" cy="8.5" r="1.2" fill="#9E2A2B" stroke="none"/><circle cx="10" cy="13" r="1.1" fill="#9E2A2B" stroke="none"/><circle cx="14.2" cy="13.5" r="1.1" fill="#9E2A2B" stroke="none"/></svg>'
+    },
+    veganuary: {
+        type: 'veganuary',
+        btnLabel: '🌱 Veganuary Prep',
+        chipLabel: '🌱 Veganuary Prep',
+        fxLabelOn: '✨ Fresh FX',
+        fxLabelOff: '✨ FX Off',
+        moteGlyphs: ['✦', '•', '◦'],
+        themeColor: '#2E7D5B',
+        seoTitle: 'Veganuary & Meal Prep Recipes | SearchVeg',
+        seoDesc: 'High-protein meal prep bowls, one-pot dinners, overnight oats, and fresh Veganuary favorites.',
+        breadcrumb: 'Veganuary & Meal Prep',
+        vibes: [
+            'Veganuary: Meal Prep, Bowls, Tofu...',
+            'High-Protein Weekly Meal Prep 🥗',
+            'Overnight Oats & One-Pot Dinners?',
+            '📅 Tap Meal Plan for your weekly list'
+        ],
+        popularSuggestions: ['Meal Prep', 'Overnight Oats', 'High Protein', 'Buddha Bowl'],
+        keywords: [
+            'meal prep', 'make ahead', 'make-ahead', 'freezer', 'sheet pan',
+            'one pot', 'one-pot', 'one pan', 'overnight oats', 'chia pudding',
+            'buddha bowl', 'grain bowl', 'burrito bowl', 'power bowl', 'quinoa',
+            'lentil', 'chickpea', 'chili', 'stir fry', 'stir-fry', 'wrap',
+            '30-minute', '20-minute', '15-minute', 'weeknight', 'high protein'
+        ],
+        logoSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 13C12 8.5 8.5 5 4 5C4 9.5 7.5 13 12 13Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 11C12 6.5 15.5 3 20 3C20 7.5 16.5 11 12 11Z" fill="currentColor" fill-opacity="0.18"/></svg>'
+    }
+};
+
+function detectActiveSeasonalTheme() {
+    const params = new URLSearchParams(window.location.search);
+    const override = (params.get('theme') || '').toLowerCase();
+    if (override === 'none' || override === 'off') return null;
+    if (SEASONAL_THEMES[override]) return override;
+    const typeParam = (params.get('type') || '').toLowerCase();
+    if (SEASONAL_THEMES[typeParam]) return typeParam;
+    const month = new Date().getMonth() + 1;
+    if (month === 11) return 'thanksgiving';
+    if (month === 12) return 'holiday';
+    if (month === 1) return 'veganuary';
+    return null;
+}
+
+const activeSeasonalThemeKey = detectActiveSeasonalTheme();
+const activeSeasonalTheme = activeSeasonalThemeKey ? SEASONAL_THEMES[activeSeasonalThemeKey] : null;
+const explicitThemeParam = new URLSearchParams(window.location.search).get('theme');
+
+function recipeMatchesSeasonalEvent(recipe, eventType) {
+    const cfg = SEASONAL_THEMES[eventType];
+    if (!cfg || !recipe) return false;
+    const title = String(recipe.title || '').toLowerCase().replace(/-/g, ' ');
+    if (cfg.keywords.some(k => title.includes(k))) return true;
+    if (eventType === 'veganuary') {
+        const m = recipe.m || 0;
+        const tags = recipe.special_tags || [];
+        if ((m & MASK_PROTEIN) && (m & MASK_MEAL) && (tags.includes('Easy') || tags.includes('WFPB'))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function updateSeasonalFxButton() {
+    const btn = document.getElementById('seasonalFxBtn');
+    if (!btn || !activeSeasonalTheme) return;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+        btn.style.display = 'none';
+        return;
+    }
+    const isOff = document.body.classList.contains('seasonal-fx-off');
+    btn.style.display = 'inline-flex';
+    btn.innerText = isOff ? activeSeasonalTheme.fxLabelOff : activeSeasonalTheme.fxLabelOn;
+    btn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
+    btn.title = isOff ? 'Turn on gentle seasonal animation' : 'Turn off gentle seasonal animation';
+}
+
+function toggleSeasonalFx(e) {
+    if (e) e.preventDefault();
+    const turningOff = !document.body.classList.contains('seasonal-fx-off');
+    document.body.classList.toggle('seasonal-fx-off', turningOff);
+    try {
+        localStorage.setItem(SEASONAL_FX_KEY, turningOff ? 'off' : 'on');
+    } catch {}
+    updateSeasonalFxButton();
+}
+
+function toggleSeasonalEvent(e) {
+    if (!activeSeasonalTheme) return;
+    toggleType(e, activeSeasonalTheme.type);
+}
+
+function initSeasonalThemeUI() {
+    if (!activeSeasonalTheme) return;
+    document.body.classList.add('theme-' + activeSeasonalThemeKey);
+
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.content = activeSeasonalTheme.themeColor;
+
+    const logoAccent = document.getElementById('seasonalLogoAccent');
+    if (logoAccent) {
+        logoAccent.innerHTML = activeSeasonalTheme.logoSvg;
+    }
+
+    const eventBtn = document.getElementById('seasonalEventBtn');
+    if (eventBtn) {
+        eventBtn.textContent = activeSeasonalTheme.btnLabel;
+        eventBtn.style.display = 'inline-flex';
+    }
+
+    const ambientLayer = document.getElementById('seasonalAmbientLayer');
+    if (ambientLayer) {
+        const positions = [5, 13, 21, 30, 39, 48, 57, 66, 75, 84, 92, 96];
+        const glyphs = activeSeasonalTheme.moteGlyphs;
+        ambientLayer.innerHTML = positions.map((leftPct, i) => {
+            const glyph = glyphs[i % glyphs.length];
+            const dur = (11 + (i % 6) * 1.4).toFixed(1);
+            const delay = (-((i * 2.1) % 14)).toFixed(1);
+            const sway = (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 6);
+            const size = 10 + (i % 4) * 2;
+            return `<span class="seasonal-mote" style="left:${leftPct}%;--dur:${dur}s;--delay:${delay}s;--sway:${sway}px;font-size:${size}px;">${glyph}</span>`;
+        }).join('');
+    }
+
+    updateSeasonalFxButton();
+}
+initSeasonalThemeUI();
+
 // --- WHIMSICAL: TYPEWRITER SEARCH PLACEHOLDERS ---
-const vibes = [
+const baseVibes = [
     "Search: Pancakes, Lasagna, Tofu...",
     "Find your favorite blogger",
     "⬇️ More Recipe Filters",
@@ -213,6 +398,9 @@ const vibes = [
     "OK I'll leave you alone",
     "just kidding. Still here."
 ];
+const vibes = activeSeasonalTheme
+    ? [...activeSeasonalTheme.vibes, ...baseVibes]
+    : baseVibes;
 
 let vibeIndex = 0;
 let charIndex = 0;
@@ -304,10 +492,13 @@ const FRIDGE_STAPLES = [
     'onion', 'tomato', 'mushroom', 'rice', 'pasta', 'oats',
     'avocado', 'sweet potato', 'cauliflower', 'black bean', 'coconut milk', 'peanut butter'
 ];
-const POPULAR_SUGGESTIONS = [
+const BASE_POPULAR_SUGGESTIONS = [
     'Tofu', 'Chickpea Curry', 'Pasta', 'Lentil Soup', 'Tacos',
     'Brownies', 'Mac and Cheese', 'Oatmeal', 'Ramen', 'Cookies', 'Salad', 'Stir Fry'
 ];
+const POPULAR_SUGGESTIONS = activeSeasonalTheme
+    ? [...activeSeasonalTheme.popularSuggestions, ...BASE_POPULAR_SUGGESTIONS.filter(s => !activeSeasonalTheme.popularSuggestions.includes(s))]
+    : BASE_POPULAR_SUGGESTIONS;
 const RECENT_SEARCHES_KEY = 'sv_recent_searches';
 const SAVED_COLLECTIONS_KEY = 'sv_saved_collections';
 const MEAL_PLAN_KEY = 'sv_meal_plan';
@@ -2088,6 +2279,14 @@ function parseURLState() {
             const newBtn = document.getElementById('newSinceBtn');
             if (newBtn) newBtn.classList.add('active-filter');
         }
+        if (SEASONAL_THEMES[type]) {
+            const seBtn = document.getElementById('seasonalEventBtn');
+            if (seBtn) {
+                seBtn.textContent = SEASONAL_THEMES[type].btnLabel;
+                seBtn.style.display = 'inline-flex';
+                seBtn.classList.add('active-filter');
+            }
+        }
     }
     activeSort = params.get('sort') === 'newest' ? 'newest' : 'relevant';
 
@@ -2161,6 +2360,7 @@ function updateURL() {
     if (activeCuisines.size > 0) params.set('cuisine', Array.from(activeCuisines).join(','));
     if (activeMoods.size > 0) params.set('mood', Array.from(activeMoods).join(','));
     if (activeDiets.size > 0) params.set('diet', Array.from(activeDiets).join(','));
+    if (explicitThemeParam) params.set('theme', explicitThemeParam);
 
     let cleanPath = window.location.pathname;
     if (cleanPath === '/' || cleanPath === '/index.html') cleanPath = '';
@@ -2253,6 +2453,10 @@ function updateSEO(currentRecipes = []) {
         title = "Trending Vegan Recipes | SearchVeg";
         desc = "The most popular, highly clicked, and saved vegan recipes right now.";
         breadcrumbName = "Trending";
+    } else if (activeType && SEASONAL_THEMES[activeType]) {
+        title = SEASONAL_THEMES[activeType].seoTitle;
+        desc = SEASONAL_THEMES[activeType].seoDesc;
+        breadcrumbName = SEASONAL_THEMES[activeType].breadcrumb;
     } else if (activeCuisines.size > 0) {
         const primaryCuisine = Array.from(activeCuisines)[0];
         title = `Vegan ${primaryCuisine} Recipes | SearchVeg`;
@@ -3129,8 +3333,9 @@ function toggleType(e, type) {
     const snacksBtn = document.getElementById('snacksBtn');
     const trendingBtn = document.getElementById('trendingBtn');
     const newSinceBtn = document.getElementById('newSinceBtn');
+    const seasonalEventBtn = document.getElementById('seasonalEventBtn');
 
-    [mealsBtn, sweetsBtn, snacksBtn, trendingBtn, newSinceBtn].forEach(b => b && b.classList.remove('active-filter'));
+    [mealsBtn, sweetsBtn, snacksBtn, trendingBtn, newSinceBtn, seasonalEventBtn].forEach(b => b && b.classList.remove('active-filter'));
 
     if (activeType === type) {
         activeType = null;
@@ -3141,6 +3346,7 @@ function toggleType(e, type) {
         else if (type === 'snack' && snacksBtn) snacksBtn.classList.add('active-filter');
         else if (type === 'trending' && trendingBtn) trendingBtn.classList.add('active-filter');
         else if (type === 'new_since' && newSinceBtn) newSinceBtn.classList.add('active-filter');
+        else if (SEASONAL_THEMES[type] && seasonalEventBtn) seasonalEventBtn.classList.add('active-filter');
     }
     applyFilters(true);
 }
@@ -3334,6 +3540,7 @@ function computeFilteredRecipes(overrides = null) {
         if (effType === 'snack' && !(m & MASK_SNACK)) continue;
         if (effType === 'trending' && !r.is_trending) continue;
         if (effType === 'new_since' && (!prevVisitTs || new Date(r.date).getTime() <= prevVisitTs)) continue;
+        if (effType && SEASONAL_THEMES[effType] && !recipeMatchesSeasonalEvent(r, effType)) continue;
 
         if (wantProteinTag && !(m & MASK_PROTEIN)) continue;
         if (strictTags.length > 0) {
@@ -3490,7 +3697,10 @@ function renderResultsBar(totalCount, term) {
         sweet: 'Sweets',
         snack: 'Snacks & Sides',
         trending: 'Trending',
-        new_since: 'New Since Last Visit'
+        new_since: 'New Since Last Visit',
+        holiday: '🎄 Holiday',
+        thanksgiving: '🍂 Thanksgiving',
+        veganuary: '🌱 Veganuary Prep'
     };
     if (activeType) {
         chips.push({ kind: 'type', value: activeType, label: typeLabels[activeType] || activeType });

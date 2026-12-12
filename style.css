@@ -1995,3 +1995,242 @@ body.dark-mode .similar-card {
     gap: 10px;
     flex-wrap: wrap;
 }
+
+/* ==========================================================================
+   AUTO-SCHEDULED SEASONAL THEMES (Thanksgiving · Dec Holiday · Veganuary)
+   Tasteful, lightweight accents with full light/dark contrast & reduced-motion
+   ========================================================================== */
+
+header.site-header {
+    position: relative;
+}
+header.site-header > *:not(.seasonal-ambient-layer) {
+    position: relative;
+    z-index: 1;
+}
+
+/* --- 1. DECEMBER HOLIDAY (Evergreen + Deep Cranberry) --- */
+body.theme-holiday {
+    --accent-color: #2F5D3A;
+    --input-text: #2F5D3A;
+    --seasonal-primary: #2F5D3A;
+    --seasonal-secondary: #9E2A2B;
+    --seasonal-soft-bg: rgba(47, 93, 58, 0.08);
+    --seasonal-border: rgba(47, 93, 58, 0.32);
+    --seasonal-stripe: linear-gradient(90deg, #2F5D3A 0%, #769F37 45%, #9E2A2B 100%);
+    --seasonal-particle: rgba(47, 93, 58, 0.28);
+}
+body.theme-holiday.dark-mode {
+    --accent-color: #6EC488;
+    --input-text: #86D99E;
+    --seasonal-primary: #6EC488;
+    --seasonal-secondary: #E07A7C;
+    --seasonal-soft-bg: rgba(110, 196, 136, 0.14);
+    --seasonal-border: rgba(158, 214, 174, 0.32);
+    --seasonal-stripe: linear-gradient(90deg, #4B8A5C 0%, #6EC488 50%, #C95E60 100%);
+    --seasonal-particle: rgba(214, 238, 255, 0.34);
+}
+
+/* --- 2. NOVEMBER THANKSGIVING (Warm Harvest Amber + Deep Sage) --- */
+body.theme-thanksgiving {
+    --accent-color: #5C7E2E;
+    --input-text: #5C7E2E;
+    --seasonal-primary: #B45309;
+    --seasonal-secondary: #9A3412;
+    --seasonal-soft-bg: rgba(180, 83, 9, 0.09);
+    --seasonal-border: rgba(180, 83, 9, 0.34);
+    --seasonal-stripe: linear-gradient(90deg, #5C7E2E 0%, #D97706 55%, #9A3412 100%);
+    --seasonal-particle: rgba(180, 83, 9, 0.3);
+}
+body.theme-thanksgiving.dark-mode {
+    --accent-color: #98C94E;
+    --input-text: #A8D860;
+    --seasonal-primary: #F59E0B;
+    --seasonal-secondary: #FB923C;
+    --seasonal-soft-bg: rgba(245, 158, 11, 0.14);
+    --seasonal-border: rgba(245, 158, 11, 0.34);
+    --seasonal-stripe: linear-gradient(90deg, #769F37 0%, #D97706 55%, #EA580C 100%);
+    --seasonal-particle: rgba(245, 158, 11, 0.34);
+}
+
+/* --- 3. JANUARY VEGANUARY & MEAL PREP (Fresh Botanical + Eucalyptus) --- */
+body.theme-veganuary {
+    --accent-color: #2E7D5B;
+    --input-text: #2E7D5B;
+    --seasonal-primary: #2E7D5B;
+    --seasonal-secondary: #0F766E;
+    --seasonal-soft-bg: rgba(15, 118, 110, 0.08);
+    --seasonal-border: rgba(46, 125, 91, 0.34);
+    --seasonal-stripe: linear-gradient(90deg, #769F37 0%, #2E7D5B 50%, #0D9488 100%);
+    --seasonal-particle: rgba(13, 148, 136, 0.28);
+}
+body.theme-veganuary.dark-mode {
+    --accent-color: #6EE7B7;
+    --input-text: #6EE7B7;
+    --seasonal-primary: #6EE7B7;
+    --seasonal-secondary: #5EEAD4;
+    --seasonal-soft-bg: rgba(94, 234, 212, 0.13);
+    --seasonal-border: rgba(110, 231, 183, 0.32);
+    --seasonal-stripe: linear-gradient(90deg, #769F37 0%, #34D399 55%, #2DD4BF 100%);
+    --seasonal-particle: rgba(110, 231, 183, 0.3);
+}
+
+/* Subtle top accent hairline on nav bar */
+body.theme-holiday .main-nav,
+body.theme-thanksgiving .main-nav,
+body.theme-veganuary .main-nav {
+    border-top: 3px solid transparent;
+    border-image: var(--seasonal-stripe) 1;
+}
+
+/* Delicate inline SVG sprig/leaf/sprout beside logo */
+.seasonal-logo-accent {
+    display: none;
+    align-items: center;
+    margin-left: 6px;
+    color: var(--seasonal-secondary, var(--accent-color));
+    opacity: 0.92;
+    flex-shrink: 0;
+}
+body.theme-holiday .seasonal-logo-accent,
+body.theme-thanksgiving .seasonal-logo-accent,
+body.theme-veganuary .seasonal-logo-accent {
+    display: inline-flex;
+}
+.seasonal-logo-accent svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+@media (max-width: 640px) {
+    .seasonal-logo-accent svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Search bar subtle seasonal tint & top shimmer */
+body.theme-holiday #searchInput,
+body.theme-thanksgiving #searchInput,
+body.theme-veganuary #searchInput {
+    border-color: var(--seasonal-border);
+    background-image: linear-gradient(180deg, var(--seasonal-soft-bg) 0%, transparent 45%);
+}
+body.theme-holiday #searchLeftIcon,
+body.theme-thanksgiving #searchLeftIcon,
+body.theme-veganuary #searchLeftIcon {
+    color: var(--seasonal-primary) !important;
+}
+
+/* One-tap seasonal filter button */
+.seasonal-event-btn {
+    border-color: var(--seasonal-border, var(--accent-color));
+    background-color: var(--seasonal-soft-bg, var(--card-bg));
+    color: var(--seasonal-secondary, var(--accent-color));
+    font-weight: 600;
+}
+body.dark-mode .seasonal-event-btn {
+    background-color: var(--seasonal-soft-bg);
+    border-color: var(--seasonal-border);
+    color: var(--seasonal-secondary);
+}
+@media (hover: hover) {
+    .seasonal-event-btn:hover {
+        background-color: var(--seasonal-secondary, var(--accent-color));
+        border-color: var(--seasonal-secondary, var(--accent-color));
+        color: #fff;
+    }
+}
+.seasonal-event-btn.active-filter,
+body.dark-mode .seasonal-event-btn.active-filter {
+    background-color: var(--seasonal-secondary, var(--accent-color));
+    border-color: var(--seasonal-secondary, var(--accent-color));
+    color: #fff;
+}
+body.theme-veganuary.dark-mode .seasonal-event-btn.active-filter,
+body.theme-holiday.dark-mode .seasonal-event-btn.active-filter,
+body.theme-thanksgiving.dark-mode .seasonal-event-btn.active-filter {
+    color: #111;
+}
+
+/* During January Veganuary, subtly spotlight the Weekly Meal Plan tool */
+body.theme-veganuary #planBtn:not(.active-filter) {
+    border-color: var(--seasonal-border);
+    color: var(--seasonal-secondary);
+}
+
+/* Gentle CSS-only ambient motion strictly scoped to <header> */
+.seasonal-ambient-layer {
+    display: none;
+    position: absolute;
+    inset: -10px -12px 0 -12px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+body.theme-holiday .seasonal-ambient-layer,
+body.theme-thanksgiving .seasonal-ambient-layer,
+body.theme-veganuary .seasonal-ambient-layer {
+    display: block;
+}
+body.seasonal-fx-off .seasonal-ambient-layer {
+    display: none !important;
+}
+
+.seasonal-mote {
+    position: absolute;
+    top: -16px;
+    color: var(--seasonal-particle);
+    font-size: 13px;
+    line-height: 1;
+    user-select: none;
+    will-change: transform, opacity;
+    animation: seasonalDriftDown var(--dur, 14s) linear var(--delay, 0s) infinite;
+}
+
+body.theme-veganuary .seasonal-mote {
+    top: auto;
+    bottom: -14px;
+    font-size: 11px;
+    animation-name: seasonalDriftUp;
+}
+
+@keyframes seasonalDriftDown {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.78;
+    }
+    82% {
+        opacity: 0.55;
+    }
+    100% {
+        transform: translate3d(var(--sway, 18px), 210px, 0) rotate(140deg);
+        opacity: 0;
+    }
+}
+
+@keyframes seasonalDriftUp {
+    0% {
+        transform: translate3d(0, 0, 0) scale(0.8);
+        opacity: 0;
+    }
+    18% {
+        opacity: 0.7;
+    }
+    82% {
+        opacity: 0.45;
+    }
+    100% {
+        transform: translate3d(var(--sway, 12px), -190px, 0) scale(1.1);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seasonal-ambient-layer {
+        display: none !important;
+    }
+}

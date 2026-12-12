@@ -28,6 +28,9 @@
                 if (type === 'sweet') { title = "Vegan Sweets & Desserts | SearchVeg"; desc = "Indulge in the best vegan desserts, cookies, cakes, and sweets."; canonicalPath = "?type=sweet"; }
                 if (type === 'snack') { title = "Vegan Snacks, Sides & Drinks | SearchVeg"; desc = "Discover vegan dips, sauces, sides, breads, snacks, and plant-based drinks."; canonicalPath = "?type=snack"; }
                 if (type === 'trending') { title = "Trending Vegan Recipes | SearchVeg"; desc = "The most clicked and saved plant-based recipes right now."; canonicalPath = "?type=trending"; }
+                if (type === 'holiday') { title = "Vegan Holiday Recipes & Baking | SearchVeg"; desc = "Festive plant-based mains, roasts, gingerbread, cookies, and winter holiday recipes."; canonicalPath = "?type=holiday"; }
+                if (type === 'thanksgiving') { title = "Vegan Thanksgiving Recipes | SearchVeg"; desc = "Plant-based Thanksgiving roasts, stuffing, gravy, sides, and pies from 100+ creators."; canonicalPath = "?type=thanksgiving"; }
+                if (type === 'veganuary') { title = "Veganuary & Meal Prep Recipes | SearchVeg"; desc = "High-protein meal prep bowls, one-pot dinners, overnight oats, and fresh Veganuary favorites."; canonicalPath = "?type=veganuary"; }
             } else if (params.has('cuisine')) {
                 var c = params.get('cuisine').split(',')[0];
                 title = "Vegan " + c + " Recipes | SearchVeg"; desc = "Explore the best plant-based and vegan " + c + " recipes updated daily."; canonicalPath = "?cuisine=" + c;
@@ -122,15 +125,34 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/style.css?v=3.4">
+    <link rel="stylesheet" href="/style.css?v=3.5">
         
 </head>
 <body>
 <script>
-    // PRELOAD THEME: Run immediately to prevent "flash of white"
-    if(localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-    }
+    // PRELOAD THEME & AUTO-SCHEDULED SEASONAL PALETTE: Run immediately to prevent flash
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        var p = new URLSearchParams(window.location.search);
+        var ov = (p.get('theme') || '').toLowerCase();
+        var m = new Date().getMonth() + 1;
+        var st = null;
+        if (ov === 'none' || ov === 'off') st = null;
+        else if (ov === 'holiday' || ov === 'thanksgiving' || ov === 'veganuary') st = ov;
+        else if (m === 11) st = 'thanksgiving';
+        else if (m === 12) st = 'holiday';
+        else if (m === 1) st = 'veganuary';
+        if (st) {
+            document.body.classList.add('theme-' + st);
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.content = st === 'holiday' ? '#2F5D3A' : (st === 'thanksgiving' ? '#B45309' : '#2E7D5B');
+        }
+        if (localStorage.getItem('sv_seasonal_fx') === 'off') {
+            document.body.classList.add('seasonal-fx-off');
+        }
+    })();
 </script>
 
 <nav class="main-nav">
@@ -138,6 +160,7 @@
     <a href="/index.html" class="nav-brand-link logo-link" title="Home">
         <!-- IMAGE OPTIMIZATION: FetchPriority High & Async Decoding for LCP -->
         <img src="default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
+        <span id="seasonalLogoAccent" class="seasonal-logo-accent" aria-hidden="true"></span>
         <script>
             // 2. PREVENT LOGO FLASH: Swaps logo instantly
             if(localStorage.getItem('theme') === 'dark') {
@@ -159,7 +182,8 @@
     </div>
 </nav>
 
-<header>
+<header class="site-header">
+    <div id="seasonalAmbientLayer" class="seasonal-ambient-layer" aria-hidden="true"></div>
     <h1 id="dynamicH1" class="sub-intro">Thousands of vegan recipes from 100+ creators</h1>
     
     <div class="search-row">
@@ -217,6 +241,7 @@
 
         <button id="newSinceBtn" class="btn" style="display:none;" onclick="toggleType(event, 'new_since')">🆕 New</button>
         <button id="trendingBtn" class="btn" onclick="toggleType(event, 'trending')">🔥 Trending</button>
+        <button id="seasonalEventBtn" class="btn seasonal-event-btn" style="display:none;" onclick="toggleSeasonalEvent(event)"></button>
         <a href="?type=meal" class="btn" id="mealsBtn" onclick="toggleType(event, 'meal')">🍝 Meals</a>
         <a href="?type=sweet" class="btn" id="sweetsBtn" onclick="toggleType(event, 'sweet')">🍪 Sweets</a>
         <a href="?type=snack" class="btn" id="snacksBtn" onclick="toggleType(event, 'snack')">🥨 Snacks &amp; Sides</a>
@@ -249,6 +274,7 @@
             <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
         </button>
         <button id="recentBtn" class="btn tool-btn" style="display:none;" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
+        <button id="seasonalFxBtn" class="btn tool-btn" style="display:none;" onclick="toggleSeasonalFx(event)" aria-pressed="true"></button>
         <button id="installBtn" class="btn tool-btn" style="display:none; color: #769F37; border-color: #769F37;" onclick="installPWA()">📲 Install App</button>
     </div>
 
@@ -486,7 +512,7 @@
     <div id="similarSheet" class="similar-sheet"></div>
 </div>
 
-<script src="/app.js?v=2.4"></script>
+<script src="/app.js?v=2.5"></script>
 
 </body>
 </html>

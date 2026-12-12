@@ -4,8 +4,6 @@ import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
-import { GoogleGenAI } from '@google/genai';
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -437,12 +435,48 @@ function filterRecipesFromQuery(recipes, query) {
 
   const cuisineBitMask = cuisines.reduce((acc, c) => acc | (tax.CUISINE_BITS[c] || 0), 0);
 
+  const SEASONAL_EVENT_KEYWORDS = {
+    thanksgiving: [
+      'thanksgiving', 'stuffing', 'gravy', 'cranberry', 'green bean casserole',
+      'sweet potato casserole', 'mashed potato', 'pumpkin pie', 'pecan pie',
+      'apple pie', 'apple crisp', 'roast', 'wellington', 'seitan roast',
+      'butternut', 'brussels sprout', 'cornbread', 'biscuit', 'dinner roll', 'autumn',
+    ],
+    holiday: [
+      'christmas', 'holiday', 'gingerbread', 'peppermint', 'eggnog', 'egg nog',
+      'cranberry', 'roast', 'wellington', 'sugar cookie', 'shortbread', 'trifle',
+      'yule', 'hot chocolate', 'hot cocoa', 'mulled', 'cinnamon roll', 'stollen',
+      'fruit cake', 'fruitcake', 'snickerdoodle', 'latke', 'challah', 'cheesecake',
+      'brussels sprout', 'gravy', 'stuffing', 'snowball', 'thumbprint', 'pecan pie',
+      'candy cane', 'festive',
+    ],
+    veganuary: [
+      'meal prep', 'make ahead', 'make-ahead', 'freezer', 'sheet pan',
+      'one pot', 'one-pot', 'one pan', 'overnight oats', 'chia pudding',
+      'buddha bowl', 'grain bowl', 'burrito bowl', 'power bowl', 'quinoa',
+      'lentil', 'chickpea', 'chili', 'stir fry', 'stir-fry', 'wrap',
+      '30-minute', '20-minute', '15-minute', 'weeknight', 'high protein',
+    ],
+  };
+
   let results = recipes.filter((r) => {
     const { m, cz } = computeMasksForServer(r, tax);
     if (type === 'trending' && !r.is_trending) return false;
     if (type === 'meal' && !(m & MASK_MEAL)) return false;
     if (type === 'sweet' && !(m & MASK_SWEET)) return false;
     if (type === 'snack' && !(m & MASK_SNACK)) return false;
+    if (type && SEASONAL_EVENT_KEYWORDS[type]) {
+      const tLow = (r.title || '').toLowerCase().replace(/-/g, ' ');
+      const kws = SEASONAL_EVENT_KEYWORDS[type];
+      let matchedEvent = kws.some((k) => tLow.includes(k));
+      if (!matchedEvent && type === 'veganuary') {
+        const rTags = r.special_tags || [];
+        if ((m & MASK_PROTEIN) && (m & MASK_MEAL) && (rTags.includes('Easy') || rTags.includes('WFPB'))) {
+          matchedEvent = true;
+        }
+      }
+      if (!matchedEvent) return false;
+    }
 
     if (tags.length > 0) {
       const rTags = r.special_tags || [];
@@ -618,6 +652,15 @@ app.get(['/', '/index.html'], (req, res, next) => {
       } else if (type === 'snack') {
         title = 'Vegan Snacks, Sides & Drinks | SearchVeg';
         desc = 'Discover vegan dips, sauces, sides, breads, snacks, and plant-based drinks.';
+      } else if (type === 'holiday') {
+        title = 'Vegan Holiday Recipes & Baking | SearchVeg';
+        desc = 'Festive plant-based mains, roasts, gingerbread, cookies, and winter holiday recipes.';
+      } else if (type === 'thanksgiving') {
+        title = 'Vegan Thanksgiving Recipes | SearchVeg';
+        desc = 'Plant-based Thanksgiving roasts, stuffing, gravy, sides, and pies from 100+ creators.';
+      } else if (type === 'veganuary') {
+        title = 'Veganuary & Meal Prep Recipes | SearchVeg';
+        desc = 'High-protein meal prep bowls, one-pot dinners, overnight oats, and fresh Veganuary favorites.';
       } else if (cuisine) {
         const primary = String(cuisine).split(',')[0];
         title = `Vegan ${primary} Recipes | SearchVeg`;
@@ -710,6 +753,7 @@ app.post('/api/creator-summary', async (req, res) => {
       }
     }
 
+    const { GoogleGenAI } = await import('@google/genai');
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -956,6 +1000,13 @@ app.get('/app.js', serveCompressedAsset('app.js', 'application/javascript; chars
 
 // Serve static site files
 app.use(express.static(__dirname, { extensions: ['html'] }));
+
+app.use((err, req, res, _next) => {
+  console.error('Server error:', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 app.listen(PORT, HOST, () => {
   console.log(`SearchVeg running at http://${HOST}:${PORT}`);

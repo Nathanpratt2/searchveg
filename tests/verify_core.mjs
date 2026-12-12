@@ -12,23 +12,26 @@ const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
 const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
-// 1. Structural assertions: modularization, unified CSS v3.4, SW cache v8, and mobile UX hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=2.4"></script>'), 'index.html must load /app.js?v=2.4');
-assert.ok(indexHtml.includes('/style.css?v=3.4'), 'index.html must load /style.css?v=3.4');
+// 1. Structural assertions: modularization, unified CSS v3.5, SW cache v9, seasonal themes, and mobile UX hooks
+assert.ok(indexHtml.includes('<script src="/app.js?v=2.5"></script>'), 'index.html must load /app.js?v=2.5');
+assert.ok(indexHtml.includes('/style.css?v=3.5'), 'index.html must load /style.css?v=3.5');
 assert.ok(indexHtml.includes('class="tools-bar"'), 'index.html must split secondary kitchen tools into .tools-bar');
 assert.ok(indexHtml.includes('id="resultsBar"'), 'index.html must include #resultsBar');
 assert.ok(indexHtml.includes('id="snacksBtn"'), 'index.html must include Snacks & Sides button');
 assert.ok(indexHtml.includes('id="fridgeBtn"'), 'index.html must include Fridge button');
 assert.ok(indexHtml.includes('id="seasonalBtn"'), 'index.html must include In Season button');
 assert.ok(indexHtml.includes('id="seasonalPanel"'), 'index.html must include In Season panel');
+assert.ok(indexHtml.includes('id="seasonalEventBtn"'), 'index.html must include auto-scheduled seasonal event filter button');
+assert.ok(indexHtml.includes('id="seasonalFxBtn"'), 'index.html must include seasonal ambient effect toggle button');
+assert.ok(indexHtml.includes('id="seasonalAmbientLayer"'), 'index.html must include header-bounded seasonal ambient layer');
 assert.ok(indexHtml.includes('id="planBtn"'), 'index.html must include Meal Plan button');
 assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must include Similar Recipes quick-sheet');
 assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include autocomplete container');
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=2.4'"), 'sw.js must precache /app.js?v=2.4');
-assert.ok(swJs.includes("'/style.css?v=3.4'"), 'sw.js must precache /style.css?v=3.4');
+assert.ok(swJs.includes("'/app.js?v=2.5'"), 'sw.js must precache /app.js?v=2.5');
+assert.ok(swJs.includes("'/style.css?v=3.5'"), 'sw.js must precache /style.css?v=3.5');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
 assert.ok(swJs.includes("'/spotlight.json'"), 'sw.js must precache /spotlight.json');
@@ -42,6 +45,7 @@ assert.ok(appJs.includes('sv_grocery_checked'), 'app.js must include weekly groc
 assert.ok(appJs.includes('optimizeCardImageUrl'), 'app.js must include responsive card image URL optimizer');
 assert.ok(appJs.includes('findSimilarRecipes'), 'app.js must include cross-creator similar recipe matcher');
 assert.ok(appJs.includes('DEFAULT_SEASONAL_CALENDAR'), 'app.js must include 12-month seasonal produce calendar');
+assert.ok(appJs.includes('SEASONAL_THEMES'), 'app.js must include auto-scheduled seasonal themes config');
 assert.ok(appJs.includes('toggleSeasonalPanel'), 'app.js must include interactive In Season filter');
 assert.ok(appJs.includes('closeOtherDrawers'), 'app.js must coordinate drawers so only one panel opens at once');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
@@ -155,7 +159,7 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = route === '/' ? '/style.css?v=3.4' : '/style.css?v=3.1';
+  const expectedCss = route === '/' ? '/style.css?v=3.5' : '/style.css?v=3.1';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
   assert.ok(html.includes('/blog/'), `${route} must include /blog/ in navigation`);
   assert.ok(html.includes('id="themeToggleBtn"'), `${route} must include visible dark-mode toggle`);
@@ -170,7 +174,7 @@ for (const route of pagesToCheck) {
     assert.ok(html.includes('12-Month Seasonal Vegan Produce Guide'), 'Seasonal hub must render 12-month guide');
   }
 }
-console.log(`✓ Unified nav, CSS v3.4/v3.1, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
+console.log(`✓ Unified nav, CSS v3.5/v3.1, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
 
 const spotRes = await fetch(`${BASE}/spotlight.json`);
 assert.equal(spotRes.status, 200);
@@ -279,4 +283,26 @@ assert.equal(seasonalSearchRes.status, 200);
 const seasonalSearchData = await seasonalSearchRes.json();
 assert.ok(seasonalSearchData.total > 200 && seasonalSearchData.recipes.length === 8);
 
-console.log(`✓ Live Express endpoints, Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), & search relevance verified`);
+// Auto-scheduled seasonal themes OG & search API checks (Holiday, Thanksgiving, Veganuary)
+const ogHolidayRes = await fetch(`${BASE}/?type=holiday`);
+assert.equal(ogHolidayRes.status, 200);
+assert.ok((await ogHolidayRes.text()).includes('Vegan Holiday Recipes'));
+
+const holidayApiRes = await fetch(`${BASE}/api/search?type=holiday&limit=6`);
+assert.equal(holidayApiRes.status, 200);
+const holidayApiData = await holidayApiRes.json();
+assert.ok(holidayApiData.total > 200 && holidayApiData.recipes.length === 6, `Expected >200 holiday recipes, got ${holidayApiData.total}`);
+
+const thanksApiRes = await fetch(`${BASE}/api/search?type=thanksgiving&limit=6`);
+assert.equal(thanksApiRes.status, 200);
+const thanksApiData = await thanksApiRes.json();
+assert.ok(thanksApiData.total > 200 && thanksApiData.recipes.length === 6, `Expected >200 thanksgiving recipes, got ${thanksApiData.total}`);
+
+const veganuaryApiRes = await fetch(`${BASE}/api/search?type=veganuary&limit=6`);
+assert.equal(veganuaryApiRes.status, 200);
+const veganuaryApiData = await veganuaryApiRes.json();
+assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6, `Expected >500 veganuary recipes, got ${veganuaryApiData.total}`);
+
+console.log(
+  `✓ Live Express endpoints, Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
+);
