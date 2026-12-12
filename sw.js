@@ -1,11 +1,11 @@
-const CACHE_NAME = 'searchveg-shell-v9';
+const CACHE_NAME = 'searchveg-shell-v10';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/app.js?v=2.5',
+  '/app.js?v=2.6',
   '/taxonomy.json',
   '/spotlight.json',
-  '/style.css?v=3.5',
+  '/style.css?v=3.6',
   '/style.css?v=3.1',
   '/default.png?v=2.1',
   '/default_darkmode.png?v=2.1',

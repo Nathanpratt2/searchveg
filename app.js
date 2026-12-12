@@ -2719,6 +2719,7 @@ function createCard(recipe, isLcp = false) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
 
+    let cardHoldFeedbackTimer = null;
     let cardPressTimer = null;
     let wasSecretTriggered = false;
     let startX = 0;
@@ -2726,7 +2727,7 @@ function createCard(recipe, isLcp = false) {
 
     const startCardPress = (e) => {
         if (e.button === 2) return;
-        if (e.target && e.target.closest('button, select, input, .action-btn, .card-saved-controls')) return;
+        if (e.target && e.target.closest('button, select, input, .action-btn, .card-footer, .card-saved-controls')) return;
         wasSecretTriggered = false;
         if (e.type === 'mousedown') {
             startX = e.clientX;
@@ -2736,9 +2737,13 @@ function createCard(recipe, isLcp = false) {
             startX = e.touches[0].clientX;
             startY = e.touches[0].clientY;
         }
-        card.style.transform = "scale(0.95)";
-        card.style.transition = "transform 5s ease-in";
         card.style.webkitTouchCallout = "none";
+
+        // Only engage visual hold feedback after 350ms so normal taps feel instant
+        cardHoldFeedbackTimer = setTimeout(() => {
+            card.style.transform = "scale(0.97)";
+            card.style.transition = "transform 4.6s ease-in";
+        }, 350);
 
         cardPressTimer = setTimeout(() => {
             wasSecretTriggered = true;
@@ -2749,12 +2754,16 @@ function createCard(recipe, isLcp = false) {
     };
 
     const cancelCardPress = () => {
+        if (cardHoldFeedbackTimer) {
+            clearTimeout(cardHoldFeedbackTimer);
+            cardHoldFeedbackTimer = null;
+        }
         if (cardPressTimer) {
             clearTimeout(cardPressTimer);
             cardPressTimer = null;
         }
         card.style.transform = "";
-        card.style.transition = "transform 0.2s";
+        card.style.transition = "";
         card.style.webkitTouchCallout = "";
     };
 
@@ -2798,14 +2807,15 @@ function createCard(recipe, isLcp = false) {
         }
     };
 
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'card-media';
+
     const img = document.createElement('img');
     const rawImg = recipe.image || 'logo.png';
     const optimizedImg = brokenImageSet.has(rawImg) ? 'logo.png' : optimizeCardImageUrl(rawImg, 600);
     img.src = optimizedImg;
     if (brokenImageSet.has(rawImg)) {
-        img.style.objectFit = 'contain';
-        img.style.padding = '20px';
-        img.style.boxSizing = 'border-box';
+        img.classList.add('is-fallback');
     }
     img.width = 400;
     img.height = 250;
@@ -2828,10 +2838,9 @@ function createCard(recipe, isLcp = false) {
         brokenImageSet.add(rawImg);
         this.onerror = null;
         this.src = 'logo.png';
-        this.style.objectFit = 'contain';
-        this.style.padding = '20px';
-        this.style.boxSizing = 'border-box';
+        this.classList.add('is-fallback');
     };
+    mediaWrap.appendChild(img);
 
     const info = document.createElement('div');
     info.className = 'info';
@@ -2839,24 +2848,28 @@ function createCard(recipe, isLcp = false) {
     const recipeDate = new Date(recipe.date);
     const hoursOld = (new Date() - recipeDate) / (1000 * 3600);
 
-    let badgeHTML = '';
+    // Calm, scannable typographic metadata (max 1 highlight + quiet inline tags)
+    const metaParts = [];
     if (activeFridgeItems.length > 0 && recipe._fridgeMatches > 0) {
-        badgeHTML += `<span class="fridge-match-badge">✓ ${recipe._fridgeMatches}/${activeFridgeItems.length} match</span>`;
-    }
-    if (recipe.is_trending) {
-        badgeHTML += '<span class="trending-badge">🔥 Trending</span>';
-    } else if (hoursOld < 20) {
-        badgeHTML += '<span class="fresh-badge">New Today</span>';
+        metaParts.push(`<span class="meta-highlight meta-fridge">✓ ${recipe._fridgeMatches}/${activeFridgeItems.length} match</span>`);
+    } else if (recipe.is_trending) {
+        metaParts.push('<span class="meta-highlight meta-trending">Trending</span>');
+    } else if (hoursOld < 24) {
+        metaParts.push('<span class="meta-highlight meta-fresh">New</span>');
     }
 
-    if (Array.isArray(recipe.special_tags)) {
-        recipe.special_tags.forEach(tag => {
-            if (tag === 'WFPB') badgeHTML += '<span class="wfpb-badge">WFPB</span>';
-            else if (tag === 'Easy') badgeHTML += '<span class="easy-badge">Easy</span>';
-            else if (tag === 'Budget') badgeHTML += '<span class="budget-badge">Budget</span>';
-            else if (tag === 'GF') badgeHTML += '<span class="gf-badge">GF</span>';
-        });
+    if (Array.isArray(recipe.special_tags) && recipe.special_tags.length > 0) {
+        const tagLabelMap = { WFPB: 'WFPB', Easy: 'Easy', Budget: 'Budget', GF: 'GF' };
+        const cleanTags = recipe.special_tags
+            .filter(tag => tagLabelMap[tag])
+            .slice(0, 3)
+            .map(tag => `<span class="meta-tag">${tagLabelMap[tag]}</span>`);
+        metaParts.push(...cleanTags);
     }
+
+    const metaHTML = metaParts.length > 0
+        ? `<div class="meta-row">${metaParts.join('<span class="meta-sep" aria-hidden="true">·</span>')}</div>`
+        : '';
 
     const displayBlogger = BLOG_DISPLAY_MAP[recipe.blog_name] || recipe.blog_name;
     const safeTitle = recipe.title
@@ -2866,20 +2879,61 @@ function createCard(recipe, isLcp = false) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 
-    info.innerHTML = `
-        <div class="meta-row">${badgeHTML}</div>
-        <h2 class="title" title="${safeTitle}">${safeTitle}</h2>
-    `;
+    info.innerHTML = `${metaHTML}<h2 class="title" title="${safeTitle}">${safeTitle}</h2>`;
 
-    const bloggerDiv = document.createElement('div');
-    bloggerDiv.className = 'blogger';
-    bloggerDiv.title = `See all recipes by ${displayBlogger}`;
-    bloggerDiv.style.cursor = 'pointer';
-    bloggerDiv.style.position = 'relative';
-    bloggerDiv.style.zIndex = '2';
-    bloggerDiv.innerHTML = `by <span style="text-decoration: underline; text-decoration-color: transparent; transition: text-decoration-color 0.2s;" onmouseover="this.style.textDecorationColor='inherit'" onmouseout="this.style.textDecorationColor='transparent'">${displayBlogger}</span>`;
-    bloggerDiv.onclick = (e) => filterByBlogger(e, recipe.blog_name);
-    info.appendChild(bloggerDiv);
+    // Clean footer outside <a> so Creator filter, Similar, and Share are proper interactive controls
+    const footer = document.createElement('div');
+    footer.className = 'card-footer';
+
+    const bloggerBtn = document.createElement('button');
+    bloggerBtn.type = 'button';
+    bloggerBtn.className = 'blogger';
+    bloggerBtn.title = `See all recipes by ${displayBlogger}`;
+    bloggerBtn.textContent = displayBlogger;
+    bloggerBtn.onclick = (e) => filterByBlogger(e, recipe.blog_name);
+
+    const footerActions = document.createElement('div');
+    footerActions.className = 'card-footer-actions';
+
+    const similarBtn = document.createElement('button');
+    similarBtn.type = 'button';
+    similarBtn.className = 'card-footer-btn similar-btn';
+    similarBtn.setAttribute('aria-label', 'Find Similar Recipes');
+    similarBtn.title = 'Find similar recipes across creators';
+    similarBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>`;
+    similarBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openSimilarSheet(recipe);
+    };
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'card-footer-btn share-btn';
+    shareBtn.setAttribute('aria-label', 'Share Recipe');
+    shareBtn.title = 'Share recipe';
+    shareBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>`;
+    shareBtn.onclick = (e) => shareRecipe(e, recipe.title, recipe.link);
+
+    footerActions.appendChild(similarBtn);
+    footerActions.appendChild(shareBtn);
+    footer.appendChild(bloggerBtn);
+    footer.appendChild(footerActions);
+
+    // Single unobtrusive Save (Heart) button on the photo
+    const heartBtn = document.createElement('button');
+    heartBtn.type = 'button';
+    heartBtn.className = `action-btn heart-btn ${isSaved ? 'active' : ''}`;
+    heartBtn.setAttribute('aria-label', isSaved ? "Unsave Recipe" : "Save Recipe");
+    heartBtn.title = isSaved ? "Saved — click to remove" : "Save recipe";
+    heartBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    heartBtn.onclick = (e) => toggleSave(e, recipe.link);
+
+    link.appendChild(mediaWrap);
+    link.appendChild(info);
+    card.appendChild(heartBtn);
+    card.appendChild(link);
+    card.appendChild(footer);
 
     if (isSavedView || isMealPlanView) {
         const controlsRow = document.createElement('div');
@@ -2915,38 +2969,9 @@ function createCard(recipe, isLcp = false) {
             }
         };
         controlsRow.appendChild(planSelect);
-        info.appendChild(controlsRow);
+        card.appendChild(controlsRow);
     }
 
-    const heartBtn = document.createElement('button');
-    heartBtn.className = `action-btn heart-btn ${isSaved ? 'active' : ''}`;
-    heartBtn.ariaLabel = isSaved ? "Unsave Recipe" : "Save Recipe";
-    heartBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-    heartBtn.onclick = (e) => toggleSave(e, recipe.link);
-
-    const shareBtn = document.createElement('button');
-    shareBtn.className = 'action-btn share-btn';
-    shareBtn.ariaLabel = "Share Recipe";
-    shareBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>`;
-    shareBtn.onclick = (e) => shareRecipe(e, recipe.title, recipe.link);
-
-    const similarBtn = document.createElement('button');
-    similarBtn.className = 'action-btn similar-btn';
-    similarBtn.ariaLabel = 'Find Similar Recipes';
-    similarBtn.title = 'Find similar recipes across creators';
-    similarBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>`;
-    similarBtn.onclick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openSimilarSheet(recipe);
-    };
-
-    link.appendChild(img);
-    link.appendChild(info);
-    card.appendChild(heartBtn);
-    card.appendChild(shareBtn);
-    card.appendChild(similarBtn);
-    card.appendChild(link);
     return card;
 }
 

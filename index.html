@@ -116,16 +116,16 @@
     
     <link rel="manifest" href="manifest.json">
     <link rel="alternate" type="application/rss+xml" title="SearchVeg Latest Vegan Recipes" href="/feed.xml">
-    <meta name="theme-color" content="#769F37">
+    <meta name="theme-color" content="#4D7320">
 
     <link rel="icon" href="logo.png" type="image/png">
     <link rel="apple-touch-icon" href="logo.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/style.css?v=3.5">
+    <link rel="stylesheet" href="/style.css?v=3.6">
         
 </head>
 <body>
@@ -187,29 +187,29 @@
     <h1 id="dynamicH1" class="sub-intro">Thousands of vegan recipes from 100+ creators</h1>
     
     <div class="search-row">
-        <div class="search-wrapper" style="position: relative;">
-            <label for="searchInput" style="display:none;">Search Recipes</label>
+        <div class="search-wrapper">
+            <label for="searchInput" class="sr-only">Search Recipes</label>
             
-            <!-- NEW LEFT MAGNIFYING GLASS BUTTON -->
-            <button id="searchLeftIcon" aria-label="Search Focus" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #769F37; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2;" onclick="document.getElementById('searchInput').focus()">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- LEFT MAGNIFYING GLASS BUTTON -->
+            <button id="searchLeftIcon" type="button" class="search-left-icon" aria-label="Focus search input" onclick="document.getElementById('searchInput').focus()">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
             </button>
 
-            <!-- 5. INPUT UX: Input Mode and Enter Key Hint -->
+            <!-- INPUT UX: Input Mode and Enter Key Hint -->
             <!-- Placeholder set to empty to prevent flash before TypeWriter starts -->
-            <input type="text" id="searchInput" placeholder="" inputmode="search" enterkeyhint="search" autocomplete="off" style="padding-left: 42px;">
+            <input type="text" id="searchInput" placeholder="" inputmode="search" enterkeyhint="search" autocomplete="off">
             
-            <!-- NEW SHARE BUTTON -->
-            <button id="shareSearchBtn" class="search-bar-btn" title="Share this search URL" aria-label="Share Search">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-        <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
-    </svg>
-</button>
+            <!-- SHARE BUTTON -->
+            <button id="shareSearchBtn" type="button" class="search-bar-btn" title="Share this search URL" aria-label="Share Search">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                </svg>
+            </button>
             
-            <button id="clearBtn" class="search-bar-btn" title="Clear Search">✕</button>
+            <button id="clearBtn" type="button" class="search-bar-btn" title="Clear Search" aria-label="Clear Search">✕</button>
             <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions" style="display:none;"></div>
         </div>
     </div>
@@ -275,7 +275,7 @@
         </button>
         <button id="recentBtn" class="btn tool-btn" style="display:none;" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
         <button id="seasonalFxBtn" class="btn tool-btn" style="display:none;" onclick="toggleSeasonalFx(event)" aria-pressed="true"></button>
-        <button id="installBtn" class="btn tool-btn" style="display:none; color: #769F37; border-color: #769F37;" onclick="installPWA()">📲 Install App</button>
+        <button id="installBtn" class="btn tool-btn install-btn" style="display:none;" onclick="installPWA()">📲 Install App</button>
     </div>
 
     <!-- HORIZONTAL SCROLLING CHIPS (3 Sections) -->
@@ -449,62 +449,89 @@
 
 <div id="loader">Loading more recipes<span class="loader-dots"></span></div>
 
-<button id="scrollTopBtn" title="Go to top" aria-label="Scroll to top">
-    <svg viewBox="0 0 24 24" width="30" height="30" fill="white">
+<button id="scrollTopBtn" type="button" title="Go to top" aria-label="Scroll to top">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
         <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>
     </svg>
 </button>
 
-<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="natethevegan" data-description="Support me on Buy me a coffee!" data-message="" data-color="#769F37" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
+<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="natethevegan" data-description="Support me on Buy me a coffee!" data-message="" data-color="#4D7320" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
 
 <section id="spotlightSection" class="spotlight-section" style="display:none;" aria-label="Weekly Spotlight and Digest"></section>
 
-<footer>
-    <p>SearchVeg brings together the best plant-based cooking from top bloggers. Discover easy vegan dinner ideas, high-protein plant-based meals, WFPB (Whole Food Plant Based) dishes, gluten-free sweets, and budget-friendly vegan food. Updated daily. Soy free and Nut free filters are not designed as strict allergen filters and you should read each source recipe thoroughly before proceeding to make the recipe. </p>
-    
-    <div class="footer-topics">
-        <a href="/digest/">Weekly Top 10 Digest</a>
-        <a href="/vegan/trending/">Trending Vegan</a>
-        <a href="/vegan/high-protein-dinners/">High-Protein Dinners</a>
-        <a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a>
-        <a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a>
-        <a href="/vegan/meal-prep/">Meal Prep Recipes</a>
-        <a href="/vegan/gluten-free-desserts/">Gluten-Free Desserts</a>
-        <a href="/vegan/budget-meals/">Budget Meals</a>
-        <a href="/vegan/cozy-soups-stews/">Cozy Soups &amp; Stews</a>
-        <a href="/vegan/holiday-mains/">Holiday Mains</a>
-        <a href="/vegan/holiday-baking/">Holiday Baking</a>
-        <a href="/vegan/summer-salads-grilling/">Summer Salads</a>
-        <a href="/vegan/easy/">Easy Vegan Recipes</a>
-        <a href="/vegan/high-protein/">High Protein Vegan</a>
-        <a href="/vegan/wfpb/">Whole Food Plant Based</a>
-        <a href="/vegan/gluten-free/">Gluten Free Vegan</a>
-        <a href="/vegan/budget/">Budget Friendly</a>
-        <a href="/vegan/nut-free/">Nut Free Vegan</a>
-        <a href="/vegan/soy-free/">Soy Free Vegan</a>
-        <a href="/vegan/sweets/">Vegan Desserts</a>
-        <a href="/vegan/meals/">Vegan Dinners</a>
-        <a href="/vegan/snacks-sides/">Snacks &amp; Sides</a>
-        <a href="/vegan/mexican/">Mexican Vegan</a>
-        <a href="/vegan/italian/">Italian Vegan</a>
-        <a href="/vegan/indian/">Indian Vegan</a>
-        <a href="/vegan/asian/">Asian Vegan</a>
-        <a href="/vegan/in-season/">In Season Now</a>
-        <a href="/vegan/ingredients/">All 37 Ingredients</a>
-        <a href="/vegan/ingredients/tofu/">Tofu Recipes</a>
-        <a href="/vegan/ingredients/chickpea/">Chickpea Recipes</a>
-        <a href="/vegan/ingredients/lentil/">Lentil Recipes</a>
-        <a href="/vegan/ingredients/sweet-potato/">Sweet Potato Recipes</a>
-        <a href="/vegan/ingredients/cauliflower/">Cauliflower Recipes</a>
-        <a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a>
-        <a href="/vegan/ingredients/jackfruit/">Jackfruit Recipes</a>
-        <a href="/vegan/ingredients/squash/">Winter Squash</a>
-        <a href="/vegan/ingredients/kale/">Kale Recipes</a>
-        <a href="/vegan/ingredients/zucchini/">Zucchini Recipes</a>
-        <a href="/creators/">100+ Creators</a>
-        <a href="/blog/">Blog</a>
-        <a href="/privacy/">Privacy Policy</a>
-        <a href="/feed.xml">RSS Feed</a>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid" aria-label="Browse vegan recipe directories">
+            <div class="footer-col">
+                <h3 class="footer-heading">Popular Collections</h3>
+                <ul>
+                    <li><a href="/digest/">Weekly Top 10 Digest</a></li>
+                    <li><a href="/vegan/trending/">Trending Vegan</a></li>
+                    <li><a href="/vegan/high-protein-dinners/">High-Protein Dinners</a></li>
+                    <li><a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a></li>
+                    <li><a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a></li>
+                    <li><a href="/vegan/meal-prep/">Meal Prep Recipes</a></li>
+                    <li><a href="/vegan/gluten-free-desserts/">Gluten-Free Desserts</a></li>
+                    <li><a href="/vegan/budget-meals/">Budget Meals</a></li>
+                    <li><a href="/vegan/cozy-soups-stews/">Cozy Soups &amp; Stews</a></li>
+                    <li><a href="/vegan/holiday-mains/">Holiday Mains</a></li>
+                    <li><a href="/vegan/holiday-baking/">Holiday Baking</a></li>
+                    <li><a href="/vegan/summer-salads-grilling/">Summer Salads</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Diets &amp; Cuisines</h3>
+                <ul>
+                    <li><a href="/vegan/meals/">Vegan Dinners</a></li>
+                    <li><a href="/vegan/sweets/">Vegan Desserts</a></li>
+                    <li><a href="/vegan/snacks-sides/">Snacks &amp; Sides</a></li>
+                    <li><a href="/vegan/easy/">Easy Vegan Recipes</a></li>
+                    <li><a href="/vegan/high-protein/">High Protein Vegan</a></li>
+                    <li><a href="/vegan/wfpb/">Whole Food Plant Based</a></li>
+                    <li><a href="/vegan/gluten-free/">Gluten Free Vegan</a></li>
+                    <li><a href="/vegan/budget/">Budget Friendly</a></li>
+                    <li><a href="/vegan/nut-free/">Nut Free Vegan</a></li>
+                    <li><a href="/vegan/soy-free/">Soy Free Vegan</a></li>
+                    <li><a href="/vegan/mexican/">Mexican Vegan</a></li>
+                    <li><a href="/vegan/italian/">Italian Vegan</a></li>
+                    <li><a href="/vegan/indian/">Indian Vegan</a></li>
+                    <li><a href="/vegan/asian/">Asian Vegan</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Top Ingredients</h3>
+                <ul>
+                    <li><a href="/vegan/in-season/">In Season Now</a></li>
+                    <li><a href="/vegan/ingredients/">All 37 Ingredients</a></li>
+                    <li><a href="/vegan/ingredients/tofu/">Tofu Recipes</a></li>
+                    <li><a href="/vegan/ingredients/chickpea/">Chickpea Recipes</a></li>
+                    <li><a href="/vegan/ingredients/lentil/">Lentil Recipes</a></li>
+                    <li><a href="/vegan/ingredients/sweet-potato/">Sweet Potato Recipes</a></li>
+                    <li><a href="/vegan/ingredients/cauliflower/">Cauliflower Recipes</a></li>
+                    <li><a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a></li>
+                    <li><a href="/vegan/ingredients/jackfruit/">Jackfruit Recipes</a></li>
+                    <li><a href="/vegan/ingredients/squash/">Winter Squash</a></li>
+                    <li><a href="/vegan/ingredients/kale/">Kale Recipes</a></li>
+                    <li><a href="/vegan/ingredients/zucchini/">Zucchini Recipes</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Explore SearchVeg</h3>
+                <ul>
+                    <li><a href="/creators/">100+ Creators</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/about/">About SearchVeg</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                    <li><a href="/feed.xml">RSS Feed</a></li>
+                </ul>
+                <p class="footer-about-note">Updated daily with fresh plant-based recipes from 100+ independent vegan creators.</p>
+            </div>
+        </div>
+
+        <p class="footer-disclaimer">SearchVeg brings together the best plant-based cooking from top bloggers—easy vegan dinners, high-protein meals, WFPB dishes, gluten-free sweets, and budget-friendly food. Soy-free and nut-free filters are not strict allergen guarantees; please read each source recipe thoroughly before cooking.</p>
     </div>
 </footer>
 
@@ -512,7 +539,7 @@
     <div id="similarSheet" class="similar-sheet"></div>
 </div>
 
-<script src="/app.js?v=2.5"></script>
+<script src="/app.js?v=2.6"></script>
 
 </body>
 </html>

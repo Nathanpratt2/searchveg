@@ -12,9 +12,11 @@ const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
 const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
-// 1. Structural assertions: modularization, unified CSS v3.5, SW cache v9, seasonal themes, and mobile UX hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=2.5"></script>'), 'index.html must load /app.js?v=2.5');
-assert.ok(indexHtml.includes('/style.css?v=3.5'), 'index.html must load /style.css?v=3.5');
+// 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
+assert.ok(indexHtml.includes('<script src="/app.js?v=2.6"></script>'), 'index.html must load /app.js?v=2.6');
+assert.ok(indexHtml.includes('/style.css?v=3.6'), 'index.html must load /style.css?v=3.6');
+assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
+assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
 assert.ok(indexHtml.includes('class="tools-bar"'), 'index.html must split secondary kitchen tools into .tools-bar');
 assert.ok(indexHtml.includes('id="resultsBar"'), 'index.html must include #resultsBar');
 assert.ok(indexHtml.includes('id="snacksBtn"'), 'index.html must include Snacks & Sides button');
@@ -30,8 +32,8 @@ assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=2.5'"), 'sw.js must precache /app.js?v=2.5');
-assert.ok(swJs.includes("'/style.css?v=3.5'"), 'sw.js must precache /style.css?v=3.5');
+assert.ok(swJs.includes("'/app.js?v=2.6'"), 'sw.js must precache /app.js?v=2.6');
+assert.ok(swJs.includes("'/style.css?v=3.6'"), 'sw.js must precache /style.css?v=3.6');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
 assert.ok(swJs.includes("'/spotlight.json'"), 'sw.js must precache /spotlight.json');
@@ -39,6 +41,7 @@ assert.ok(swJs.includes("'/digest/'"), 'sw.js must precache /digest/');
 assert.ok(swJs.includes("'/taxonomy.json'"), 'sw.js must precache /taxonomy.json');
 assert.ok(swJs.includes("'/blog/'"), 'sw.js must precache /blog/');
 assert.ok(!appJs.includes('search_appear'), 'app.js must not fire search_appear noise POSTs');
+assert.ok(appJs.includes('card-footer'), 'app.js must render decluttered semantic card-footer');
 assert.ok(appJs.includes('sv_tracked_events'), 'app.js must store tracked events in capped sv_tracked_events');
 assert.ok(appJs.includes('sv_meal_plan'), 'app.js must include local weekly meal planner persistence');
 assert.ok(appJs.includes('sv_grocery_checked'), 'app.js must include weekly grocery list persistence');
@@ -159,7 +162,7 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = route === '/' ? '/style.css?v=3.5' : '/style.css?v=3.1';
+  const expectedCss = route === '/' ? '/style.css?v=3.6' : '/style.css?v=3.1';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
   assert.ok(html.includes('/blog/'), `${route} must include /blog/ in navigation`);
   assert.ok(html.includes('id="themeToggleBtn"'), `${route} must include visible dark-mode toggle`);
@@ -174,7 +177,7 @@ for (const route of pagesToCheck) {
     assert.ok(html.includes('12-Month Seasonal Vegan Produce Guide'), 'Seasonal hub must render 12-month guide');
   }
 }
-console.log(`✓ Unified nav, CSS v3.5/v3.1, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
+console.log(`✓ Unified nav, CSS v3.6/v3.1, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
 
 const spotRes = await fetch(`${BASE}/spotlight.json`);
 assert.equal(spotRes.status, 200);
