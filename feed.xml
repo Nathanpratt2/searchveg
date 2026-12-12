@@ -6,7 +6,55 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Fri, 11 Dec 2026 17:05:18 +0000</lastBuildDate>
+   <lastBuildDate>Sat, 12 Dec 2026 11:33:09 +0000</lastBuildDate>
+   <item>
+      <title>Vegan Turkey Roast</title>
+      <link>https://fullofplants.com/vegan-turkey-roast/?adt_ei=%7B%24email%7D</link>
+      <guid isPermaLink="true">https://fullofplants.com/vegan-turkey-roast/?adt_ei=%7B%24email%7D</guid>
+      <pubDate>Sat, 12 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Recipe by Full of Plants. Key ingredients: carrot, cashew, chestnut, mushroom, potato, tofu.</description>
+      <enclosure url="https://fullofplants.com/wp-content/uploads/2026/12/homemade-stuffed-vegan-tofurky-roast-2-720x900.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Lentil and Mushroom Shepherd’s Pie</title>
+      <link>https://www.theppk.com/2026/12/lentil-and-mushroom-shepherds-pie/</link>
+      <guid isPermaLink="true">https://www.theppk.com/2026/12/lentil-and-mushroom-shepherds-pie/</guid>
+      <pubDate>Sat, 12 Dec 2026 04:39:31 +0000</pubDate>
+      <description>Recipe by The Post-Punk Kitchen. Key ingredients: black bean, brussels sprout, carrot, corn, garlic, kidney bean, lentil, lime.</description>
+      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Lentil_and_Mushroom_Shepherd_s_Pie_-_Plated_2-1024x683.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Cranberry Orange Cardamom Cake</title>
+      <link>https://www.noracooks.com/vegan-cranberry-cake/</link>
+      <guid isPermaLink="true">https://www.noracooks.com/vegan-cranberry-cake/</guid>
+      <pubDate>Sat, 12 Dec 2026 00:30:11 +0000</pubDate>
+      <description>Recipe by Nora Cooks. Key ingredients: apple, soy.</description>
+      <enclosure url="https://www.noracooks.com/wp-content/uploads/2026/12/cranberry-orange-cardamom-cake-1-2-1200x1200.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Butter Chicken Soup</title>
+      <link>https://steamyvegan.com/vegan-butter-chicken-soup/</link>
+      <guid isPermaLink="true">https://steamyvegan.com/vegan-butter-chicken-soup/</guid>
+      <pubDate>Fri, 11 Dec 2026 23:56:53 +0000</pubDate>
+      <description>Recipe by Steamy Vegan. Key ingredients: chickpea, lentil.</description>
+      <enclosure url="https://steamyvegan.com/wp-content/uploads/2026/12/butter-chicken-soup.png" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Filipino-Style Million Dollar Spaghetti</title>
+      <link>https://www.eatfigsnotpigs.com/vegan-filipino-million-dollar-spaghetti/</link>
+      <guid isPermaLink="true">https://www.eatfigsnotpigs.com/vegan-filipino-million-dollar-spaghetti/</guid>
+      <pubDate>Fri, 11 Dec 2026 23:21:47 +0000</pubDate>
+      <description>Recipe by Eat Figs, Not Pigs. Key ingredients: avocado, banana, carrot, garlic, noodle, nutritional yeast, onion, pasta.</description>
+      <enclosure url="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/12/Filipino-Inspired-Million-Dollar-Spaghetti_2097-1024x683.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Peppermint Chocolate Cereal Bars (No Bake, 7g proteins)</title>
+      <link>https://www.theconsciousplantkitchen.com/peppermint-chocolate-cereal-bars/</link>
+      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/peppermint-chocolate-cereal-bars/</guid>
+      <pubDate>Fri, 11 Dec 2026 20:09:06 +0000</pubDate>
+      <description>Recipe by The Conscious Plant Kitchen. Tags: Easy. Key ingredients: almond, cashew, chocolate, peanut, pecan, pistachio, pumpkin, quinoa.</description>
+      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/12/Peppermint-Chocolate-Cereal-Bars-768x768.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Dairy-Free White Chocolate Peppermint Bark Pudding</title>
       <link>https://vegnews.com/recipes/vegan-chocolate-peppermint-bark-pudding</link>
@@ -94,6 +142,14 @@
       <pubDate>Thu, 10 Dec 2026 18:45:48 +0000</pubDate>
       <description>Recipe by Dr. Vegan. Tags: Easy. Key ingredients: basil, garlic, lemon, onion, potato, tofu.</description>
       <enclosure url="https://drveganblog.com/wp-content/uploads/2026/12/seasoned-tofu-vegan-parmesan.webp" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Marry Me Chickpeas</title>
+      <link>https://simpleveganblog.com/marry-me-chickpeas/</link>
+      <guid isPermaLink="true">https://simpleveganblog.com/marry-me-chickpeas/</guid>
+      <pubDate>Thu, 10 Dec 2026 17:39:10 +0000</pubDate>
+      <description>Recipe by Simple Vegan Blog. Tags: WFPB. Key ingredients: basil, cashew, chickpea, garlic, pasta, rice, tomato.</description>
+      <enclosure url="https://simpleveganblog.com/wp-content/uploads/2026/12/marry-me-chickpeas-social.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Chocolate Crinkle Cookies</title>
@@ -244,7 +300,7 @@
       <link>https://elavegan.com/chickpea-chips/</link>
       <guid isPermaLink="true">https://elavegan.com/chickpea-chips/</guid>
       <pubDate>Wed, 09 Dec 2026 13:24:10 +0000</pubDate>
-      <description>Recipe by Elavegan. Tags: WFPB, GF. Key ingredients: avocado, cannellini, chickpea, garlic, lentil, nutritional yeast, onion, potato.</description>
+      <description>Recipe by Elavegan. Tags: GF, WFPB. Key ingredients: avocado, cannellini, chickpea, garlic, lentil, nutritional yeast, onion, potato.</description>
       <enclosure url="https://elavegan.com/wp-content/uploads/2026/12/A-pair-of-hands-holds-a-single-thin-golden-brown-wavy-textured-chip-over-a-gray-plate-filled-with-similar-crispy-chips.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -350,62 +406,6 @@
       <pubDate>Mon, 07 Dec 2026 22:55:33 +0000</pubDate>
       <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: garlic, sesame.</description>
       <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/7-5-scaled.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Bread Dipping Oil</title>
-      <link>https://plantyou.com/bread-dipping-oil/</link>
-      <guid isPermaLink="true">https://plantyou.com/bread-dipping-oil/</guid>
-      <pubDate>Mon, 07 Dec 2026 22:42:04 +0000</pubDate>
-      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: onion, tomato.</description>
-      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/7-4-scaled.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Lentil and Nut Roast</title>
-      <link>https://plantyou.com/vegan-lentil-and-nut-roast/</link>
-      <guid isPermaLink="true">https://plantyou.com/vegan-lentil-and-nut-roast/</guid>
-      <pubDate>Mon, 07 Dec 2026 21:57:25 +0000</pubDate>
-      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: carrot, flax, garlic, lentil, mushroom, oat, onion, pecan.</description>
-      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/15-scaled.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Roasted Brussels Sprouts with Maple-Balsamic Glaze</title>
-      <link>https://plantyou.com/roasted-brussels-sprouts-with-maple-balsamic-glaze/</link>
-      <guid isPermaLink="true">https://plantyou.com/roasted-brussels-sprouts-with-maple-balsamic-glaze/</guid>
-      <pubDate>Mon, 07 Dec 2026 20:41:01 +0000</pubDate>
-      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: brussels sprout, maple, pecan.</description>
-      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/6-scaled.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Caesar Coleslaw</title>
-      <link>https://monkeyandmekitchenadventures.com/vegan-caesar-coleslaw/</link>
-      <guid isPermaLink="true">https://monkeyandmekitchenadventures.com/vegan-caesar-coleslaw/</guid>
-      <pubDate>Mon, 07 Dec 2026 17:13:51 +0000</pubDate>
-      <description>Recipe by Monkey &amp; Me Kitchen Adventures. Key ingredients: almond, garlic, lemon, maple, nutritional yeast, onion, tahini.</description>
-      <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/12/Vegan-Caesar-Coleslaw_05.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Marzipan-Filled Vegan Challah</title>
-      <link>https://vegnews.com/recipes/vegan-marzipan-challah</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-marzipan-challah</guid>
-      <pubDate>Mon, 07 Dec 2026 16:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: almond, maple.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE2OTc1L1ZlZ05ld3MuTWFyemlwYW5DaGFsbGFoLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.MarzipanChallah.jpg?sha=1b3abb6158bc9192" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Sesame Ginger Edamame Crunch Salad</title>
-      <link>https://vegnews.com/recipes/vegan-sesame-ginger-edamame-crunch-salad</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-sesame-ginger-edamame-crunch-salad</guid>
-      <pubDate>Mon, 07 Dec 2026 16:15:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: cabbage, carrot, edamame, garlic, ginger, maple, miso, noodle.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjM5OTIzL1ZlZ05ld3MuRWRhbWFtZUNydW5jaC5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.EdamameCrunch.jpg?sha=26bea310da3e0653" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Golden Jackfruit Empanaditas</title>
-      <link>https://vegnews.com/recipes/golden-vegan-jackfruit-empanaditas</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/golden-vegan-jackfruit-empanaditas</guid>
-      <pubDate>Mon, 07 Dec 2026 16:10:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: avocado, coconut, corn, garlic, jackfruit.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI5NTI4L1ZlZ05ld3MuRW1wYW5kaXRhcy5naWYiXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Empanditas.jpg?sha=5be3317109b59c08" type="image/jpeg" />
    </item>
 </channel>
 </rss>
