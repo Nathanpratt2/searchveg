@@ -2241,7 +2241,9 @@ function getWatchVideoForRecipe(recipeLink) {
 function createWatchCardButton(videoInfo) {
     const watchBtn = document.createElement('a');
     watchBtn.className = 'card-footer-btn watch-btn';
-    watchBtn.href = `/watch/${encodeURIComponent(videoInfo.slug)}/`;
+    watchBtn.href = videoInfo.id
+        ? `/watch/?v=${encodeURIComponent(videoInfo.id)}`
+        : `/watch/?slug=${encodeURIComponent(videoInfo.slug)}`;
     watchBtn.setAttribute('aria-label', 'Watch recipe video');
     watchBtn.title = videoInfo.title ? `Watch recipe video: ${videoInfo.title}` : 'Watch recipe video';
     watchBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><polygon points="10,8.4 16.4,12 10,15.6" class="watch-play-tri"/></svg>`;
@@ -2273,7 +2275,7 @@ function populateRecipeVideoMapFromVideosList(videos) {
         if (!norm) return;
         const pub = String(v.published || '');
         if (!recipeVideoMap.has(norm) || pub > (bestPublished.get(norm) || '')) {
-            recipeVideoMap.set(norm, { slug: v.slug || v.id, title: v.title || '' });
+            recipeVideoMap.set(norm, { id: v.id || '', slug: v.slug || v.id, title: v.title || '' });
             bestPublished.set(norm, pub);
         }
     });
@@ -2286,8 +2288,8 @@ function loadRecipeVideoMap() {
         .then(payload => {
             if (payload && payload.map && typeof payload.map === 'object') {
                 Object.entries(payload.map).forEach(([norm, info]) => {
-                    if (norm && info && info.slug) {
-                        recipeVideoMap.set(norm, { slug: info.slug, title: info.title || '' });
+                    if (norm && info && (info.id || info.slug)) {
+                        recipeVideoMap.set(norm, { id: info.id || '', slug: info.slug || info.id || '', title: info.title || '' });
                     }
                 });
                 hydrateWatchButtonsOnRenderedCards();
@@ -4342,7 +4344,9 @@ function loadSpotlightStrip() {
             if (watchVids.length > 0) {
                 const cardsHtml = watchVids.map(v => {
                     const slug = v.slug || v.id;
-                    const href = `/watch/${encodeURIComponent(slug)}/`;
+                    const href = v.id
+                        ? `/watch/?v=${encodeURIComponent(v.id)}`
+                        : `/watch/?slug=${encodeURIComponent(slug)}`;
                     const poster = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
                     const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
                     return `
@@ -4360,10 +4364,10 @@ function loadSpotlightStrip() {
                         <div class="home-watch-head">
                             <h2>▶ Watch 100% Vegan Recipe Shorts</h2>
                             <div class="home-watch-links">
-                                <a href="/watch/meals/">Meals</a>
-                                <a href="/watch/high-protein/">High Protein</a>
-                                <a href="/watch/quick/">Quick</a>
-                                <a href="/watch/desserts/">Desserts</a>
+                                <a href="/watch/?cat=meal">Meals</a>
+                                <a href="/watch/?cat=protein">High Protein</a>
+                                <a href="/watch/?cat=quick">Quick</a>
+                                <a href="/watch/?cat=sweet">Desserts</a>
                                 <a href="/watch/">Open Full Feed →</a>
                             </div>
                         </div>

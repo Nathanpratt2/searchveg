@@ -2137,6 +2137,7 @@ function getRecipeVideoMapPayload() {
     const pub = String(v.published || '');
     if (!map[norm] || pub > (bestPublished[norm] || '')) {
       map[norm] = {
+        id: v.id,
         slug: makeVideoSlug(v),
         title: v.title || '',
       };

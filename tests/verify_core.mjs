@@ -13,7 +13,7 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=3.0"></script>'), 'index.html must load /app.js?v=3.0');
+assert.ok(indexHtml.includes('<script src="/app.js?v=3.1"></script>'), 'index.html must load /app.js?v=3.1');
 assert.ok(indexHtml.includes('/style.css?v=3.8'), 'index.html must load /style.css?v=3.8');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
@@ -36,7 +36,7 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=3.0'"), 'sw.js must precache /app.js?v=3.0');
+assert.ok(swJs.includes("'/app.js?v=3.1'"), 'sw.js must precache /app.js?v=3.1');
 assert.ok(swJs.includes("'/style.css?v=3.8'"), 'sw.js must precache /style.css?v=3.8');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
@@ -57,9 +57,10 @@ assert.ok(appJs.includes('SEASONAL_THEMES'), 'app.js must include auto-scheduled
 assert.ok(appJs.includes('toggleSeasonalPanel'), 'app.js must include interactive In Season filter');
 assert.ok(appJs.includes('closeOtherDrawers'), 'app.js must coordinate drawers so only one panel opens at once');
 assert.ok(swJs.includes("url.pathname.startsWith('/api/')"), 'sw.js must bypass caching for /api/ routes');
-assert.ok(swJs.includes("if (req.mode === 'navigate') return caches.match('/')"), 'sw.js must restrict HTML / fallback to navigation requests');
+assert.ok(swJs.includes("if (req.mode === 'navigate') return url.pathname.startsWith('/watch') ? caches.match('/watch/') : caches.match('/')"), 'sw.js must restrict HTML fallback to navigation requests');
 assert.ok(appJs.includes('findButtonByDataAttr') && appJs.includes('blurActiveElement'), 'app.js must use safe dataset lookup and guarded blur helper');
 assert.ok(appJs.includes('loadRecipeVideoMap') && appJs.includes('createWatchCardButton') && appJs.includes('card-footer-btn watch-btn'), 'app.js must render conditional Watch button on matched recipe cards');
+assert.ok(appJs.includes('/watch/?v=') && appJs.includes('/watch/?cat=meal'), 'app.js Watch cards and strip links must use direct /watch/?v= and /watch/?cat= URLs for static hosting compatibility');
 assert.ok(styleCssSrc.includes('.card-footer-btn.watch-btn'), 'style.css must style .card-footer-btn.watch-btn');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
 
@@ -326,7 +327,9 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.0') && watchHtml.includes('/watch/watch.js?v=2.4'), '/watch/ must load watch.css?v=2.0 and watch.js?v=2.4');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.0') && watchHtml.includes('/watch/watch.js?v=2.5'), '/watch/ must load watch.css?v=2.0 and watch.js?v=2.5');
+const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
+assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
 const watchCssSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.css'), 'utf-8');
 assert.ok(watchCssSrc.includes('html.is-android') && watchCssSrc.includes('--watch-bottom-clear'), 'watch.css must clear Android bottom navigation bars');

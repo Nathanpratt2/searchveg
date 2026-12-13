@@ -2684,6 +2684,8 @@
         const params = new URLSearchParams(window.location.search);
         const { pathCat, pathTopic, pathSlug } = parseWatchPathRoute();
         let deepLinkId = params.get('v');
+        const initialSlug = (params.get('slug') || '').trim();
+        const effectiveSlug = pathSlug || initialSlug;
         const initialQuery = (params.get('q') || '').trim();
         const initialTopic = (pathTopic || params.get('topic') || '').toLowerCase();
         const initialCat = pathCat || params.get('cat');
@@ -2709,7 +2711,7 @@
             // Start loading YouTube IFrame API immediately in parallel with the 26KB initial slice
             ensureYouTubeApi();
             let renderedFromInitial = false;
-            const preferFullCatalogDirectly = seenIds.size >= 26 && !deepLinkId && !pathSlug && !activeSearchQuery;
+            const preferFullCatalogDirectly = seenIds.size >= 26 && !deepLinkId && !effectiveSlug && !activeSearchQuery;
 
             if (!preferFullCatalogDirectly) {
                 try {
@@ -2718,10 +2720,10 @@
                         const initPayload = await initResp.json();
                         const initVideos = Array.isArray(initPayload.videos) ? initPayload.videos : [];
                         totalAllHint = Number(initPayload.total_all) || initVideos.length;
-                        if (!deepLinkId && pathSlug) {
-                            deepLinkId = resolveVideoIdFromSlug(initVideos, pathSlug);
+                        if (!deepLinkId && effectiveSlug) {
+                            deepLinkId = resolveVideoIdFromSlug(initVideos, effectiveSlug);
                         }
-                        const needsFullLookup = Boolean((pathSlug && !deepLinkId) || activeSearchQuery);
+                        const needsFullLookup = Boolean((effectiveSlug && !deepLinkId) || activeSearchQuery);
                         const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
                         const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic, activeSearchQuery);
                         const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
@@ -2754,8 +2756,8 @@
             }
             const fullPayload = await fullResp.json();
             const fullVideos = Array.isArray(fullPayload.videos) ? fullPayload.videos : [];
-            if (!deepLinkId && pathSlug) {
-                deepLinkId = resolveVideoIdFromSlug(fullVideos, pathSlug);
+            if (!deepLinkId && effectiveSlug) {
+                deepLinkId = resolveVideoIdFromSlug(fullVideos, effectiveSlug);
             }
             if (renderedFromInitial) {
                 appendHydratedVideos(fullVideos);

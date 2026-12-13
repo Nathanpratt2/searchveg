@@ -1,8 +1,8 @@
-const CACHE_NAME = 'searchveg-shell-v31';
+const CACHE_NAME = 'searchveg-shell-v32';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/app.js?v=3.0',
+  '/app.js?v=3.1',
   '/mobile-nav.js?v=1.1',
   '/taxonomy.json',
   '/spotlight.json',
@@ -13,7 +13,7 @@ const SHELL_ASSETS = [
   '/manifest.json',
   '/watch/',
   '/watch/watch.css?v=2.0',
-  '/watch/watch.js?v=2.4',
+  '/watch/watch.js?v=2.5',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
         .catch(() =>
           caches.match(req).then((cached) => {
             if (cached) return cached;
-            if (req.mode === 'navigate') return caches.match('/');
+            if (req.mode === 'navigate') return url.pathname.startsWith('/watch') ? caches.match('/watch/') : caches.match('/');
             return Response.error();
           })
         )
