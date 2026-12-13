@@ -2040,7 +2040,94 @@ function startBackgroundFullLoad(cacheBust) {
         });
 }
 
+let recipeVideoMap = new Map();
+
+function normalizeRecipeUrlForVideo(rawUrl) {
+    try {
+        const u = new URL(String(rawUrl || '').trim());
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        const pathname = u.pathname.replace(/\/+$/, '').toLowerCase();
+        return `${host}${pathname}`;
+    } catch {
+        return '';
+    }
+}
+
+function getWatchVideoForRecipe(recipeLink) {
+    if (!recipeLink || recipeVideoMap.size === 0) return null;
+    const norm = normalizeRecipeUrlForVideo(recipeLink);
+    return norm ? (recipeVideoMap.get(norm) || null) : null;
+}
+
+function createWatchCardButton(videoInfo) {
+    const watchBtn = document.createElement('a');
+    watchBtn.className = 'card-footer-btn watch-btn';
+    watchBtn.href = `/watch/${encodeURIComponent(videoInfo.slug)}/`;
+    watchBtn.setAttribute('aria-label', 'Watch recipe video');
+    watchBtn.title = videoInfo.title ? `Watch recipe video: ${videoInfo.title}` : 'Watch recipe video';
+    watchBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><polygon points="10,8.4 16.4,12 10,15.6" class="watch-play-tri"/></svg>`;
+    watchBtn.onclick = (e) => {
+        e.stopPropagation();
+    };
+    return watchBtn;
+}
+
+function hydrateWatchButtonsOnRenderedCards() {
+    if (recipeVideoMap.size === 0) return;
+    const cards = document.querySelectorAll('#gallery .card[data-recipe-norm]');
+    cards.forEach(card => {
+        const norm = card.dataset.recipeNorm;
+        if (!norm) return;
+        const videoInfo = recipeVideoMap.get(norm);
+        if (!videoInfo) return;
+        const actions = card.querySelector('.card-footer-actions');
+        if (!actions || actions.querySelector('.watch-btn')) return;
+        actions.insertBefore(createWatchCardButton(videoInfo), actions.firstChild);
+    });
+}
+
+function populateRecipeVideoMapFromVideosList(videos) {
+    const bestPublished = new Map();
+    videos.forEach(v => {
+        if (!v || !v.recipe_url || !(v.slug || v.id)) return;
+        const norm = normalizeRecipeUrlForVideo(v.recipe_url);
+        if (!norm) return;
+        const pub = String(v.published || '');
+        if (!recipeVideoMap.has(norm) || pub > (bestPublished.get(norm) || '')) {
+            recipeVideoMap.set(norm, { slug: v.slug || v.id, title: v.title || '' });
+            bestPublished.set(norm, pub);
+        }
+    });
+    hydrateWatchButtonsOnRenderedCards();
+}
+
+function loadRecipeVideoMap() {
+    fetch('/api/watch/recipe-map')
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error('recipe-map unavailable'))))
+        .then(payload => {
+            if (payload && payload.map && typeof payload.map === 'object') {
+                Object.entries(payload.map).forEach(([norm, info]) => {
+                    if (norm && info && info.slug) {
+                        recipeVideoMap.set(norm, { slug: info.slug, title: info.title || '' });
+                    }
+                });
+                hydrateWatchButtonsOnRenderedCards();
+            }
+        })
+        .catch(() => {
+            fetch('/videos.json')
+                .then(r => (r.ok ? r.json() : null))
+                .then(payload => {
+                    if (payload && Array.isArray(payload.videos)) {
+                        populateRecipeVideoMapFromVideosList(payload.videos);
+                    }
+                })
+                .catch(() => {});
+        });
+}
+
 const initialCacheBust = new Date().getTime();
+loadRecipeVideoMap();
 fetch('data-initial.json?v=' + initialCacheBust)
     .then(response => {
         if (!response.ok) throw new Error('Initial payload unavailable');
@@ -2933,6 +3020,13 @@ function createCard(recipe, isLcp = false) {
     shareBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>`;
     shareBtn.onclick = (e) => shareRecipe(e, recipe.title, recipe.link);
 
+    const recipeNorm = normalizeRecipeUrlForVideo(recipe.link);
+    if (recipeNorm) card.dataset.recipeNorm = recipeNorm;
+
+    const matchedVideo = recipeNorm ? (recipeVideoMap.get(recipeNorm) || null) : null;
+    if (matchedVideo) {
+        footerActions.appendChild(createWatchCardButton(matchedVideo));
+    }
     footerActions.appendChild(similarBtn);
     footerActions.appendChild(shareBtn);
     footer.appendChild(bloggerBtn);

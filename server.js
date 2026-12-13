@@ -1899,6 +1899,57 @@ app.get('/api/similar', (req, res) => {
   }
 });
 
+let cachedRecipeVideoMap = { mtime: 0, json: null, gz: null };
+
+function getRecipeVideoMapPayload() {
+  const videos = getVideosForMeta();
+  const mtime = cachedVideos.mtime || 1;
+  if (cachedRecipeVideoMap.mtime === mtime && cachedRecipeVideoMap.json) {
+    return cachedRecipeVideoMap;
+  }
+  const map = {};
+  const bestPublished = {};
+  for (const v of videos) {
+    if (!v || !v.recipe_url || !v.id) continue;
+    const norm = normalizeUrlForLookup(v.recipe_url);
+    if (!norm) continue;
+    const pub = String(v.published || '');
+    if (!map[norm] || pub > (bestPublished[norm] || '')) {
+      map[norm] = {
+        slug: makeVideoSlug(v),
+        title: v.title || '',
+      };
+      bestPublished[norm] = pub;
+    }
+  }
+  const jsonBuf = Buffer.from(JSON.stringify({ map }), 'utf-8');
+  cachedRecipeVideoMap = {
+    mtime,
+    json: jsonBuf,
+    gz: zlib.gzipSync(jsonBuf),
+  };
+  return cachedRecipeVideoMap;
+}
+
+// Lightweight lookup mapping recipe URLs to associated Watch Shorts
+app.get('/api/watch/recipe-map', (req, res) => {
+  try {
+    const payload = getRecipeVideoMapPayload();
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Vary', 'Accept-Encoding');
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    if (acceptEnc.includes('gzip') && payload.gz) {
+      res.setHeader('Content-Encoding', 'gzip');
+      return res.send(payload.gz);
+    }
+    return res.send(payload.json);
+  } catch (err) {
+    console.error('/api/watch/recipe-map error:', err);
+    return res.status(500).json({ error: 'Recipe video map unavailable.' });
+  }
+});
+
 // Watch Recipe Peek API: returns matched indexed recipe metadata (ingredients, tags) + similar vegan recipes
 app.get('/api/watch/peek', (req, res) => {
   try {
@@ -1993,7 +2044,10 @@ function serveCompressedAsset(fileName, contentType) {
       }
       res.setHeader('Content-Type', contentType);
       res.setHeader('Vary', 'Accept-Encoding');
-      res.setHeader('Cache-Control', fileName.endsWith('.json') ? 'public, max-age=300' : 'public, max-age=3600');
+      res.setHeader(
+        'Cache-Control',
+        fileName.endsWith('.json') ? 'public, max-age=300' : 'public, max-age=0, must-revalidate'
+      );
       const acceptEnc = String(req.headers['accept-encoding'] || '');
       if (acceptEnc.includes('gzip')) {
         res.setHeader('Content-Encoding', 'gzip');
@@ -2005,6 +2059,14 @@ function serveCompressedAsset(fileName, contentType) {
     }
   };
 }
+
+app.get('/sw.js', (req, res, next) => {
+  const swPath = path.join(__dirname, 'sw.js');
+  if (!fs.existsSync(swPath)) return next();
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  return res.sendFile(swPath);
+});
 
 app.get('/data.json', serveCompressedAsset('data.json', 'application/json; charset=utf-8'));
 app.get('/data-initial.json', serveCompressedAsset('data-initial.json', 'application/json; charset=utf-8'));

@@ -694,12 +694,16 @@
             border: none;
             background: transparent;
             color: var(--text-muted);
+            text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             padding: 0;
             transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .card-footer-btn:visited {
+            color: var(--text-muted);
         }
         .card-footer-btn:hover {
             background-color: var(--surface-subtle);
@@ -718,6 +722,19 @@
             stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
+        }
+        .card-footer-btn.watch-btn svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .card-footer-btn.watch-btn svg .watch-play-tri {
+            fill: currentColor;
+            stroke: none;
         }
         .creator-card {
             contain-intrinsic-size: auto 420px;

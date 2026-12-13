@@ -13,7 +13,7 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=2.6"></script>'), 'index.html must load /app.js?v=2.6');
+assert.ok(indexHtml.includes('<script src="/app.js?v=2.7"></script>'), 'index.html must load /app.js?v=2.7');
 assert.ok(indexHtml.includes('/style.css?v=3.7'), 'index.html must load /style.css?v=3.7');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
@@ -36,7 +36,7 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=2.6'"), 'sw.js must precache /app.js?v=2.6');
+assert.ok(swJs.includes("'/app.js?v=2.7'"), 'sw.js must precache /app.js?v=2.7');
 assert.ok(swJs.includes("'/style.css?v=3.7'"), 'sw.js must precache /style.css?v=3.7');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
@@ -59,6 +59,8 @@ assert.ok(appJs.includes('closeOtherDrawers'), 'app.js must coordinate drawers s
 assert.ok(swJs.includes("url.pathname.startsWith('/api/')"), 'sw.js must bypass caching for /api/ routes');
 assert.ok(swJs.includes("if (req.mode === 'navigate') return caches.match('/')"), 'sw.js must restrict HTML / fallback to navigation requests');
 assert.ok(appJs.includes('findButtonByDataAttr') && appJs.includes('blurActiveElement'), 'app.js must use safe dataset lookup and guarded blur helper');
+assert.ok(appJs.includes('loadRecipeVideoMap') && appJs.includes('createWatchCardButton') && appJs.includes('card-footer-btn watch-btn'), 'app.js must render conditional Watch button on matched recipe cards');
+assert.ok(styleCssSrc.includes('.card-footer-btn.watch-btn'), 'style.css must style .card-footer-btn.watch-btn');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
 
 // Verify Cloudflare junk was purged from Watch Learn Eat profile page
@@ -324,7 +326,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=1.4') && watchHtml.includes('/watch/watch.js?v=1.6'), '/watch/ must load watch.css?v=1.4 and watch.js?v=1.6');
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.5') && watchHtml.includes('/watch/watch.js?v=1.7'), '/watch/ must load watch.css?v=1.5 and watch.js?v=1.7');
 assert.ok(watchHtml.includes('id="watchFeed"') && watchHtml.includes('id="watchChips"') && watchHtml.includes('id="watchPeekOverlay"') && watchHtml.includes('id="shuffleFeedBtn"'), '/watch/ must render watchFeed, chips, Shuffle button, and Recipe Peek drawer');
 assert.ok(
   watchHtml.includes('"@type":"CollectionPage"') &&
@@ -518,6 +520,16 @@ if (dollarVideo) {
     `Watch SSR page for "${dollarVideo.title}" must not corrupt $ backreferences in meta tags`
   );
 }
+
+const recipeMapRes = await fetch(`${BASE}/api/watch/recipe-map`, { headers: { 'Accept-Encoding': 'gzip' } });
+assert.equal(recipeMapRes.status, 200, 'Expected 200 for /api/watch/recipe-map');
+const recipeMapPayload = await recipeMapRes.json();
+const recipeMapEntries = Object.entries(recipeMapPayload.map || {});
+assert.ok(recipeMapEntries.length >= 200, `Expected >=200 mapped recipe URLs in /api/watch/recipe-map, got ${recipeMapEntries.length}`);
+const [, sampleMappedVideo] = recipeMapEntries[0];
+assert.ok(sampleMappedVideo && sampleMappedVideo.slug, 'Mapped recipe video entry must include slug');
+const mappedWatchRes = await fetch(`${BASE}/watch/${encodeURIComponent(sampleMappedVideo.slug)}/`);
+assert.equal(mappedWatchRes.status, 200, `Expected 200 for mapped /watch/${sampleMappedVideo.slug}/`);
 
 for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/_layouts/blog_layout.html']) {
   const blockedRes = await fetch(`${BASE}${blockedPath}`);

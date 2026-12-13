@@ -1,8 +1,8 @@
-const CACHE_NAME = 'searchveg-shell-v21';
+const CACHE_NAME = 'searchveg-shell-v22';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/app.js?v=2.6',
+  '/app.js?v=2.7',
   '/taxonomy.json',
   '/spotlight.json',
   '/style.css?v=3.7',
@@ -12,8 +12,8 @@ const SHELL_ASSETS = [
   '/logo.png',
   '/manifest.json',
   '/watch/',
-  '/watch/watch.css?v=1.4',
-  '/watch/watch.js?v=1.6',
+  '/watch/watch.css?v=1.5',
+  '/watch/watch.js?v=1.7',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
@@ -47,9 +47,11 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) return;
   if (url.pathname.endsWith('data.json')) return;
 
-  // Network-first for HTML, core CSS, initial JSON, and daily Shorts feeds so updates appear immediately
+  // Network-first for HTML, core JS/CSS, initial JSON, and daily Shorts feeds so updates appear immediately
   if (
     req.mode === 'navigate' ||
+    url.pathname.endsWith('app.js') ||
+    url.pathname.endsWith('watch.js') ||
     url.pathname.endsWith('style.css') ||
     url.pathname.endsWith('watch.css') ||
     url.pathname.endsWith('data-initial.json') ||

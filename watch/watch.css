@@ -724,15 +724,24 @@ html, body.watch-body {
     gap: 7px;
     min-height: 40px;
     padding: 8px 16px;
+    border: none;
     border-radius: 999px;
     background: var(--watch-accent);
     color: var(--watch-accent-ink);
     text-decoration: none;
+    font-family: inherit;
     font-size: 0.86rem;
     font-weight: 700;
     letter-spacing: -0.005em;
+    cursor: pointer;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
     transition: transform 0.14s ease, background-color 0.16s ease;
+}
+
+.watch-recipe-cta svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
 }
 
 .watch-recipe-cta:hover {

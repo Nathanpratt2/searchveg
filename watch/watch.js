@@ -1612,27 +1612,21 @@
         let ctaHtml = '';
         if (video.recipe_url) {
             ctaHtml = `
-                <a href="${esc(video.recipe_url)}" target="_blank" rel="noopener noreferrer" class="watch-recipe-cta js-recipe-link">
-                    <span>Get Written Recipe</span>
-                    ${ICON_EXT}
-                </a>
-            `;
-            if (video.creator_slug) {
-                ctaHtml += `<a href="/creators/${esc(video.creator_slug)}/" class="watch-hub-chip">More Recipes</a>`;
-            }
-        } else if (video.creator_slug) {
-            ctaHtml = `
-                <a href="/creators/${esc(video.creator_slug)}/" class="watch-recipe-cta is-secondary js-recipe-link">
-                    <span>All ${esc(video.creator)} Recipes →</span>
-                </a>
+                <button type="button" class="watch-recipe-cta js-peek-btn" aria-label="View recipe, ingredients, meal plan, and similar recipes">
+                    ${ICON_PEEK}
+                    <span>View Recipe</span>
+                </button>
             `;
         } else {
             ctaHtml = `
-                <a href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" class="watch-recipe-cta is-secondary js-recipe-link">
-                    <span>Recipe Details on YouTube</span>
-                    ${ICON_EXT}
-                </a>
+                <button type="button" class="watch-recipe-cta is-secondary js-peek-btn" aria-label="View recipe details, meal plan, and similar recipes">
+                    ${ICON_PEEK}
+                    <span>Recipe &amp; Notes</span>
+                </button>
             `;
+        }
+        if (video.creator_slug) {
+            ctaHtml += `<a href="/creators/${esc(video.creator_slug)}/" class="watch-hub-chip">More Recipes</a>`;
         }
 
         const avatarHtml = video.avatar
@@ -1708,11 +1702,6 @@
                 </div>
 
                 <div class="watch-rail" aria-label="Video actions">
-                    <button type="button" class="watch-action-btn js-peek-btn" aria-label="Peek ingredients, meal plan, and similar recipes">
-                        <span class="watch-action-circle">${ICON_PEEK}</span>
-                        <span class="watch-action-label">Recipe</span>
-                    </button>
-
                     <button type="button" class="watch-action-btn js-save-btn ${saved ? 'is-saved' : ''}" aria-pressed="${saved ? 'true' : 'false'}" aria-label="Save recipe">
                         <span class="watch-action-circle">${saved ? ICON_HEART : ICON_HEART_OUTLINE}</span>
                         <span class="watch-action-label">${saved ? 'Saved' : 'Save'}</span>
@@ -1818,10 +1807,12 @@
             showToast('Sound on — remembered across swipes');
         });
 
-        // Rail action buttons
-        slide.querySelector('.js-peek-btn').addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            openRecipePeek(video);
+        // Recipe Peek CTA & rail action buttons
+        slide.querySelectorAll('.js-peek-btn').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                openRecipePeek(video);
+            });
         });
 
         slide.querySelector('.js-save-btn').addEventListener('click', (ev) => {
@@ -2189,7 +2180,7 @@
             } else if (key === 's' || key === 'S') {
                 ev.preventDefault();
                 toggleSaveVideo(filteredVideos[activeIndex], false);
-            } else if (key === 'p' || key === 'P') {
+            } else if (key === 'p' || key === 'P' || key === 'r' || key === 'R') {
                 ev.preventDefault();
                 const cur = filteredVideos[activeIndex];
                 if (cur) openRecipePeek(cur);
@@ -2199,14 +2190,6 @@
             } else if (key === 'c' || key === 'C') {
                 ev.preventDefault();
                 toggleCaptions();
-            } else if (key === 'r' || key === 'R') {
-                const slide = slideElements.get(activeIndex);
-                const linkEl = slide && slide.querySelector('.js-recipe-link');
-                if (linkEl) {
-                    ev.preventDefault();
-                    pauseActivePlayer();
-                    linkEl.click();
-                }
             }
         });
 
