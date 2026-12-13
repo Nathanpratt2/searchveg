@@ -702,6 +702,28 @@ function filterRecipesFromQuery(recipes, query) {
 function pickPreviewRecipe(query) {
   const recipes = getRecipesForMeta();
   if (!recipes.length) return null;
+  if (query && query.similar) {
+    const simId = String(query.similar).trim();
+    const simVid = getVideosForMeta().find((v) => v.id === simId);
+    if (simVid) {
+      const matchedRec = findMatchedRecipeForVideo(simVid);
+      const simTarget = matchedRec || {
+        title: simVid.title,
+        blog_name: simVid.creator,
+        link: simVid.recipe_url || '',
+        ing: [],
+      };
+      const simResults = findSimilarRecipesForServer(
+        simTarget,
+        recipes,
+        getTaxonomy(),
+        6,
+        matchedRec ? 24 : 18
+      );
+      const simImg = simResults.find((r) => r.image && r.image.startsWith('http'));
+      if (simImg) return simImg;
+    }
+  }
   const matched = filterRecipesFromQuery(recipes, query);
   return (
     matched.find((r) => r.image && r.image.startsWith('http')) ||
@@ -714,14 +736,24 @@ function pickPreviewRecipe(query) {
 app.get(['/', '/index.html'], (req, res, next) => {
   try {
     let html = getIndexHtmlTemplate();
-    const { type, tag, cuisine, mood, diet, creator, q, collection, fridge, plan, view, season, produce } = req.query;
-    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || plan || view === 'plan' || season);
+    const { type, tag, cuisine, mood, diet, creator, q, collection, fridge, plan, view, season, produce, similar } = req.query;
+    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || plan || view === 'plan' || season || similar);
 
     if (hasFilter) {
       let title = 'SearchVeg: Find the Best Vegan Recipes';
       let desc = 'Search thousands of fresh vegan recipes from top plant-based bloggers.';
 
-      if (collection) {
+      if (similar) {
+        const simId = String(similar).trim();
+        const simVid = getVideosForMeta().find((v) => v.id === simId);
+        if (simVid) {
+          title = `Recipes Similar to ${simVid.title} | SearchVeg`;
+          desc = `Explore 100% vegan recipes similar to "${simVid.title}" by ${simVid.creator} across 100+ plant-based creators.`;
+        } else {
+          title = 'Similar Vegan Recipes | SearchVeg';
+          desc = 'Discover cross-creator plant-based recipes matched by ingredients, cuisine, and dish type on SearchVeg.';
+        }
+      } else if (collection) {
         title = 'Shared Vegan Recipe Collection | SearchVeg';
         desc = 'Open this curated collection of vegan recipes on SearchVeg and save your favorites.';
       } else if (plan || view === 'plan') {
@@ -2033,7 +2065,7 @@ app.get('/api/watch/recipe-map', (req, res) => {
 app.get('/api/watch/peek', (req, res) => {
   try {
     const vidId = String(req.query.id || '').trim();
-    const limit = Math.min(8, Math.max(1, Number.parseInt(String(req.query.limit || '4'), 10) || 4));
+    const limit = Math.min(24, Math.max(1, Number.parseInt(String(req.query.limit || '4'), 10) || 4));
     if (!vidId) return res.status(400).json({ error: 'Missing required query param: id' });
 
     const videos = getVideosForMeta();
@@ -2072,6 +2104,9 @@ app.get('/api/watch/peek', (req, res) => {
       image: r.image,
       special_tags: Array.isArray(r.special_tags) ? r.special_tags.slice(0, 3) : [],
       similar_reason: r.similar_reason,
+      date: r.date || '',
+      m: r.m,
+      cz: r.cz || 0,
     }));
 
     const rawNotes = Array.isArray(video.recipe_notes) ? video.recipe_notes : [];

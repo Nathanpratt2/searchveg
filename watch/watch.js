@@ -1312,7 +1312,7 @@
                 <section class="watch-peek-section">
                     <div class="watch-peek-section-head">
                         <h3 class="watch-peek-label">Similar Written Vegan Recipes</h3>
-                        <a href="/?q=${encodeURIComponent(video.title.split(/\s+/).slice(0, 3).join(' '))}" class="watch-peek-sublink">Search more →</a>
+                        <a href="/?similar=${encodeURIComponent(video.id)}" class="watch-peek-sublink">See all similar →</a>
                     </div>
                     <div class="watch-peek-similar-list">
                         ${similar.map((r) => `
@@ -1682,9 +1682,7 @@
                 </button>
             `;
         }
-        if (video.creator_slug) {
-            ctaHtml += `<a href="/creators/${esc(video.creator_slug)}/" class="watch-hub-chip">More Recipes</a>`;
-        }
+        ctaHtml += `<a href="/?similar=${encodeURIComponent(video.id)}" class="watch-hub-chip" aria-label="Find vegan recipes similar to ${esc(video.title)}">Similar Recipes</a>`;
 
         const avatarHtml = video.avatar
             ? `<img src="${esc(video.avatar)}" alt="" class="watch-avatar-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">`

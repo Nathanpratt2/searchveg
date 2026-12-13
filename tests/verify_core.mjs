@@ -13,7 +13,7 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=2.8"></script>'), 'index.html must load /app.js?v=2.8');
+assert.ok(indexHtml.includes('<script src="/app.js?v=2.9"></script>'), 'index.html must load /app.js?v=2.9');
 assert.ok(indexHtml.includes('/style.css?v=3.7'), 'index.html must load /style.css?v=3.7');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
@@ -36,7 +36,7 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=2.8'"), 'sw.js must precache /app.js?v=2.8');
+assert.ok(swJs.includes("'/app.js?v=2.9'"), 'sw.js must precache /app.js?v=2.9');
 assert.ok(swJs.includes("'/style.css?v=3.7'"), 'sw.js must precache /style.css?v=3.7');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
@@ -326,7 +326,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=1.9') && watchHtml.includes('/watch/watch.js?v=2.1'), '/watch/ must load watch.css?v=1.9 and watch.js?v=2.1');
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.9') && watchHtml.includes('/watch/watch.js?v=2.2'), '/watch/ must load watch.css?v=1.9 and watch.js?v=2.2');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
 const watchCssSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.css'), 'utf-8');
 assert.ok(watchCssSrc.includes('html.is-android') && watchCssSrc.includes('--watch-bottom-clear'), 'watch.css must clear Android bottom navigation bars');
@@ -371,6 +371,8 @@ assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('sch
 assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
 assert.ok(watchJsSrc.includes('scoreWatchVideoSearch') && watchJsSrc.includes('applyWatchSearch'), 'watch.js must support Watch keyword search filtering');
 assert.ok(!watchJsSrc.includes('js-cc-btn') && !watchJsSrc.includes('Open on YouTube'), 'watch.js must not render CC or YouTube buttons in the action rail');
+assert.ok(watchJsSrc.includes('Similar Recipes') && !watchJsSrc.includes('More Recipes') && watchJsSrc.includes('/?similar='), 'watch.js must replace More Recipes button with Similar Recipes linking to /?similar=');
+assert.ok(appJs.includes('activeSimilarVideoId') && appJs.includes('loadSimilarForVideo'), 'app.js must support /?similar=<videoId> similar recipes view');
 
 const videoSitemapRes = await fetch(`${BASE}/video-sitemap.xml`, { headers: { 'Accept-Encoding': 'gzip' } });
 assert.equal(videoSitemapRes.status, 200, 'Expected 200 for /video-sitemap.xml');
@@ -419,11 +421,25 @@ assert.equal(videosInitRes.status, 200, 'Expected 200 for /videos-initial.json')
 const videosInitPayload = await videosInitRes.json();
 assert.ok(Array.isArray(videosInitPayload.videos) && videosInitPayload.videos.length >= 10 && videosInitPayload.videos.length <= 30, 'videos-initial.json must return lightweight initial batch');
 
+const shortsChannels = JSON.parse(fs.readFileSync(path.join(ROOT, 'shorts_channels.json'), 'utf-8'));
+const isHighCarbHannahVideo = (v) =>
+  /high\s*carb\s*hannah|high-carb-hannah|highcarbhannah/i.test(
+    `${v?.creator || ''} ${v?.handle || ''} ${v?.creator_slug || ''} ${v?.channel_id || ''} ${v?.name || ''}`
+  );
+assert.equal(shortsChannels.some(isHighCarbHannahVideo), false, 'shorts_channels.json must exclude High Carb Hannah');
+assert.equal(videosInitPayload.videos.some(isHighCarbHannahVideo), false, 'videos-initial.json must exclude High Carb Hannah');
+assert.ok(
+  fs.readFileSync(path.join(ROOT, 'fetch_shorts.py'), 'utf-8').includes('UCs1uwp7bB1J_3r5xN2ioL_w'),
+  'fetch_shorts.py must permanently blocklist High Carb Hannah channel ID'
+);
+assert.ok(data.some((r) => /high carb hannah/i.test(r.blog_name || '')), 'Written High Carb Hannah recipes must remain in data.json');
+
 const videosRes = await fetch(`${BASE}/videos.json`, { headers: { 'Accept-Encoding': 'gzip' } });
 assert.equal(videosRes.status, 200, 'Expected 200 for /videos.json');
 const videosPayload = await videosRes.json();
-assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 500, `Expected >=500 Shorts in videos.json, got ${videosPayload.videos?.length}`);
-assert.ok(Number(videosPayload.channels_active) >= 50, `Expected >=50 active verified vegan channels, got ${videosPayload.channels_active}`);
+assert.equal(videosPayload.videos.some(isHighCarbHannahVideo), false, 'videos.json must exclude High Carb Hannah');
+assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 900, `Expected >=900 Shorts in videos.json, got ${videosPayload.videos?.length}`);
+assert.ok(Number(videosPayload.channels_active) >= 70, `Expected >=70 active verified vegan channels, got ${videosPayload.channels_active}`);
 const sampleVideo = videosPayload.videos.find((v) => v.recipe_url && v.avatar && v.slug) || videosPayload.videos[0];
 assert.ok(sampleVideo && sampleVideo.id && sampleVideo.slug && sampleVideo.creator && sampleVideo.title && sampleVideo.avatar, 'videos.json items must include id, slug, creator, title, and real avatar');
 
@@ -490,11 +506,15 @@ assert.equal(watchLegacyCatRes.status, 200, 'Expected 200 for legacy /watch/?cat
 const watchLegacyCatHtml = await watchLegacyCatRes.text();
 assert.ok(watchLegacyCatHtml.includes('rel="canonical" href="https://searchveg.com/watch/desserts/"'), 'Legacy /watch/?cat=sweet must canonicalize to /watch/desserts/');
 
-const peekRes = await fetch(`${BASE}/api/watch/peek?id=${encodeURIComponent(sampleVideo.id)}`);
+const peekRes = await fetch(`${BASE}/api/watch/peek?id=${encodeURIComponent(sampleVideo.id)}&limit=12`);
 assert.equal(peekRes.status, 200, 'Expected 200 for /api/watch/peek');
 const peekData = await peekRes.json();
 assert.ok(peekData.video && peekData.video.id === sampleVideo.id, '/api/watch/peek must return video payload');
-assert.ok(Array.isArray(peekData.similar), '/api/watch/peek must include similar recipes array');
+assert.ok(Array.isArray(peekData.similar) && peekData.similar.length > 0, '/api/watch/peek must include similar recipes array');
+
+const ogSimilarRes = await fetch(`${BASE}/?similar=${encodeURIComponent(sampleVideo.id)}`);
+assert.equal(ogSimilarRes.status, 200, 'Expected 200 for /?similar=<id>');
+assert.ok((await ogSimilarRes.text()).includes('Recipes Similar to '), '/?similar=<id> must inject Similar Recipes SEO title');
 
 const notesRecipeVideo = videosPayload.videos.find(
   (v) => Array.isArray(v.recipe_notes) && v.recipe_notes.some((ln) => /\b\d+\s*(?:tbsp|tsp|cup|cups|g|oz)\b/i.test(ln))

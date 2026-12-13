@@ -10,6 +10,9 @@ classifies categories using taxonomy.json, and writes interleaved videos.json.
 import json
 import os
 import re
+import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -28,7 +31,7 @@ VIDEO_SITEMAP_FILE = os.path.join(ROOT, "video-sitemap.xml")
 WATCH_FEED_FILE = os.path.join(ROOT, "watch", "feed.xml")
 INDEXNOW_QUEUE_FILE = os.path.join(ROOT, "indexnow_queue.json")
 
-MAX_VIDEOS = 720
+MAX_VIDEOS = 3600
 INITIAL_VIDEOS = 30
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"
@@ -39,6 +42,39 @@ ATOM_NS = {
     "yt": "http://www.youtube.com/xml/schemas/2015",
     "media": "http://search.yahoo.com/mrss/",
 }
+
+# DO NOT ADD BACK: Creators/channels permanently excluded from Watch Shorts videos.
+# High Carb Hannah (@HighCarbHannah / UCs1uwp7bB1J_3r5xN2ioL_w) is intentionally excluded
+# from Watch videos because her Shorts feed contains many weight-loss/postpartum vlogs;
+# her written blog recipes in data.json / creators/high-carb-hannah/ remain intentionally included.
+EXCLUDED_SHORTS_CHANNEL_IDS = {
+    "UCs1uwp7bB1J_3r5xN2ioL_w",  # High Carb Hannah (keep written recipes, exclude videos)
+}
+EXCLUDED_SHORTS_HANDLES = {
+    "@highcarbhannah",
+}
+EXCLUDED_SHORTS_CREATORS = {
+    "high carb hannah",
+    "high-carb-hannah",
+}
+
+
+def is_excluded_shorts_entry(
+    channel_id: str = "",
+    handle: str = "",
+    creator: str = "",
+    creator_slug: str = "",
+) -> bool:
+    cid = (channel_id or "").strip()
+    h = (handle or "").strip().lower()
+    c = (creator or "").strip().lower()
+    slug = (creator_slug or "").strip().lower()
+    return (
+        cid in EXCLUDED_SHORTS_CHANNEL_IDS
+        or h in EXCLUDED_SHORTS_HANDLES
+        or c in EXCLUDED_SHORTS_CREATORS
+        or slug in EXCLUDED_SHORTS_CREATORS
+    )
 
 # Skip obvious non-recipe shorts (vlogs, promos, giveaways, commentary, date-only uploads)
 NON_RECIPE_PATTERNS = [
@@ -75,6 +111,16 @@ NON_RECIPE_PATTERNS = [
     r"\bit[’']s officially here\b",
     r"\bdiesel is up\b",
     r"\blast chance to (?:book|get)\b",
+    r"\bis veganism over\b",
+    r"\bwhy are so many vegan creators\b",
+    r"\bgoing back to eating meat\b",
+    r"\blab-grown meat\b",
+    r"\bmental health\b",
+    r"\bworking out\b",
+    r"\bwhat[’']s in my gym bag\b",
+    r"\bon sale now\b",
+    r"\bmeal prep trick\b",
+    r"\bstops your vegetables from rotting\b",
     r"^\s*(?:\d{1,2}\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(?:,?\s*\d{4})?\s*$",
     r"^\s*\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\s*$",
 ]
@@ -498,17 +544,68 @@ def classify_video(title: str, description: str, taxonomy: dict) -> list[str]:
     return cats or ["meal"]
 
 
-def check_embeddable(video_id: str) -> bool:
-    url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/{video_id}&format=json"
-    try:
-        req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=5) as resp:
-            return resp.status == 200
-    except Exception:
+def build_food_signal_keywords(taxonomy: dict) -> list[str]:
+    kws: set[str] = {
+        "recipe", "recipes", "homemade", "what i eat", "wieiad", "meal prep",
+        "stir fry", "stir-fry", "air fryer", "one pot", "one-pot", "sheet pan",
+        "overnight oats", "oatmeal", "smoothie", "tofu", "tempeh", "seitan",
+        "lentil", "chickpea", "hummus", "falafel", "tahini", "miso", "kimchi",
+        "ramen", "noodle", "pasta", "risotto", "gnocchi", "lasagna", "curry",
+        "soup", "stew", "chili", "salad", "sandwich", "burger", "taco", "burrito",
+        "quesadilla", "pizza", "bread", "focaccia", "sourdough", "bagel", "muffin",
+        "pancake", "waffle", "brownie", "cookie", "cake", "pie", "tart", "cheesecake",
+        "tiramisu", "fudge", "pudding", "ice cream", "chocolate", "caramel", "cheese",
+        "sauce", "gravy", "dip", "salsa", "guacamole", "dressing", "butter", "cream",
+        "bacon", "sausage", "steak", "ribs", "wings", "nuggets", "dumpling", "bao",
+        "avocado", "mushroom", "potato", "sweet potato", "cauliflower", "broccoli",
+        "zucchini", "eggplant", "spinach", "kale", "tomato", "garlic", "lemon",
+        "banana", "apple", "blueberry", "strawberry", "pumpkin", "squash", "coconut",
+        "peanut", "almond", "cashew", "walnut", "oats", "quinoa", "rice", "beans",
+    }
+    for field in ("MEAL_KEYWORDS", "SWEET_KEYWORDS", "PROTEIN_KEYWORDS", "SNACK_SIDE_DRINK_KEYWORDS"):
+        for item in taxonomy.get(field, []) or []:
+            k = str(item or "").strip().lower()
+            if len(k) >= 3:
+                kws.add(k)
+    for arr in (taxonomy.get("CUISINE_KEYWORDS") or {}).values():
+        for item in arr or []:
+            k = str(item or "").strip().lower()
+            if len(k) >= 3:
+                kws.add(k)
+    return sorted(kws, key=len, reverse=True)
+
+
+def has_recipe_title_signal(title: str, food_keywords: list[str]) -> bool:
+    t_low = (title or "").lower()
+    if not t_low:
         return False
+    return any(re.search(rf"\b{re.escape(k)}s?\b", t_low) for k in food_keywords)
 
 
-def fetch_channel_avatar(channel: dict) -> str | None:
+def check_embeddable(video_id: str) -> bool | None:
+    """Return True if embeddable, False if definitively blocked/missing (401/403/404), None if transient/429."""
+    url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/{video_id}&format=json"
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                return resp.status == 200
+        except urllib.error.HTTPError as err:
+            if err.code in (401, 403, 404):
+                return False
+            if err.code == 429 and attempt == 0:
+                time.sleep(0.8)
+                continue
+            return None
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.4)
+                continue
+            return None
+    return None
+
+
+def fetch_channel_avatar(channel: dict) -> tuple[str | None, bool]:
     """Fetch crisp YouTube channel avatar via og:image and size down to 176px for fast loading."""
     handle = channel.get("handle")
     cid = channel.get("channel_id")
@@ -522,14 +619,95 @@ def fetch_channel_avatar(channel: dict) -> str | None:
             html = resp.read().decode("utf-8", errors="ignore")
         m = re.search(r'<meta\s+property="og:image"\s+content="([^"]+)"', html)
         if not m:
-            return None
+            return None, False
         img_url = m.group(1).strip()
         if "yt3.googleusercontent.com" in img_url or "yt3.ggpht.com" in img_url:
             img_url = re.sub(r"=s\d+-", "=s176-", img_url)
-            return img_url
+            return img_url, False
+    except urllib.error.HTTPError as err:
+        return None, err.code == 429
     except Exception:
-        return None
-    return None
+        return None, False
+    return None, False
+
+
+def _extract_shorts_tab_models(node, out: list[tuple[str, str]]) -> None:
+    if isinstance(node, dict):
+        if "shortsLockupViewModel" in node:
+            vm = node["shortsLockupViewModel"] or {}
+            vid = (
+                vm.get("onTap", {})
+                .get("innertubeCommand", {})
+                .get("reelWatchEndpoint", {})
+                .get("videoId")
+            )
+            title = (
+                vm.get("overlayMetadata", {})
+                .get("primaryText", {})
+                .get("content")
+                or vm.get("accessibilityText")
+                or ""
+            )
+            if vid and title:
+                out.append((str(vid).strip(), str(title).strip()))
+            return
+        for val in node.values():
+            _extract_shorts_tab_models(val, out)
+    elif isinstance(node, list):
+        for val in node:
+            _extract_shorts_tab_models(val, out)
+
+
+def fetch_channel_shorts_tab(channel: dict) -> tuple[list[dict], bool]:
+    """Fetch up to ~48 recent Shorts directly from a channel's /shorts tab HTML."""
+    cid = channel.get("channel_id", "")
+    if not cid.startswith("UC"):
+        return [], False
+    url = f"https://www.youtube.com/channel/{cid}/shorts"
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={**HEADERS, "Accept-Language": "en-US,en;q=0.9"},
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            html = resp.read().decode("utf-8", errors="ignore")
+    except urllib.error.HTTPError as err:
+        return [], err.code == 429
+    except Exception:
+        return [], False
+
+    m = re.search(r"var ytInitialData = (\{.*?\});</script>", html)
+    if not m:
+        return [], False
+    try:
+        data = json.loads(m.group(1))
+    except Exception:
+        return [], False
+
+    pairs: list[tuple[str, str]] = []
+    _extract_shorts_tab_models(data, pairs)
+
+    items = []
+    seen_vids: set[str] = set()
+    for vid, raw_title in pairs:
+        if not vid or vid in seen_vids or not raw_title:
+            continue
+        seen_vids.add(vid)
+        if NON_RECIPE_RE.search(raw_title):
+            continue
+        title = clean_title(raw_title)
+        if len(title) < 4:
+            continue
+        items.append({
+            "id": vid,
+            "title": title,
+            "description": "",
+            "published": "",
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+            "channel": channel,
+            "source": "tab",
+        })
+    return items, False
 
 
 def fetch_channel_shorts(channel: dict) -> list[dict]:
@@ -581,6 +759,7 @@ def fetch_channel_shorts(channel: dict) -> list[dict]:
             "published": published,
             "thumb": thumb,
             "channel": channel,
+            "source": "rss",
         })
     return items
 
@@ -617,10 +796,20 @@ def interleave_by_creator(videos: list[dict], max_count: int = MAX_VIDEOS) -> li
 
 
 def main():
+    backfill_mode = "--backfill" in sys.argv[1:]
     with open(CHANNELS_FILE, "r", encoding="utf-8") as f:
-        channels = json.load(f)
+        channels = [
+            ch for ch in json.load(f)
+            if not is_excluded_shorts_entry(
+                channel_id=ch.get("channel_id") or "",
+                handle=ch.get("handle") or "",
+                creator=ch.get("name") or "",
+                creator_slug=ch.get("creator_slug") or "",
+            )
+        ]
     with open(TAXONOMY_FILE, "r", encoding="utf-8") as f:
         taxonomy = json.load(f)
+    food_keywords = build_food_signal_keywords(taxonomy)
 
     existing_by_id: dict[str, dict] = {}
     prev_channels_active = 0
@@ -632,7 +821,15 @@ def main():
                 for v in payload.get("videos", []):
                     vid = v.get("id")
                     title = v.get("title") or ""
-                    if vid and not NON_RECIPE_RE.search(title):
+                    if (
+                        vid
+                        and not NON_RECIPE_RE.search(title)
+                        and not is_excluded_shorts_entry(
+                            handle=v.get("handle") or "",
+                            creator=v.get("creator") or "",
+                            creator_slug=v.get("creator_slug") or "",
+                        )
+                    ):
                         existing_by_id[vid] = v
         except Exception:
             existing_by_id = {}
@@ -640,28 +837,29 @@ def main():
     channels_by_name = {ch["name"]: ch for ch in channels}
     by_domain, by_blog = build_recipe_index(DATA_FILE)
 
-    # Fetch missing real channel avatars concurrently and cache back into shorts_channels.json
+    # Fetch missing real channel avatars politely and cache back into shorts_channels.json
     missing_avatar_channels = [ch for ch in channels if not ch.get("avatar")]
     avatars_updated = 0
     if missing_avatar_channels:
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            futs = {ex.submit(fetch_channel_avatar, ch): ch for ch in missing_avatar_channels}
-            for fut in as_completed(futs):
-                ch = futs[fut]
-                av = fut.result()
-                if av:
-                    ch["avatar"] = av
-                    avatars_updated += 1
+        for ch in missing_avatar_channels:
+            av, hit_429 = fetch_channel_avatar(ch)
+            if av:
+                ch["avatar"] = av
+                avatars_updated += 1
+            if hit_429:
+                break
+            time.sleep(0.35)
         if avatars_updated:
             with open(CHANNELS_FILE, "w", encoding="utf-8") as f:
                 json.dump(channels, f, indent=2, ensure_ascii=False)
                 f.write("\n")
 
-    # Rolling embeddability audit (~15% rotating slice of cached videos per daily run -> full audit weekly)
-    day_bucket = datetime.now(timezone.utc).timetuple().tm_yday % 7
+    # Rolling embeddability audit (~7% rotating slice per daily run -> full audit every 2 weeks)
+    tm_yday = datetime.now(timezone.utc).timetuple().tm_yday
+    day_bucket = tm_yday % 14
     audit_ids = [
         vid for idx, vid in enumerate(sorted(existing_by_id.keys()))
-        if idx % 7 == day_bucket
+        if idx % 14 == day_bucket
     ]
     pruned_unembeddable = 0
     if audit_ids:
@@ -669,7 +867,7 @@ def main():
             futs = {ex.submit(check_embeddable, vid): vid for vid in audit_ids}
             for fut in as_completed(futs):
                 vid = futs[fut]
-                if not fut.result():
+                if fut.result() is False:
                     existing_by_id.pop(vid, None)
                     pruned_unembeddable += 1
 
@@ -692,15 +890,56 @@ def main():
                 v["recipe_match_type"] = "index"
                 rematched_existing += 1
 
-    raw_items = []
-    active_channels = 0
+    rss_items: list[dict] = []
+    rss_active_cids: set[str] = set()
     with ThreadPoolExecutor(max_workers=10) as ex:
         futs = {ex.submit(fetch_channel_shorts, ch): ch for ch in channels}
         for fut in as_completed(futs):
+            ch = futs[fut]
             res = fut.result()
             if res:
-                active_channels += 1
-                raw_items.extend(res)
+                rss_active_cids.add(ch["channel_id"])
+                rss_items.extend(res)
+
+    # Secondary /shorts-tab backfill (full sweep on --backfill; RSS-empty + tiny daily rotating slice otherwise)
+    tab_targets: list[dict] = []
+    if backfill_mode:
+        tab_targets = list(channels)
+    else:
+        for idx, ch in enumerate(channels):
+            if ch["channel_id"] not in rss_active_cids or (idx % 16 == (tm_yday % 16)):
+                tab_targets.append(ch)
+
+    tab_items: list[dict] = []
+    tab_active_cids: set[str] = set()
+    if tab_targets:
+        for ch in tab_targets:
+            res, hit_429 = fetch_channel_shorts_tab(ch)
+            if res:
+                tab_active_cids.add(ch["channel_id"])
+                tab_items.extend(res)
+            if hit_429:
+                break
+            time.sleep(0.45)
+
+    active_channels = len(rss_active_cids | tab_active_cids)
+
+    # Deduplicate discovered items: RSS always takes precedence over /shorts-tab stubs
+    by_discovered_id: dict[str, dict] = {}
+    for item in rss_items:
+        by_discovered_id[item["id"]] = item
+    for item in tab_items:
+        vid = item["id"]
+        if vid in by_discovered_id or vid in existing_by_id:
+            continue
+        title = item["title"]
+        ch = item["channel"]
+        # Filter undated /shorts-tab items strictly for actual food/recipe relevance
+        if not fuzzy_match_recipe(title, "", ch, by_domain, by_blog) and not has_recipe_title_signal(title, food_keywords):
+            continue
+        by_discovered_id[vid] = item
+
+    raw_items = list(by_discovered_id.values())
 
     # Check embeddability concurrently only for newly discovered IDs (skip already-verified IDs)
     new_ids = list({it["id"] for it in raw_items if it["id"] not in existing_by_id})
@@ -710,7 +949,7 @@ def main():
             futs = {ex.submit(check_embeddable, vid): vid for vid in new_ids}
             for fut in as_completed(futs):
                 vid = futs[fut]
-                if fut.result():
+                if fut.result() is True:
                     embeddable_new.add(vid)
 
     merged: dict[str, dict] = dict(existing_by_id)
@@ -722,6 +961,9 @@ def main():
     for item in raw_items:
         vid = item["id"]
         if vid not in existing_by_id and vid not in embeddable_new:
+            continue
+        # Never overwrite rich RSS-sourced records with descriptionless /shorts-tab stubs
+        if item.get("source") == "tab" and vid in existing_by_id:
             continue
         ch = item["channel"]
         title = item["title"]
@@ -795,7 +1037,11 @@ def main():
     write_video_sitemap(interleaved, VIDEO_SITEMAP_FILE)
     write_watch_rss_feed(interleaved, WATCH_FEED_FILE)
 
-    newly_added_records = [merged[vid] for vid in embeddable_new if vid in merged]
+    newly_added_records = sorted(
+        [merged[vid] for vid in embeddable_new if vid in merged],
+        key=lambda v: (1 if v.get("recipe_url") else 0, v.get("published") or ""),
+        reverse=True,
+    )[:250]
     write_indexnow_queue(newly_added_records, INDEXNOW_QUEUE_FILE, now_iso)
 
     total_linked = sum(1 for v in interleaved if v.get("recipe_url"))
@@ -803,8 +1049,8 @@ def main():
         f"✓ Watch feed updated: {len(interleaved)} Shorts ({total_linked} with written recipes) across "
         f"{effective_channels}/{len(channels)} verified vegan channels "
         f"(direct: {direct_matches}, index fuzzy: {fuzzy_matches}, rematched cached: {rematched_existing}, "
-        f"notes: {notes_extracted}, avatars fetched: {avatars_updated}, audited: {len(audit_ids)}, "
-        f"pruned: {pruned_unembeddable}, new_indexnow: {len(newly_added_records)})"
+        f"tab candidates: {len(tab_items)}, notes: {notes_extracted}, avatars fetched: {avatars_updated}, "
+        f"audited: {len(audit_ids)}, pruned: {pruned_unembeddable}, new_indexnow: {len(newly_added_records)})"
     )
 
 

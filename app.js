@@ -1646,7 +1646,45 @@ function renderSearchSuggestions() {
 let recentRecipesMap = new Map();
 let isRecentView = false;
 let collectionLinks = null;
+let activeSimilarVideoId = null;
+let similarSourceRecipes = null;
+let similarLoading = false;
 let prevVisitTs = 0;
+
+function loadSimilarForVideo(videoId) {
+    if (!videoId) return;
+    similarLoading = true;
+    fetch(`/api/watch/peek?id=${encodeURIComponent(videoId)}&limit=24`)
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
+        .then(data => {
+            if (activeSimilarVideoId !== videoId) return;
+            similarLoading = false;
+            const vidTitle = (data && data.video && data.video.title) || '';
+            const list = (data && Array.isArray(data.similar)) ? data.similar : [];
+            similarSourceRecipes = list;
+            collectionTitle = vidTitle ? `Similar to ${vidTitle}` : 'Similar Vegan Recipes';
+            const banner = document.getElementById('collectionBanner');
+            const bannerText = document.getElementById('collectionBannerText');
+            if (banner) banner.style.display = 'flex';
+            if (bannerText) {
+                bannerText.textContent = `✨ ${collectionTitle} (${list.length} ${list.length === 1 ? 'recipe' : 'recipes'})`;
+            }
+            applyFilters(false);
+        })
+        .catch(() => {
+            if (activeSimilarVideoId !== videoId) return;
+            similarLoading = false;
+            similarSourceRecipes = [];
+            const bannerText = document.getElementById('collectionBannerText');
+            if (bannerText) {
+                bannerText.textContent = '✨ Could not load similar recipes right now';
+            }
+            applyFilters(false);
+        });
+}
 
 function loadRecentRecipes() {
     try {
@@ -1772,11 +1810,18 @@ function decodeCollectionLinks(token) {
 }
 
 function saveAllFromCollection() {
-    if (!collectionLinks || collectionLinks.length === 0) return;
-    const linkSet = new Set(collectionLinks);
+    let sourceItems = [];
+    if (activeSimilarVideoId && Array.isArray(similarSourceRecipes) && similarSourceRecipes.length > 0) {
+        const byLink = new Map(allRecipes.map(r => [r.link, r]));
+        sourceItems = similarSourceRecipes.map(r => byLink.get(r.link) || r);
+    } else if (collectionLinks && collectionLinks.length > 0) {
+        const linkSet = new Set(collectionLinks);
+        sourceItems = allRecipes.filter(r => linkSet.has(r.link));
+    }
+    if (sourceItems.length === 0) return;
     let added = 0;
-    for (const r of allRecipes) {
-        if (linkSet.has(r.link) && !savedRecipesMap.has(r.link)) {
+    for (const r of sourceItems) {
+        if (r && r.link && !savedRecipesMap.has(r.link)) {
             savedRecipesMap.set(r.link, { ...r, savedAt: Date.now() });
             added++;
         }
@@ -1950,7 +1995,13 @@ function hydrateFullData(fullData) {
     const { filtered, term } = computeFilteredRecipes();
     updateSEO(filtered);
     renderResultsBar(filtered.length, term);
-    if (collectionLinks) {
+    if (activeSimilarVideoId) {
+        const bannerText = document.getElementById('collectionBannerText');
+        if (bannerText && !similarLoading) {
+            const label = collectionTitle || 'Similar Vegan Recipes';
+            bannerText.textContent = `✨ ${label} (${filtered.length} ${filtered.length === 1 ? 'recipe' : 'recipes'})`;
+        }
+    } else if (collectionLinks) {
         const bannerText = document.getElementById('collectionBannerText');
         if (bannerText) {
             const label = collectionTitle || 'Shared Recipe Collection';
@@ -2234,6 +2285,9 @@ function parseURLState() {
     activeSavedFolder = 'ALL';
     collectionLinks = null;
     collectionTitle = '';
+    activeSimilarVideoId = null;
+    similarSourceRecipes = null;
+    similarLoading = false;
     isStrictSearch = false;
 
     document.querySelectorAll('.btn').forEach(b => b.classList.remove('active-filter'));
@@ -2259,6 +2313,20 @@ function parseURLState() {
                 const label = collectionTitle || 'Shared Recipe Collection';
                 bannerText.textContent = `${label} (${decoded.length} recipes)`;
             }
+        }
+    } else if (params.has('similar')) {
+        const simId = (params.get('similar') || '').trim();
+        if (simId) {
+            activeSimilarVideoId = simId;
+            similarSourceRecipes = null;
+            similarLoading = true;
+            collectionTitle = 'Similar Vegan Recipes';
+            if (banner) banner.style.display = 'flex';
+            const bannerText = document.getElementById('collectionBannerText');
+            if (bannerText) {
+                bannerText.textContent = '✨ Finding recipes similar to this Short…';
+            }
+            loadSimilarForVideo(simId);
         }
     }
 
@@ -2388,7 +2456,9 @@ function updateURL() {
     const params = new URLSearchParams();
     const searchVal = document.getElementById('searchInput').value;
 
-    if (collectionLinks && collectionLinks.length > 0) {
+    if (activeSimilarVideoId) {
+        params.set('similar', activeSimilarVideoId);
+    } else if (collectionLinks && collectionLinks.length > 0) {
         const tok = encodeCollectionLinks(collectionLinks);
         if (tok) params.set('collection', tok);
         if (collectionTitle) params.set('name', collectionTitle);
@@ -2458,7 +2528,11 @@ function updateSEO(currentRecipes = []) {
     const searchVal = document.getElementById('searchInput').value;
     const tagsArr = Array.from(activeTags);
 
-    if (collectionLinks && collectionLinks.length > 0) {
+    if (activeSimilarVideoId) {
+        title = `${collectionTitle || 'Similar Vegan Recipes'} | SearchVeg`;
+        desc = "Explore 100% vegan recipes similar to this Watch Short across top plant-based creators.";
+        breadcrumbName = collectionTitle || "Similar Recipes";
+    } else if (collectionLinks && collectionLinks.length > 0) {
         title = `${collectionTitle || 'Shared Vegan Recipe Collection'} | SearchVeg`;
         desc = "Browse this shared collection of plant-based recipes on SearchVeg.";
         breadcrumbName = collectionTitle || "Collection";
@@ -2576,6 +2650,7 @@ function updateSEO(currentRecipes = []) {
         isSavedView ||
         isRecentView ||
         isMealPlanView ||
+        Boolean(activeSimilarVideoId) ||
         Boolean(collectionLinks && collectionLinks.length > 0);
     updateNoIndexState(shouldNoIndex);
 }
@@ -2649,6 +2724,9 @@ function clearAllFilters() {
     activeSavedFolder = 'ALL';
     collectionLinks = null;
     collectionTitle = '';
+    activeSimilarVideoId = null;
+    similarSourceRecipes = null;
+    similarLoading = false;
     activeSort = 'relevant';
 
     document.querySelectorAll('.btn').forEach(b => b.classList.remove('active-filter'));
@@ -2718,7 +2796,7 @@ function renderNextBatch() {
     gallery.setAttribute('aria-busy', 'false');
 
     if (currentContext.length === 0) {
-        if (isFullDataLoading && !isSavedView && !isRecentView) {
+        if ((isFullDataLoading || similarLoading) && !isSavedView && !isRecentView) {
             gallery.innerHTML = '';
             loader.style.display = 'block';
             return;
@@ -3596,7 +3674,10 @@ function computeFilteredRecipes(overrides = null) {
 
     // 1. Source selection
     let source;
-    if (collectionLinks && collectionLinks.length > 0) {
+    if (activeSimilarVideoId) {
+        const byLink = new Map(allRecipes.map(r => [r.link, r]));
+        source = (similarSourceRecipes || []).map(r => byLink.get(r.link) || r);
+    } else if (collectionLinks && collectionLinks.length > 0) {
         const byLink = new Map(allRecipes.map(r => [r.link, r]));
         source = collectionLinks.map(l => byLink.get(l)).filter(Boolean);
     } else if (isSavedView) {
@@ -3969,6 +4050,9 @@ function filterByBlogger(e, bloggerName) {
     isMealPlanView = false;
     collectionLinks = null;
     collectionTitle = '';
+    activeSimilarVideoId = null;
+    similarSourceRecipes = null;
+    similarLoading = false;
 
     document.querySelectorAll('.btn').forEach(b => b.classList.remove('active-filter'));
     document.querySelectorAll('.dropdown-arrow').forEach(arrow => arrow.classList.remove('open'));
