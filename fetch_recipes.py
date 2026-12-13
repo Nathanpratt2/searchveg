@@ -1496,7 +1496,7 @@ def generate_category_pages(recipes):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -1542,6 +1542,7 @@ function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
         out_dir = os.path.join("vegan", cat["slug"])
@@ -1931,7 +1932,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.7">
+    <link rel="stylesheet" href="/style.css?v=3.8">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -1959,6 +1960,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
 <script>
 {shared_theme_script}
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
         c_dir = os.path.join("creators", c["slug"])
@@ -1995,7 +1997,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.7">
+    <link rel="stylesheet" href="/style.css?v=3.8">
 </head>
 <body>
 {shared_theme_preload}
@@ -2036,6 +2038,7 @@ if(cf)cf.addEventListener('input',()=>{{
     }});
 }});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
     with open(os.path.join("creators", "index.html"), "w", encoding="utf-8") as f:
@@ -2213,7 +2216,7 @@ def generate_ingredient_pages(recipes):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -2264,6 +2267,7 @@ function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
         out_dir = os.path.join("vegan", "ingredients", item["slug"])
@@ -2324,7 +2328,7 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
     <script type="application/ld+json">{dir_schema}</script>
 </head>
 <body>
@@ -2374,6 +2378,7 @@ if(inf)inf.addEventListener('input',()=>{{
     document.querySelectorAll('.creator-card').forEach(c=>{{c.style.display=!q||c.dataset.name.includes(q)?'':'none';}});
 }});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
     os.makedirs(os.path.join("vegan", "ingredients"), exist_ok=True)
@@ -2532,7 +2537,7 @@ def generate_seasonal_page(recipes, month=None):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -2588,6 +2593,7 @@ function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
     out_dir = os.path.join("vegan", "in-season")
@@ -2771,7 +2777,7 @@ def generate_weekly_digest_page(recipes):
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
 </head>
 <body>
 <script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
@@ -2822,6 +2828,7 @@ if(cdb)cdb.addEventListener('click',()=>{{
     else if(navigator.clipboard){{navigator.clipboard.writeText(url).then(()=>{{cdb.textContent='✓ Link Copied!';setTimeout(()=>cdb.textContent="🔗 Share This Week's Digest",2000);}});}}
 }});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>"""
     with open(os.path.join("digest", "index.html"), "w", encoding="utf-8") as f:

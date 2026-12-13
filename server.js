@@ -2318,7 +2318,7 @@ app.get('/indexnow-key.txt', (req, res) => {
 });
 function injectMobileNavScript(html) {
   if (!html || html.includes('/mobile-nav.js')) return html;
-  return html.replace('</body>', () => '<script src="/mobile-nav.js?v=1.0" defer></script>\n</body>');
+  return html.replace('</body>', () => '<script src="/mobile-nav.js?v=1.1" defer></script>\n</body>');
 }
 
 app.get('/style.css', serveCompressedAsset('style.css', 'text/css; charset=utf-8'));

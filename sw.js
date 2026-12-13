@@ -1,19 +1,19 @@
-const CACHE_NAME = 'searchveg-shell-v30';
+const CACHE_NAME = 'searchveg-shell-v31';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/app.js?v=2.9',
-  '/mobile-nav.js?v=1.0',
+  '/app.js?v=3.0',
+  '/mobile-nav.js?v=1.1',
   '/taxonomy.json',
   '/spotlight.json',
-  '/style.css?v=3.7',
+  '/style.css?v=3.8',
   '/default.png?v=2.1',
   '/default_darkmode.png?v=2.1',
   '/logo.png',
   '/manifest.json',
   '/watch/',
-  '/watch/watch.css?v=1.9',
-  '/watch/watch.js?v=2.3',
+  '/watch/watch.css?v=2.0',
+  '/watch/watch.js?v=2.4',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
@@ -60,7 +60,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('videos.json')
   ) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

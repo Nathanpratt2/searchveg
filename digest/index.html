@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link rel="stylesheet" href="/style.css?v=3.2">
 </head>
 <body>
 <script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
@@ -178,5 +178,6 @@ if(cdb)cdb.addEventListener('click',()=>{
     else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>{cdb.textContent='✓ Link Copied!';setTimeout(()=>cdb.textContent="🔗 Share This Week's Digest",2000);});}
 });
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>

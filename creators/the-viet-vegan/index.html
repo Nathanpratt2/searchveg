@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.7">
+    <link rel="stylesheet" href="/style.css?v=3.8">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Viet Vegan Vegan Recipes", "description": "Creative vegan Vietnamese classics, crispy dumplings, comforting soups, and desserts.", "url": "https://searchveg.com/creators/the-viet-vegan/", "mainEntity": {"@type": "ItemList", "numberOfItems": 15, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://thevietvegan.com/vegan-orange-cream-milkshake/", "name": "Vegan Orange Cream Milkshake"}, {"@type": "ListItem", "position": 2, "url": "https://thevietvegan.com/crispy-lace-dumplings/", "name": "Crispy Lace Dumplings"}, {"@type": "ListItem", "position": 3, "url": "https://thevietvegan.com/hidden-bell-pepper-bean-stew/", "name": "Hidden Bell Pepper Bean Stew"}, {"@type": "ListItem", "position": 4, "url": "https://thevietvegan.com/vegan-breakfast-cookies/", "name": "Vegan Breakfast Cookies"}, {"@type": "ListItem", "position": 5, "url": "https://thevietvegan.com/vegan-steamed-egg-vegan-gyeranjjim/", "name": "Vegan Steamed Egg (Vegan Gyeranjjim)"}, {"@type": "ListItem", "position": 6, "url": "https://thevietvegan.com/vegan-meatloaf/", "name": "Vegan Meatloaf"}, {"@type": "ListItem", "position": 7, "url": "https://thevietvegan.com/vegan-creamy-sausage-potato-and-kale-soup/", "name": "Vegan Creamy Sausage Potato and Kale Soup"}, {"@type": "ListItem", "position": 8, "url": "https://thevietvegan.com/vegan-pancit-canton-stir-fry/", "name": "Vegan Pancit Canton Stir Fry"}, {"@type": "ListItem", "position": 9, "url": "https://thevietvegan.com/vegan-chicken-pot-pie/", "name": "Vegan Chicken Pot Pie"}, {"@type": "ListItem", "position": 10, "url": "https://thevietvegan.com/vegan-chicken-curry-salad-wrap/", "name": "Vegan Chicken Curry Salad Wraps"}, {"@type": "ListItem", "position": 11, "url": "https://thevietvegan.com/vegan-egg-bites/", "name": "Vegan Egg Bites"}, {"@type": "ListItem", "position": 12, "url": "https://thevietvegan.com/vegan-oyakodon-chicken-and-egg-rice-bowl/", "name": "Vegan Oyakodon (Chicken and Egg Rice Bowl)"}]}}</script>
 </head>
 <body>
@@ -294,5 +294,6 @@ function syncThemeBtn(){
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
+<script src="/mobile-nav.js?v=1.1" defer></script>
 </body>
 </html>
