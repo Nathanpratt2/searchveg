@@ -589,7 +589,7 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/elavegan/</loc>
+      <loc>https://searchveg.com/creators/nora-cooks/</loc>
       <lastmod>2026-12-13</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -607,13 +607,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-conscious-plant-kitchen/</loc>
+      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-13</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegnews/</loc>
+      <loc>https://searchveg.com/creators/the-conscious-plant-kitchen/</loc>
       <lastmod>2026-12-13</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -907,6 +907,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/elavegan/</loc>
+      <lastmod>2026-12-13</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/cadry-s-kitchen/</loc>
       <lastmod>2026-12-13</lastmod>
       <changefreq>daily</changefreq>
@@ -920,12 +926,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/forks-over-knives/</loc>
-      <lastmod>2026-12-13</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/nora-cooks/</loc>
       <lastmod>2026-12-13</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>

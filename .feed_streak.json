@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-13",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-12"
+    "latest": "2026-12-13"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -27,7 +27,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-13",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-13"
   },
   "Namely Marly": {
     "fail_streak": 0,
@@ -201,7 +201,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-13",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-06"
+    "latest": "2026-12-13"
   },
   "Pinch of Yum (Vegan Recipes)": {
     "fail_streak": 0,
@@ -225,7 +225,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-13",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-10"
+    "latest": "2026-12-13"
   },
   "The Burger Dude": {
     "fail_streak": 0,
@@ -429,7 +429,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-13",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-13"
   },
   "Elsa's Wholesome Life": {
     "fail_streak": 0,
@@ -452,7 +452,7 @@
   "Ann Arbor Vegan Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-13",
-    "last_status": "\u2705 OK (13)",
+    "last_status": "\u2705 OK",
     "latest": "2026-11-18"
   },
   "The Whole Food Plant Based Cooking Show": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 7,
+    "fail_streak": 8,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
