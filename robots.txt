@@ -17,3 +17,4 @@ User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://searchveg.com/sitemap.xml
+Sitemap: https://searchveg.com/video-sitemap.xml

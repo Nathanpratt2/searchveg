@@ -2,6 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
+import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -223,6 +224,8 @@ app.get('/:year(\\d{4})/:month(\\d{2})/:day(\\d{2})/:slug', (req, res, next) => 
 
 let cachedRecipes = { mtime: 0, list: [] };
 let cachedIndexHtml = { mtime: 0, html: '' };
+let cachedVideos = { mtime: 0, list: [] };
+let cachedWatchHtml = { mtime: 0, html: '' };
 let cachedTaxonomy = { mtime: 0, data: null };
 const gzipAssetCache = new Map();
 
@@ -346,6 +349,36 @@ function getIndexHtmlTemplate() {
     };
   }
   return cachedIndexHtml.html;
+}
+
+function getVideosForMeta() {
+  try {
+    const vidPath = path.join(__dirname, 'videos.json');
+    if (!fs.existsSync(vidPath)) return [];
+    const stat = fs.statSync(vidPath);
+    if (stat.mtimeMs !== cachedVideos.mtime) {
+      const payload = JSON.parse(fs.readFileSync(vidPath, 'utf-8'));
+      cachedVideos = {
+        mtime: stat.mtimeMs,
+        list: Array.isArray(payload.videos) ? payload.videos : [],
+      };
+    }
+    return cachedVideos.list;
+  } catch {
+    return [];
+  }
+}
+
+function getWatchHtmlTemplate() {
+  const watchPath = path.join(__dirname, 'watch', 'index.html');
+  const stat = fs.statSync(watchPath);
+  if (stat.mtimeMs !== cachedWatchHtml.mtime) {
+    cachedWatchHtml = {
+      mtime: stat.mtimeMs,
+      html: fs.readFileSync(watchPath, 'utf-8'),
+    };
+  }
+  return cachedWatchHtml.html;
 }
 
 function escHtmlAttr(s) {
@@ -726,6 +759,889 @@ app.get(['/', '/index.html'], (req, res, next) => {
   }
 });
 
+function safeJsonLd(obj) {
+  return JSON.stringify(obj).replace(/</g, '\\u003c');
+}
+
+function makeVideoSlug(video) {
+  if (!video) return '';
+  if (video.slug) return video.slug;
+  const cleaned = String(video.title || '')
+    .replace(/#\w+/g, '')
+    .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+    .toLowerCase();
+  const words = cleaned.split(/[\s-]+/).filter(Boolean);
+  let base = words.join('-');
+  if (base.length > 56) {
+    const cut = base.slice(0, 56);
+    const lastDash = cut.lastIndexOf('-');
+    base = (lastDash > 16 ? cut.slice(0, lastDash) : cut).replace(/-+$/, '');
+  }
+  if (!base) base = 'vegan-recipe-short';
+  return `${base}-${video.id}`;
+}
+
+const WATCH_CAT_SLUG_MAP = {
+  meals: 'meal',
+  desserts: 'sweet',
+  sweets: 'sweet',
+  'high-protein': 'protein',
+  quick: 'quick',
+};
+
+const WATCH_TOPIC_META = {
+  tofu: {
+    key: 'tofu',
+    path: '/watch/tofu/',
+    label: 'Tofu Shorts',
+    heading: 'Vegan Tofu Recipe Shorts',
+    title: 'Vegan Tofu Recipe Shorts — Crispy & Quick Ideas | SearchVeg Watch',
+    desc: 'Watch crispy tofu bowls, stir-fries, scrambles, and high-protein vegan tofu recipe Shorts paired with written recipes on SearchVeg.',
+    keywords: ['tofu'],
+  },
+  pasta: {
+    key: 'pasta',
+    path: '/watch/pasta/',
+    label: 'Pasta & Noodles',
+    heading: 'Vegan Pasta & Noodle Recipe Shorts',
+    title: 'Vegan Pasta & Noodle Recipe Shorts | SearchVeg Watch',
+    desc: 'Swipe through creamy vegan pastas, garlic noodles, gnocchi, and 15-minute plant-based noodle Shorts with written recipes.',
+    keywords: ['pasta', 'noodle', 'spaghetti', 'mac', 'gnocchi', 'lasagna', 'ravioli'],
+  },
+  asian: {
+    key: 'asian',
+    path: '/watch/asian/',
+    label: 'Asian Vegan',
+    heading: 'Asian Vegan Recipe Shorts',
+    title: 'Asian Vegan Recipe Shorts — Noodles, Tofu & Ramen | SearchVeg Watch',
+    desc: 'Watch plant-based ramen, dumplings, kimchi, gochujang tofu, Thai curries, and Asian vegan cooking Shorts on SearchVeg.',
+    keywords: ['ramen', 'noodle', 'stir fry', 'dumpling', 'kimchi', 'gochujang', 'sesame', 'teriyaki', 'thai', 'miso', 'tofu', 'korean', 'sushi', 'fried rice'],
+  },
+  mexican: {
+    key: 'mexican',
+    path: '/watch/mexican/',
+    label: 'Mexican Vegan',
+    heading: 'Mexican Vegan Recipe Shorts',
+    title: 'Mexican Vegan Recipe Shorts — Tacos, Salsa & Bowls | SearchVeg Watch',
+    desc: 'Discover 100% plant-based vegan tacos, burritos, quesadillas, chipotle bowls, and salsas in quick vertical cooking Shorts.',
+    keywords: ['taco', 'burrito', 'quesadilla', 'salsa', 'guac', 'enchilada', 'chipotle', 'fajita', 'nacho'],
+  },
+  soup: {
+    key: 'soup',
+    path: '/watch/soup/',
+    label: 'Soups & Stews',
+    heading: 'Vegan Soup & Stew Recipe Shorts',
+    title: 'Vegan Soup & Stew Recipe Shorts — Cozy Bowls | SearchVeg Watch',
+    desc: 'Warm up with cozy vegan soups, ramen broths, lentil stews, and hearty plant-based chili Shorts with direct written recipes.',
+    keywords: ['soup', 'stew', 'chili', 'ramen', 'broth', 'chowder'],
+  },
+  salad: {
+    key: 'salad',
+    path: '/watch/salad/',
+    label: 'Salads & Bowls',
+    heading: 'Vegan Salad & Bowl Recipe Shorts',
+    title: 'Vegan Salad & Bowl Recipe Shorts — Fresh Meals | SearchVeg Watch',
+    desc: 'Swipe through crunchy vegan salads, dense bean bowls, slaws, and vibrant dressings in 60-second plant-based recipe Shorts.',
+    keywords: ['salad', 'slaw', 'bowl'],
+  },
+  chocolate: {
+    key: 'chocolate',
+    path: '/watch/chocolate/',
+    label: 'Chocolate & Baking',
+    heading: 'Vegan Chocolate & Dessert Shorts',
+    title: 'Vegan Chocolate & Baking Recipe Shorts | SearchVeg Watch',
+    desc: 'Watch fudgy vegan brownies, cookies, no-bake truffles, and dairy-free chocolate dessert Shorts with full written recipes.',
+    keywords: ['chocolate', 'brownie', 'cocoa', 'fudge', 'truffle', 'tiramisu', 'cookie'],
+  },
+  potato: {
+    key: 'potato',
+    path: '/watch/potato/',
+    label: 'Potato Recipes',
+    heading: 'Vegan Potato Recipe Shorts',
+    title: 'Vegan Potato Recipe Shorts — Crispy & Roasted | SearchVeg Watch',
+    desc: 'Watch crispy smashed potatoes, fries, gnocchi, sweet potato bowls, and cozy vegan potato recipe Shorts on SearchVeg.',
+    keywords: ['potato', 'fries', 'gnocchi', 'hashbrown'],
+  },
+  chickpea: {
+    key: 'chickpea',
+    path: '/watch/chickpea/',
+    label: 'Chickpea Recipes',
+    heading: 'Vegan Chickpea Recipe Shorts',
+    title: 'Vegan Chickpea Recipe Shorts — Hummus, Curries & More | SearchVeg Watch',
+    desc: 'Explore high-protein vegan chickpea curries, crispy roasted chickpeas, hummus, and falafel Shorts paired with written recipes.',
+    keywords: ['chickpea', 'hummus', 'falafel'],
+  },
+  curry: {
+    key: 'curry',
+    path: '/watch/curry/',
+    label: 'Vegan Curries',
+    heading: 'Vegan Curry Recipe Shorts',
+    title: 'Vegan Curry Recipe Shorts — Coconut, Lentil & Tofu | SearchVeg Watch',
+    desc: 'Watch creamy coconut curries, lentil dal, chickpea tikka, and Thai vegan curry Shorts with written recipes on SearchVeg.',
+    keywords: ['curry', 'dal', 'masala', 'tikka', 'korma', 'thai'],
+  },
+};
+
+function filterVideosByTopic(videos, topicKey) {
+  const topic = WATCH_TOPIC_META[topicKey];
+  if (!topic) return [];
+  return videos.filter((v) => {
+    const hay = `${v.title || ''} ${(v.recipe_notes || []).join(' ')}`.toLowerCase();
+    return topic.keywords.some((kw) => hay.includes(kw));
+  });
+}
+
+const WATCH_CAT_META = {
+  all: {
+    key: 'all',
+    path: '/watch/',
+    label: 'All Shorts',
+    heading: 'Watch 100% Vegan Recipe Shorts',
+    title: 'Watch Vegan Recipe Shorts — Plant-Based Video Feed | SearchVeg',
+    desc: 'Swipe through 400+ 100% vegan recipe Shorts from top plant-based creators—vertical cooking videos paired with instant written recipes and ingredients.',
+  },
+  meal: {
+    key: 'meal',
+    path: '/watch/meals/',
+    label: 'Meals & Dinners',
+    heading: 'Vegan Meal & Dinner Recipe Shorts',
+    title: 'Vegan Meal & Dinner Recipe Shorts | SearchVeg Watch',
+    desc: 'Swipe through 100% vegan lunch and dinner recipe Shorts with direct written recipes and ingredients on SearchVeg.',
+  },
+  sweet: {
+    key: 'sweet',
+    path: '/watch/desserts/',
+    label: 'Desserts & Sweets',
+    heading: 'Vegan Dessert & Sweet Recipe Shorts',
+    title: 'Vegan Dessert & Sweet Recipe Shorts | SearchVeg Watch',
+    desc: 'Watch quick plant-based baking, cookies, cakes, and vegan dessert Shorts with direct written recipe links.',
+  },
+  protein: {
+    key: 'protein',
+    path: '/watch/high-protein/',
+    label: 'High Protein',
+    heading: 'High-Protein Vegan Recipe Shorts',
+    title: 'High-Protein Vegan Recipe Shorts | SearchVeg Watch',
+    desc: 'Discover high-protein tofu, tempeh, seitan, lentil, and chickpea vegan recipe Shorts on SearchVeg.',
+  },
+  quick: {
+    key: 'quick',
+    path: '/watch/quick/',
+    label: 'Quick & Easy',
+    heading: 'Quick & Easy Vegan Recipe Shorts',
+    title: 'Quick & Easy Vegan Recipe Shorts | SearchVeg Watch',
+    desc: 'Bite-sized 15-minute and 5-ingredient vegan cooking Shorts from top plant-based creators on SearchVeg.',
+  },
+};
+
+function findMatchedRecipeForVideo(video) {
+  if (!video || !video.recipe_url) return null;
+  const targetNorm = normalizeUrlForLookup(video.recipe_url);
+  if (!targetNorm) return null;
+  return getRecipesForMeta().find((r) => normalizeUrlForLookup(r.link) === targetNorm) || null;
+}
+
+function buildWatchTopicNavHtml() {
+  const topicLinks = Object.values(WATCH_TOPIC_META)
+    .map((t) => `<a href="${escHtmlAttr(t.path)}">${escHtmlAttr(t.label)}</a>`)
+    .join('\n                    ');
+  return `
+                <nav aria-label="Watch categories and topics">
+                    <a href="/watch/">All Vegan Shorts</a>
+                    <a href="/watch/meals/">Vegan Meals Shorts</a>
+                    <a href="/watch/desserts/">Vegan Desserts Shorts</a>
+                    <a href="/watch/high-protein/">High-Protein Vegan Shorts</a>
+                    <a href="/watch/quick/">Quick Vegan Shorts</a>
+                    ${topicLinks}
+                </nav>`;
+}
+
+function buildWatchSsrVideoBlock(video, relatedVideos, matchedRecipe) {
+  const creatorHref = video.creator_slug
+    ? `/creators/${encodeURIComponent(video.creator_slug)}/`
+    : (video.channel_url || '/watch/');
+  const poster = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/oar2.jpg`;
+  const ings = matchedRecipe && Array.isArray(matchedRecipe.ing) ? matchedRecipe.ing.slice(0, 14) : [];
+  const notes = Array.isArray(video.recipe_notes) ? video.recipe_notes.slice(0, 6) : [];
+  const relatedLinks = relatedVideos
+    .slice(0, 10)
+    .map((rv) => `<li><a href="/watch/${escHtmlAttr(makeVideoSlug(rv))}/">${escHtmlAttr(rv.title)} — ${escHtmlAttr(rv.creator)}</a></li>`)
+    .join('');
+
+  return `
+        <div class="watch-loading-slide" id="watchLoadingSlide">
+            <div class="watch-loading-stage">
+                <div class="watch-spinner" aria-hidden="true"></div>
+                <p>Loading ${escHtmlAttr(video.title)}…</p>
+            </div>
+            <article class="sr-only" aria-label="Video recipe details">
+                <h1>${escHtmlAttr(video.title)}</h1>
+                <p>100% vegan recipe Short by <a href="${escHtmlAttr(creatorHref)}">${escHtmlAttr(video.creator)}</a> on SearchVeg Watch.</p>
+                <img src="${escHtmlAttr(poster)}" alt="${escHtmlAttr(video.title)}">
+                ${video.recipe_url ? `<p><a href="${escHtmlAttr(video.recipe_url)}" rel="noopener noreferrer">Get the full written vegan recipe</a></p>` : ''}
+                ${ings.length ? `<h2>Key Ingredients</h2><ul>${ings.map((i) => `<li>${escHtmlAttr(i)}</li>`).join('')}</ul>` : ''}
+                ${notes.length ? `<h2>Creator Recipe Notes</h2><ul>${notes.map((n) => `<li>${escHtmlAttr(n)}</li>`).join('')}</ul>` : ''}
+                ${buildWatchTopicNavHtml()}
+                ${relatedLinks ? `<h2>More Vegan Recipe Shorts</h2><ul>${relatedLinks}</ul>` : ''}
+            </article>
+        </div>`;
+}
+
+function buildWatchSsrFeedBlock(meta, feedVideos) {
+  const linksHtml = feedVideos
+    .slice(0, 18)
+    .map((v) => `<li><a href="/watch/${escHtmlAttr(makeVideoSlug(v))}/">${escHtmlAttr(v.title)} by ${escHtmlAttr(v.creator)}</a></li>`)
+    .join('');
+  return `
+        <div class="watch-loading-slide" id="watchLoadingSlide">
+            <div class="watch-loading-stage">
+                <div class="watch-spinner" aria-hidden="true"></div>
+                <p>Loading fresh vegan Shorts…</p>
+            </div>
+            <article class="sr-only" aria-label="Vegan recipe Shorts feed overview">
+                <h1>${escHtmlAttr(meta.heading)}</h1>
+                <p>${escHtmlAttr(meta.desc)}</p>
+                ${buildWatchTopicNavHtml()}
+                <h2>Featured Vegan Cooking Shorts</h2>
+                <ul>${linksHtml}</ul>
+            </article>
+        </div>`;
+}
+
+function replaceWatchLoadingSlot(html, replacementBlock) {
+  return html.replace(
+    /<div class="watch-loading-slide" id="watchLoadingSlide">[\s\S]*?<\/div>\s*<\/div>/,
+    replacementBlock
+  );
+}
+
+function renderWatchPage({ res, next, vidId = '', catKey = '', topicKey = '', slugParam = '' }) {
+  try {
+    let html = getWatchHtmlTemplate();
+    const videos = getVideosForMeta();
+    let video = null;
+
+    if (vidId) {
+      video = videos.find((v) => v.id === vidId) || null;
+    } else if (slugParam) {
+      video =
+        videos.find((v) => makeVideoSlug(v) === slugParam) ||
+        videos.find((v) => slugParam.endsWith(`-${v.id}`)) ||
+        videos.find((v) => v.id === slugParam) ||
+        null;
+      if (!video) return next();
+    }
+
+    if (video) {
+      const videoSlug = makeVideoSlug(video);
+      const title = `${video.title} — ${video.creator} | SearchVeg Watch`;
+      const desc = video.recipe_url
+        ? `Watch ${video.creator} make ${video.title} and grab the written 100% vegan recipe on SearchVeg.`
+        : `Watch ${video.creator} make ${video.title} — 100% vegan recipe Short on SearchVeg.`;
+      const verticalThumb = `https://i.ytimg.com/vi/${video.id}/oar2.jpg`;
+      const hqThumb = video.thumb || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+      const ogCardUrl = `https://searchveg.com/api/watch/og?v=${encodeURIComponent(video.id)}`;
+      const canonicalUrl = `https://searchveg.com/watch/${encodeURIComponent(videoSlug)}/`;
+      const creatorUrl = video.creator_slug
+        ? `https://searchveg.com/creators/${encodeURIComponent(video.creator_slug)}/`
+        : (video.channel_url || 'https://searchveg.com/watch/');
+      const primaryCatKey = Array.isArray(video.categories) && WATCH_CAT_META[video.categories[0]]
+        ? video.categories[0]
+        : 'meal';
+      const primaryCatMeta = WATCH_CAT_META[primaryCatKey];
+      const matchedRecipe = findMatchedRecipeForVideo(video);
+
+      const videoObj = {
+        '@type': 'VideoObject',
+        name: video.title,
+        description: desc,
+        thumbnailUrl: [ogCardUrl, hqThumb, verticalThumb],
+        uploadDate: video.published || undefined,
+        contentUrl: `https://www.youtube.com/shorts/${video.id}`,
+        embedUrl: `https://www.youtube.com/embed/${video.id}`,
+        mainEntityOfPage: canonicalUrl,
+        keywords: ['vegan recipe', 'vegan shorts', 'plant-based cooking', ...(video.categories || [])].join(', '),
+        author: {
+          '@type': 'Person',
+          name: video.creator,
+          url: creatorUrl,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'SearchVeg',
+          url: 'https://searchveg.com',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://searchveg.com/logo.png',
+          },
+        },
+        isFamilyFriendly: true,
+      };
+      if (video.recipe_url) videoObj.citation = video.recipe_url;
+
+      const graphSchema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          videoObj,
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://searchveg.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Watch', item: 'https://searchveg.com/watch/' },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: primaryCatMeta.label,
+                item: `https://searchveg.com${primaryCatMeta.path}`,
+              },
+              { '@type': 'ListItem', position: 4, name: video.title, item: canonicalUrl },
+            ],
+          },
+        ],
+      };
+
+      const related = videos
+        .filter((v) => v.id !== video.id && Array.isArray(v.categories) && v.categories.includes(primaryCatKey))
+        .slice(0, 10);
+
+      html = html
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtmlAttr(title)}</title>`)
+        .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
+        .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(desc)}$2`)
+        .replace(/(<meta[^>]*property="og:type"[^>]*content=")[^"]*("[^>]*>)/, `$1video.other$2`)
+        .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(title)}$2`)
+        .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(desc)}$2`)
+        .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
+        .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
+        .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(title)}$2`)
+        .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(desc)}$2`)
+        .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
+        .replace('</head>', `    <script type="application/ld+json">${safeJsonLd(graphSchema)}</script>\n</head>`);
+      html = replaceWatchLoadingSlot(html, buildWatchSsrVideoBlock(video, related, matchedRecipe));
+      return res.type('html').send(html);
+    }
+
+    const isTopic = Boolean(topicKey && WATCH_TOPIC_META[topicKey]);
+    const resolvedCatKey = !isTopic && WATCH_CAT_META[catKey] ? catKey : 'all';
+    const meta = isTopic ? WATCH_TOPIC_META[topicKey] : WATCH_CAT_META[resolvedCatKey];
+    const canonicalUrl = `https://searchveg.com${meta.path}`;
+    const ogCardUrl = isTopic
+      ? `https://searchveg.com/api/watch/og?topic=${encodeURIComponent(topicKey)}`
+      : (resolvedCatKey !== 'all'
+        ? `https://searchveg.com/api/watch/og?cat=${encodeURIComponent(resolvedCatKey)}`
+        : 'https://searchveg.com/api/watch/og');
+    const feedVideos = isTopic
+      ? filterVideosByTopic(videos, topicKey)
+      : (resolvedCatKey === 'all'
+        ? videos
+        : videos.filter((v) => Array.isArray(v.categories) && v.categories.includes(resolvedCatKey)));
+
+    const itemListElements = feedVideos.slice(0, 12).map((v, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      url: `https://searchveg.com/watch/${encodeURIComponent(makeVideoSlug(v))}/`,
+      name: v.title,
+      item: {
+        '@type': 'VideoObject',
+        name: v.title,
+        description: `100% vegan recipe Short by ${v.creator} on SearchVeg Watch.`,
+        thumbnailUrl: [`https://searchveg.com/api/watch/og?v=${encodeURIComponent(v.id)}`, v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`],
+        uploadDate: v.published || undefined,
+        embedUrl: `https://www.youtube.com/embed/${v.id}`,
+        contentUrl: `https://www.youtube.com/shorts/${v.id}`,
+      },
+    }));
+
+    const breadcrumbItems = [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://searchveg.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Watch', item: 'https://searchveg.com/watch/' },
+    ];
+    if (isTopic || resolvedCatKey !== 'all') {
+      breadcrumbItems.push({ '@type': 'ListItem', position: 3, name: meta.label, item: canonicalUrl });
+    }
+
+    const graphNodes = [
+      {
+        '@type': 'CollectionPage',
+        name: meta.heading,
+        description: meta.desc,
+        url: canonicalUrl,
+        isPartOf: { '@type': 'WebSite', name: 'SearchVeg', url: 'https://searchveg.com/' },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: feedVideos.length,
+          itemListElement: itemListElements,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: 'What is SearchVeg Watch?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'SearchVeg Watch is a vertical, swipeable 100% vegan recipe video feed—like TikTok or YouTube Shorts dedicated exclusively to plant-based cooking from verified vegan creators.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Do SearchVeg Watch videos include written vegan recipes and ingredients?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. SearchVeg automatically matches Shorts to their full written recipes, lets you peek at key ingredients and creator notes inside the player, and lets you save dishes or add them straight to your weekly meal plan.',
+            },
+          },
+          {
+            '@type': 'Question',
+            name: 'Are all cooking Shorts on SearchVeg Watch 100% vegan?',
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: 'Yes. Every channel in SearchVeg Watch is a curated 100% plant-based creator, refreshed daily and organized into Meals, Desserts, High-Protein, Quick, and topic feeds.',
+            },
+          },
+        ],
+      },
+    ];
+
+    if (!isTopic && resolvedCatKey === 'all') {
+      graphNodes.unshift({
+        '@type': 'WebApplication',
+        name: 'SearchVeg Watch',
+        url: 'https://searchveg.com/watch/',
+        applicationCategory: 'LifestyleApplication',
+        operatingSystem: 'All',
+        description: meta.desc,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      });
+    }
+
+    const collectionSchema = {
+      '@context': 'https://schema.org',
+      '@graph': graphNodes,
+    };
+
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtmlAttr(meta.title)}</title>`)
+      .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
+      .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.desc)}$2`)
+      .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.title)}$2`)
+      .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.desc)}$2`)
+      .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
+      .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
+      .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.title)}$2`)
+      .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.desc)}$2`)
+      .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
+      .replace('</head>', `    <script type="application/ld+json">${safeJsonLd(collectionSchema)}</script>\n</head>`);
+    html = replaceWatchLoadingSlot(html, buildWatchSsrFeedBlock(meta, feedVideos));
+    return res.type('html').send(html);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// Serve /watch/ (and legacy ?v= / ?cat= deep-links) with full SSR SEO metadata & JSON-LD
+app.get(['/watch', '/watch/', '/watch/index.html'], (req, res, next) => {
+  const vidId = String(req.query.v || '').trim();
+  const catKey = String(req.query.cat || '').trim().toLowerCase();
+  const topicKey = String(req.query.topic || '').trim().toLowerCase();
+  return renderWatchPage({ res, next, vidId, catKey, topicKey });
+});
+
+// Serve clean category feeds (/watch/meals/, /watch/desserts/, /watch/high-protein/, /watch/quick/), topic hubs (/watch/tofu/, /watch/pasta/, etc.), and keyword-rich video slugs (/watch/<slug>-<id>/)
+app.get(['/watch/:segment', '/watch/:segment/'], (req, res, next) => {
+  const segment = String(req.params.segment || '').trim();
+  if (!segment || segment.includes('.')) return next();
+  const low = segment.toLowerCase();
+  if (WATCH_CAT_SLUG_MAP[low]) {
+    return renderWatchPage({ res, next, catKey: WATCH_CAT_SLUG_MAP[low] });
+  }
+  if (WATCH_TOPIC_META[low]) {
+    return renderWatchPage({ res, next, topicKey: low });
+  }
+  return renderWatchPage({ res, next, slugParam: segment });
+});
+
+// ---- Dynamic Branded 1200x630 PNG Social Share Cards (/api/watch/og) ----
+const ogImageCache = new Map();
+const OG_CACHE_MAX = 160;
+
+function wrapSvgLines(text, maxCharsPerLine, maxLines) {
+  const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length <= maxCharsPerLine) {
+      cur = next;
+    } else {
+      if (cur) lines.push(cur);
+      cur = w.length > maxCharsPerLine ? `${w.slice(0, maxCharsPerLine - 1)}…` : w;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length + 2) {
+    lines[maxLines - 1] = `${lines[maxLines - 1].replace(/[.,!?;:\s]+$/, '').slice(0, maxCharsPerLine - 1)}…`;
+  }
+  return lines;
+}
+
+function escSvgText(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+async function fetchVerticalThumbBuffer(videoId, width, height) {
+  const urls = [
+    `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/oar2.jpg`,
+    `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`,
+  ];
+  for (const url of urls) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2400);
+    try {
+      const resp = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!resp.ok) continue;
+      const buf = Buffer.from(await resp.arrayBuffer());
+      const meta = await sharp(buf).metadata();
+      if (!meta.width || meta.width <= 120) continue;
+      // Crop out black letterbox bars if hqdefault (4:3) fallback was returned
+      let pipe = sharp(buf);
+      if (meta.width > meta.height && meta.height >= 240) {
+        const cropW = Math.max(120, Math.floor(meta.height * (9 / 16)));
+        const left = Math.max(0, Math.floor((meta.width - cropW) / 2));
+        pipe = pipe.extract({ left, top: 0, width: Math.min(cropW, meta.width - left), height: meta.height });
+      }
+      const roundedMask = Buffer.from(
+        `<svg width="${width}" height="${height}"><rect x="0" y="0" width="${width}" height="${height}" rx="24" ry="24" fill="#fff"/></svg>`
+      );
+      return await pipe
+        .resize(width, height, { fit: 'cover', position: 'centre' })
+        .composite([{ input: roundedMask, blend: 'dest-in' }])
+        .png()
+        .toBuffer();
+    } catch {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+async function renderWatchOgPng({ video, meta, collageVideos }) {
+  const isSingle = Boolean(video);
+  const kicker = isSingle
+    ? 'SEARCHVEG WATCH · 100% VEGAN SHORT'
+    : 'SEARCHVEG WATCH · VERTICAL VEGAN COOKING FEED';
+  const headline = isSingle ? video.title : meta.heading;
+  const lines = wrapSvgLines(headline, isSingle ? 22 : 20, 3);
+  const subline = isSingle
+    ? `by ${video.creator}${video.recipe_url ? ' · Written Recipe Inside' : ''}`
+    : `${collageVideos.length}+ 100% Vegan Shorts · Ingredients & Meal Plan`;
+
+  const headlineTspans = lines
+    .map((ln, idx) => `<tspan x="72" y="${224 + idx * 66}">${escSvgText(ln)}</tspan>`)
+    .join('');
+
+  const frameSvg = isSingle
+    ? `<rect x="786" y="31" width="346" height="568" rx="28" fill="#131912" stroke="rgba(140,200,75,0.42)" stroke-width="3"/>`
+    : `<rect x="738" y="88" width="184" height="328" rx="24" fill="#131912" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+       <rect x="944" y="60" width="194" height="346" rx="24" fill="#131912" stroke="rgba(140,200,75,0.45)" stroke-width="3"/>
+       <rect x="838" y="218" width="184" height="328" rx="24" fill="#131912" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>`;
+
+  const baseSvg = Buffer.from(`
+    <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0B0F0A"/>
+          <stop offset="60%" stop-color="#131D11"/>
+          <stop offset="100%" stop-color="#1A2C16"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="0.78" cy="0.45" r="0.55">
+          <stop offset="0%" stop-color="#8CC84B" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="#8CC84B" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1200" height="630" fill="url(#bg)"/>
+      <rect width="1200" height="630" fill="url(#glow)"/>
+      <rect x="72" y="76" width="440" height="40" rx="20" fill="rgba(140,200,75,0.16)" stroke="rgba(140,200,75,0.5)" stroke-width="1.5"/>
+      <text x="94" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1.4" fill="#A5E063">${escSvgText(kicker)}</text>
+      <text font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="800" fill="#FFFFFF">${headlineTspans}</text>
+      <text x="72" y="${248 + lines.length * 66}" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="600" fill="#D5DFD0">${escSvgText(subline.slice(0, 58))}</text>
+      <rect x="72" y="518" width="290" height="52" rx="26" fill="#8CC84B"/>
+      <text x="108" y="551" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="800" fill="#0E150A">▶ Watch on SearchVeg</text>
+      <text x="386" y="551" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" fill="#9EB097">searchveg.com/watch</text>
+      ${frameSvg}
+    </svg>
+  `);
+
+  const overlays = [];
+  if (isSingle) {
+    const thumbPng = await fetchVerticalThumbBuffer(video.id, 336, 558);
+    if (thumbPng) {
+      overlays.push({ input: thumbPng, left: 791, top: 36 });
+    }
+  } else {
+    const picks = (collageVideos || []).slice(0, 3);
+    const slots = [
+      { left: 742, top: 92, w: 176, h: 320 },
+      { left: 948, top: 64, w: 186, h: 338 },
+      { left: 842, top: 222, w: 176, h: 320 },
+    ];
+    const bufs = await Promise.all(picks.map((v, i) => fetchVerticalThumbBuffer(v.id, slots[i].w, slots[i].h)));
+    bufs.forEach((b, i) => {
+      if (b) overlays.push({ input: b, left: slots[i].left, top: slots[i].top });
+    });
+  }
+
+  return sharp(baseSvg).composite(overlays).png({ compressionLevel: 8 }).toBuffer();
+}
+
+app.get('/api/watch/og', async (req, res, next) => {
+  try {
+    const vidId = String(req.query.v || '').trim();
+    const catKey = String(req.query.cat || '').trim().toLowerCase();
+    const topicKey = String(req.query.topic || '').trim().toLowerCase();
+    const cacheKey = vidId ? `v:${vidId}` : (topicKey ? `t:${topicKey}` : `c:${catKey || 'all'}`);
+
+    if (ogImageCache.has(cacheKey)) {
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      return res.send(ogImageCache.get(cacheKey));
+    }
+
+    const videos = getVideosForMeta();
+    let pngBuf;
+    if (vidId) {
+      const video = videos.find((v) => v.id === vidId) || null;
+      if (video) {
+        pngBuf = await renderWatchOgPng({ video, meta: null, collageVideos: [] });
+      }
+    }
+    if (!pngBuf) {
+      const isTopic = Boolean(topicKey && WATCH_TOPIC_META[topicKey]);
+      const resolvedCat = !isTopic && WATCH_CAT_META[catKey] ? catKey : 'all';
+      const meta = isTopic ? WATCH_TOPIC_META[topicKey] : WATCH_CAT_META[resolvedCat];
+      const pool = isTopic
+        ? filterVideosByTopic(videos, topicKey)
+        : (resolvedCat === 'all' ? videos : videos.filter((v) => Array.isArray(v.categories) && v.categories.includes(resolvedCat)));
+      pngBuf = await renderWatchOgPng({ video: null, meta, collageVideos: pool.length ? pool : videos });
+    }
+
+    if (ogImageCache.size >= OG_CACHE_MAX) {
+      const oldestKey = ogImageCache.keys().next().value;
+      ogImageCache.delete(oldestKey);
+    }
+    ogImageCache.set(cacheKey, pngBuf);
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(pngBuf);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+function buildShortsStripHtml({ heading, ctaHref, ctaLabel, shorts, ariaLabel }) {
+  if (!Array.isArray(shorts) || shorts.length === 0) return '';
+  const cardsHtml = shorts
+    .slice(0, 6)
+    .map((v) => {
+      const href = `/watch/${encodeURIComponent(makeVideoSlug(v))}/`;
+      const poster = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
+      const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+      return `
+            <a href="${href}" class="creator-short-card" aria-label="Watch ${escHtmlAttr(v.title)}">
+                <div class="creator-short-thumb">
+                    <img src="${poster}" alt="${escHtmlAttr(v.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">${escHtmlAttr(v.title)}</span>
+                <span class="creator-short-creator">${escHtmlAttr(v.creator)}</span>
+            </a>`;
+    })
+    .join('');
+
+  return `
+<section class="creator-shorts-strip" aria-label="${escHtmlAttr(ariaLabel || heading)}">
+    <style>
+        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
+        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
+        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
+        .creator-shorts-head a:hover{text-decoration:underline;}
+        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
+        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
+        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
+        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
+        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
+        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
+        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    </style>
+    <div class="creator-shorts-head">
+        <h2>${escHtmlAttr(heading)}</h2>
+        <a href="${escHtmlAttr(ctaHref)}">${escHtmlAttr(ctaLabel)}</a>
+    </div>
+    <div class="creator-shorts-row">${cardsHtml}</div>
+</section>`;
+}
+
+// Enrich /creators/:slug/ profile pages with a live "Recent Recipe Shorts" strip & clean slug Watch CTA
+app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (req, res, next) => {
+  try {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/.test(slug)) return next();
+    const pagePath = path.join(__dirname, 'creators', slug, 'index.html');
+    if (!fs.existsSync(pagePath)) return next();
+
+    let html = fs.readFileSync(pagePath, 'utf-8');
+    const creatorShorts = getVideosForMeta()
+      .filter((v) => v.creator_slug === slug)
+      .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+
+    if (creatorShorts.length > 0) {
+      const firstSlug = encodeURIComponent(makeVideoSlug(creatorShorts[0]));
+      const watchBtn = `<a href="/watch/${firstSlug}/" class="btn" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:10px 20px;">▶ Watch Shorts (${creatorShorts.length})</a>`;
+      html = html.replace(
+        /(<a href="\/creators\/" class="btn"[^>]*>← All Creators<\/a>)/,
+        `${watchBtn}\n        $1`
+      );
+      const strip = buildShortsStripHtml({
+        heading: '▶ Recent Recipe Shorts',
+        ctaHref: `/watch/${firstSlug}/`,
+        ctaLabel: 'Open in Watch →',
+        shorts: creatorShorts,
+        ariaLabel: 'Recent Recipe Shorts',
+      });
+      html = html.replace('<main class="gallery">', `${strip}\n<main class="gallery">`);
+    }
+
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Enrich /vegan/ingredients/:slug/ SEO hubs with contextual matching Recipe Shorts (linking to topic hubs when available)
+const INGREDIENT_TO_WATCH_TOPIC = {
+  tofu: '/watch/tofu/',
+  chickpea: '/watch/chickpea/',
+  'sweet-potato': '/watch/potato/',
+  potato: '/watch/potato/',
+  chocolate: '/watch/chocolate/',
+};
+
+app.get(['/vegan/ingredients/:slug', '/vegan/ingredients/:slug/', '/vegan/ingredients/:slug/index.html'], (req, res, next) => {
+  try {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/.test(slug)) return next();
+    const pagePath = path.join(__dirname, 'vegan', 'ingredients', slug, 'index.html');
+    if (!fs.existsSync(pagePath)) return next();
+
+    let html = fs.readFileSync(pagePath, 'utf-8');
+    const phrase = slug.replace(/-/g, ' ');
+    const prettyName = phrase.replace(/\b\w/g, (c) => c.toUpperCase());
+    const needleStem = phrase.endsWith('s') && phrase.length > 4 ? phrase.slice(0, -1) : phrase;
+    const matchedShorts = getVideosForMeta().filter((v) => {
+      const hay = `${v.title || ''} ${(v.recipe_notes || []).join(' ')}`.toLowerCase();
+      return hay.includes(phrase) || (needleStem.length >= 4 && hay.includes(needleStem));
+    });
+
+    if (matchedShorts.length >= 2) {
+      const strip = buildShortsStripHtml({
+        heading: `▶ Watch Quick Vegan ${prettyName} Shorts`,
+        ctaHref: INGREDIENT_TO_WATCH_TOPIC[slug] || `/watch/${encodeURIComponent(makeVideoSlug(matchedShorts[0]))}/`,
+        ctaLabel: `Watch ${prettyName} Shorts →`,
+        shorts: matchedShorts,
+        ariaLabel: `Watch Vegan ${prettyName} Recipe Shorts`,
+      });
+      html = html.replace('<main class="gallery">', `${strip}\n<main class="gallery">`);
+    }
+
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Enrich /vegan/:slug/ category & combo SEO hubs with contextual Watch Shorts strips
+const HUB_TO_WATCH_RULE = {
+  'high-protein': { cat: 'protein', path: '/watch/high-protein/', label: 'Watch High-Protein Shorts →', heading: '▶ Watch High-Protein Vegan Shorts' },
+  'high-protein-dinners': { cat: 'protein', path: '/watch/high-protein/', label: 'Watch High-Protein Shorts →', heading: '▶ Watch High-Protein Vegan Shorts' },
+  'sweets': { cat: 'sweet', path: '/watch/desserts/', label: 'Watch Dessert Shorts →', heading: '▶ Watch Vegan Dessert Shorts' },
+  'gluten-free-desserts': { cat: 'sweet', path: '/watch/desserts/', label: 'Watch Dessert Shorts →', heading: '▶ Watch Vegan Dessert Shorts' },
+  'holiday-baking': { cat: 'sweet', path: '/watch/chocolate/', label: 'Watch Chocolate & Baking Shorts →', heading: '▶ Watch Vegan Baking Shorts' },
+  'quick-30-minute': { cat: 'quick', path: '/watch/quick/', label: 'Watch Quick Shorts →', heading: '▶ Watch Quick & Easy Vegan Shorts' },
+  'easy': { cat: 'quick', path: '/watch/quick/', label: 'Watch Quick Shorts →', heading: '▶ Watch Quick & Easy Vegan Shorts' },
+  'easy-weeknight-dinners': { cat: 'quick', path: '/watch/quick/', label: 'Watch Quick Shorts →', heading: '▶ Watch Quick Weeknight Vegan Shorts' },
+  'meals': { cat: 'meal', path: '/watch/meals/', label: 'Watch Meal Shorts →', heading: '▶ Watch Vegan Dinner & Meal Shorts' },
+  'meal-prep': { cat: 'meal', path: '/watch/meals/', label: 'Watch Meal Shorts →', heading: '▶ Watch Vegan Meal Prep Shorts' },
+  'budget': { cat: 'meal', path: '/watch/meals/', label: 'Watch Meal Shorts →', heading: '▶ Watch Budget-Friendly Vegan Shorts' },
+  'budget-meals': { cat: 'meal', path: '/watch/meals/', label: 'Watch Meal Shorts →', heading: '▶ Watch Budget Vegan Meal Shorts' },
+  'cozy-soups-stews': { keywords: ['soup', 'stew', 'chili', 'curry', 'ramen', 'broth'], path: '/watch/soup/', label: 'Watch Soup & Stew Shorts →', heading: '▶ Watch Cozy Vegan Soup & Stew Shorts' },
+  'asian': { keywords: ['tofu', 'ramen', 'noodle', 'stir fry', 'dumpling', 'kimchi', 'gochujang', 'sesame', 'teriyaki', 'thai', 'miso'], path: '/watch/asian/', label: 'Watch Asian Shorts →', heading: '▶ Watch Asian Vegan Recipe Shorts' },
+  'mexican': { keywords: ['taco', 'burrito', 'quesadilla', 'salsa', 'guac', 'enchilada', 'chipotle', 'fajita', 'bean'], path: '/watch/mexican/', label: 'Watch Mexican Shorts →', heading: '▶ Watch Mexican Vegan Recipe Shorts' },
+  'italian': { keywords: ['pasta', 'gnocchi', 'lasagna', 'pizza', 'pesto', 'risotto', 'focaccia', 'tiramisu', 'alfredo', 'bolognese'], path: '/watch/pasta/', label: 'Watch Pasta Shorts →', heading: '▶ Watch Italian & Pasta Vegan Shorts' },
+  'indian': { keywords: ['curry', 'dal', 'masala', 'chickpea', 'naan', 'samosa', 'paneer', 'tofu', 'tikka', 'lentil'], path: '/watch/curry/', label: 'Watch Curry Shorts →', heading: '▶ Watch Indian & Curry Vegan Shorts' },
+  'summer-salads-grilling': { keywords: ['salad', 'slaw', 'bowl'], path: '/watch/salad/', label: 'Watch Salad Shorts →', heading: '▶ Watch Fresh Vegan Salad Shorts' },
+  'trending': { cat: 'all', path: '/watch/', label: 'Open Watch Feed →', heading: '▶ Watch Trending Vegan Recipe Shorts' },
+  'in-season': { cat: 'all', path: '/watch/', label: 'Open Watch Feed →', heading: '▶ Watch Fresh Vegan Recipe Shorts' },
+};
+
+app.get(['/vegan/:slug', '/vegan/:slug/', '/vegan/:slug/index.html'], (req, res, next) => {
+  try {
+    const slug = String(req.params.slug || '').trim().toLowerCase();
+    if (!/^[a-z0-9-]+$/.test(slug) || slug === 'ingredients') return next();
+    const pagePath = path.join(__dirname, 'vegan', slug, 'index.html');
+    if (!fs.existsSync(pagePath)) return next();
+
+    let html = fs.readFileSync(pagePath, 'utf-8');
+    const rule = HUB_TO_WATCH_RULE[slug];
+    if (rule) {
+      const allVids = getVideosForMeta();
+      let matched = [];
+      if (rule.keywords) {
+        matched = allVids.filter((v) => {
+          const hay = `${v.title || ''} ${(v.recipe_notes || []).join(' ')}`.toLowerCase();
+          return rule.keywords.some((kw) => hay.includes(kw));
+        });
+      } else if (rule.cat === 'all') {
+        matched = allVids.slice(0, 6);
+      } else {
+        matched = allVids.filter((v) => Array.isArray(v.categories) && v.categories.includes(rule.cat));
+      }
+
+      if (matched.length >= 2) {
+        const strip = buildShortsStripHtml({
+          heading: rule.heading,
+          ctaHref: rule.path,
+          ctaLabel: rule.label,
+          shorts: matched,
+          ariaLabel: rule.heading,
+        });
+        html = html.replace('<main class="gallery">', `${strip}\n<main class="gallery">`);
+      }
+    }
+
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Server-side Gemini creator summary generator (on-demand refresh for new creators)
 app.post('/api/creator-summary', async (req, res) => {
   try {
@@ -849,6 +1765,113 @@ const SIMILAR_STOPWORDS = new Set([
   'gluten', 'free', 'dairy', 'oil', 'one', 'bowl', 'style', 'how', 'make', 'super', 'ultimate',
 ]);
 
+function normalizeUrlForLookup(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const pathname = u.pathname.replace(/\/+$/, '').toLowerCase();
+    return `${host}${pathname}`;
+  } catch {
+    return '';
+  }
+}
+
+function findSimilarRecipesForServer(target, recipes, tax, limit = 8, minScore = 24) {
+  const blogDisplay = tax.BLOG_DISPLAY_MAP || {};
+  const cuisineNamesByBit = Object.fromEntries(
+    Object.entries(tax.CUISINE_BITS || {}).map(([name, bit]) => [bit, name])
+  );
+
+  const tMasks = computeMasksForServer(target, tax);
+  const tIngs = new Set(Array.isArray(target.ing) ? target.ing.map((x) => String(x).toLowerCase()) : []);
+  const extractWords = (title) =>
+    String(title || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !SIMILAR_STOPWORDS.has(w))
+      .map(stemIngredient);
+  const tWords = new Set(extractWords(target.title));
+  const tCourse = tMasks.m & (MASK_MEAL | MASK_SWEET | MASK_SNACK);
+  const tBlog = blogDisplay[target.blog_name] || target.blog_name;
+  const targetNormUrl = target.link ? normalizeUrlForLookup(target.link) : '';
+
+  const scored = [];
+  for (let i = 0; i < recipes.length; i++) {
+    const cand = recipes[i];
+    if (!cand) continue;
+    if (target.link && cand.link === target.link) continue;
+    if (targetNormUrl && normalizeUrlForLookup(cand.link) === targetNormUrl) continue;
+
+    const cMasks = computeMasksForServer(cand, tax);
+    const cCourse = cMasks.m & (MASK_MEAL | MASK_SWEET | MASK_SNACK);
+
+    let score = 0;
+    const reasons = [];
+    if (tCourse && (cCourse & tCourse)) score += 18;
+    else if (tCourse && cCourse) score -= 20;
+
+    if (tIngs.size > 0 && Array.isArray(cand.ing)) {
+      let shared = 0;
+      for (const ingRaw of cand.ing) {
+        const ing = String(ingRaw).toLowerCase();
+        if (tIngs.has(ing)) {
+          shared++;
+          if (reasons.length < 2) reasons.push(ing);
+        }
+      }
+      score += Math.min(shared, 4) * 18;
+    }
+
+    const sharedCz = tMasks.cz & cMasks.cz;
+    if (sharedCz) {
+      for (const [bitStr, cname] of Object.entries(cuisineNamesByBit)) {
+        if (sharedCz & Number(bitStr)) {
+          score += 14;
+          if (reasons.length < 3) reasons.push(cname);
+        }
+      }
+    }
+
+    if (tWords.size > 0) {
+      const seenW = new Set();
+      let wordHits = 0;
+      for (const w of extractWords(cand.title)) {
+        if (tWords.has(w) && !seenW.has(w)) {
+          seenW.add(w);
+          wordHits++;
+          if (reasons.length < 3 && !reasons.includes(w)) reasons.push(w);
+        }
+      }
+      score += Math.min(wordHits, 3) * 11;
+    }
+
+    if (score < minScore) continue;
+    if ((tMasks.m & MASK_PROTEIN) && (cMasks.m & MASK_PROTEIN)) score += 4;
+    if ((tMasks.m & MASK_COZY) && (cMasks.m & MASK_COZY)) score += 4;
+    if ((tMasks.m & MASK_COMFORT) && (cMasks.m & MASK_COMFORT)) score += 4;
+    if ((tMasks.m & MASK_FRESH) && (cMasks.m & MASK_FRESH)) score += 4;
+
+    const cBlog = blogDisplay[cand.blog_name] || cand.blog_name;
+    if (cBlog !== tBlog) score += 12;
+    if (cand.is_trending) score += 3;
+
+    scored.push({ cand, score, cBlog, reason: reasons.slice(0, 3).join(' · ') || 'Similar style' });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  const out = [];
+  const perCreator = new Map();
+  for (const item of scored) {
+    if (out.length >= limit) break;
+    const cnt = perCreator.get(item.cBlog) || 0;
+    if (cnt >= 2) continue;
+    perCreator.set(item.cBlog, cnt + 1);
+    out.push({ ...item.cand, similar_reason: item.reason, similar_score: item.score });
+  }
+  return out;
+}
+
 app.get('/api/similar', (req, res) => {
   try {
     const link = String(req.query.link || '').trim();
@@ -858,96 +1881,12 @@ app.get('/api/similar', (req, res) => {
     const recipes = getRecipesForMeta();
     const tax = getTaxonomy();
     const blogDisplay = tax.BLOG_DISPLAY_MAP || {};
-    const cuisineNamesByBit = Object.fromEntries(
-      Object.entries(tax.CUISINE_BITS || {}).map(([name, bit]) => [bit, name])
-    );
 
     const target = recipes.find((r) => r.link === link);
     if (!target) return res.status(404).json({ error: 'Recipe not found.' });
 
-    const tMasks = computeMasksForServer(target, tax);
-    const tIngs = new Set(Array.isArray(target.ing) ? target.ing.map((x) => String(x).toLowerCase()) : []);
-    const extractWords = (title) =>
-      String(title || '')
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length >= 3 && !SIMILAR_STOPWORDS.has(w))
-        .map(stemIngredient);
-    const tWords = new Set(extractWords(target.title));
-    const tCourse = tMasks.m & (MASK_MEAL | MASK_SWEET | MASK_SNACK);
     const tBlog = blogDisplay[target.blog_name] || target.blog_name;
-
-    const scored = [];
-    for (let i = 0; i < recipes.length; i++) {
-      const cand = recipes[i];
-      if (!cand || cand.link === target.link) continue;
-      const cMasks = computeMasksForServer(cand, tax);
-      const cCourse = cMasks.m & (MASK_MEAL | MASK_SWEET | MASK_SNACK);
-
-      let score = 0;
-      const reasons = [];
-      if (tCourse && (cCourse & tCourse)) score += 18;
-      else if (tCourse && cCourse) score -= 20;
-
-      if (tIngs.size > 0 && Array.isArray(cand.ing)) {
-        let shared = 0;
-        for (const ingRaw of cand.ing) {
-          const ing = String(ingRaw).toLowerCase();
-          if (tIngs.has(ing)) {
-            shared++;
-            if (reasons.length < 2) reasons.push(ing);
-          }
-        }
-        score += Math.min(shared, 4) * 18;
-      }
-
-      const sharedCz = tMasks.cz & cMasks.cz;
-      if (sharedCz) {
-        for (const [bitStr, cname] of Object.entries(cuisineNamesByBit)) {
-          if (sharedCz & Number(bitStr)) {
-            score += 14;
-            if (reasons.length < 3) reasons.push(cname);
-          }
-        }
-      }
-
-      if (tWords.size > 0) {
-        const seenW = new Set();
-        let wordHits = 0;
-        for (const w of extractWords(cand.title)) {
-          if (tWords.has(w) && !seenW.has(w)) {
-            seenW.add(w);
-            wordHits++;
-            if (reasons.length < 3 && !reasons.includes(w)) reasons.push(w);
-          }
-        }
-        score += Math.min(wordHits, 3) * 11;
-      }
-
-      if (score < 24) continue;
-      if ((tMasks.m & MASK_PROTEIN) && (cMasks.m & MASK_PROTEIN)) score += 4;
-      if ((tMasks.m & MASK_COZY) && (cMasks.m & MASK_COZY)) score += 4;
-      if ((tMasks.m & MASK_COMFORT) && (cMasks.m & MASK_COMFORT)) score += 4;
-      if ((tMasks.m & MASK_FRESH) && (cMasks.m & MASK_FRESH)) score += 4;
-
-      const cBlog = blogDisplay[cand.blog_name] || cand.blog_name;
-      if (cBlog !== tBlog) score += 12;
-      if (cand.is_trending) score += 3;
-
-      scored.push({ cand, score, cBlog, reason: reasons.slice(0, 3).join(' · ') || 'Similar style' });
-    }
-
-    scored.sort((a, b) => b.score - a.score);
-    const out = [];
-    const perCreator = new Map();
-    for (const item of scored) {
-      if (out.length >= limit) break;
-      const cnt = perCreator.get(item.cBlog) || 0;
-      if (cnt >= 2) continue;
-      perCreator.set(item.cBlog, cnt + 1);
-      out.push({ ...item.cand, similar_reason: item.reason, similar_score: item.score });
-    }
+    const out = findSimilarRecipesForServer(target, recipes, tax, limit, 24);
 
     return res.json({
       source: { title: target.title, blog_name: tBlog, link: target.link },
@@ -957,6 +1896,81 @@ app.get('/api/similar', (req, res) => {
   } catch (err) {
     console.error('Similar API error:', err);
     return res.status(500).json({ error: 'Failed to compute similar recipes.' });
+  }
+});
+
+// Watch Recipe Peek API: returns matched indexed recipe metadata (ingredients, tags) + similar vegan recipes
+app.get('/api/watch/peek', (req, res) => {
+  try {
+    const vidId = String(req.query.id || '').trim();
+    const limit = Math.min(8, Math.max(1, Number.parseInt(String(req.query.limit || '4'), 10) || 4));
+    if (!vidId) return res.status(400).json({ error: 'Missing required query param: id' });
+
+    const videos = getVideosForMeta();
+    const video = videos.find((v) => v.id === vidId);
+    if (!video) return res.status(404).json({ error: 'Video not found.' });
+
+    const recipes = getRecipesForMeta();
+    const tax = getTaxonomy();
+    const blogDisplay = tax.BLOG_DISPLAY_MAP || {};
+
+    let matchedRecipe = null;
+    if (video.recipe_url) {
+      const targetNorm = normalizeUrlForLookup(video.recipe_url);
+      matchedRecipe =
+        recipes.find((r) => r.link === video.recipe_url) ||
+        (targetNorm ? recipes.find((r) => normalizeUrlForLookup(r.link) === targetNorm) : null) ||
+        null;
+    }
+
+    const simTarget = matchedRecipe || {
+      title: video.title,
+      blog_name: video.creator,
+      link: video.recipe_url || '',
+      ing: [],
+    };
+    const similar = findSimilarRecipesForServer(
+      simTarget,
+      recipes,
+      tax,
+      limit,
+      matchedRecipe ? 24 : 18
+    ).map((r) => ({
+      title: r.title,
+      link: r.link,
+      blog_name: blogDisplay[r.blog_name] || r.blog_name,
+      image: r.image,
+      special_tags: Array.isArray(r.special_tags) ? r.special_tags.slice(0, 3) : [],
+      similar_reason: r.similar_reason,
+    }));
+
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.json({
+      video: {
+        id: video.id,
+        title: video.title,
+        creator: video.creator,
+        creator_slug: video.creator_slug || null,
+        recipe_url: video.recipe_url || null,
+        recipe_notes: Array.isArray(video.recipe_notes) ? video.recipe_notes : [],
+        categories: Array.isArray(video.categories) ? video.categories : [],
+      },
+      recipe: matchedRecipe
+        ? {
+            title: matchedRecipe.title,
+            link: matchedRecipe.link,
+            blog_name: blogDisplay[matchedRecipe.blog_name] || matchedRecipe.blog_name,
+            image: matchedRecipe.image,
+            ing: Array.isArray(matchedRecipe.ing) ? matchedRecipe.ing : [],
+            special_tags: Array.isArray(matchedRecipe.special_tags) ? matchedRecipe.special_tags : [],
+            date: matchedRecipe.date || '',
+          }
+        : null,
+      similar,
+    });
+  } catch (err) {
+    console.error('Watch Peek API error:', err);
+    return res.status(500).json({ error: 'Failed to load recipe peek.' });
   }
 });
 
@@ -996,7 +2010,22 @@ app.get('/data.json', serveCompressedAsset('data.json', 'application/json; chars
 app.get('/data-initial.json', serveCompressedAsset('data-initial.json', 'application/json; charset=utf-8'));
 app.get('/taxonomy.json', serveCompressedAsset('taxonomy.json', 'application/json; charset=utf-8'));
 app.get('/spotlight.json', serveCompressedAsset('spotlight.json', 'application/json; charset=utf-8'));
+app.get('/videos.json', serveCompressedAsset('videos.json', 'application/json; charset=utf-8'));
+app.get('/videos-initial.json', serveCompressedAsset('videos-initial.json', 'application/json; charset=utf-8'));
+app.get('/video-sitemap.xml', serveCompressedAsset('video-sitemap.xml', 'application/xml; charset=utf-8'));
+app.get('/watch/feed.xml', serveCompressedAsset('watch/feed.xml', 'application/rss+xml; charset=utf-8'));
+app.get('/indexnow-key.txt', (req, res) => {
+  const envKey = String(process.env.INDEXNOW_KEY || '').trim();
+  if (envKey) {
+    return res.type('text/plain; charset=utf-8').send(`${envKey}\n`);
+  }
+  const keyPath = path.join(__dirname, 'indexnow-key.txt');
+  if (!fs.existsSync(keyPath)) return res.status(404).end();
+  return res.type('text/plain; charset=utf-8').send(fs.readFileSync(keyPath, 'utf-8'));
+});
 app.get('/app.js', serveCompressedAsset('app.js', 'application/javascript; charset=utf-8'));
+app.get('/watch/watch.js', serveCompressedAsset('watch/watch.js', 'application/javascript; charset=utf-8'));
+app.get('/watch/watch.css', serveCompressedAsset('watch/watch.css', 'text/css; charset=utf-8'));
 
 // Serve static site files
 app.use(express.static(__dirname, { extensions: ['html'] }));

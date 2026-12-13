@@ -87,6 +87,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python fetch_recipes.py
 
+      - name: Refresh Vegan YouTube Shorts Feed
+        if: steps.check_window.outputs.skip_run != 'true'
+        run: python fetch_shorts.py || echo "Shorts refresh warning (non-blocking)"
+
       - name: Publish Feed Health Summary
         if: steps.check_window.outputs.skip_run != 'true' && always()
         run: |
@@ -126,3 +130,8 @@ jobs:
           git commit -m "Daily recipe & health refresh" || echo "No changes to commit"
           git pull --rebase origin main
           git push origin main
+
+      - name: Ping IndexNow for Newly Published Watch URLs
+        if: steps.check_window.outputs.skip_run != 'true'
+        run: python ping_indexnow.py || echo "IndexNow ping warning (non-blocking)"
+

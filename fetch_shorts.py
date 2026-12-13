@@ -1,0 +1,973 @@
+#!/usr/bin/env python3
+"""
+SearchVeg Watch — Free Daily YouTube Shorts Aggregator (Zero API Key)
+Fetches UUSH Shorts-only Atom feeds from verified 100%-vegan recipe channels,
+filters out non-recipe clips, resolves written recipe links via a 3-tier waterfall
+(description URL -> fuzzy match against SearchVeg's data.json -> creator hub),
+classifies categories using taxonomy.json, and writes interleaved videos.json.
+"""
+
+import json
+import os
+import re
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape as xml_escape
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from email.utils import format_datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHANNELS_FILE = os.path.join(ROOT, "shorts_channels.json")
+TAXONOMY_FILE = os.path.join(ROOT, "taxonomy.json")
+DATA_FILE = os.path.join(ROOT, "data.json")
+OUTPUT_FILE = os.path.join(ROOT, "videos.json")
+OUTPUT_INITIAL_FILE = os.path.join(ROOT, "videos-initial.json")
+VIDEO_SITEMAP_FILE = os.path.join(ROOT, "video-sitemap.xml")
+WATCH_FEED_FILE = os.path.join(ROOT, "watch", "feed.xml")
+INDEXNOW_QUEUE_FILE = os.path.join(ROOT, "indexnow_queue.json")
+
+MAX_VIDEOS = 420
+INITIAL_VIDEOS = 24
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"
+}
+
+ATOM_NS = {
+    "atom": "http://www.w3.org/2005/Atom",
+    "yt": "http://www.youtube.com/xml/schemas/2015",
+    "media": "http://search.yahoo.com/mrss/",
+}
+
+# Skip obvious non-recipe shorts (vlogs, promos, giveaways, commentary, date-only uploads)
+NON_RECIPE_PATTERNS = [
+    r"\bgiveaway\b",
+    r"\bbook tour\b",
+    r"\bpre-?order my book\b",
+    r"\bcookbook is (?:here|out|now)\b",
+    r"\bautographed copies\b",
+    r"\blivestream\b",
+    r"\bpodcast\b",
+    r"\bunboxing\b",
+    r"\bmerch\b",
+    r"\bhouse tour\b",
+    r"\bkitchen tour\b",
+    r"\bq\s*&\s*a\b",
+    r"\bannouncement\b",
+    r"\bbehind the scenes\b",
+    r"\bthank you for \d+[km]?\b",
+    r"\bsubscribe\b",
+    r"\bsponsor(?:ed)?\b",
+    r"\bin real life\b",
+    r"\btravel with me\b",
+    r"\bbook thailand\b",
+    r"\bputting on red lips\b",
+    r"\bmy heart goes out\b",
+    r"\bgo back to korea\b",
+    r"\btrump\b",
+    r"\banti-aapi\b",
+    r"\bwerbung\b",
+    r"\banzeige\b",
+    r"\bvegan food app\b",
+    r"\bstole my heart\b",
+    r"\bwhere was i for the last\b",
+    r"\bit[’']s officially here\b",
+    r"\bdiesel is up\b",
+    r"\blast chance to (?:book|get)\b",
+    r"^\s*(?:\d{1,2}\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(?:,?\s*\d{4})?\s*$",
+    r"^\s*\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\s*$",
+]
+NON_RECIPE_RE = re.compile("|".join(NON_RECIPE_PATTERNS), re.IGNORECASE)
+
+# Link shorteners that often wrap a creator's actual recipe blog post (resolved safely via HEAD redirect)
+SHORTENER_DOMAINS = {
+    "bit.ly",
+    "tinyurl.com",
+    "goo.gl",
+    "geni.us",
+    "ow.ly",
+    "rb.gy",
+    "rebrand.ly",
+    "shorturl.at",
+    "buff.ly",
+    "t.co",
+}
+
+# Domains that are NOT recipe articles when scanning descriptions
+IGNORED_URL_DOMAINS = {
+    "youtube.com",
+    "youtu.be",
+    "instagram.com",
+    "tiktok.com",
+    "facebook.com",
+    "fb.com",
+    "twitter.com",
+    "x.com",
+    "pinterest.com",
+    "threads.net",
+    "amazon.com",
+    "amzn.to",
+    "amzn.eu",
+    "a.co",
+    "shopmy.us",
+    "ltk.app",
+    "rstyle.me",
+    "linktr.ee",
+    "beacons.ai",
+    "stan.store",
+    "patreon.com",
+    "ko-fi.com",
+    "buymeacoffee.com",
+    "spotify.com",
+    "apple.com",
+    "apple.co",
+    "apps.apple.com",
+    "play.google.com",
+    "howl.me",
+    "go.magik.ly",
+    "shareasale.com",
+    "substack.com",
+    "mailchi.mp",
+    "convertkit.com",
+    "flodesk.com",
+    "vimeo.com",
+    "trovatrip.com",
+    "thegetawayco.com",
+    "talkshop.live",
+}
+
+IGNORED_PATH_HINTS = (
+    "/shop",
+    "/store",
+    "/merch",
+    "/book",
+    "/cookbook",
+    "/course",
+    "/newsletter",
+    "/subscribe",
+    "/about",
+    "/contact",
+    "/privacy",
+    "/app",
+    "/links",
+    "/products/",
+    "/foodproducts",
+    "/vegan-trips",
+    "/trips",
+)
+
+STOPWORDS = {
+    "vegan", "plant", "based", "plantbased", "recipe", "recipes", "easy", "best",
+    "the", "and", "with", "for", "from", "this", "that", "your", "you", "how",
+    "make", "made", "quick", "simple", "healthy", "delicious", "amazing", "yummy",
+    "shorts", "short", "food", "cooking", "cook", "kitchen", "homemade", "style",
+    "ever", "will", "love", "need", "try", "must", "only", "just", "minutes",
+    "minute", "min", "mins", "high", "protein", "dinner", "lunch", "breakfast",
+    "snack", "dessert", "meal", "prep", "bowl", "one", "pot", "pan", "super",
+    "creamy", "crispy", "cheesy", "spicy", "sweet", "savory", "dairy", "free",
+    "gluten", "oil", "no", "bake", "baked", "roasted", "fried", "grilled", "air",
+    "fryer", "ep", "episode", "part", "day", "week", "ideas", "idea", "hack",
+}
+
+URL_RE = re.compile(r"https?://[^\s<>\"')\]}]+", re.IGNORECASE)
+NOTE_BOILERPLATE_RE = re.compile(
+    r"(?:subscribe|follow me|instagram|tiktok|pinterest|facebook|twitter|threads|"
+    r"my cookbook|pre-?order|amazon|affiliate|shop my|discount code|coupon|"
+    r"business inquiries|email me|link in bio|comment .* for|music by|"
+    r"filmed on|camera gear|check out my|full recipe (?:is )?(?:on|at|in|here|below|linked)|"
+    r"get the recipe|written recipe|grab the recipe|find the recipe|"
+    r"recipe link|free ebook|newsletter|patreon|merch|watch full video)",
+    re.IGNORECASE,
+)
+MEASURE_OR_ING_RE = re.compile(
+    r"(?:^\s*[-•*▪▫✓✔▸▹➤\d]|"
+    r"\b(?:\d+\s*/\s*\d+|\d+(?:\.\d+)?)\s*(?:cup|cups|tbsp|tsp|tablespoon|teaspoon|oz|ounce|lb|lbs|g|kg|ml|l|clove|cloves|can|cans|pinch|dash|bunch|slice|slices|stalk|stalks|head|medium|large|small)\b|"
+    r"\b(?:ingredients?|instructions?|directions?|method|for the sauce|for the marinade|for the dressing|to serve|topping|toppings)\s*:)",
+    re.IGNORECASE,
+)
+
+
+def extract_recipe_notes(description: str) -> list[str]:
+    """Extract clean ingredient or quick-step lines when a creator pastes recipe details in the description."""
+    if not description:
+        return []
+    raw_lines = [ln.strip() for ln in description.replace("\r\n", "\n").split("\n")]
+    cleaned_lines = []
+    has_structured_recipe = False
+
+    for ln in raw_lines:
+        if not ln:
+            continue
+        # Remove URLs and inline hashtags
+        txt = URL_RE.sub("", ln)
+        txt = re.sub(r"(?:^|\s)#[\w-]+", "", txt).strip()
+        txt = re.sub(r"\s+", " ", txt).strip(" -–—|:•")
+        if len(txt) < 3 or len(txt) > 140:
+            continue
+        if NOTE_BOILERPLATE_RE.search(txt):
+            continue
+        if MEASURE_OR_ING_RE.search(ln):
+            has_structured_recipe = True
+            cleaned_lines.append(txt)
+        elif has_structured_recipe and len(cleaned_lines) < 10 and not txt.endswith("?"):
+            cleaned_lines.append(txt)
+        if len(cleaned_lines) >= 10:
+            break
+
+    if has_structured_recipe and len(cleaned_lines) >= 2:
+        return cleaned_lines[:10]
+    return []
+
+
+def clean_description_for_matching(description: str) -> str:
+    """Return first ~420 chars of non-boilerplate description text for Tier-2 recipe fuzzy matching."""
+    if not description:
+        return ""
+    kept = []
+    for ln in description.replace("\r\n", "\n").split("\n"):
+        txt = URL_RE.sub(" ", ln)
+        txt = re.sub(r"(?:^|\s)#[\w-]+", " ", txt)
+        txt = re.sub(r"\s+", " ", txt).strip()
+        if not txt or NOTE_BOILERPLATE_RE.search(txt):
+            continue
+        kept.append(txt)
+        if sum(len(x) for x in kept) >= 420:
+            break
+    return " ".join(kept)[:420]
+
+
+def clean_title(raw: str) -> str:
+    t = (raw or "").strip()
+    # Strip hashtags like #shorts #vegan #plantbased
+    t = re.sub(r"(?:^|\s)#[\w-]+", "", t)
+    # Strip trailing pipes/dashes left over after stripping hashtags
+    t = re.sub(r"\s*[\|•·–—-]\s*$", "", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t or (raw or "").strip()
+
+
+def normalize_tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z]{3,}", (text or "").lower())
+    out = set()
+    for w in words:
+        if w in STOPWORDS:
+            continue
+        # Light plural stemming
+        if len(w) > 4 and w.endswith("ies"):
+            w = w[:-3] + "y"
+        elif len(w) > 4 and w.endswith("es"):
+            w = w[:-2]
+        elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        if w not in STOPWORDS and len(w) >= 3:
+            out.add(w)
+    return out
+
+
+def strip_tracking_params(url: str) -> str:
+    url = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", url or "").strip().rstrip(".,;:!?")
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        qs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=False)
+        clean_qs = [
+            (k, v)
+            for k, v in qs
+            if not k.lower().startswith(("utm_", "fbclid", "gclid", "mc_", "adt_", "ref"))
+        ]
+        return urllib.parse.urlunsplit(
+            (parsed.scheme, parsed.netloc, parsed.path, urllib.parse.urlencode(clean_qs), "")
+        )
+    except Exception:
+        return url
+
+
+_SHORTENER_CACHE: dict[str, str | None] = {}
+
+
+def resolve_shortener_url(url: str) -> str | None:
+    """Safely resolve a link shortener redirect via HEAD (fallback GET) to recover recipe blog URLs."""
+    if url in _SHORTENER_CACHE:
+        return _SHORTENER_CACHE[url]
+    resolved = None
+    for method in ("HEAD", "GET"):
+        try:
+            req = urllib.request.Request(url, method=method, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                final_url = resp.geturl()
+                if final_url and final_url.startswith(("http://", "https://")):
+                    resolved = strip_tracking_params(final_url)
+                    break
+        except Exception:
+            continue
+    _SHORTENER_CACHE[url] = resolved
+    return resolved
+
+
+def extract_description_recipe_url(description: str, channel_domain: str | None) -> str | None:
+    if not description:
+        return None
+    urls = URL_RE.findall(description)
+    if not urls:
+        return None
+
+    domain_matches = []
+    other_matches = []
+    shortener_candidates = []
+    target_dom = (channel_domain or "").lower().lstrip("www.")
+
+    def classify_candidate(candidate_url: str):
+        try:
+            parsed = urllib.parse.urlsplit(candidate_url)
+        except Exception:
+            return
+        host = parsed.netloc.lower().lstrip("www.")
+        path_low = (parsed.path or "/").lower()
+        if not host or any(host == d or host.endswith("." + d) for d in IGNORED_URL_DOMAINS):
+            return
+        if any(host == d or host.endswith("." + d) for d in SHORTENER_DOMAINS):
+            return
+        if path_low in ("", "/"):
+            return
+        if any(path_low.startswith(h) or h in path_low for h in IGNORED_PATH_HINTS):
+            return
+        if target_dom and (host == target_dom or host.endswith("." + target_dom)):
+            domain_matches.append(candidate_url)
+        else:
+            other_matches.append(candidate_url)
+
+    for raw_url in urls:
+        cleaned = strip_tracking_params(raw_url)
+        try:
+            parsed = urllib.parse.urlsplit(cleaned)
+        except Exception:
+            continue
+        host = parsed.netloc.lower().lstrip("www.")
+        if host and any(host == d or host.endswith("." + d) for d in SHORTENER_DOMAINS):
+            if len(shortener_candidates) < 3:
+                shortener_candidates.append(cleaned)
+            continue
+        classify_candidate(cleaned)
+
+    if domain_matches:
+        return domain_matches[0]
+
+    # Only follow shortener redirects if we haven't already found a direct creator-domain recipe link
+    for short_url in shortener_candidates:
+        resolved = resolve_shortener_url(short_url)
+        if resolved:
+            classify_candidate(resolved)
+        if domain_matches:
+            return domain_matches[0]
+
+    if other_matches:
+        return other_matches[0]
+    return None
+
+
+def build_recipe_index(data_path: str):
+    """Index SearchVeg's existing recipes by domain & blog_name for Tier-2 fuzzy matching."""
+    by_domain: dict[str, list[tuple[set[str], str, str]]] = {}
+    by_blog: dict[str, list[tuple[set[str], str, str]]] = {}
+    if not os.path.exists(data_path):
+        return by_domain, by_blog
+    try:
+        with open(data_path, "r", encoding="utf-8") as f:
+            recipes = json.load(f)
+    except Exception:
+        return by_domain, by_blog
+
+    for r in recipes:
+        link = r.get("link") or ""
+        title = r.get("title") or ""
+        blog = (r.get("blog_name") or "").lower().strip()
+        if not link or not title:
+            continue
+        toks = normalize_tokens(title)
+        if not toks:
+            continue
+        try:
+            host = urllib.parse.urlsplit(link).netloc.lower().lstrip("www.")
+        except Exception:
+            host = ""
+        item = (toks, link, title)
+        if host:
+            by_domain.setdefault(host, []).append(item)
+        if blog:
+            by_blog.setdefault(blog, []).append(item)
+    return by_domain, by_blog
+
+
+def fuzzy_match_recipe(
+    title: str,
+    description: str,
+    channel: dict,
+    by_domain: dict,
+    by_blog: dict,
+) -> str | None:
+    title_tokens = normalize_tokens(title)
+    desc_tokens = normalize_tokens(clean_description_for_matching(description)) if description else set()
+    combined_tokens = title_tokens | desc_tokens
+    if not combined_tokens:
+        return None
+    dom = (channel.get("domain") or "").lower().lstrip("www.")
+    blog = (channel.get("blog_name") or "").lower().strip()
+
+    pool = []
+    seen_links = set()
+    if dom and dom in by_domain:
+        for item in by_domain[dom]:
+            if item[1] not in seen_links:
+                pool.append(item)
+                seen_links.add(item[1])
+    if blog and blog in by_blog:
+        for item in by_blog[blog]:
+            if item[1] not in seen_links:
+                pool.append(item)
+                seen_links.add(item[1])
+    if not pool:
+        return None
+
+    best_score = 0.0
+    best_link = None
+    for r_tokens, r_link, _ in pool:
+        t_overlap = len(title_tokens & r_tokens) if title_tokens else 0
+        c_overlap = len(combined_tokens & r_tokens)
+
+        score = 0.0
+        # Strong title-to-title match
+        if len(title_tokens) >= 2 and t_overlap >= 2:
+            score = max(
+                score,
+                (t_overlap / len(title_tokens)) * 0.65 + (t_overlap / len(r_tokens)) * 0.35,
+            )
+        # Single distinctive dish keyword in short title (e.g. "Tiramisu" or "Bolognese")
+        elif len(title_tokens) == 1 and t_overlap == 1 and len(r_tokens) <= 2:
+            tok = next(iter(title_tokens))
+            if len(tok) >= 6:
+                score = max(score, 0.56)
+
+        # Title + description combined match (catches vague titles whose description names the dish)
+        if c_overlap >= 2 and (t_overlap >= 1 or len(title_tokens) <= 2):
+            denom = min(len(combined_tokens), max(len(title_tokens) + 4, 6))
+            desc_score = (c_overlap / max(1, denom)) * 0.45 + (c_overlap / len(r_tokens)) * 0.55
+            if t_overlap >= 1:
+                desc_score += 0.08
+            score = max(score, desc_score)
+
+        if score > best_score:
+            best_score = score
+            best_link = r_link
+
+    return best_link if best_score >= 0.52 else None
+
+
+def classify_video(title: str, description: str, taxonomy: dict) -> list[str]:
+    t_low = (title or "").lower()
+    d_low = (description or "")[:300].lower()
+    hay = f"{t_low} {d_low}"
+
+    cats = []
+    meal_kws = taxonomy.get("MEAL_KEYWORDS", [])
+    sweet_kws = taxonomy.get("SWEET_KEYWORDS", [])
+    protein_kws = taxonomy.get("PROTEIN_KEYWORDS", [])
+    explicit_dessert = taxonomy.get("EXPLICIT_DESSERT_KEYWORDS", [])
+    false_sweets = taxonomy.get("FALSE_SWEETS_IN_MEALS", [])
+
+    has_sweet = any(k in t_low for k in sweet_kws)
+    has_meal = any(k in t_low for k in meal_kws)
+    is_false_sweet = any(k in t_low for k in false_sweets)
+    is_explicit_dessert = any(k in t_low for k in explicit_dessert)
+
+    if has_sweet and (not has_meal or is_explicit_dessert) and not is_false_sweet:
+        cats.append("sweet")
+    elif has_meal or any(k in d_low for k in ("dinner", "lunch", "soup", "curry", "pasta", "salad", "tacos", "bowl")):
+        cats.append("meal")
+
+    if any(k in hay for k in protein_kws) or "high protein" in hay or "high-protein" in hay or re.search(r"\b[2-6]\d\s*g\s*protein\b", hay):
+        cats.append("protein")
+
+    if any(k in hay for k in ("5 minute", "5-minute", "10 minute", "10-minute", "15 minute", "15-minute", "20 minute", "20-minute", "quick", "3 ingredient", "3-ingredient", "4 ingredient", "5 ingredient", "easy")):
+        cats.append("quick")
+
+    return cats or ["meal"]
+
+
+def check_embeddable(video_id: str) -> bool:
+    url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/{video_id}&format=json"
+    try:
+        req = urllib.request.Request(url, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+def fetch_channel_avatar(channel: dict) -> str | None:
+    """Fetch crisp YouTube channel avatar via og:image and size down to 176px for fast loading."""
+    handle = channel.get("handle")
+    cid = channel.get("channel_id")
+    url = f"https://www.youtube.com/{handle}" if handle else f"https://www.youtube.com/channel/{cid}"
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={**HEADERS, "Accept-Language": "en-US,en;q=0.9"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            html = resp.read().decode("utf-8", errors="ignore")
+        m = re.search(r'<meta\s+property="og:image"\s+content="([^"]+)"', html)
+        if not m:
+            return None
+        img_url = m.group(1).strip()
+        if "yt3.googleusercontent.com" in img_url or "yt3.ggpht.com" in img_url:
+            img_url = re.sub(r"=s\d+-", "=s176-", img_url)
+            return img_url
+    except Exception:
+        return None
+    return None
+
+
+def fetch_channel_shorts(channel: dict) -> list[dict]:
+    cid = channel.get("channel_id", "")
+    if not cid.startswith("UC"):
+        return []
+    uush = "UUSH" + cid[2:]
+    rss_url = f"https://www.youtube.com/feeds/videos.xml?playlist_id={uush}"
+    try:
+        req = urllib.request.Request(rss_url, headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            xml_text = resp.read().decode("utf-8", errors="ignore")
+        root = ET.fromstring(xml_text)
+    except Exception:
+        return []
+
+    items = []
+    for entry in root.findall("atom:entry", ATOM_NS):
+        vid_el = entry.find("yt:videoId", ATOM_NS)
+        title_el = entry.find("atom:title", ATOM_NS)
+        pub_el = entry.find("atom:published", ATOM_NS)
+        media_group = entry.find("media:group", ATOM_NS)
+        desc_el = media_group.find("media:description", ATOM_NS) if media_group is not None else None
+        thumb_el = media_group.find("media:thumbnail", ATOM_NS) if media_group is not None else None
+
+        vid = (vid_el.text or "").strip() if vid_el is not None else ""
+        raw_title = (title_el.text or "").strip() if title_el is not None else ""
+        published = (pub_el.text or "").strip() if pub_el is not None else ""
+        desc = (desc_el.text or "").strip() if desc_el is not None else ""
+        if not vid or not raw_title:
+            continue
+
+        if NON_RECIPE_RE.search(raw_title):
+            continue
+
+        title = clean_title(raw_title)
+        if len(title) < 4:
+            continue
+
+        thumb = (
+            thumb_el.attrib.get("url")
+            if thumb_el is not None and thumb_el.attrib.get("url")
+            else f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+        )
+        items.append({
+            "id": vid,
+            "title": title,
+            "description": desc,
+            "published": published,
+            "thumb": thumb,
+            "channel": channel,
+        })
+    return items
+
+
+def interleave_by_creator(videos: list[dict], max_count: int = MAX_VIDEOS) -> list[dict]:
+    """Round-robin interleave newest Shorts across creators, prioritizing recipe-linked clips first."""
+    buckets: dict[str, list[dict]] = {}
+    for v in sorted(
+        videos,
+        key=lambda x: (1 if x.get("recipe_url") else 0, x.get("published", "")),
+        reverse=True,
+    ):
+        buckets.setdefault(v["creator"], []).append(v)
+
+    # Order creators prioritizing those with recipe-linked freshest clips first
+    creator_order = sorted(
+        buckets.keys(),
+        key=lambda c: (1 if buckets[c][0].get("recipe_url") else 0, buckets[c][0].get("published", "")),
+        reverse=True,
+    )
+
+    result = []
+    while len(result) < max_count:
+        added_any = False
+        for c in creator_order:
+            if buckets[c]:
+                result.append(buckets[c].pop(0))
+                added_any = True
+                if len(result) >= max_count:
+                    break
+        if not added_any:
+            break
+    return result
+
+
+def main():
+    with open(CHANNELS_FILE, "r", encoding="utf-8") as f:
+        channels = json.load(f)
+    with open(TAXONOMY_FILE, "r", encoding="utf-8") as f:
+        taxonomy = json.load(f)
+
+    existing_by_id: dict[str, dict] = {}
+    prev_channels_active = 0
+    if os.path.exists(OUTPUT_FILE):
+        try:
+            with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+                payload = json.load(f)
+                prev_channels_active = int(payload.get("channels_active") or 0)
+                for v in payload.get("videos", []):
+                    vid = v.get("id")
+                    title = v.get("title") or ""
+                    if vid and not NON_RECIPE_RE.search(title):
+                        existing_by_id[vid] = v
+        except Exception:
+            existing_by_id = {}
+
+    channels_by_name = {ch["name"]: ch for ch in channels}
+    by_domain, by_blog = build_recipe_index(DATA_FILE)
+
+    # Fetch missing real channel avatars concurrently and cache back into shorts_channels.json
+    missing_avatar_channels = [ch for ch in channels if not ch.get("avatar")]
+    avatars_updated = 0
+    if missing_avatar_channels:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            futs = {ex.submit(fetch_channel_avatar, ch): ch for ch in missing_avatar_channels}
+            for fut in as_completed(futs):
+                ch = futs[fut]
+                av = fut.result()
+                if av:
+                    ch["avatar"] = av
+                    avatars_updated += 1
+        if avatars_updated:
+            with open(CHANNELS_FILE, "w", encoding="utf-8") as f:
+                json.dump(channels, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+
+    # Rolling embeddability audit (~15% rotating slice of cached videos per daily run -> full audit weekly)
+    day_bucket = datetime.now(timezone.utc).timetuple().tm_yday % 7
+    audit_ids = [
+        vid for idx, vid in enumerate(sorted(existing_by_id.keys()))
+        if idx % 7 == day_bucket
+    ]
+    pruned_unembeddable = 0
+    if audit_ids:
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            futs = {ex.submit(check_embeddable, vid): vid for vid in audit_ids}
+            for fut in as_completed(futs):
+                vid = futs[fut]
+                if not fut.result():
+                    existing_by_id.pop(vid, None)
+                    pruned_unembeddable += 1
+
+    # Refresh creator_slug, avatar, clean URL slug & re-match older creator_only videos against updated data.json
+    rematched_existing = 0
+    for vid, v in existing_by_id.items():
+        v["slug"] = make_video_slug(v.get("title") or "", vid)
+        ch = channels_by_name.get(v.get("creator"))
+        if not ch:
+            continue
+        if ch.get("creator_slug") and not v.get("creator_slug"):
+            v["creator_slug"] = ch["creator_slug"]
+        if ch.get("avatar"):
+            v["avatar"] = ch["avatar"]
+        if not v.get("recipe_url"):
+            existing_notes = " ".join(v.get("recipe_notes") or [])
+            matched_url = fuzzy_match_recipe(v.get("title") or "", existing_notes, ch, by_domain, by_blog)
+            if matched_url:
+                v["recipe_url"] = matched_url
+                v["recipe_match_type"] = "index"
+                rematched_existing += 1
+
+    raw_items = []
+    active_channels = 0
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = {ex.submit(fetch_channel_shorts, ch): ch for ch in channels}
+        for fut in as_completed(futs):
+            res = fut.result()
+            if res:
+                active_channels += 1
+                raw_items.extend(res)
+
+    # Check embeddability concurrently only for newly discovered IDs (skip already-verified IDs)
+    new_ids = list({it["id"] for it in raw_items if it["id"] not in existing_by_id})
+    embeddable_new: set[str] = set()
+    if new_ids:
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            futs = {ex.submit(check_embeddable, vid): vid for vid in new_ids}
+            for fut in as_completed(futs):
+                vid = futs[fut]
+                if fut.result():
+                    embeddable_new.add(vid)
+
+    merged: dict[str, dict] = dict(existing_by_id)
+    direct_matches = 0
+    fuzzy_matches = 0
+    creator_only = 0
+    notes_extracted = 0
+
+    for item in raw_items:
+        vid = item["id"]
+        if vid not in existing_by_id and vid not in embeddable_new:
+            continue
+        ch = item["channel"]
+        title = item["title"]
+        desc = item["description"]
+
+        # 3-Tier Recipe Link Resolution (description URL + shortener resolution -> title+desc fuzzy match -> creator hub)
+        recipe_url = extract_description_recipe_url(desc, ch.get("domain"))
+        match_type = "description"
+        if recipe_url:
+            direct_matches += 1
+        else:
+            recipe_url = fuzzy_match_recipe(title, desc, ch, by_domain, by_blog)
+            if recipe_url:
+                match_type = "index"
+                fuzzy_matches += 1
+            else:
+                match_type = "creator_only"
+                creator_only += 1
+
+        categories = classify_video(title, desc, taxonomy)
+        recipe_notes = extract_recipe_notes(desc)
+        if recipe_notes:
+            notes_extracted += 1
+
+        record = {
+            "id": vid,
+            "slug": make_video_slug(title, vid),
+            "title": title,
+            "creator": ch["name"],
+            "handle": ch.get("handle") or "",
+            "creator_slug": ch.get("creator_slug"),
+            "channel_url": f"https://www.youtube.com/{ch['handle']}" if ch.get("handle") else f"https://www.youtube.com/channel/{ch['channel_id']}",
+            "published": item["published"],
+            "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+            "recipe_url": recipe_url,
+            "recipe_match_type": match_type,
+            "categories": categories,
+        }
+        if ch.get("avatar"):
+            record["avatar"] = ch["avatar"]
+        if recipe_notes:
+            record["recipe_notes"] = recipe_notes
+        elif vid in existing_by_id and existing_by_id[vid].get("recipe_notes"):
+            record["recipe_notes"] = existing_by_id[vid]["recipe_notes"]
+        merged[vid] = record
+
+    interleaved = interleave_by_creator(list(merged.values()), MAX_VIDEOS)
+    effective_channels = active_channels if active_channels > 0 else prev_channels_active
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    out_payload = {
+        "updated": now_iso,
+        "channels_active": effective_channels,
+        "total": len(interleaved),
+        "videos": interleaved,
+    }
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        json.dump(out_payload, f, ensure_ascii=False, separators=(",", ":"))
+
+    init_payload = {
+        "updated": now_iso,
+        "channels_active": effective_channels,
+        "total": min(len(interleaved), INITIAL_VIDEOS),
+        "total_all": len(interleaved),
+        "videos": interleaved[:INITIAL_VIDEOS],
+    }
+    with open(OUTPUT_INITIAL_FILE, "w", encoding="utf-8") as f:
+        json.dump(init_payload, f, ensure_ascii=False, separators=(",", ":"))
+
+    write_video_sitemap(interleaved, VIDEO_SITEMAP_FILE)
+    write_watch_rss_feed(interleaved, WATCH_FEED_FILE)
+
+    newly_added_records = [merged[vid] for vid in embeddable_new if vid in merged]
+    write_indexnow_queue(newly_added_records, INDEXNOW_QUEUE_FILE, now_iso)
+
+    total_linked = sum(1 for v in interleaved if v.get("recipe_url"))
+    print(
+        f"✓ Watch feed updated: {len(interleaved)} Shorts ({total_linked} with written recipes) across "
+        f"{effective_channels}/{len(channels)} verified vegan channels "
+        f"(direct: {direct_matches}, index fuzzy: {fuzzy_matches}, rematched cached: {rematched_existing}, "
+        f"notes: {notes_extracted}, avatars fetched: {avatars_updated}, audited: {len(audit_ids)}, "
+        f"pruned: {pruned_unembeddable}, new_indexnow: {len(newly_added_records)})"
+    )
+
+
+def make_video_slug(title: str, video_id: str) -> str:
+    """Build deterministic keyword-rich Watch URL slug ending with the YouTube ID."""
+    cleaned = re.sub(r"#\w+", "", title or "")
+    cleaned = re.sub(r"[^a-zA-Z0-9\s-]", " ", cleaned).lower()
+    words = [w for w in re.split(r"[\s-]+", cleaned) if w]
+    base = "-".join(words)
+    if len(base) > 56:
+        cut = base[:56]
+        if "-" in cut and cut.rfind("-") > 16:
+            cut = cut[: cut.rfind("-")]
+        base = cut.rstrip("-")
+    if not base:
+        base = "vegan-recipe-short"
+    return f"{base}-{video_id}"
+
+
+def write_video_sitemap(videos: list[dict], out_path: str) -> None:
+    """Write a Google Video Sitemap (video-sitemap.xml) using clean keyword-rich /watch/<slug>/ URLs."""
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+        '        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">',
+    ]
+    for v in videos:
+        vid = (v.get("id") or "").strip()
+        title = (v.get("title") or "").strip()
+        creator = (v.get("creator") or "SearchVeg").strip()
+        if not vid or not title:
+            continue
+        slug = (v.get("slug") or make_video_slug(title, vid)).strip()
+        loc = f"https://searchveg.com/watch/{urllib.parse.quote(slug, safe='-')}/"
+        thumb = v.get("thumb") or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+        embed_loc = f"https://www.youtube.com/embed/{vid}"
+        pub = (v.get("published") or "").strip()
+        lastmod = pub[:10] if len(pub) >= 10 else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        desc = (
+            f"Watch {creator} make {title} and grab the written 100% vegan recipe on SearchVeg."
+            if v.get("recipe_url")
+            else f"Watch {creator} make {title} — 100% vegan recipe Short on SearchVeg."
+        )
+        uploader_info = (
+            f"https://searchveg.com/creators/{v['creator_slug']}/"
+            if v.get("creator_slug")
+            else (v.get("channel_url") or "https://searchveg.com/watch/")
+        )
+        tags = ["vegan", "plant-based"]
+        for c in (v.get("categories") or [])[:3]:
+            if c not in tags:
+                tags.append(str(c))
+        tags_xml = "".join(f"<video:tag>{xml_escape(t)}</video:tag>" for t in tags[:5])
+
+        lines.append("  <url>")
+        lines.append(f"    <loc>{xml_escape(loc)}</loc>")
+        lines.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
+        lines.append("    <video:video>")
+        lines.append(f"      <video:thumbnail_loc>{xml_escape(thumb)}</video:thumbnail_loc>")
+        lines.append(f"      <video:title>{xml_escape(title[:100])}</video:title>")
+        lines.append(f"      <video:description>{xml_escape(desc[:2000])}</video:description>")
+        lines.append(f"      <video:player_loc>{xml_escape(embed_loc)}</video:player_loc>")
+        if pub:
+            lines.append(f"      <video:publication_date>{xml_escape(pub)}</video:publication_date>")
+        lines.append("      <video:family_friendly>yes</video:family_friendly>")
+        lines.append(f'      <video:uploader info="{xml_escape(uploader_info)}">{xml_escape(creator)}</video:uploader>')
+        if tags_xml:
+            lines.append(f"      {tags_xml}")
+        lines.append("    </video:video>")
+        lines.append("  </url>")
+
+    lines.append("</urlset>")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def _iso_to_rfc2822(iso_str: str) -> str:
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return format_datetime(dt)
+    except Exception:
+        return format_datetime(datetime.now(timezone.utc))
+
+
+def write_watch_rss_feed(videos: list[dict], out_path: str) -> None:
+    """Write a dedicated RSS 2.0 + MRSS feed (/watch/feed.xml) for the latest 50 vegan Shorts."""
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    now_rfc = format_datetime(datetime.now(timezone.utc))
+    sorted_vids = sorted(videos, key=lambda v: str(v.get("published") or ""), reverse=True)[:50]
+    items = []
+    for v in sorted_vids:
+        vid = (v.get("id") or "").strip()
+        title = (v.get("title") or "").strip()
+        creator = (v.get("creator") or "SearchVeg").strip()
+        if not vid or not title:
+            continue
+        slug = (v.get("slug") or make_video_slug(title, vid)).strip()
+        link = f"https://searchveg.com/watch/{urllib.parse.quote(slug, safe='-')}/"
+        og_img = f"https://searchveg.com/api/watch/og?v={urllib.parse.quote(vid, safe='')}"
+        poster = f"https://i.ytimg.com/vi/{vid}/oar2.jpg"
+        embed_url = f"https://www.youtube.com/embed/{vid}"
+        pub_rfc = _iso_to_rfc2822(v.get("published") or "")
+        desc = (
+            f"Watch {creator} make {title} — 100% vegan recipe Short on SearchVeg Watch. Written recipe: {v['recipe_url']}"
+            if v.get("recipe_url")
+            else f"Watch {creator} make {title} — 100% vegan recipe Short on SearchVeg Watch."
+        )
+        cats_xml = "".join(
+            f"<category>{xml_escape(str(c))}</category>"
+            for c in (["vegan", "shorts"] + list(v.get("categories") or []))[:5]
+        )
+        items.append(
+            "    <item>\n"
+            f"      <title>{xml_escape(f'{title} — {creator}')}</title>\n"
+            f"      <link>{xml_escape(link)}</link>\n"
+            f"      <guid isPermaLink=\"true\">{xml_escape(link)}</guid>\n"
+            f"      <pubDate>{xml_escape(pub_rfc)}</pubDate>\n"
+            f"      <description>{xml_escape(desc)}</description>\n"
+            f"      <enclosure url=\"{xml_escape(og_img)}\" type=\"image/png\" length=\"0\" />\n"
+            f"      <media:content url=\"{xml_escape(embed_url)}\" medium=\"video\" />\n"
+            f"      <media:thumbnail url=\"{xml_escape(poster)}\" />\n"
+            f"      {cats_xml}\n"
+            "    </item>"
+        )
+
+    rss = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">\n'
+        "  <channel>\n"
+        "    <title>SearchVeg Watch — Latest 100% Vegan Recipe Shorts</title>\n"
+        "    <link>https://searchveg.com/watch/</link>\n"
+        '    <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />\n'
+        "    <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>\n"
+        "    <language>en-us</language>\n"
+        f"    <lastBuildDate>{xml_escape(now_rfc)}</lastBuildDate>\n"
+        + "\n".join(items)
+        + "\n  </channel>\n"
+        "</rss>\n"
+    )
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(rss)
+
+
+def write_indexnow_queue(new_videos: list[dict], out_path: str, updated_iso: str) -> None:
+    """Persist newly discovered Watch URLs so ping_indexnow.py can submit them right after deploy."""
+    urls = []
+    for v in new_videos:
+        vid = (v.get("id") or "").strip()
+        title = (v.get("title") or "").strip()
+        if not vid:
+            continue
+        slug = (v.get("slug") or make_video_slug(title, vid)).strip()
+        urls.append(f"https://searchveg.com/watch/{urllib.parse.quote(slug, safe='-')}/")
+    if urls:
+        urls.extend([
+            "https://searchveg.com/watch/",
+            "https://searchveg.com/watch/feed.xml",
+            "https://searchveg.com/video-sitemap.xml",
+        ])
+    payload = {
+        "updated": updated_iso,
+        "urls": list(dict.fromkeys(urls)),
+    }
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+        f.write("\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v10';
+const CACHE_NAME = 'searchveg-shell-v16';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -11,6 +11,10 @@ const SHELL_ASSETS = [
   '/default_darkmode.png?v=2.1',
   '/logo.png',
   '/manifest.json',
+  '/watch/',
+  '/watch/watch.css?v=1.4',
+  '/watch/watch.js?v=1.5',
+  '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
   '/digest/',
@@ -42,8 +46,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('data.json')) return;
 
-  // Network-first for HTML & lightweight initial JSON so recipes stay fresh
-  if (req.mode === 'navigate' || url.pathname.endsWith('data-initial.json')) {
+  // Network-first for HTML, initial JSON, and daily Shorts feeds so content stays fresh
+  if (
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('data-initial.json') ||
+    url.pathname.endsWith('videos-initial.json') ||
+    url.pathname.endsWith('videos.json')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

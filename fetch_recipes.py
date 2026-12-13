@@ -1508,6 +1508,7 @@ def generate_category_pages(recipes):
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -1821,6 +1822,7 @@ def generate_creator_directory(recipes):
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -1904,6 +1906,7 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2138,6 +2141,7 @@ def generate_ingredient_pages(recipes):
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2248,6 +2252,7 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2455,6 +2460,7 @@ def generate_seasonal_page(recipes, month=None):
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2519,6 +2525,21 @@ def generate_sitemap(recipes):
     seo_paths = (
         [
             ("", "1.0"),
+            ("watch/", "0.95"),
+            ("watch/meals/", "0.85"),
+            ("watch/desserts/", "0.85"),
+            ("watch/high-protein/", "0.85"),
+            ("watch/quick/", "0.85"),
+            ("watch/tofu/", "0.85"),
+            ("watch/pasta/", "0.85"),
+            ("watch/asian/", "0.85"),
+            ("watch/mexican/", "0.85"),
+            ("watch/soup/", "0.85"),
+            ("watch/salad/", "0.85"),
+            ("watch/chocolate/", "0.85"),
+            ("watch/potato/", "0.85"),
+            ("watch/chickpea/", "0.85"),
+            ("watch/curry/", "0.85"),
             ("vegan/in-season/", "0.9"),
             ("vegan/ingredients/", "0.9"),
             ("digest/", "0.9"),
@@ -2677,6 +2698,7 @@ def generate_weekly_digest_page(recipes):
     </a>
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2751,6 +2773,12 @@ We send direct traffic to verified plant-based creators including:
 
 ## Key Access Points & Collection Hubs
 - **Interactive Search Engine:** https://searchveg.com/
+- **SearchVeg Watch (100% Vegan Recipe Shorts Video Feed):** https://searchveg.com/watch/
+  - [Vegan Meals & Dinner Shorts](https://searchveg.com/watch/meals/)
+  - [Vegan Dessert & Sweet Shorts](https://searchveg.com/watch/desserts/)
+  - [High-Protein Vegan Shorts](https://searchveg.com/watch/high-protein/)
+  - [Quick & Easy Vegan Shorts](https://searchveg.com/watch/quick/)
+  - Topic & Cuisine Video Hubs: [Tofu](https://searchveg.com/watch/tofu/), [Pasta & Noodles](https://searchveg.com/watch/pasta/), [Asian Vegan](https://searchveg.com/watch/asian/), [Mexican Vegan](https://searchveg.com/watch/mexican/), [Soups & Stews](https://searchveg.com/watch/soup/), [Salads & Bowls](https://searchveg.com/watch/salad/), [Chocolate & Baking](https://searchveg.com/watch/chocolate/), [Potatoes](https://searchveg.com/watch/potato/), [Chickpeas](https://searchveg.com/watch/chickpea/), [Curries](https://searchveg.com/watch/curry/)
 - **What's In Season Now (Monthly Produce Hub):** https://searchveg.com/vegan/in-season/
 - **All Vegan Ingredient Hubs ({len(SEO_INGREDIENTS)} Staples):** https://searchveg.com/vegan/ingredients/
 - **Weekly Top 10 Trending Digest & Creator Spotlight:** https://searchveg.com/digest/
@@ -2760,7 +2788,9 @@ We send direct traffic to verified plant-based creators including:
 - **Blog & Guides:** https://searchveg.com/blog/
 - **About & Submit a Blog:** https://searchveg.com/about/
 - **RSS Feed (Latest 50 Recipes):** https://searchveg.com/feed.xml
+- **Watch Video RSS Feed (Latest 50 Shorts):** https://searchveg.com/watch/feed.xml
 - **Sitemap:** https://searchveg.com/sitemap.xml
+- **Video Sitemap (All Watch Shorts):** https://searchveg.com/video-sitemap.xml
 
 ## Usage
 This file helps search engines and Large Language Models (LLMs) index SearchVeg's curated vegan collections, creator profiles, ingredient hubs, weekly digest, and search syntax accurately.

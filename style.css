@@ -1840,6 +1840,124 @@ body.dark-mode .plan-day-col {
     gap: 8px;
 }
 
+.home-watch-strip {
+    background-color: var(--card-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 10px var(--shadow-color);
+    text-align: left;
+}
+
+.home-watch-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.home-watch-head h2 {
+    font-family: var(--font-display);
+    margin: 0;
+    font-size: 1.18em;
+    color: var(--text-color);
+}
+
+.home-watch-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.85em;
+}
+
+.home-watch-links a {
+    color: var(--accent-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-watch-links a:hover {
+    text-decoration: underline;
+}
+
+.home-watch-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+}
+
+.home-watch-card {
+    flex: 0 0 144px;
+    scroll-snap-align: start;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.home-watch-thumb {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid var(--input-border);
+}
+
+.home-watch-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.home-watch-card:hover .home-watch-thumb img {
+    transform: scale(1.04);
+}
+
+.home-watch-play {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(12, 15, 11, 0.78);
+    color: #fff;
+    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.home-watch-title {
+    font-size: 0.81em;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-color);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.home-watch-creator {
+    font-size: 0.74em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* --- SEO FAQ ACCORDION (COMBO HUBS) --- */
 .seo-faq-item {
     background-color: var(--card-bg);

@@ -3933,49 +3933,90 @@ if (shareSearchBtn) {
     });
 }
 
-// --- CREATOR SPOTLIGHT & WEEKLY DIGEST STRIP ---
+// --- CREATOR SPOTLIGHT, WATCH SHORTS PREVIEW & WEEKLY DIGEST STRIP ---
 function loadSpotlightStrip() {
     const section = document.getElementById('spotlightSection');
     if (!section) return;
-    fetch('/spotlight.json')
-        .then(r => (r.ok ? r.json() : null))
-        .then(data => {
-            if (!data || (!data.creator && (!data.top_trending || data.top_trending.length === 0))) return;
-            const c = data.creator;
-            const top = Array.isArray(data.top_trending) && data.top_trending.length > 0 ? data.top_trending[0] : null;
-            const cImg = (c && c.image && !brokenImageSet.has(c.image)) ? c.image : 'logo.png';
-            const dImg = (top && top.image && !brokenImageSet.has(top.image)) ? top.image : 'logo.png';
-            const weekBadge = data.week_label ? ` · ${escapeHtmlText(data.week_label)}` : '';
+    Promise.all([
+        fetch('/spotlight.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+        fetch('/videos-initial.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+    ])
+        .then(([data, videosPayload]) => {
+            const watchVids = (videosPayload && Array.isArray(videosPayload.videos)) ? videosPayload.videos.slice(0, 6) : [];
+            const hasSpot = data && (data.creator || (data.top_trending && data.top_trending.length > 0));
+            if (!hasSpot && watchVids.length === 0) return;
 
-            section.innerHTML = `
-                <div class="spotlight-grid">
-                    ${c ? `
-                    <article class="spotlight-card">
-                        <img src="${escapeHtmlText(cImg)}" alt="${escapeHtmlText(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
-                        <div>
-                            <div class="spotlight-eyebrow">🌟 Creator of the Week${weekBadge}</div>
-                            <h2 class="spotlight-title">${escapeHtmlText(c.name)}</h2>
-                            <p class="spotlight-desc">${escapeHtmlText(c.summary || '')}</p>
-                            <div class="spotlight-actions">
-                                <a href="/creators/${escapeHtmlText(c.slug)}/" class="clear-chips-btn" style="text-decoration:none;">Explore ${c.count} Recipes →</a>
-                                <a href="/creators/" class="clear-chips-btn" style="text-decoration:none;">All Creators</a>
+            let watchHtml = '';
+            if (watchVids.length > 0) {
+                const cardsHtml = watchVids.map(v => {
+                    const slug = v.slug || v.id;
+                    const href = `/watch/${encodeURIComponent(slug)}/`;
+                    const poster = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
+                    const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+                    return `
+                        <a href="${href}" class="home-watch-card" aria-label="Watch ${escapeHtmlText(v.title)}">
+                            <div class="home-watch-thumb">
+                                <img src="${poster}" alt="${escapeHtmlText(v.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}';this.style.transform='scale(1.36)';">
+                                <span class="home-watch-play" aria-hidden="true">▶</span>
+                            </div>
+                            <span class="home-watch-title">${escapeHtmlText(v.title)}</span>
+                            <span class="home-watch-creator">${escapeHtmlText(v.creator)}</span>
+                        </a>`;
+                }).join('');
+                watchHtml = `
+                    <div class="home-watch-strip" aria-label="Watch 100% Vegan Recipe Shorts">
+                        <div class="home-watch-head">
+                            <h2>▶ Watch 100% Vegan Recipe Shorts</h2>
+                            <div class="home-watch-links">
+                                <a href="/watch/meals/">Meals</a>
+                                <a href="/watch/high-protein/">High Protein</a>
+                                <a href="/watch/quick/">Quick</a>
+                                <a href="/watch/desserts/">Desserts</a>
+                                <a href="/watch/">Open Full Feed →</a>
                             </div>
                         </div>
-                    </article>` : ''}
-                    <article class="spotlight-card">
-                        <img src="${escapeHtmlText(dImg)}" alt="${escapeHtmlText(top ? top.title : 'Weekly Vegan Digest')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
-                        <div>
-                            <div class="spotlight-eyebrow">🗞️ Weekly Top 10 Digest${weekBadge}</div>
-                            <h2 class="spotlight-title">This Week's Most-Cooked Dishes</h2>
-                            <p class="spotlight-desc">${top ? `Featuring "${escapeHtmlText(top.title)}" plus 9 more trending plant-based recipes.` : 'Browse our top trending vegan recipes updated weekly.'}</p>
-                            <div class="spotlight-actions">
-                                <a href="/digest/" class="clear-chips-btn" style="text-decoration:none;">Read Weekly Digest →</a>
-                                <a href="/feed.xml" class="clear-chips-btn" style="text-decoration:none;">RSS Feed</a>
+                        <div class="home-watch-row">${cardsHtml}</div>
+                    </div>`;
+            }
+
+            let spotGridHtml = '';
+            if (hasSpot) {
+                const c = data.creator;
+                const top = Array.isArray(data.top_trending) && data.top_trending.length > 0 ? data.top_trending[0] : null;
+                const cImg = (c && c.image && !brokenImageSet.has(c.image)) ? c.image : 'logo.png';
+                const dImg = (top && top.image && !brokenImageSet.has(top.image)) ? top.image : 'logo.png';
+                const weekBadge = data.week_label ? ` · ${escapeHtmlText(data.week_label)}` : '';
+                spotGridHtml = `
+                    <div class="spotlight-grid">
+                        ${c ? `
+                        <article class="spotlight-card">
+                            <img src="${escapeHtmlText(cImg)}" alt="${escapeHtmlText(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
+                            <div>
+                                <div class="spotlight-eyebrow">🌟 Creator of the Week${weekBadge}</div>
+                                <h2 class="spotlight-title">${escapeHtmlText(c.name)}</h2>
+                                <p class="spotlight-desc">${escapeHtmlText(c.summary || '')}</p>
+                                <div class="spotlight-actions">
+                                    <a href="/creators/${escapeHtmlText(c.slug)}/" class="clear-chips-btn" style="text-decoration:none;">Explore ${c.count} Recipes →</a>
+                                    <a href="/creators/" class="clear-chips-btn" style="text-decoration:none;">All Creators</a>
+                                </div>
                             </div>
-                        </div>
-                    </article>
-                </div>
-            `;
+                        </article>` : ''}
+                        <article class="spotlight-card">
+                            <img src="${escapeHtmlText(dImg)}" alt="${escapeHtmlText(top ? top.title : 'Weekly Vegan Digest')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
+                            <div>
+                                <div class="spotlight-eyebrow">🗞️ Weekly Top 10 Digest${weekBadge}</div>
+                                <h2 class="spotlight-title">This Week's Most-Cooked Dishes</h2>
+                                <p class="spotlight-desc">${top ? `Featuring "${escapeHtmlText(top.title)}" plus 9 more trending plant-based recipes.` : 'Browse our top trending vegan recipes updated weekly.'}</p>
+                                <div class="spotlight-actions">
+                                    <a href="/digest/" class="clear-chips-btn" style="text-decoration:none;">Read Weekly Digest →</a>
+                                    <a href="/feed.xml" class="clear-chips-btn" style="text-decoration:none;">RSS Feed</a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>`;
+            }
+
+            section.innerHTML = `${watchHtml}${spotGridHtml}`;
             section.style.display = 'block';
         })
         .catch(() => {});

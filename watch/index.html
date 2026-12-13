@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Watch Vegan Recipe Shorts — Plant-Based Video Feed | SearchVeg</title>
+
+    <meta id="metaDesc" name="description" content="Swipe through 400+ 100% vegan recipe Shorts from top plant-based creators—vertical cooking videos paired with instant written recipes and ingredients.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://searchveg.com/watch/">
+
+    <meta property="og:site_name" content="SearchVeg">
+    <meta property="og:title" content="Watch Vegan Recipe Shorts — Plant-Based Video Feed | SearchVeg">
+    <meta property="og:description" content="Swipe through 400+ 100% vegan recipe Shorts from top plant-based creators—vertical cooking videos paired with instant written recipes and ingredients.">
+    <meta property="og:image" content="https://searchveg.com/api/watch/og">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:url" content="https://searchveg.com/watch/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Watch Vegan Recipe Shorts — Plant-Based Video Feed | SearchVeg">
+    <meta name="twitter:description" content="Swipe through 400+ 100% vegan recipe Shorts from top plant-based creators—vertical cooking videos paired with instant written recipes and ingredients.">
+    <meta name="twitter:image" content="https://searchveg.com/api/watch/og">
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="alternate" type="application/rss+xml" title="SearchVeg Watch — Latest Vegan Recipe Shorts" href="/watch/feed.xml">
+    <meta name="theme-color" content="#0C0F0B">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo.png">
+
+    <link rel="preload" href="/videos-initial.json" as="fetch" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.youtube.com">
+    <link rel="preconnect" href="https://i.ytimg.com">
+    <link rel="dns-prefetch" href="https://googlevideo.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/watch/watch.css?v=1.4">
+</head>
+<body class="watch-body">
+<script>
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        var p = new URLSearchParams(window.location.search);
+        var ov = (p.get('theme') || '').toLowerCase();
+        var m = new Date().getMonth() + 1;
+        var st = null;
+        if (ov === 'none' || ov === 'off') st = null;
+        else if (ov === 'holiday' || ov === 'thanksgiving' || ov === 'veganuary') st = ov;
+        else if (m === 11) st = 'thanksgiving';
+        else if (m === 12) st = 'holiday';
+        else if (m === 1) st = 'veganuary';
+        if (st) document.body.classList.add('theme-' + st);
+    })();
+</script>
+
+<!-- Desktop Global Navigation Bar (collapses cleanly to floating mobile overlay on <768px) -->
+<nav class="watch-nav" aria-label="Primary Navigation">
+    <a href="/" class="watch-brand" title="SearchVeg Home">
+        <img src="/default_darkmode.png?v=2.1" alt="SearchVeg" class="watch-nav-logo" decoding="async">
+    </a>
+
+    <div class="watch-nav-links" id="watchNavLinks">
+        <a href="/index.html">Find a Recipe</a>
+        <a href="/watch/" class="active-nav" aria-current="page">Watch</a>
+        <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+    </div>
+
+    <div class="watch-nav-right">
+        <a href="/?view=saved" class="watch-saved-link" id="watchSavedLink" title="View your saved recipes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            <span>Saved (<span id="watchSavedCount">0</span>)</span>
+        </a>
+        <button type="button" class="watch-theme-btn" id="themeToggleBtn" aria-label="Toggle color theme" title="Toggle color theme">🌙</button>
+    </div>
+</nav>
+
+<!-- Mobile Floating Header + Category Filter Strip (Desktop shows category strip inline above stage) -->
+<header class="watch-topbar" aria-label="Watch Controls">
+    <a href="/" class="watch-back-btn" aria-label="Back to SearchVeg">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="watch-back-label">SearchVeg</span>
+    </a>
+
+    <div class="watch-chips" id="watchChips" role="tablist" aria-label="Filter vegan recipe videos">
+        <button type="button" class="watch-chip active" role="tab" aria-selected="true" data-cat="all">All</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="meal">Meals</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="sweet">Sweets</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="protein">High Protein</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="quick">Quick</button>
+    </div>
+
+    <button type="button" class="watch-shuffle-btn" id="shuffleFeedBtn" aria-label="Shuffle video order (X)" title="Shuffle feed (X)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+        </svg>
+        <span class="watch-shuffle-label">Shuffle</span>
+    </button>
+
+    <div class="watch-desktop-meta" id="watchCounter" aria-live="polite"></div>
+</header>
+
+<!-- Main Vertical Scroll-Snap Video Feed -->
+<main class="watch-shell" id="watchShell">
+    <section
+        id="watchFeed"
+        class="watch-feed"
+        aria-label="Vegan Recipe Shorts Feed"
+        tabindex="0"
+    >
+        <!-- Initial loading skeleton slide -->
+        <div class="watch-loading-slide" id="watchLoadingSlide">
+            <div class="watch-loading-stage">
+                <div class="watch-spinner" aria-hidden="true"></div>
+                <p>Loading fresh vegan Shorts…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Desktop Up / Down Stepper Controls -->
+    <aside class="watch-steppers" aria-label="Video Navigation">
+        <button type="button" class="watch-stepper-btn" id="prevVideoBtn" aria-label="Previous video (Up arrow)" title="Previous video (↑)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+        </button>
+        <button type="button" class="watch-stepper-btn" id="nextVideoBtn" aria-label="Next video (Down arrow)" title="Next video (↓)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </button>
+        <div class="watch-kbd-hint" aria-hidden="true">
+            <span>↑↓</span> Next<br>
+            <span>←→</span> Seek 5s<br>
+            <span>Space</span> Play<br>
+            <span>M</span> Sound<br>
+            <span>S</span> Save<br>
+            <span>P</span> Recipe<br>
+            <span>X</span> Shuffle
+        </div>
+    </aside>
+</main>
+
+<!-- In-Player Recipe Peek Drawer (Ingredients, Description Notes, Meal Plan, Similar Recipes) -->
+<div id="watchPeekOverlay" class="watch-peek-overlay" aria-hidden="true">
+    <div id="watchPeekSheet" class="watch-peek-sheet" role="dialog" aria-modal="true" aria-labelledby="watchPeekTitle">
+        <div class="watch-peek-handle" aria-hidden="true"></div>
+        <div class="watch-peek-head">
+            <div class="watch-peek-head-text">
+                <span class="watch-peek-kicker" id="watchPeekCreator">Recipe Peek</span>
+                <h2 class="watch-peek-title" id="watchPeekTitle">Loading recipe details…</h2>
+            </div>
+            <button type="button" class="watch-peek-close" id="watchPeekCloseBtn" aria-label="Close recipe peek">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="watch-peek-body" id="watchPeekBody"></div>
+    </div>
+</div>
+
+<div id="watchToast" class="watch-toast" role="status" aria-live="polite"></div>
+
+<script src="/watch/watch.js?v=1.5"></script>
+</body>
+</html>

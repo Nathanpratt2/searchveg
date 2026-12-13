@@ -39,6 +39,7 @@ assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/in
 assert.ok(swJs.includes("'/spotlight.json'"), 'sw.js must precache /spotlight.json');
 assert.ok(swJs.includes("'/digest/'"), 'sw.js must precache /digest/');
 assert.ok(swJs.includes("'/taxonomy.json'"), 'sw.js must precache /taxonomy.json');
+assert.ok(swJs.includes("'/watch/'"), 'sw.js must precache /watch/');
 assert.ok(swJs.includes("'/blog/'"), 'sw.js must precache /blog/');
 assert.ok(!appJs.includes('search_appear'), 'app.js must not fire search_appear noise POSTs');
 assert.ok(appJs.includes('card-footer'), 'app.js must render decluttered semantic card-footer');
@@ -164,6 +165,7 @@ for (const route of pagesToCheck) {
   const html = await res.text();
   const expectedCss = route === '/' ? '/style.css?v=3.6' : '/style.css?v=3.1';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
+  assert.ok(html.includes('/watch/'), `${route} must include /watch/ in navigation`);
   assert.ok(html.includes('/blog/'), `${route} must include /blog/ in navigation`);
   assert.ok(html.includes('id="themeToggleBtn"'), `${route} must include visible dark-mode toggle`);
   if (route === '/vegan/high-protein-dinners/' || route === '/vegan/ingredients/jackfruit/' || route === '/vegan/in-season/') {
@@ -306,6 +308,177 @@ assert.equal(veganuaryApiRes.status, 200);
 const veganuaryApiData = await veganuaryApiRes.json();
 assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6, `Expected >500 veganuary recipes, got ${veganuaryApiData.total}`);
 
+// Watch (YouTube Shorts) page, feed, dynamic SEO/JSON-LD, Topic Hubs, 1200x630 OG Cards, Video RSS, IndexNow & Peek API checks
+const watchRes = await fetch(`${BASE}/watch/`);
+assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
+const watchHtml = await watchRes.text();
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.4') && watchHtml.includes('/watch/watch.js?v=1.5'), '/watch/ must load watch.css?v=1.4 and watch.js?v=1.5');
+assert.ok(watchHtml.includes('id="watchFeed"') && watchHtml.includes('id="watchChips"') && watchHtml.includes('id="watchPeekOverlay"') && watchHtml.includes('id="shuffleFeedBtn"'), '/watch/ must render watchFeed, chips, Shuffle button, and Recipe Peek drawer');
+assert.ok(
+  watchHtml.includes('"@type":"CollectionPage"') &&
+    watchHtml.includes('"@type":"WebApplication"') &&
+    watchHtml.includes('"@type":"FAQPage"') &&
+    watchHtml.includes('<h1>Watch 100% Vegan Recipe Shorts</h1>'),
+  '/watch/ must server-render CollectionPage, WebApplication, FAQPage JSON-LD, and crawlable H1'
+);
+assert.ok(
+  watchHtml.includes('og:image:width" content="1200"') &&
+    watchHtml.includes('https://searchveg.com/api/watch/og') &&
+    watchHtml.includes('/watch/feed.xml'),
+  '/watch/ must include 1200x630 OG card meta and /watch/feed.xml RSS alternate link'
+);
+assert.ok(watchHtml.indexOf('/watch/') < watchHtml.indexOf('/creators/'), 'Watch must appear before Creators in Watch top navigation');
+assert.ok(indexHtml.indexOf('href="/watch/"') < indexHtml.indexOf('href="/creators/"'), 'Watch must appear before Creators in Home top navigation');
+assert.ok(indexHtml.includes('/watch/feed.xml'), 'index.html must include /watch/feed.xml RSS alternate link');
+
+const watchJsSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.js'), 'utf-8');
+assert.ok(watchJsSrc.includes('sv_watch_taste_v1') && watchJsSrc.includes('recordTasteSignal') && watchJsSrc.includes('getTasteBoost'), 'watch.js must include local taste tuning hooks');
+assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('scheduleCueAhead') && watchJsSrc.includes('isDataSaverEnabled'), 'watch.js must include silent frame-0 pre-buffering and cue-ahead hooks');
+assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
+
+const videoSitemapRes = await fetch(`${BASE}/video-sitemap.xml`, { headers: { 'Accept-Encoding': 'gzip' } });
+assert.equal(videoSitemapRes.status, 200, 'Expected 200 for /video-sitemap.xml');
+const videoSitemapXml = await videoSitemapRes.text();
+assert.ok(
+  videoSitemapXml.includes('http://www.google.com/schemas/sitemap-video/1.1') &&
+    videoSitemapXml.includes('<video:video>') &&
+    videoSitemapXml.includes('<video:player_loc>') &&
+    !videoSitemapXml.includes('/watch/?v='),
+  '/video-sitemap.xml must emit valid Google Video Sitemap tags using clean /watch/<slug>/ URLs'
+);
+const videoSitemapCount = (videoSitemapXml.match(/<video:video>/g) || []).length;
+assert.ok(videoSitemapCount >= 100, `Expected >=100 entries in /video-sitemap.xml, got ${videoSitemapCount}`);
+
+const mainSitemapRes = await fetch(`${BASE}/sitemap.xml`);
+assert.equal(mainSitemapRes.status, 200, 'Expected 200 for /sitemap.xml');
+const mainSitemapXml = await mainSitemapRes.text();
+assert.ok(
+  mainSitemapXml.includes('https://searchveg.com/watch/') &&
+    mainSitemapXml.includes('https://searchveg.com/watch/high-protein/') &&
+    mainSitemapXml.includes('https://searchveg.com/watch/tofu/') &&
+    mainSitemapXml.includes('https://searchveg.com/watch/asian/') &&
+    mainSitemapXml.includes('https://searchveg.com/2026/12/13/vegan-recipe-shorts-tiktok-alternative.html'),
+  '/sitemap.xml must include /watch/, category feeds, topic hubs, and Watch blog guide'
+);
+
+const watchRssRes = await fetch(`${BASE}/watch/feed.xml`, { headers: { 'Accept-Encoding': 'gzip' } });
+assert.equal(watchRssRes.status, 200, 'Expected 200 for /watch/feed.xml');
+const watchRssXml = await watchRssRes.text();
+assert.ok(watchRssXml.includes('<rss') && watchRssXml.includes('<media:content'), '/watch/feed.xml must emit valid RSS 2.0 + MRSS tags');
+const watchRssItems = (watchRssXml.match(/<item>/g) || []).length;
+assert.ok(watchRssItems >= 20, `Expected >=20 items in /watch/feed.xml, got ${watchRssItems}`);
+
+const indexNowKeyRes = await fetch(`${BASE}/indexnow-key.txt`);
+assert.equal(indexNowKeyRes.status, 200, 'Expected 200 for /indexnow-key.txt');
+const indexNowKeyTxt = (await indexNowKeyRes.text()).trim();
+assert.ok(/^[a-f0-9]{16,64}$/i.test(indexNowKeyTxt), `Expected valid hex key at /indexnow-key.txt, got "${indexNowKeyTxt}"`);
+
+const robotsRes = await fetch(`${BASE}/robots.txt`);
+assert.equal(robotsRes.status, 200, 'Expected 200 for /robots.txt');
+const robotsTxt = await robotsRes.text();
+assert.ok(robotsTxt.includes('https://searchveg.com/video-sitemap.xml'), '/robots.txt must declare video-sitemap.xml');
+
+const videosInitRes = await fetch(`${BASE}/videos-initial.json`, { headers: { 'Accept-Encoding': 'gzip' } });
+assert.equal(videosInitRes.status, 200, 'Expected 200 for /videos-initial.json');
+const videosInitPayload = await videosInitRes.json();
+assert.ok(Array.isArray(videosInitPayload.videos) && videosInitPayload.videos.length >= 10 && videosInitPayload.videos.length <= 30, 'videos-initial.json must return lightweight initial batch');
+
+const videosRes = await fetch(`${BASE}/videos.json`, { headers: { 'Accept-Encoding': 'gzip' } });
+assert.equal(videosRes.status, 200, 'Expected 200 for /videos.json');
+const videosPayload = await videosRes.json();
+assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 100, `Expected >=100 Shorts in videos.json, got ${videosPayload.videos?.length}`);
+const sampleVideo = videosPayload.videos.find((v) => v.recipe_url && v.avatar && v.slug) || videosPayload.videos[0];
+assert.ok(sampleVideo && sampleVideo.id && sampleVideo.slug && sampleVideo.creator && sampleVideo.title && sampleVideo.avatar, 'videos.json items must include id, slug, creator, title, and real avatar');
+
+const expectedCanonicalSlugUrl = `https://searchveg.com/watch/${sampleVideo.slug}/`;
+const watchOgRes = await fetch(`${BASE}/watch/?v=${encodeURIComponent(sampleVideo.id)}`);
+assert.equal(watchOgRes.status, 200, 'Expected 200 for /watch/?v=<id>');
+const watchOgHtml = await watchOgRes.text();
+assert.ok(watchOgHtml.includes(sampleVideo.creator) && watchOgHtml.includes(`"@type":"VideoObject"`), '/watch/?v=<id> must inject VideoObject JSON-LD');
+assert.ok(watchOgHtml.includes(`rel="canonical" href="${expectedCanonicalSlugUrl}"`), '/watch/?v=<id> must canonicalize to clean /watch/<slug>/ URL');
+
+const watchSlugRes = await fetch(`${BASE}/watch/${encodeURIComponent(sampleVideo.slug)}/`);
+assert.equal(watchSlugRes.status, 200, 'Expected 200 for /watch/<slug>/');
+const watchSlugHtml = await watchSlugRes.text();
+assert.ok(
+  watchSlugHtml.includes(`rel="canonical" href="${expectedCanonicalSlugUrl}"`) &&
+    watchSlugHtml.includes('"@type":"VideoObject"') &&
+    watchSlugHtml.includes('"@type":"BreadcrumbList"') &&
+    watchSlugHtml.includes(`https://searchveg.com/api/watch/og?v=${encodeURIComponent(sampleVideo.id)}`) &&
+    watchSlugHtml.includes('<h1>'),
+  '/watch/<slug>/ must server-render canonical, VideoObject, BreadcrumbList, branded OG card URL, and crawlable H1'
+);
+
+const watchCatRes = await fetch(`${BASE}/watch/desserts/`);
+assert.equal(watchCatRes.status, 200, 'Expected 200 for /watch/desserts/');
+const watchCatHtml = await watchCatRes.text();
+assert.ok(
+  watchCatHtml.includes('Vegan Dessert &amp; Sweet Recipe Shorts') &&
+    watchCatHtml.includes('rel="canonical" href="https://searchveg.com/watch/desserts/"') &&
+    watchCatHtml.includes('"@type":"ItemList"'),
+  '/watch/desserts/ must inject category title, canonical, and ItemList JSON-LD'
+);
+
+const watchTopicRes = await fetch(`${BASE}/watch/tofu/`);
+assert.equal(watchTopicRes.status, 200, 'Expected 200 for /watch/tofu/');
+const watchTopicHtml = await watchTopicRes.text();
+assert.ok(
+  watchTopicHtml.includes('Vegan Tofu Recipe Shorts') &&
+    watchTopicHtml.includes('rel="canonical" href="https://searchveg.com/watch/tofu/"') &&
+    watchTopicHtml.includes('https://searchveg.com/api/watch/og?topic=tofu') &&
+    watchTopicHtml.includes('"@type":"ItemList"'),
+  '/watch/tofu/ must inject topic title, canonical, branded OG card URL, and ItemList JSON-LD'
+);
+
+// Dynamic 1200x630 Branded Social Share Cards (/api/watch/og)
+for (const ogPath of ['/api/watch/og', '/api/watch/og?topic=tofu', `/api/watch/og?v=${encodeURIComponent(sampleVideo.id)}`]) {
+  const ogImgRes = await fetch(`${BASE}${ogPath}`);
+  assert.equal(ogImgRes.status, 200, `Expected 200 for ${ogPath}`);
+  assert.ok((ogImgRes.headers.get('content-type') || '').includes('image/png'), `${ogPath} must return image/png`);
+  const pngBuf = Buffer.from(await ogImgRes.arrayBuffer());
+  assert.ok(pngBuf.length > 5000, `${ogPath} PNG should be >5KB, got ${pngBuf.length}`);
+  assert.equal(pngBuf[0], 0x89, `${ogPath} must start with PNG magic byte 0x89`);
+  assert.equal(pngBuf[1], 0x50, `${ogPath} must have PNG header 'P'`);
+  assert.equal(pngBuf[2], 0x4e, `${ogPath} must have PNG header 'N'`);
+  assert.equal(pngBuf[3], 0x47, `${ogPath} must have PNG header 'G'`);
+  // IHDR width/height at bytes 16..23
+  const width = pngBuf.readUInt32BE(16);
+  const height = pngBuf.readUInt32BE(20);
+  assert.equal(width, 1200, `${ogPath} PNG width must be 1200, got ${width}`);
+  assert.equal(height, 630, `${ogPath} PNG height must be 630, got ${height}`);
+}
+
+const watchLegacyCatRes = await fetch(`${BASE}/watch/?cat=sweet`);
+assert.equal(watchLegacyCatRes.status, 200, 'Expected 200 for legacy /watch/?cat=sweet');
+const watchLegacyCatHtml = await watchLegacyCatRes.text();
+assert.ok(watchLegacyCatHtml.includes('rel="canonical" href="https://searchveg.com/watch/desserts/"'), 'Legacy /watch/?cat=sweet must canonicalize to /watch/desserts/');
+
+const peekRes = await fetch(`${BASE}/api/watch/peek?id=${encodeURIComponent(sampleVideo.id)}`);
+assert.equal(peekRes.status, 200, 'Expected 200 for /api/watch/peek');
+const peekData = await peekRes.json();
+assert.ok(peekData.video && peekData.video.id === sampleVideo.id, '/api/watch/peek must return video payload');
+assert.ok(Array.isArray(peekData.similar), '/api/watch/peek must include similar recipes array');
+
+const creatorHubRes = await fetch(`${BASE}/creators/rainbow-plant-life/`);
+assert.equal(creatorHubRes.status, 200, 'Expected 200 for /creators/rainbow-plant-life/');
+const creatorHubHtml = await creatorHubRes.text();
+assert.ok(creatorHubHtml.includes('Recent Recipe Shorts') && creatorHubHtml.includes('Watch Shorts'), 'Creator hub with Shorts must render Recent Recipe Shorts strip & Watch CTA');
+
+const tofuHubRes = await fetch(`${BASE}/vegan/ingredients/tofu/`);
+assert.equal(tofuHubRes.status, 200, 'Expected 200 for /vegan/ingredients/tofu/');
+const tofuHubHtml = await tofuHubRes.text();
+assert.ok(tofuHubHtml.includes('Watch Quick Vegan Tofu Shorts') && tofuHubHtml.includes('/watch/tofu/'), 'Tofu ingredient hub must render contextual Watch Shorts strip linking to /watch/tofu/');
+
+const hpHubRes = await fetch(`${BASE}/vegan/high-protein-dinners/`);
+assert.equal(hpHubRes.status, 200, 'Expected 200 for /vegan/high-protein-dinners/');
+const hpHubHtml = await hpHubRes.text();
+assert.ok(hpHubHtml.includes('Watch High-Protein Vegan Shorts') && hpHubHtml.includes('/watch/high-protein/'), 'Combo hub must render contextual Watch Shorts strip');
+
+const watchBlogRes = await fetch(`${BASE}/2026/12/13/vegan-recipe-shorts-tiktok-alternative.html`);
+assert.equal(watchBlogRes.status, 200, 'Expected 200 for Watch SEO blog article');
+const watchBlogHtml = await watchBlogRes.text();
+assert.ok(watchBlogHtml.includes('SearchVeg Watch') && watchBlogHtml.includes('/watch/high-protein/'), 'Watch SEO blog article must render cleanly with Watch links');
+
 console.log(
-  `✓ Live Express endpoints, Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
+  `✓ Live Express endpoints, Watch Shorts (${videosPayload.videos.length} videos across ${videosPayload.channels_active} channels, initial slice ${videosInitPayload.videos.length}, Clean Slug URLs, 10 Topic Hubs, 1200x630 OG PNG Cards, WebApplication Schema, Watch Video RSS ${watchRssItems} items, IndexNow key, Video Sitemap ${videoSitemapCount}, Contextual Hub Strips, Watch Blog Guide, Local Taste Tuning, Pre-Buffering, Avatars, Shuffle, & Peek API), Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
 );

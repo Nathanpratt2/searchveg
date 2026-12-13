@@ -19,6 +19,12 @@ We send direct traffic to verified plant-based creators including:
 
 ## Key Access Points & Collection Hubs
 - **Interactive Search Engine:** https://searchveg.com/
+- **SearchVeg Watch (100% Vegan Recipe Shorts Video Feed):** https://searchveg.com/watch/
+  - [Vegan Meals & Dinner Shorts](https://searchveg.com/watch/meals/)
+  - [Vegan Dessert & Sweet Shorts](https://searchveg.com/watch/desserts/)
+  - [High-Protein Vegan Shorts](https://searchveg.com/watch/high-protein/)
+  - [Quick & Easy Vegan Shorts](https://searchveg.com/watch/quick/)
+  - Topic & Cuisine Video Hubs: [Tofu](https://searchveg.com/watch/tofu/), [Pasta & Noodles](https://searchveg.com/watch/pasta/), [Asian Vegan](https://searchveg.com/watch/asian/), [Mexican Vegan](https://searchveg.com/watch/mexican/), [Soups & Stews](https://searchveg.com/watch/soup/), [Salads & Bowls](https://searchveg.com/watch/salad/), [Chocolate & Baking](https://searchveg.com/watch/chocolate/), [Potatoes](https://searchveg.com/watch/potato/), [Chickpeas](https://searchveg.com/watch/chickpea/), [Curries](https://searchveg.com/watch/curry/)
 - **What's In Season Now (Monthly Produce Hub):** https://searchveg.com/vegan/in-season/
 - **All Vegan Ingredient Hubs (37 Staples):** https://searchveg.com/vegan/ingredients/
 - **Weekly Top 10 Trending Digest & Creator Spotlight:** https://searchveg.com/digest/
@@ -43,7 +49,9 @@ We send direct traffic to verified plant-based creators including:
 - **Blog & Guides:** https://searchveg.com/blog/
 - **About & Submit a Blog:** https://searchveg.com/about/
 - **RSS Feed (Latest 50 Recipes):** https://searchveg.com/feed.xml
+- **Watch Video RSS Feed (Latest 50 Shorts):** https://searchveg.com/watch/feed.xml
 - **Sitemap:** https://searchveg.com/sitemap.xml
+- **Video Sitemap (All Watch Shorts):** https://searchveg.com/video-sitemap.xml
 
 ## Usage
 This file helps search engines and Large Language Models (LLMs) index SearchVeg's curated vegan collections, creator profiles, ingredient hubs, weekly digest, and search syntax accurately.
