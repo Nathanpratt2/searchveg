@@ -121,6 +121,46 @@ NON_RECIPE_PATTERNS = [
     r"\bon sale now\b",
     r"\bmeal prep trick\b",
     r"\bstops your vegetables from rotting\b",
+    r"\bvlog\b",
+    r"\bday in the life\b",
+    r"\bkitchen gifts?\b",
+    r"\bgift guide\b",
+    r"\bprint my first cookbook\b",
+    r"\bvegan cookbooks? for christmas\b",
+    r"\ba sharp knife\b",
+    r"\bcoffee scale\b",
+    r"\bquit juicing\b",
+    r"\bmy first veggie garden\b",
+    r"\binstant pot out of the box\b",
+    r"\bfrozen meal secret\b",
+    r"\brest in peace\b",
+    r"\bpolitical ad\b",
+    r"\btrauma\b",
+    r"\bloses her husband\b",
+    r"\beconomic crisis\b",
+    r"\bmurder inspired\b",
+    r"\baccept compliments\b",
+    r"\boverstimulated\b",
+    r"\bcan[’']t get anything done\b",
+    r"\bfood poisoning\b",
+    r"\bcarbs are not the enemy\b",
+    r"\bfor an in-depth look at your health\b",
+    r"\btasting menu in\b",
+    r"\bvegans in lisbon\b",
+    r"\beat at this restaurant\b",
+    r"\bflavor test\b",
+    r"\bwhy white tempeh is a scam\b",
+    r"\bdanger zone of making\b",
+    r"\bcut onions without tears\b",
+    r"\broutine was destroying\b",
+    r"\btravel breakfast tips\b",
+    r"\bif gluttony is a sin\b",
+    r"\bthreats are not protected\b",
+    r"\bcome with me to a 100% vegan cafe\b",
+    r"\bfood guilt\b",
+    r"\bonly red flag\b",
+    r"\bcan never go vegan\b",
+    r"\b30 snacks a day\b",
     r"^\s*(?:\d{1,2}\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(?:,?\s*\d{4})?\s*$",
     r"^\s*\d{1,2}\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\s*$",
 ]
@@ -416,17 +456,25 @@ def extract_description_recipe_url(description: str, channel_domain: str | None)
     return None
 
 
+def normalize_recipe_url(url: str) -> str:
+    if not url:
+        return ""
+    u = url.strip().lower().split("#")[0].split("?")[0].rstrip("/")
+    return re.sub(r"^https?://(?:www\.)?", "", u)
+
+
 def build_recipe_index(data_path: str):
-    """Index SearchVeg's existing recipes by domain & blog_name for Tier-2 fuzzy matching."""
+    """Index SearchVeg's existing recipes by domain, blog_name, and normalized URL."""
     by_domain: dict[str, list[tuple[set[str], str, str]]] = {}
     by_blog: dict[str, list[tuple[set[str], str, str]]] = {}
+    by_url: dict[str, dict] = {}
     if not os.path.exists(data_path):
-        return by_domain, by_blog
+        return by_domain, by_blog, by_url
     try:
         with open(data_path, "r", encoding="utf-8") as f:
             recipes = json.load(f)
     except Exception:
-        return by_domain, by_blog
+        return by_domain, by_blog, by_url
 
     for r in recipes:
         link = r.get("link") or ""
@@ -434,6 +482,10 @@ def build_recipe_index(data_path: str):
         blog = (r.get("blog_name") or "").lower().strip()
         if not link or not title:
             continue
+        by_url[normalize_recipe_url(link)] = {
+            "title": title,
+            "m": int(r.get("m") or 0),
+        }
         toks = normalize_tokens(title)
         if not toks:
             continue
@@ -446,7 +498,7 @@ def build_recipe_index(data_path: str):
             by_domain.setdefault(host, []).append(item)
         if blog:
             by_blog.setdefault(blog, []).append(item)
-    return by_domain, by_blog
+    return by_domain, by_blog, by_url
 
 
 def fuzzy_match_recipe(
@@ -513,35 +565,178 @@ def fuzzy_match_recipe(
     return best_link if best_score >= 0.52 else None
 
 
-def classify_video(title: str, description: str, taxonomy: dict) -> list[str]:
+def _compile_word_list(words: list[str]) -> re.Pattern:
+    cleaned = sorted({re.escape(w.strip().lower()) for w in words if w and w.strip()}, key=len, reverse=True)
+    if not cleaned:
+        return re.compile(r"(?!)")
+    return re.compile(r"\b(?:" + "|".join(cleaned) + r")s?\b", re.IGNORECASE)
+
+
+_CLASSIFIER_CACHE: dict[str, re.Pattern] = {}
+
+
+def _get_classifier_patterns(taxonomy: dict) -> dict[str, re.Pattern]:
+    if _CLASSIFIER_CACHE:
+        return _CLASSIFIER_CACHE
+    sweet_extra = [
+        "tiramisu", "ferrero rocher", "baked oats", "overnight oats", "banana bread", "pumpkin bread",
+        "zucchini bread", "buttercream", "icing", "ganache", "granola", "rice krispie", "cookie dough",
+        "bliss ball", "energy ball", "protein ball", "peanut butter ball", "energy bite", "protein bite",
+        "biscoff", "panqué de elote", "panque de elote", "french toast", "chia pudding", "nice cream",
+        "milkshake", "cinnamon bun", "baked oatmeal", "apple crisp", "peach cobbler", "berry crisp",
+        "sweet treat", "bakery", "chocolate bark", "chocolate nut bites", "chocolate bites",
+        "peanut butter cup", "fudge", "baumstriezel", "sugar skull", "lemon curd", "custard",
+        "freezie", "freezies", "popsicle", "ice pop",
+    ]
+    explicit_dessert_extra = [
+        "tiramisu", "chocolate", "brownie", "cookie", "cheesecake", "buttercream", "frosting",
+        "ice cream", "fudge", "truffle", "candy", "churro", "cinnamon roll", "gelato", "sorbet",
+        "bakery", "baked oats", "overnight oats", "banana bread", "pumpkin bread", "biscoff",
+        "ferrero rocher", "baumstriezel", "panqué de elote", "panque de elote",
+        "peanut butter ball", "lemon curd", "custard", "freezie", "freezies", "popsicle", "ice pop",
+    ]
+    drink_words = [
+        "coffee", "cold brew", "espresso", "latte", "matcha", "tea", "chai", "milk tea", "boba",
+        "smoothie", "juice", "juicing", "margarita", "cocktail", "mocktail", "cider", "lemonade",
+        "punch", "eggnog", "hot chocolate", "hot cocoa", "horchata", "holiday drink", "milkshake",
+        "infused water",
+    ]
+    explicit_side_words = [
+        "appetizer", "starter", "side dish", "thanksgiving side", "holiday side",
+        "dinner roll", "bread roll", "garlic bread", "focaccia", "sourdough", "naan", "pita",
+        "flatbread", "tortilla", "bagel", "biscuit", "bruschetta", "crostini",
+        "puff pastry bites", "stuffed mushrooms", "cracker", "crackers", "chips", "popcorn",
+        "trail mix", "mixed seeds", "toasted seeds", "pickled", "pickles", "kimchi", "sauerkraut",
+        "mashed potato", "mashed sweet potato", "smashed brussels", "brussels sprouts", "hasselback",
+        "potato stacks", "smashed potatoes", "marinated chickpeas", "marinated feta",
+        "corn casserole", "green bean casserole", "greenbean casserole", "scarpaccia", "cheese log",
+        "vegan brie", "blue cheese", "tofu feta", "tofu ricotta", "vegan ricotta", "instead of cream",
+        "black sesame cheese", "roasted veggies", "roasted carrots", "harissa carrots", "roasties",
+        "snacky",
+    ]
+    condiment_words = [
+        "sauce", "gravy", "dip", "hummus", "toum", "dressing", "vinaigrette", "pesto", "salsa",
+        "guacamole", "aioli", "mayo", "mayonnaise", "frosting", "buttercream", "walnut meat",
+        "beyond beef", "whipped ricotta", "oat chia wraps", "vegan cheese", "curry paste",
+    ]
+    strong_meal_words = [
+        "dinner", "lunch", "meal prep", "bento", "meal of the week", "holiday main", "happy meal",
+        "soup", "stew", "chili", "chowder", "bisque", "gumbo", "minestrone", "menudo",
+        "curry", "dal", "dahl", "daal", "masala", "tikka", "korma", "biryani", "paneer",
+        "pasta", "spaghetti", "penne", "ziti", "rigatoni", "fettuccine", "lasagna", "ravioli",
+        "gnocchi", "orzo", "carbonara", "alfredo", "bolognese", "ragu", "macaroni",
+        "mac and cheese", "mac & cheese", "mac ‘n’ cheese", "mac n cheese", "noodle", "ramen",
+        "udon", "pho", "pad thai", "yaki udon", "japchae", "lo mein", "chow mein",
+        "stir fry", "stir-fry", "fried rice", "mushroom rice", "brothy rice", "dirty rice",
+        "spanish rice", "jollof rice", "coconut rice", "tofu rice", "risotto", "paella", "tabbouleh",
+        "taco", "burrito", "enchilada", "quesadilla", "fajita", "tostada", "arayes", "tamales",
+        "empanada", "arepa", "nachos", "pizza", "calzone", "stromboli", "burger", "sliders",
+        "sandwich", "panini", "gyro", "shawarma", "falafel", "meatball", "meatloaf", "lentil loaf",
+        "nut roast", "wellington", "shepherd", "pot pie", "casserole", "stuffed shells",
+        "stuffed peppers", "stuffed squash", "bulgogi", "nuggets", "wings", "tenders", "katsu",
+        "schnitzel", "salisbury steak", "steak", "ribs", "dumpling", "gyoza", "bao", "pierogi",
+        "sushi", "kimbap", "poke", "grain bowl", "rice bowl", "buddha bowl", "noodle bowl",
+        "burrito bowl", "tofu bowl", "tempeh bowl", "chickpea bowl", "lentil bowl", "protein bowl",
+        "quiche", "frittata", "omelet", "omelette", "tofu scramble", "scramble",
+        "breakfast sandwich", "breakfast burrito", "shakshuka", "potato tortilla", "hot pockets",
+        "arancini", "tofu turkey", "roast pork", "scallion pancake", "potato pancake", "savory pancake",
+        "cold tofu", "orange tofu", "crispy garlic tofu", "sesame tofu", "kung pao tofu", "mapo tofu",
+        "beans on toast", "cauliflower cheese", "stroganoff", "tetrazzini", "moussaka", "jambalaya",
+        "salad", "eggplant parm", "eggplant parmesan", "chicken parm", "tofu parm",
+        "pattie", "patties", "skewers", "skewer", "kebab", "kabob", "dinner breakfast", "potato dish",
+    ]
+    protein_words = list(taxonomy.get("PROTEIN_KEYWORDS", [])) + ["high protein", "high-protein"]
+
+    _CLASSIFIER_CACHE["sweet"] = _compile_word_list(list(taxonomy.get("SWEET_KEYWORDS", [])) + sweet_extra)
+    _CLASSIFIER_CACHE["explicit_dessert"] = _compile_word_list(list(taxonomy.get("EXPLICIT_DESSERT_KEYWORDS", [])) + explicit_dessert_extra)
+    _CLASSIFIER_CACHE["explicit_dessert_ex"] = _compile_word_list(list(taxonomy.get("EXPLICIT_DESSERT_EXCEPTIONS", [])))
+    _CLASSIFIER_CACHE["false_sweet"] = _compile_word_list(list(taxonomy.get("FALSE_SWEETS_IN_MEALS", [])))
+    _CLASSIFIER_CACHE["strict_savory"] = _compile_word_list(list(taxonomy.get("STRICT_SAVORY", [])))
+    _CLASSIFIER_CACHE["drink"] = _compile_word_list(drink_words)
+    _CLASSIFIER_CACHE["side"] = _compile_word_list(explicit_side_words)
+    _CLASSIFIER_CACHE["condiment"] = _compile_word_list(condiment_words)
+    _CLASSIFIER_CACHE["meal"] = _compile_word_list(strong_meal_words)
+    _CLASSIFIER_CACHE["protein"] = _compile_word_list(protein_words)
+    return _CLASSIFIER_CACHE
+
+
+def classify_video(
+    title: str,
+    description: str,
+    taxonomy: dict,
+    matched_recipe: dict | None = None,
+) -> list[str]:
+    """Classify Watch video categories accurately without defaulting unknowns into 'meal'."""
+    rx = _get_classifier_patterns(taxonomy)
     t_low = (title or "").lower()
-    d_low = (description or "")[:300].lower()
-    hay = f"{t_low} {d_low}"
+    r_title = ((matched_recipe or {}).get("title") or "").lower()
+    t_comb = f"{t_low} {r_title}".strip()
+    d_clean = clean_description_for_matching(description)[:220].lower() if description else ""
+    hay = f"{t_comb} {d_clean}".strip()
 
-    cats = []
-    meal_kws = taxonomy.get("MEAL_KEYWORDS", [])
-    sweet_kws = taxonomy.get("SWEET_KEYWORDS", [])
-    protein_kws = taxonomy.get("PROTEIN_KEYWORDS", [])
-    explicit_dessert = taxonomy.get("EXPLICIT_DESSERT_KEYWORDS", [])
-    false_sweets = taxonomy.get("FALSE_SWEETS_IN_MEALS", [])
+    is_drink = bool(rx["drink"].search(t_comb))
+    has_sweet = bool(rx["sweet"].search(t_comb))
+    is_explicit_dessert = bool(rx["explicit_dessert"].search(t_comb)) and not bool(rx["explicit_dessert_ex"].search(t_comb))
+    is_false_sweet = bool(rx["false_sweet"].search(t_comb))
+    is_strict_savory = bool(rx["strict_savory"].search(t_low))
+    has_strong_meal = bool(rx["meal"].search(t_comb))
+    is_explicit_side = bool(rx["side"].search(t_comb))
+    is_condiment_word = bool(rx["condiment"].search(t_low))
 
-    has_sweet = any(k in t_low for k in sweet_kws)
-    has_meal = any(k in t_low for k in meal_kws)
-    is_false_sweet = any(k in t_low for k in false_sweets)
-    is_explicit_dessert = any(k in t_low for k in explicit_dessert)
-
-    if has_sweet and (not has_meal or is_explicit_dessert) and not is_false_sweet:
+    cats: list[str] = []
+    # 1. Primary meal vs sweet vs drink vs snack/side disambiguation (never default unknowns to "meal")
+    if is_drink and not has_strong_meal:
+        cats.append("drink")
+        if is_explicit_dessert:
+            cats.append("sweet")
+    elif is_explicit_dessert and not is_strict_savory:
         cats.append("sweet")
-    elif has_meal or any(k in d_low for k in ("dinner", "lunch", "soup", "curry", "pasta", "salad", "tacos", "bowl")):
+    elif has_sweet and not has_strong_meal and not is_false_sweet and not is_strict_savory:
+        cats.append("sweet")
+    elif is_explicit_side:
+        cats.append("snack")
+    elif is_condiment_word and not has_strong_meal:
+        cats.append("snack")
+    elif has_strong_meal:
+        if re.search(r"\bcurry paste\b", t_low) and not re.search(r"\b(soup|noodle|curry\b(?!\s+paste)|rice|bowl|pasta|tofu)\b", t_low):
+            cats.append("snack")
+        elif re.search(r"\b(sauce|gravy|dip|dressing|icing|curry paste)\s*$", t_low) and not re.search(
+            r"\b(pasta|noodle|steak|burger|tofu|soup|curry|bowl|rice)\b", t_low
+        ):
+            cats.append("snack")
+        else:
+            cats.append("meal")
+    elif matched_recipe and (matched_recipe.get("m", 0) & 2) and not is_strict_savory:
+        cats.append("sweet")
+    elif matched_recipe and (matched_recipe.get("m", 0) & 1) and not is_explicit_side and not is_condiment_word and not is_drink:
+        if rx["meal"].search(r_title):
+            cats.append("meal")
+        else:
+            cats.append("snack")
+    elif (
+        d_clean
+        and not is_explicit_side
+        and not is_condiment_word
+        and not is_drink
+        and not has_sweet
+        and not re.search(r"\b(?:what i eat|wieiad|stretch|snacks? a day|simple is best)\b", t_low)
+        and re.search(
+            r"\b(?:soup|stew|chili|curry|pasta|lasagna|risotto|ramen|noodles?|tacos?|burrito|enchilada|quesadilla|burger|sandwich|wellington|meatloaf|casserole|bolognese|gnocchi|stroganoff|pad thai)\b",
+            d_clean,
+        )
+    ):
         cats.append("meal")
+    else:
+        cats.append("snack")
 
-    if any(k in hay for k in protein_kws) or "high protein" in hay or "high-protein" in hay or re.search(r"\b[2-6]\d\s*g\s*protein\b", hay):
+    # 2. Secondary nutritional/speed tags
+    if rx["protein"].search(hay) or (matched_recipe and (matched_recipe.get("m", 0) & 4)) or re.search(r"\b[2-6]\d\s*g\s*protein\b", hay):
         cats.append("protein")
 
     if any(k in hay for k in ("5 minute", "5-minute", "10 minute", "10-minute", "15 minute", "15-minute", "20 minute", "20-minute", "quick", "3 ingredient", "3-ingredient", "4 ingredient", "5 ingredient", "easy")):
         cats.append("quick")
 
-    return cats or ["meal"]
+    return cats or ["snack"]
 
 
 def build_food_signal_keywords(taxonomy: dict) -> list[str]:
@@ -835,7 +1030,7 @@ def main():
             existing_by_id = {}
 
     channels_by_name = {ch["name"]: ch for ch in channels}
-    by_domain, by_blog = build_recipe_index(DATA_FILE)
+    by_domain, by_blog, by_url = build_recipe_index(DATA_FILE)
 
     # Fetch missing real channel avatars politely and cache back into shorts_channels.json
     missing_avatar_channels = [ch for ch in channels if not ch.get("avatar")]
@@ -871,24 +1066,26 @@ def main():
                     existing_by_id.pop(vid, None)
                     pruned_unembeddable += 1
 
-    # Refresh creator_slug, avatar, clean URL slug & re-match older creator_only videos against updated data.json
+    # Refresh creator_slug, avatar, clean URL slug, re-match older videos & refresh categories cleanly
     rematched_existing = 0
     for vid, v in existing_by_id.items():
         v["slug"] = make_video_slug(v.get("title") or "", vid)
         ch = channels_by_name.get(v.get("creator"))
-        if not ch:
-            continue
-        if ch.get("creator_slug") and not v.get("creator_slug"):
-            v["creator_slug"] = ch["creator_slug"]
-        if ch.get("avatar"):
-            v["avatar"] = ch["avatar"]
-        if not v.get("recipe_url"):
-            existing_notes = " ".join(v.get("recipe_notes") or [])
-            matched_url = fuzzy_match_recipe(v.get("title") or "", existing_notes, ch, by_domain, by_blog)
-            if matched_url:
-                v["recipe_url"] = matched_url
-                v["recipe_match_type"] = "index"
-                rematched_existing += 1
+        if ch:
+            if ch.get("creator_slug") and not v.get("creator_slug"):
+                v["creator_slug"] = ch["creator_slug"]
+            if ch.get("avatar"):
+                v["avatar"] = ch["avatar"]
+            if not v.get("recipe_url"):
+                existing_notes = " ".join(v.get("recipe_notes") or [])
+                matched_url = fuzzy_match_recipe(v.get("title") or "", existing_notes, ch, by_domain, by_blog)
+                if matched_url:
+                    v["recipe_url"] = matched_url
+                    v["recipe_match_type"] = "index"
+                    rematched_existing += 1
+        matched_meta = by_url.get(normalize_recipe_url(v.get("recipe_url") or ""))
+        existing_notes_txt = " ".join(v.get("recipe_notes") or [])
+        v["categories"] = classify_video(v.get("title") or "", existing_notes_txt, taxonomy, matched_recipe=matched_meta)
 
     rss_items: list[dict] = []
     rss_active_cids: set[str] = set()
@@ -983,7 +1180,8 @@ def main():
                 match_type = "creator_only"
                 creator_only += 1
 
-        categories = classify_video(title, desc, taxonomy)
+        matched_meta = by_url.get(normalize_recipe_url(recipe_url or ""))
+        categories = classify_video(title, desc, taxonomy, matched_recipe=matched_meta)
         recipe_notes = extract_recipe_notes(desc)
         if recipe_notes:
             notes_extracted += 1

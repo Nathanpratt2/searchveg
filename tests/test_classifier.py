@@ -409,6 +409,40 @@ class TestRecipeClassifier(unittest.TestCase):
         )
         self.assertEqual(matched, "https://wickedkitchen.com/crispy-tofu/")
 
+    def test_shorts_meal_classification_accuracy(self):
+        from fetch_shorts import classify_video
+
+        actual_meals = [
+            "30-Minute Creamy Tofu Ramen",
+            "Black Bean Smash Tacos",
+            "Vegan Stuffed Shells with Spinach and Ricotta",
+            "Easy Minestrone Soup",
+            "Quick 15-Minute Lentil Curry",
+            "Buffalo Chickpea Mac and Cheese",
+            "The Cozy Lentil Soup I Make When It Snows",
+        ]
+        for title in actual_meals:
+            cats = classify_video(title, "", self.tax)
+            self.assertIn("meal", cats, f"Expected 'meal' for: {title} (got {cats})")
+
+        non_meals = [
+            "Cold Brew Coffee in 2 hours!",
+            "Best EVER Tiramisu Recipe",
+            "Banana Bread! It's always a win!",
+            "Garlic Dip Hack (Toum)",
+            "CRISPY SMASHED BRUSSELS SPROUTS",
+            "Cauliflower Alfredo Sauce",
+            "Homemade Ferrero Rocher With Just 7 Ingredients!",
+            "Best REAL Pumpkin Spice Latte! Refined Sugar Free",
+            "Purple Baked Oats",
+            "Vegan Brie (Better Brie)",
+            "The Best Vegan Gravy",
+            "How We Use Up the Last of the Curry Paste",
+        ]
+        for title in non_meals:
+            cats = classify_video(title, "", self.tax)
+            self.assertNotIn("meal", cats, f"Did not expect 'meal' for non-meal: {title} (got {cats})")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
