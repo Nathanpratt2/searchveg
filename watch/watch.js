@@ -14,11 +14,15 @@
     const MEAL_PLAN_KEY = 'sv_meal_plan';
     const UNMUTED_KEY = 'sv_watch_unmuted';
     const SEEN_STORAGE_KEY = 'sv_watch_seen_v2';
+    const MAX_SEEN_IDS = 2500;
+    const RECENT_CREATORS_KEY = 'sv_watch_recent_creators_v1';
+    const MAX_RECENT_CREATORS = 14;
     const TASTE_STORAGE_KEY = 'sv_watch_taste_v1';
     const FAST_SKIP_MS = 2500;
     const TASTE_MAX_CREATORS = 40;
     const PLAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const RENDER_BATCH_SIZE = 16;
+    const INITIAL_PREHYDRATE_RENDER = 4;
     const RENDER_LOOKAHEAD = 6;
     const CREATOR_COOLDOWN = 4;
 
@@ -84,6 +88,7 @@
     let savedAffinityCache = { creators: Object.create(null), cats: Object.create(null) };
     let mealPlan = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
     const seenIds = loadSeenIds();
+    let recentSessionCreators = loadRecentSessionCreators();
     let tasteProfile = loadTasteProfile();
     let activeViewState = null;
     let consecutiveFastSkips = 0;
@@ -159,14 +164,36 @@
         }
     }
 
-    function markSeen(id) {
-        if (!id) return;
-        // Refresh LRU position so most recently watched IDs stay at the end
-        if (seenIds.has(id)) seenIds.delete(id);
-        seenIds.add(id);
+    function loadRecentSessionCreators() {
         try {
-            localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(Array.from(seenIds).slice(-250)));
-        } catch {}
+            const raw = localStorage.getItem(RECENT_CREATORS_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr.filter((c) => typeof c === 'string' && c.trim()).slice(-MAX_RECENT_CREATORS) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function markSeen(id, creator = '') {
+        if (id) {
+            // Refresh LRU position so most recently watched IDs stay at the end
+            if (seenIds.has(id)) seenIds.delete(id);
+            seenIds.add(id);
+            try {
+                localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(Array.from(seenIds).slice(-MAX_SEEN_IDS)));
+            } catch {}
+        }
+        const c = String(creator || '').trim();
+        if (c) {
+            recentSessionCreators = recentSessionCreators.filter((x) => x !== c);
+            recentSessionCreators.push(c);
+            if (recentSessionCreators.length > MAX_RECENT_CREATORS) {
+                recentSessionCreators = recentSessionCreators.slice(-MAX_RECENT_CREATORS);
+            }
+            try {
+                localStorage.setItem(RECENT_CREATORS_KEY, JSON.stringify(recentSessionCreators));
+            } catch {}
+        }
     }
 
     function clampScore(val, min, max) {
@@ -442,18 +469,37 @@
         }
     }
 
+    function getTitleSignature(video) {
+        if (!video || !video.title) return '';
+        const words = String(video.title)
+            .toLowerCase()
+            .replace(/#\w+/g, ' ')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter((w) => w.length > 2 && !/^(the|and|for|with|vegan|easy|best|quick|how|make|recipe|recipes|plant|based|homemade)$/.test(w));
+        return words.slice(0, 4).join(' ');
+    }
+
+    function getCreatorRecencyPenalty(creator, strongerForOpener = false) {
+        if (!creator || !recentSessionCreators.length) return 0;
+        const idx = recentSessionCreators.lastIndexOf(creator);
+        if (idx === -1) return 0;
+        const recency = (idx + 1) / recentSessionCreators.length; // closer to 1.0 = watched more recently
+        return strongerForOpener ? -0.34 * recency : -0.14 * recency;
+    }
+
     // Weighted shuffle: fresh, recipe-rich, time-appropriate & locally taste-tuned clips rise while keeping discovery organic
-    function weightedRandomOrder(items) {
+    function weightedRandomOrder(items, strongerOpenerFreshness = false) {
         const now = Date.now();
         return items
             .map((v) => {
-                let score = Math.random();
+                let score = Math.random() * 1.15;
                 if (v.recipe_url) {
-                    score += v.recipe_match_type === 'description' ? 0.25 : 0.20;
+                    score += v.recipe_match_type === 'description' ? 0.22 : 0.17;
                 }
                 const noteCount = Array.isArray(v.recipe_notes) ? v.recipe_notes.length : 0;
-                if (noteCount >= 2) score += 0.08;
-                else if (noteCount === 1) score += 0.04;
+                if (noteCount >= 2) score += 0.07;
+                else if (noteCount === 1) score += 0.03;
                 if (v.published) {
                     const ageDays = Math.max(0, (now - new Date(v.published).getTime()) / 86400000);
                     if (!Number.isNaN(ageDays) && ageDays < 45) {
@@ -462,6 +508,28 @@
                 }
                 score += getTimeOfDayBoost(v);
                 score += getTasteBoost(v);
+                score += getCreatorRecencyPenalty(v.creator, strongerOpenerFreshness);
+                return { v, score };
+            })
+            .sort((a, b) => b.score - a.score)
+            .map((x) => x.v);
+    }
+
+    // Order fallback seen items oldest-seen-first so recently watched clips sit at the very bottom
+    function orderSeenFallback(seenList) {
+        if (!seenList.length) return [];
+        const seenOrderMap = new Map();
+        let pos = 0;
+        for (const id of seenIds) {
+            seenOrderMap.set(id, pos++);
+        }
+        const total = Math.max(1, pos);
+        return seenList
+            .map((v) => {
+                const seenPos = seenOrderMap.has(v.id) ? seenOrderMap.get(v.id) : 0;
+                // Lower seenPos = seen longest ago -> higher priority; small jitter within older tiers
+                const recencyFrac = seenPos / total;
+                const score = (1 - recencyFrac) * 1.6 + Math.random() * 0.25 + getTasteBoost(v) * 0.35;
                 return { v, score };
             })
             .sort((a, b) => b.score - a.score)
@@ -474,6 +542,7 @@
         const result = [];
         const recentCreators = recentCreatorsInit.slice(-CREATOR_COOLDOWN);
         const recentDishes = recentDishesInit.slice(-2);
+        const recentSignatures = [];
         const enforceDishVariety = activeCategory === 'all' && !activeTopic;
         const LOOKAHEAD = 18;
 
@@ -481,7 +550,7 @@
             let pickIdx = -1;
             const scanLimit = Math.min(pool.length, LOOKAHEAD);
 
-            // Pass 1: Fresh creator AND fresh dish bucket (never back-to-back same flavor/sweet on All)
+            // Pass 1: Fresh creator, distinct dish bucket, AND distinct title signature
             if (enforceDishVariety) {
                 const lastDish = recentDishes[recentDishes.length - 1];
                 for (let i = 0; i < scanLimit; i++) {
@@ -490,6 +559,8 @@
                     const dish = detectDishBucket(cand);
                     if (dish !== 'other' && dish === lastDish) continue;
                     if (dish === 'sweet' && recentDishes.includes('sweet')) continue;
+                    const sig = getTitleSignature(cand);
+                    if (sig && recentSignatures.includes(sig)) continue;
                     pickIdx = i;
                     break;
                 }
@@ -512,6 +583,11 @@
             if (recentCreators.length > CREATOR_COOLDOWN) recentCreators.shift();
             recentDishes.push(detectDishBucket(picked));
             if (recentDishes.length > 2) recentDishes.shift();
+            const pickedSig = getTitleSignature(picked);
+            if (pickedSig) {
+                recentSignatures.push(pickedSig);
+                if (recentSignatures.length > 4) recentSignatures.shift();
+            }
         }
         return result;
     }
@@ -524,16 +600,24 @@
             if (seenIds.has(v.id)) seen.push(v);
             else unseen.push(v);
         }
-        const shuffledUnseen = diversifyQueue(weightedRandomOrder(unseen), recentCreatorsInit, recentDishesInit);
+        const shuffledUnseen = diversifyQueue(
+            weightedRandomOrder(unseen, promoteStrongOpener),
+            recentCreatorsInit,
+            recentDishesInit
+        );
 
-        // Ensure first slide on a fresh open is a high-satisfaction recipe-linked clip when available in top 6
-        if (promoteStrongOpener && shuffledUnseen.length > 1 && !shuffledUnseen[0].recipe_url) {
-            const strongIdx = shuffledUnseen
-                .slice(1, 7)
-                .findIndex((v) => v.recipe_url && getTasteBoost(v) >= -0.05);
-            if (strongIdx >= 0) {
-                const [opener] = shuffledUnseen.splice(strongIdx + 1, 1);
-                shuffledUnseen.unshift(opener);
+        // Ensure first slide on a fresh open is a high-satisfaction recipe-linked unseen clip from a non-repeated creator
+        if (promoteStrongOpener && shuffledUnseen.length > 1) {
+            const latestRecentCreators = recentSessionCreators.slice(-3);
+            const openerNeedsUpgrade = !shuffledUnseen[0].recipe_url || latestRecentCreators.includes(shuffledUnseen[0].creator);
+            if (openerNeedsUpgrade) {
+                const strongIdx = shuffledUnseen
+                    .slice(1, 10)
+                    .findIndex((v) => v.recipe_url && !latestRecentCreators.includes(v.creator) && getTasteBoost(v) >= -0.08);
+                if (strongIdx >= 0) {
+                    const [opener] = shuffledUnseen.splice(strongIdx + 1, 1);
+                    shuffledUnseen.unshift(opener);
+                }
             }
         }
 
@@ -543,8 +627,8 @@
         const tailDishes = shuffledUnseen.length
             ? shuffledUnseen.slice(-2).map((v) => detectDishBucket(v))
             : recentDishesInit;
-        const shuffledSeen = diversifyQueue(weightedRandomOrder(seen), tailCreators, tailDishes);
-        return [...shuffledUnseen, ...shuffledSeen];
+        const orderedSeen = diversifyQueue(orderSeenFallback(seen), tailCreators, tailDishes);
+        return [...shuffledUnseen, ...orderedSeen];
     }
 
     // Live mid-session adaptation: silently re-ranks ONLY unrendered upcoming slides (zero DOM/player jank)
@@ -573,6 +657,12 @@
             const raw = localStorage.getItem(SAVED_KEY);
             const arr = raw ? JSON.parse(raw) : [];
             savedMap = new Map(arr.filter((r) => r && r.link).map((r) => [r.link, r]));
+            // Any Watch video the user explicitly saved has already been viewed
+            for (const item of savedMap.values()) {
+                if (item && item.video_id && !seenIds.has(item.video_id)) {
+                    seenIds.add(item.video_id);
+                }
+            }
         } catch {
             savedMap = new Map();
         }
@@ -1035,7 +1125,7 @@
         // Render additional slides lazily before user reaches the rendered frontier
         ensureSlidesRenderedThrough(activeIndex + RENDER_LOOKAHEAD);
 
-        markSeen(video.id);
+        markSeen(video.id, video.creator);
         updateCounterAndSteppers();
         syncUrlForVideo(video);
 
@@ -2027,13 +2117,17 @@
         const scored = [];
         for (const v of base) {
             const s = scoreWatchVideoSearch(v, q);
-            if (s > 0) scored.push({ v, s });
+            if (s > 0) {
+                const unseenBoost = seenIds.has(v.id) ? 0 : 6;
+                scored.push({ v, s: s + unseenBoost });
+            }
         }
         scored.sort((a, b) => b.s - a.s);
         return scored.map((item) => item.v);
     }
 
-    function renderFeed(promoteVideoId = null) {
+    function renderFeed(promoteVideoId = null, options = {}) {
+        const isPreHydration = Boolean(options && options.preHydration);
         closeRecipePeek();
         destroyAllPlayers();
         activeViewState = null;
@@ -2057,7 +2151,19 @@
             }
         }
 
-        const recentSeed = pinnedVideo ? [pinnedVideo.creator] : [];
+        // During temporary pre-hydration boot, never queue already-seen items ahead of full videos.json
+        if (isPreHydration && !activeSearchQuery) {
+            const unseenOnly = baseList.filter((v) => !seenIds.has(v.id));
+            if (unseenOnly.length > 0) {
+                baseList = unseenOnly;
+            }
+        }
+
+        const recentSeed = pinnedVideo
+            ? [pinnedVideo.creator]
+            : (activeCategory === 'all' && !activeTopic && !activeSearchQuery && baseList.length > 15
+                ? recentSessionCreators.slice(-2)
+                : []);
         const recentDishSeed = pinnedVideo ? [detectDishBucket(pinnedVideo)] : [];
         let list;
         if (activeSearchQuery) {
@@ -2127,10 +2233,15 @@
             }
         );
 
-        // Render only the initial batch upfront (instead of all 418 slides at once)
-        ensureSlidesRenderedThrough(RENDER_BATCH_SIZE - 1);
+        // Render only a tight upfront batch (4 slides during pre-hydration so full catalog swaps in immediately behind slide 3)
+        const initialBatchTarget = isPreHydration
+            ? Math.min(RENDER_BATCH_SIZE - 1, INITIAL_PREHYDRATE_RENDER - 1)
+            : (RENDER_BATCH_SIZE - 1);
+        ensureSlidesRenderedThrough(initialBatchTarget);
         feedEl.scrollTop = 0;
 
+        // Immediately record slide 0 as seen even before the YouTube IFrame API finishes loading
+        markSeen(filteredVideos[0].id, filteredVideos[0].creator);
         updateCounterAndSteppers();
         ensureYouTubeApi();
         if (ytApiReady) {
@@ -2155,7 +2266,7 @@
         const extraMatched = filterVideoList(fullList, activeCategory, activeTopic, activeSearchQuery).filter((v) => !existingIds.has(v.id));
 
         if (extraMatched.length) {
-            // Merge unrendered tail with full hydrated catalog right after rendered frontier so full 58-creator catalog appears quickly
+            // Merge unrendered tail with full hydrated catalog right after rendered frontier so full creator catalog appears immediately
             const startIdx = Math.max(renderedCount, activeIndex + 3);
             const head = filteredVideos.slice(0, startIdx);
             const unrenderedOld = filteredVideos.slice(startIdx);
@@ -2575,34 +2686,40 @@
         }
 
         try {
+            // Start full catalog fetch immediately in parallel so returning users never wait sequentially
+            const fullFetchPromise = fetch('/videos.json', { cache: 'default' });
             let renderedFromInitial = false;
-            try {
-                const initResp = await fetch('/videos-initial.json', { cache: 'default' });
-                if (initResp.ok) {
-                    const initPayload = await initResp.json();
-                    const initVideos = Array.isArray(initPayload.videos) ? initPayload.videos : [];
-                    totalAllHint = Number(initPayload.total_all) || initVideos.length;
-                    if (!deepLinkId && pathSlug) {
-                        deepLinkId = resolveVideoIdFromSlug(initVideos, pathSlug);
-                    }
-                    const needsFullLookup = Boolean((pathSlug && !deepLinkId) || activeSearchQuery);
-                    const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
-                    const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic, activeSearchQuery);
-                    const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
-                    const hasEnoughInitial = activeTopic
-                        ? matchedInit.length >= 4
-                        : (matchedInit.length > 0 || activeCategory === 'all');
-                    const freshEnoughForReturning = Boolean(deepLinkId) || unseenInitCount >= 6 || seenIds.size === 0;
-                    if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial && freshEnoughForReturning) {
-                        allVideos = initVideos;
-                        renderFeed(deepLinkId);
-                        renderedFromInitial = true;
-                    }
-                }
-            } catch {}
+            const preferFullCatalogDirectly = seenIds.size >= 8 && !deepLinkId && !pathSlug && !activeSearchQuery;
 
-            // Hydrate full videos.json in background (or immediately if deep-link/category needed full list)
-            const fullResp = await fetch('/videos.json', { cache: 'default' });
+            if (!preferFullCatalogDirectly) {
+                try {
+                    const initResp = await fetch('/videos-initial.json', { cache: 'default' });
+                    if (initResp.ok) {
+                        const initPayload = await initResp.json();
+                        const initVideos = Array.isArray(initPayload.videos) ? initPayload.videos : [];
+                        totalAllHint = Number(initPayload.total_all) || initVideos.length;
+                        if (!deepLinkId && pathSlug) {
+                            deepLinkId = resolveVideoIdFromSlug(initVideos, pathSlug);
+                        }
+                        const needsFullLookup = Boolean((pathSlug && !deepLinkId) || activeSearchQuery);
+                        const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
+                        const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic, activeSearchQuery);
+                        const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
+                        const hasEnoughInitial = activeTopic
+                            ? matchedInit.length >= 4
+                            : (matchedInit.length > 0 || activeCategory === 'all');
+                        const freshEnoughForReturning = Boolean(deepLinkId) || unseenInitCount >= 10 || seenIds.size === 0;
+                        if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial && freshEnoughForReturning) {
+                            allVideos = initVideos;
+                            renderFeed(deepLinkId, { preHydration: !deepLinkId });
+                            renderedFromInitial = true;
+                        }
+                    }
+                } catch {}
+            }
+
+            // Hydrate full videos.json (already in-flight in parallel!)
+            const fullResp = await fullFetchPromise;
             if (!fullResp.ok) {
                 if (!renderedFromInitial) throw new Error(`HTTP ${fullResp.status}`);
                 return;

@@ -326,7 +326,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=1.9') && watchHtml.includes('/watch/watch.js?v=2.2'), '/watch/ must load watch.css?v=1.9 and watch.js?v=2.2');
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.9') && watchHtml.includes('/watch/watch.js?v=2.3'), '/watch/ must load watch.css?v=1.9 and watch.js?v=2.3');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
 const watchCssSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.css'), 'utf-8');
 assert.ok(watchCssSrc.includes('html.is-android') && watchCssSrc.includes('--watch-bottom-clear'), 'watch.css must clear Android bottom navigation bars');
@@ -372,6 +372,13 @@ assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('get
 assert.ok(watchJsSrc.includes('scoreWatchVideoSearch') && watchJsSrc.includes('applyWatchSearch'), 'watch.js must support Watch keyword search filtering');
 assert.ok(!watchJsSrc.includes('js-cc-btn') && !watchJsSrc.includes('Open on YouTube'), 'watch.js must not render CC or YouTube buttons in the action rail');
 assert.ok(watchJsSrc.includes('Similar Recipes') && !watchJsSrc.includes('More Recipes') && watchJsSrc.includes('/?similar='), 'watch.js must replace More Recipes button with Similar Recipes linking to /?similar=');
+assert.ok(
+  watchJsSrc.includes('MAX_SEEN_IDS = 2500') &&
+    watchJsSrc.includes('orderSeenFallback') &&
+    watchJsSrc.includes('getCreatorRecencyPenalty') &&
+    watchJsSrc.includes('preferFullCatalogDirectly'),
+  'watch.js must retain up to 2500 seen IDs, sort seen fallback oldest-first, cool down recent session creators, and skip starter slice for returning users'
+);
 assert.ok(appJs.includes('activeSimilarVideoId') && appJs.includes('loadSimilarForVideo'), 'app.js must support /?similar=<videoId> similar recipes view');
 
 const videoSitemapRes = await fetch(`${BASE}/video-sitemap.xml`, { headers: { 'Accept-Encoding': 'gzip' } });
