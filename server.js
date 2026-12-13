@@ -369,6 +369,82 @@ function getVideosForMeta() {
   }
 }
 
+let cachedCreatorWebsites = { mtime: 0, byName: new Map() };
+
+function getCreatorWebsite(creatorName) {
+  try {
+    const chPath = path.join(__dirname, 'shorts_channels.json');
+    if (!fs.existsSync(chPath)) return '';
+    const stat = fs.statSync(chPath);
+    if (stat.mtimeMs !== cachedCreatorWebsites.mtime) {
+      const list = JSON.parse(fs.readFileSync(chPath, 'utf-8'));
+      const byName = new Map();
+      if (Array.isArray(list)) {
+        for (const ch of list) {
+          const dom = String((ch && ch.domain) || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+          if (!dom) continue;
+          const siteUrl = `https://${dom}/`;
+          if (ch.name) byName.set(String(ch.name).trim().toLowerCase(), siteUrl);
+          if (ch.blog_name) byName.set(String(ch.blog_name).trim().toLowerCase(), siteUrl);
+        }
+      }
+      cachedCreatorWebsites = { mtime: stat.mtimeMs, byName };
+    }
+    return cachedCreatorWebsites.byName.get(String(creatorName || '').trim().toLowerCase()) || '';
+  } catch {
+    return '';
+  }
+}
+
+const PROMO_NOTE_NOISE_RE = /^(?:\*+|={3,}|-{3,}|★\s*website|✨\s*website|\*camera|\*lens|\*lighting|\*tripod|➡️\s*(?:vedge|vegan\b|organic greens|complement\b|daily greens)|ad-free and early access|bonus recipes and videos|our favorite non-toxic|the best aprons|our \$\d+ |cameras and products|video edited by|p\.?o\.?\s*box\b|portland,\s*or\b|for all business:|📚\s*books|rachel ama’s|rachel ama's|(?:recipes|jasmine|chris)$|@[\w.]+$)/i;
+const RECIPE_UNIT_RE = /\b\d+(?:\.\d+|\/\d+)?\s*(?:cups?|c\.|tbsp|tablespoons?|tsp|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|liters?|l|cloves?|cans?|packages?|pkgs?|bricks?|bunches?|stalks?|heads?|sprigs?|pinch(?:es)?|dash(?:es)?|handfuls?|slices?|pieces?|sheets?|drops?|sticks?|bars?)\b/i;
+const RECIPE_HEADER_OR_STEP_RE = /^(?:ingredients?|instructions?|directions?|method|preparation|for\s+the\s+[\w\s]+|\d+[.)]\s+\S+)/i;
+const FRACTION_RE = /(?:^|\s)[½⅓⅔¼¾⅛⅜⅝⅞]\s*[a-zA-Z]/;
+const QUANTITY_ITEM_RE = /^\s*(?:[-•▪️✔️✅]\s*)?(?:\d+(?:\s*-\s*\d+)?|[½⅓⅔¼¾⅛⅜⅝⅞]|one|two|half\s+a|a\s+pinch\s+of|dash\s+of)\s+[a-zA-Z]/i;
+const PREP_STYLE_RE = /,\s*(?:diced|chopped|minced|sliced|peeled|drained|thawed|finely|roughly|to taste)\b|\b(?:to taste|baked at|preheat|simmer|whisk together|divided)\b/i;
+const ING_HEADER_RE = /^(?:ingredients?|method|instructions?|directions?)\s*:?$/i;
+
+function filterCleanNotes(notes) {
+  if (!Array.isArray(notes)) return [];
+  return notes.map((s) => String(s || '').trim()).filter((ln) => ln && !PROMO_NOTE_NOISE_RE.test(ln));
+}
+
+function notesContainRecipe(notes) {
+  if (!Array.isArray(notes) || notes.length === 0) return false;
+  const lines = notes.map((s) => String(s || '').trim()).filter(Boolean);
+  let strongHits = 0;
+  let softHits = 0;
+  let hasIngHeader = false;
+  for (const ln of lines) {
+    if (PROMO_NOTE_NOISE_RE.test(ln)) continue;
+    if (ING_HEADER_RE.test(ln)) {
+      hasIngHeader = true;
+      strongHits += 1;
+      continue;
+    }
+    if (/^ingredients?\s*:/i.test(ln)) {
+      strongHits += 2;
+    } else if (RECIPE_UNIT_RE.test(ln) || FRACTION_RE.test(ln) || RECIPE_HEADER_OR_STEP_RE.test(ln)) {
+      strongHits += 1;
+    } else if (QUANTITY_ITEM_RE.test(ln) || PREP_STYLE_RE.test(ln) || /^[▪️•✔️✅]/.test(ln)) {
+      softHits += 1;
+    }
+  }
+  const cleanLines = lines.filter((ln) => !PROMO_NOTE_NOISE_RE.test(ln));
+  if (strongHits >= 2) return true;
+  if (hasIngHeader && cleanLines.length >= 3) return true;
+  if (strongHits >= 1 && softHits >= 1) return true;
+  if (softHits >= 2) return true;
+  const shortClean = cleanLines.filter((ln) => ln.length <= 45 && !/[!?]$/.test(ln));
+  if (
+    shortClean.length >= 4 &&
+    cleanLines.some((ln) => /tofu|flour|sugar|chocolate|oil|milk|garlic|salt|pepper|sauce|butter|vanilla/i.test(ln))
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function getWatchHtmlTemplate() {
   const watchPath = path.join(__dirname, 'watch', 'index.html');
   const stat = fs.statSync(watchPath);
@@ -962,7 +1038,10 @@ function buildWatchSsrVideoBlock(video, relatedVideos, matchedRecipe) {
     : (video.channel_url || '/watch/');
   const poster = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/oar2.jpg`;
   const ings = matchedRecipe && Array.isArray(matchedRecipe.ing) ? matchedRecipe.ing.slice(0, 14) : [];
-  const notes = Array.isArray(video.recipe_notes) ? video.recipe_notes.slice(0, 6) : [];
+  const rawNotes = Array.isArray(video.recipe_notes) ? video.recipe_notes : [];
+  const notesHasRecipe = notesContainRecipe(rawNotes);
+  const notes = notesHasRecipe ? [] : filterCleanNotes(rawNotes).slice(0, 6);
+  const creatorWebsite = video.recipe_url || getCreatorWebsite(video.creator);
   const relatedLinks = relatedVideos
     .slice(0, 10)
     .map((rv) => `<li><a href="/watch/${escHtmlAttr(makeVideoSlug(rv))}/">${escHtmlAttr(rv.title)} — ${escHtmlAttr(rv.creator)}</a></li>`)
@@ -978,9 +1057,9 @@ function buildWatchSsrVideoBlock(video, relatedVideos, matchedRecipe) {
                 <h1>${escHtmlAttr(video.title)}</h1>
                 <p>100% vegan recipe Short by <a href="${escHtmlAttr(creatorHref)}">${escHtmlAttr(video.creator)}</a> on SearchVeg Watch.</p>
                 <img src="${escHtmlAttr(poster)}" alt="${escHtmlAttr(video.title)}">
-                ${video.recipe_url ? `<p><a href="${escHtmlAttr(video.recipe_url)}" rel="noopener noreferrer">Get the full written vegan recipe</a></p>` : ''}
+                ${creatorWebsite ? `<p><a href="${escHtmlAttr(creatorWebsite)}" rel="noopener noreferrer">Visit ${escHtmlAttr(video.creator)}'s website for the full written vegan recipe</a></p>` : ''}
                 ${ings.length ? `<h2>Key Ingredients</h2><ul>${ings.map((i) => `<li>${escHtmlAttr(i)}</li>`).join('')}</ul>` : ''}
-                ${notes.length ? `<h2>Creator Recipe Notes</h2><ul>${notes.map((n) => `<li>${escHtmlAttr(n)}</li>`).join('')}</ul>` : ''}
+                ${notesHasRecipe ? `<p>${escHtmlAttr(video.creator)} shared the full recipe in their video notes—visit their website for the exact ingredients and instructions.</p>` : (notes.length ? `<h2>Creator Recipe Notes</h2><ul>${notes.map((n) => `<li>${escHtmlAttr(n)}</li>`).join('')}</ul>` : '')}
                 ${buildWatchTopicNavHtml()}
                 ${relatedLinks ? `<h2>More Vegan Recipe Shorts</h2><ul>${relatedLinks}</ul>` : ''}
             </article>
@@ -1995,6 +2074,11 @@ app.get('/api/watch/peek', (req, res) => {
       similar_reason: r.similar_reason,
     }));
 
+    const rawNotes = Array.isArray(video.recipe_notes) ? video.recipe_notes : [];
+    const notesHasRecipe = notesContainRecipe(rawNotes);
+    const safeNotes = notesHasRecipe ? [] : filterCleanNotes(rawNotes);
+    const creatorWebsite = getCreatorWebsite(video.creator) || null;
+
     res.setHeader('Cache-Control', 'public, max-age=300');
     return res.json({
       video: {
@@ -2002,8 +2086,10 @@ app.get('/api/watch/peek', (req, res) => {
         title: video.title,
         creator: video.creator,
         creator_slug: video.creator_slug || null,
+        creator_website: creatorWebsite,
         recipe_url: video.recipe_url || null,
-        recipe_notes: Array.isArray(video.recipe_notes) ? video.recipe_notes : [],
+        notes_has_recipe: notesHasRecipe,
+        recipe_notes: safeNotes,
         categories: Array.isArray(video.categories) ? video.categories : [],
       },
       recipe: matchedRecipe

@@ -326,8 +326,19 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=1.5') && watchHtml.includes('/watch/watch.js?v=1.7'), '/watch/ must load watch.css?v=1.5 and watch.js?v=1.7');
-assert.ok(watchHtml.includes('id="watchFeed"') && watchHtml.includes('id="watchChips"') && watchHtml.includes('id="watchPeekOverlay"') && watchHtml.includes('id="shuffleFeedBtn"'), '/watch/ must render watchFeed, chips, Shuffle button, and Recipe Peek drawer');
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.7') && watchHtml.includes('/watch/watch.js?v=1.9'), '/watch/ must load watch.css?v=1.7 and watch.js?v=1.9');
+assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
+const watchCssSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.css'), 'utf-8');
+assert.ok(watchCssSrc.includes('html.is-android') && watchCssSrc.includes('--watch-bottom-clear'), 'watch.css must clear Android bottom navigation bars');
+assert.ok(
+  watchHtml.includes('id="watchFeed"') &&
+    watchHtml.includes('id="watchChips"') &&
+    watchHtml.includes('id="watchPeekOverlay"') &&
+    watchHtml.includes('data-topic="tofu"') &&
+    watchHtml.includes('data-topic="asian"') &&
+    !watchHtml.includes('id="shuffleFeedBtn"'),
+  '/watch/ must render watchFeed, expanded topic chips, Recipe Peek drawer, and no Shuffle button'
+);
 assert.ok(
   watchHtml.includes('"@type":"CollectionPage"') &&
     watchHtml.includes('"@type":"WebApplication"') &&
@@ -480,6 +491,23 @@ assert.equal(peekRes.status, 200, 'Expected 200 for /api/watch/peek');
 const peekData = await peekRes.json();
 assert.ok(peekData.video && peekData.video.id === sampleVideo.id, '/api/watch/peek must return video payload');
 assert.ok(Array.isArray(peekData.similar), '/api/watch/peek must include similar recipes array');
+
+const notesRecipeVideo = videosPayload.videos.find(
+  (v) => Array.isArray(v.recipe_notes) && v.recipe_notes.some((ln) => /\b\d+\s*(?:tbsp|tsp|cup|cups|g|oz)\b/i.test(ln))
+);
+if (notesRecipeVideo) {
+  const peekNotesRes = await fetch(`${BASE}/api/watch/peek?id=${encodeURIComponent(notesRecipeVideo.id)}`);
+  assert.equal(peekNotesRes.status, 200);
+  const peekNotesData = await peekNotesRes.json();
+  assert.equal(peekNotesData.video.notes_has_recipe, true, 'Peek API must detect recipe in creator notes');
+  assert.equal(peekNotesData.video.recipe_notes.length, 0, 'Peek API must withhold copied recipe lines when notes contain a recipe');
+  assert.ok(peekNotesData.video.creator_website, 'Peek API must include creator_website for attribution');
+
+  const ssrNotesRes = await fetch(`${BASE}/watch/${encodeURIComponent(notesRecipeVideo.slug)}/`);
+  assert.equal(ssrNotesRes.status, 200);
+  const ssrNotesHtml = await ssrNotesRes.text();
+  assert.ok(!ssrNotesHtml.includes('<h2>Creator Recipe Notes</h2>'), 'Watch SSR page must not embed copied creator recipe notes');
+}
 
 const creatorHubRes = await fetch(`${BASE}/creators/rainbow-plant-life/`);
 assert.equal(creatorHubRes.status, 200, 'Expected 200 for /creators/rainbow-plant-life/');

@@ -37,11 +37,19 @@
     <link rel="dns-prefetch" href="https://googlevideo.com">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/watch/watch.css?v=1.5">
+    <link rel="stylesheet" href="/watch/watch.css?v=1.7">
 </head>
 <body class="watch-body">
 <script>
     (function() {
+        var docEl = document.documentElement;
+        if (/android/i.test(navigator.userAgent || '')) {
+            docEl.classList.add('is-android');
+        }
+        var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        if (vh > 0) {
+            docEl.style.setProperty('--watch-vh', vh + 'px');
+        }
         if (localStorage.getItem('theme') === 'dark') {
             document.body.classList.add('dark-mode');
         }
@@ -96,18 +104,17 @@
         <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="sweet">Sweets</button>
         <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="protein">High Protein</button>
         <button type="button" class="watch-chip" role="tab" aria-selected="false" data-cat="quick">Quick</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="asian">Asian</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="tofu">Tofu</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="pasta">Pasta</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="soup">Soups &amp; Stews</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="chocolate">Chocolate</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="salad">Salads &amp; Bowls</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="potato">Potatoes</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="chickpea">Chickpeas</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="mexican">Mexican</button>
+        <button type="button" class="watch-chip" role="tab" aria-selected="false" data-topic="curry">Curry</button>
     </div>
-
-    <button type="button" class="watch-shuffle-btn" id="shuffleFeedBtn" aria-label="Shuffle video order (X)" title="Shuffle feed (X)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="16 3 21 3 21 8"></polyline>
-            <line x1="4" y1="20" x2="21" y2="3"></line>
-            <polyline points="21 16 21 21 16 21"></polyline>
-            <line x1="15" y1="15" x2="21" y2="21"></line>
-            <line x1="4" y1="4" x2="9" y2="9"></line>
-        </svg>
-        <span class="watch-shuffle-label">Shuffle</span>
-    </button>
 
     <div class="watch-desktop-meta" id="watchCounter" aria-live="polite"></div>
 </header>
@@ -147,8 +154,7 @@
             <span>Space</span> Play<br>
             <span>M</span> Sound<br>
             <span>S</span> Save<br>
-            <span>P</span> Recipe<br>
-            <span>X</span> Shuffle
+            <span>P</span> Recipe
         </div>
     </aside>
 </main>
@@ -175,6 +181,6 @@
 
 <div id="watchToast" class="watch-toast" role="status" aria-live="polite"></div>
 
-<script src="/watch/watch.js?v=1.7"></script>
+<script src="/watch/watch.js?v=1.9"></script>
 </body>
 </html>

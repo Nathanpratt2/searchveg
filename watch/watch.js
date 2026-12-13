@@ -25,7 +25,6 @@
 
     const feedEl = document.getElementById('watchFeed');
     const chipsEl = document.getElementById('watchChips');
-    const shuffleBtn = document.getElementById('shuffleFeedBtn');
     const counterEl = document.getElementById('watchCounter');
     const prevBtn = document.getElementById('prevVideoBtn');
     const nextBtn = document.getElementById('nextVideoBtn');
@@ -1198,20 +1197,78 @@
         }
     }
 
+    const PROMO_NOTE_NOISE_RE = /^(?:\*+|={3,}|-{3,}|★\s*website|✨\s*website|\*camera|\*lens|\*lighting|\*tripod|➡️\s*(?:vedge|vegan\b|organic greens|complement\b|daily greens)|ad-free and early access|bonus recipes and videos|our favorite non-toxic|the best aprons|our \$\d+ |cameras and products|video edited by|p\.?o\.?\s*box\b|portland,\s*or\b|for all business:|📚\s*books|rachel ama’s|rachel ama's|(?:recipes|jasmine|chris)$|@[\w.]+$)/i;
+    const RECIPE_UNIT_RE = /\b\d+(?:\.\d+|\/\d+)?\s*(?:cups?|c\.|tbsp|tablespoons?|tsp|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|liters?|l|cloves?|cans?|packages?|pkgs?|bricks?|bunches?|stalks?|heads?|sprigs?|pinch(?:es)?|dash(?:es)?|handfuls?|slices?|pieces?|sheets?|drops?|sticks?|bars?)\b/i;
+    const RECIPE_HEADER_OR_STEP_RE = /^(?:ingredients?|instructions?|directions?|method|preparation|for\s+the\s+[\w\s]+|\d+[.)]\s+\S+)/i;
+    const FRACTION_RE = /(?:^|\s)[½⅓⅔¼¾⅛⅜⅝⅞]\s*[a-zA-Z]/;
+    const QUANTITY_ITEM_RE = /^\s*(?:[-•▪️✔️✅]\s*)?(?:\d+(?:\s*-\s*\d+)?|[½⅓⅔¼¾⅛⅜⅝⅞]|one|two|half\s+a|a\s+pinch\s+of|dash\s+of)\s+[a-zA-Z]/i;
+    const PREP_STYLE_RE = /,\s*(?:diced|chopped|minced|sliced|peeled|drained|thawed|finely|roughly|to taste)\b|\b(?:to taste|baked at|preheat|simmer|whisk together|divided)\b/i;
+    const ING_HEADER_RE = /^(?:ingredients?|method|instructions?|directions?)\s*:?$/i;
+
+    function notesContainRecipe(notes) {
+        if (!Array.isArray(notes) || notes.length === 0) return false;
+        const lines = notes.map((s) => String(s || '').trim()).filter(Boolean);
+        let strongHits = 0;
+        let softHits = 0;
+        let hasIngHeader = false;
+        for (const ln of lines) {
+            if (PROMO_NOTE_NOISE_RE.test(ln)) continue;
+            if (ING_HEADER_RE.test(ln)) {
+                hasIngHeader = true;
+                strongHits += 1;
+                continue;
+            }
+            if (/^ingredients?\s*:/i.test(ln)) {
+                strongHits += 2;
+            } else if (RECIPE_UNIT_RE.test(ln) || FRACTION_RE.test(ln) || RECIPE_HEADER_OR_STEP_RE.test(ln)) {
+                strongHits += 1;
+            } else if (QUANTITY_ITEM_RE.test(ln) || PREP_STYLE_RE.test(ln) || /^[▪️•✔️✅]/.test(ln)) {
+                softHits += 1;
+            }
+        }
+        const cleanLines = lines.filter((ln) => !PROMO_NOTE_NOISE_RE.test(ln));
+        if (strongHits >= 2) return true;
+        if (hasIngHeader && cleanLines.length >= 3) return true;
+        if (strongHits >= 1 && softHits >= 1) return true;
+        if (softHits >= 2) return true;
+        const shortClean = cleanLines.filter((ln) => ln.length <= 45 && !/[!?]$/.test(ln));
+        if (
+            shortClean.length >= 4 &&
+            cleanLines.some((ln) => /tofu|flour|sugar|chocolate|oil|milk|garlic|salt|pepper|sauce|butter|vanilla/i.test(ln))
+        ) {
+            return true;
+        }
+        return false;
+    }
+
+    function getHostnameDisplay(urlStr) {
+        try {
+            return new URL(urlStr).hostname.replace(/^www\./i, '');
+        } catch {
+            return '';
+        }
+    }
+
     // ---- In-Player Recipe Peek Drawer ----
     function renderPeekContent(video, data) {
         if (!peekBodyEl || !video) return;
         loadMealPlan();
         const recipe = data && data.recipe;
         const similar = (data && Array.isArray(data.similar)) ? data.similar : [];
-        const notes = (data && data.video && Array.isArray(data.video.recipe_notes) && data.video.recipe_notes.length)
+        const rawNotes = (data && data.video && Array.isArray(data.video.recipe_notes) && data.video.recipe_notes.length)
             ? data.video.recipe_notes
             : (Array.isArray(video.recipe_notes) ? video.recipe_notes : []);
+        const cleanNotes = rawNotes.map((s) => String(s || '').trim()).filter((ln) => ln && !PROMO_NOTE_NOISE_RE.test(ln));
+        const notesHasRecipe = Boolean((data && data.video && data.video.notes_has_recipe) || notesContainRecipe(rawNotes));
+        const notes = notesHasRecipe ? [] : cleanNotes;
         const ings = (recipe && Array.isArray(recipe.ing)) ? recipe.ing : [];
         const tags = (recipe && Array.isArray(recipe.special_tags)) ? recipe.special_tags : [];
 
-        const primaryUrl = (recipe && recipe.link) || video.recipe_url || `https://www.youtube.com/shorts/${video.id}`;
+        const creatorWebsite = (data && data.video && data.video.creator_website) || '';
+        const primaryUrl = (recipe && recipe.link) || video.recipe_url || creatorWebsite || `https://www.youtube.com/shorts/${video.id}`;
         const hasWrittenRecipe = Boolean((recipe && recipe.link) || video.recipe_url);
+        const hasCreatorSite = Boolean(hasWrittenRecipe || creatorWebsite);
+        const siteHost = getHostnameDisplay(primaryUrl);
         const saved = isVideoSaved(video);
         const planLink = primaryUrl;
 
@@ -1231,7 +1288,26 @@
                 </section>
             `;
         }
-        if (notes.length > 0) {
+        if (notesHasRecipe) {
+            const siteLabel = siteHost || `${video.creator}'s website`;
+            detailsHtml += `
+                <section class="watch-peek-section">
+                    <h3 class="watch-peek-label">Full Recipe on Creator’s Website</h3>
+                    <div class="watch-peek-notice">
+                        <p>
+                            ${hasCreatorSite
+                                ? `${esc(video.creator)} shared this recipe in their video notes—please visit their website (${esc(siteLabel)}) to view the full ingredients and instructions.`
+                                : `${esc(video.creator)} shared this recipe in their video notes—watch their video on YouTube or visit their channel to view the full ingredients and instructions.`}
+                        </p>
+                        ${hasCreatorSite
+                            ? `<a href="${esc(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="watch-peek-notice-link js-peek-primary-link">Visit ${esc(siteLabel)} ↗</a>`
+                            : (video.creator_slug
+                                ? `<a href="/creators/${esc(video.creator_slug)}/" class="watch-peek-notice-link">See ${esc(video.creator)} on SearchVeg →</a>`
+                                : `<a href="https://www.youtube.com/shorts/${esc(video.id)}" target="_blank" rel="noopener noreferrer" class="watch-peek-notice-link">Watch on YouTube ↗</a>`)}
+                    </div>
+                </section>
+            `;
+        } else if (notes.length > 0) {
             detailsHtml += `
                 <section class="watch-peek-section">
                     <h3 class="watch-peek-label">Creator Recipe Notes</h3>
@@ -1241,14 +1317,16 @@
                 </section>
             `;
         }
-        if (!ings.length && !notes.length) {
+        if (!ings.length && !notes.length && !notesHasRecipe) {
             detailsHtml += `
                 <section class="watch-peek-section">
                     <h3 class="watch-peek-label">Recipe Details</h3>
                     <p class="watch-peek-empty">
                         ${hasWrittenRecipe
-                            ? 'Open the full written recipe below for exact measurements and step-by-step instructions.'
-                            : 'This Short doesn’t list full measurements in its description—explore similar written vegan recipes below or check the creator’s page.'}
+                            ? `Open the full written recipe on ${esc(siteHost || `${video.creator}'s website`)} below for exact measurements and step-by-step instructions.`
+                            : (hasCreatorSite
+                                ? `Visit ${esc(video.creator)}’s website (${esc(siteHost)}) or explore similar written vegan recipes below.`
+                                : 'This Short doesn’t link to a written post—explore similar written vegan recipes below or check the creator’s page.')}
                     </p>
                 </section>
             `;
@@ -1277,10 +1355,14 @@
             `;
         }
 
+        const primaryBtnLabel = hasWrittenRecipe
+            ? 'Open Written Recipe'
+            : (creatorWebsite ? `Visit ${siteHost || 'Creator Website'}` : 'Watch on YouTube');
+
         peekBodyEl.innerHTML = `
             <div class="watch-peek-actions">
                 <a href="${esc(primaryUrl)}" target="_blank" rel="noopener noreferrer" class="watch-peek-btn primary js-peek-primary-link">
-                    <span>${hasWrittenRecipe ? 'Open Written Recipe' : 'Watch on YouTube'}</span>
+                    <span>${esc(primaryBtnLabel)}</span>
                     ${ICON_EXT}
                 </a>
                 <button type="button" class="watch-peek-btn js-peek-save-btn ${saved ? 'is-saved' : ''}">
@@ -1304,12 +1386,11 @@
             ${similarHtml}
         `;
 
-        const primaryLink = peekBodyEl.querySelector('.js-peek-primary-link');
-        if (primaryLink) {
+        peekBodyEl.querySelectorAll('.js-peek-primary-link').forEach((primaryLink) => {
             primaryLink.addEventListener('click', () => {
                 markActiveEngaged(video, 0.22, 0.12);
             });
-        }
+        });
 
         const saveBtn = peekBodyEl.querySelector('.js-peek-save-btn');
         if (saveBtn) {
@@ -2025,24 +2106,42 @@
         updateCounterAndSteppers();
     }
 
-    function shuffleFeedNow() {
-        if (!allVideos.length) return;
-        renderFeed(null);
-        showToast('Shuffled a fresh vegan Shorts queue');
+    function syncActiveChips({ scrollIntoView = false } = {}) {
+        if (!chipsEl) return;
+        let activeBtn = null;
+        chipsEl.querySelectorAll('.watch-chip').forEach((btn) => {
+            const isAct = activeTopic
+                ? btn.dataset.topic === activeTopic
+                : (!btn.dataset.topic && btn.dataset.cat === activeCategory);
+            btn.classList.toggle('active', isAct);
+            btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+            if (isAct) activeBtn = btn;
+        });
+        if (scrollIntoView && activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
     }
 
     function selectCategory(cat) {
         if (cat === activeCategory && !activeTopic) return;
         activeTopic = null;
         activeCategory = cat;
-        chipsEl.querySelectorAll('.watch-chip').forEach((btn) => {
-            const isAct = btn.dataset.cat === cat;
-            btn.classList.toggle('active', isAct);
-            btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
-        });
+        syncActiveChips({ scrollIntoView: true });
         try {
             const catPath = WATCH_CAT_TO_PATH[cat] || '/watch/';
             window.history.replaceState(null, '', catPath);
+        } catch {}
+        renderFeed(null);
+    }
+
+    function selectTopic(topic) {
+        if (!topic || !WATCH_TOPIC_META[topic]) return;
+        if (topic === activeTopic) return;
+        activeTopic = topic;
+        activeCategory = 'all';
+        syncActiveChips({ scrollIntoView: true });
+        try {
+            window.history.replaceState(null, '', `/watch/${encodeURIComponent(topic)}/`);
         } catch {}
         renderFeed(null);
     }
@@ -2102,12 +2201,22 @@
             chipsEl.addEventListener('click', (ev) => {
                 const btn = ev.target.closest('.watch-chip');
                 if (!btn) return;
-                selectCategory(btn.dataset.cat || 'all');
+                if (btn.dataset.topic) {
+                    selectTopic(btn.dataset.topic);
+                } else {
+                    selectCategory(btn.dataset.cat || 'all');
+                }
             });
-        }
-
-        if (shuffleBtn) {
-            shuffleBtn.addEventListener('click', () => shuffleFeedNow());
+            chipsEl.addEventListener(
+                'wheel',
+                (ev) => {
+                    if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && chipsEl.scrollWidth > chipsEl.clientWidth) {
+                        ev.preventDefault();
+                        chipsEl.scrollLeft += ev.deltaY;
+                    }
+                },
+                { passive: false }
+            );
         }
 
         if (prevBtn) prevBtn.addEventListener('click', () => scrollToIndex(activeIndex - 1));
@@ -2184,9 +2293,6 @@
                 ev.preventDefault();
                 const cur = filteredVideos[activeIndex];
                 if (cur) openRecipePeek(cur);
-            } else if (key === 'x' || key === 'X') {
-                ev.preventDefault();
-                shuffleFeedNow();
             } else if (key === 'c' || key === 'C') {
                 ev.preventDefault();
                 toggleCaptions();
@@ -2214,8 +2320,22 @@
         });
     }
 
+    function syncWatchViewportHeight() {
+        const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        if (vh > 0) {
+            document.documentElement.style.setProperty('--watch-vh', `${vh}px`);
+        }
+    }
+
     // ---- Progressive Bootstrap (11KB initial slice -> background full feed hydration) ----
     async function init() {
+        syncWatchViewportHeight();
+        window.addEventListener('resize', syncWatchViewportHeight);
+        window.addEventListener('orientationchange', syncWatchViewportHeight);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncWatchViewportHeight);
+            window.visualViewport.addEventListener('scroll', syncWatchViewportHeight);
+        }
         loadSavedMap();
         loadMealPlan();
         initThemeToggle();
@@ -2230,18 +2350,11 @@
         if (initialTopic && WATCH_TOPIC_META[initialTopic]) {
             activeTopic = initialTopic;
             activeCategory = 'all';
-            chipsEl.querySelectorAll('.watch-chip').forEach((btn) => {
-                btn.classList.remove('active');
-                btn.setAttribute('aria-selected', 'false');
-            });
+            syncActiveChips({ scrollIntoView: true });
             showToast(`Showing ${WATCH_TOPIC_META[initialTopic].label}`);
         } else if (initialCat && ['all', 'meal', 'sweet', 'protein', 'quick'].includes(initialCat)) {
             activeCategory = initialCat;
-            chipsEl.querySelectorAll('.watch-chip').forEach((btn) => {
-                const isAct = btn.dataset.cat === activeCategory;
-                btn.classList.toggle('active', isAct);
-                btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
-            });
+            syncActiveChips({ scrollIntoView: true });
         }
 
         try {
