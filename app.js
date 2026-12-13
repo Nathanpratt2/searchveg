@@ -2301,7 +2301,7 @@ function parseURLState() {
     if (params.has('mood')) {
         params.get('mood').split(',').filter(Boolean).forEach(m => {
             activeMoods.add(m);
-            const chip = document.querySelector(`.mood-btn[data-mood="${m}"]`);
+            const chip = findButtonByDataAttr('.mood-btn', 'mood', m);
             if (chip) chip.classList.add('active-filter');
         });
     }
@@ -2309,7 +2309,7 @@ function parseURLState() {
     if (params.has('diet')) {
         params.get('diet').split(',').filter(Boolean).forEach(d => {
             activeDiets.add(d);
-            const chip = document.querySelector(`.diet-btn[data-diet="${d}"]`);
+            const chip = findButtonByDataAttr('.diet-btn', 'diet', d);
             if (chip) chip.classList.add('active-filter');
         });
     }
@@ -2317,7 +2317,7 @@ function parseURLState() {
     if (params.has('cuisine')) {
         params.get('cuisine').split(',').filter(Boolean).forEach(c => {
             activeCuisines.add(c);
-            const chip = document.querySelector(`.cuisine-btn[data-cuisine="${c}"]`);
+            const chip = findButtonByDataAttr('.cuisine-btn', 'cuisine', c);
             if (chip) chip.classList.add('active-filter');
         });
         if (activeCuisines.size > 0) toggleSubMenu(null, 'cuisine');
@@ -2373,9 +2373,19 @@ function updateURL() {
     }
 }
 
-function updateNoIndexState(isZeroResults) {
+function findButtonByDataAttr(selector, dataKey, value) {
+    return Array.from(document.querySelectorAll(selector)).find(el => el.dataset[dataKey] === value) || null;
+}
+
+function blurActiveElement() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
+}
+
+function updateNoIndexState(shouldNoIndex) {
     let meta = document.querySelector('meta[name="robots"]');
-    if (isZeroResults) {
+    if (shouldNoIndex) {
         if (!meta) {
             meta = document.createElement('meta');
             meta.name = 'robots';
@@ -2506,7 +2516,15 @@ function updateSEO(currentRecipes = []) {
 
     updateBreadcrumbSchema(breadcrumbName);
     updateItemListSchema(currentRecipes);
-    updateNoIndexState(currentRecipes.length === 0);
+    const shouldNoIndex =
+        currentRecipes.length === 0 ||
+        Boolean(searchVal && !isStrictSearch) ||
+        activeFridgeItems.length > 0 ||
+        isSavedView ||
+        isRecentView ||
+        isMealPlanView ||
+        Boolean(collectionLinks && collectionLinks.length > 0);
+    updateNoIndexState(shouldNoIndex);
 }
 
 function updateBreadcrumbSchema(currentItemName) {
@@ -3315,7 +3333,7 @@ function shuffleRecipes() {
         void btn.offsetWidth;
         btn.classList.add('jiggle');
     }
-    document.activeElement.blur();
+    blurActiveElement();
     isShuffled = true;
     for (let i = currentContext.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -3351,7 +3369,7 @@ function toggleType(e, type) {
         e.preventDefault();
         if (e.currentTarget) e.currentTarget.blur();
     }
-    document.activeElement.blur();
+    blurActiveElement();
 
     const mealsBtn = document.getElementById('mealsBtn');
     const sweetsBtn = document.getElementById('sweetsBtn');
@@ -3378,7 +3396,7 @@ function toggleType(e, type) {
 
 function toggleTag(e, tagName) {
     if (e) e.preventDefault();
-    document.activeElement.blur();
+    blurActiveElement();
     const btn = document.getElementById(tagName.toLowerCase() + 'Btn');
     if (activeTags.has(tagName)) {
         activeTags.delete(tagName);
@@ -3393,8 +3411,8 @@ function toggleTag(e, tagName) {
 
 function toggleMood(e, moodName) {
     if (e) e.preventDefault();
-    document.activeElement.blur();
-    const btn = document.querySelector(`.mood-btn[data-mood="${moodName}"]`);
+    blurActiveElement();
+    const btn = findButtonByDataAttr('.mood-btn', 'mood', moodName);
     if (activeMoods.has(moodName)) {
         activeMoods.delete(moodName);
         if (btn) btn.classList.remove('active-filter');
@@ -3408,8 +3426,8 @@ function toggleMood(e, moodName) {
 
 function toggleDiet(e, dietName) {
     if (e) e.preventDefault();
-    document.activeElement.blur();
-    const btn = document.querySelector(`.diet-btn[data-diet="${dietName}"]`);
+    blurActiveElement();
+    const btn = findButtonByDataAttr('.diet-btn', 'diet', dietName);
     if (activeDiets.has(dietName)) {
         activeDiets.delete(dietName);
         if (btn) btn.classList.remove('active-filter');
@@ -3460,8 +3478,8 @@ function toggleCuisine(e, cuisineName) {
         e.preventDefault();
         if (e.currentTarget) e.currentTarget.blur();
     }
-    document.activeElement.blur();
-    const btn = document.querySelector(`.cuisine-btn[data-cuisine="${cuisineName}"]`);
+    blurActiveElement();
+    const btn = findButtonByDataAttr('.cuisine-btn', 'cuisine', cuisineName);
     if (activeCuisines.has(cuisineName)) {
         activeCuisines.delete(cuisineName);
         if (btn) btn.classList.remove('active-filter');

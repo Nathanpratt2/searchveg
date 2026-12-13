@@ -304,6 +304,11 @@ def resolve_shortener_url(url: str) -> str | None:
     return resolved
 
 
+def strip_www(host: str | None) -> str:
+    h = (host or "").strip().lower()
+    return h[4:] if h.startswith("www.") else h
+
+
 def extract_description_recipe_url(description: str, channel_domain: str | None) -> str | None:
     if not description:
         return None
@@ -314,14 +319,14 @@ def extract_description_recipe_url(description: str, channel_domain: str | None)
     domain_matches = []
     other_matches = []
     shortener_candidates = []
-    target_dom = (channel_domain or "").lower().lstrip("www.")
+    target_dom = strip_www(channel_domain)
 
     def classify_candidate(candidate_url: str):
         try:
             parsed = urllib.parse.urlsplit(candidate_url)
         except Exception:
             return
-        host = parsed.netloc.lower().lstrip("www.")
+        host = strip_www(parsed.netloc)
         path_low = (parsed.path or "/").lower()
         if not host or any(host == d or host.endswith("." + d) for d in IGNORED_URL_DOMAINS):
             return
@@ -342,7 +347,7 @@ def extract_description_recipe_url(description: str, channel_domain: str | None)
             parsed = urllib.parse.urlsplit(cleaned)
         except Exception:
             continue
-        host = parsed.netloc.lower().lstrip("www.")
+        host = strip_www(parsed.netloc)
         if host and any(host == d or host.endswith("." + d) for d in SHORTENER_DOMAINS):
             if len(shortener_candidates) < 3:
                 shortener_candidates.append(cleaned)
@@ -387,7 +392,7 @@ def build_recipe_index(data_path: str):
         if not toks:
             continue
         try:
-            host = urllib.parse.urlsplit(link).netloc.lower().lstrip("www.")
+            host = strip_www(urllib.parse.urlsplit(link).netloc)
         except Exception:
             host = ""
         item = (toks, link, title)
@@ -410,7 +415,7 @@ def fuzzy_match_recipe(
     combined_tokens = title_tokens | desc_tokens
     if not combined_tokens:
         return None
-    dom = (channel.get("domain") or "").lower().lstrip("www.")
+    dom = strip_www(channel.get("domain"))
     blog = (channel.get("blog_name") or "").lower().strip()
 
     pool = []

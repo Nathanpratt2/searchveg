@@ -1931,7 +1931,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.6">
+    <link rel="stylesheet" href="/style.css?v=3.7">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -1995,7 +1995,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.6">
+    <link rel="stylesheet" href="/style.css?v=3.7">
 </head>
 <body>
 {shared_theme_preload}

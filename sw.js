@@ -1,11 +1,11 @@
-const CACHE_NAME = 'searchveg-shell-v19';
+const CACHE_NAME = 'searchveg-shell-v21';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/app.js?v=2.6',
   '/taxonomy.json',
   '/spotlight.json',
-  '/style.css?v=3.6',
+  '/style.css?v=3.7',
   '/style.css?v=3.1',
   '/default.png?v=2.1',
   '/default_darkmode.png?v=2.1',
@@ -44,6 +44,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
   if (url.pathname.endsWith('data.json')) return;
 
   // Network-first for HTML, core CSS, initial JSON, and daily Shorts feeds so updates appear immediately
@@ -64,7 +65,13 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('/')))
+        .catch(() =>
+          caches.match(req).then((cached) => {
+            if (cached) return cached;
+            if (req.mode === 'navigate') return caches.match('/');
+            return Response.error();
+          })
+        )
     );
     return;
   }

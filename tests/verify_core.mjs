@@ -14,7 +14,7 @@ const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
 assert.ok(indexHtml.includes('<script src="/app.js?v=2.6"></script>'), 'index.html must load /app.js?v=2.6');
-assert.ok(indexHtml.includes('/style.css?v=3.6'), 'index.html must load /style.css?v=3.6');
+assert.ok(indexHtml.includes('/style.css?v=3.7'), 'index.html must load /style.css?v=3.7');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
 assert.ok(indexHtml.includes('class="tools-bar"'), 'index.html must split secondary kitchen tools into .tools-bar');
@@ -32,9 +32,12 @@ assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
 assert.ok(indexHtml.includes('class="watch-subtle-cue"') && indexHtml.includes('class="mobile-watch-link"'), 'index.html must include subtle Watch discovery cue and mobile Watch nav link');
+const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
+assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
+assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
 assert.ok(swJs.includes("'/app.js?v=2.6'"), 'sw.js must precache /app.js?v=2.6');
-assert.ok(swJs.includes("'/style.css?v=3.6'"), 'sw.js must precache /style.css?v=3.6');
+assert.ok(swJs.includes("'/style.css?v=3.7'"), 'sw.js must precache /style.css?v=3.7');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
 assert.ok(swJs.includes("'/spotlight.json'"), 'sw.js must precache /spotlight.json');
@@ -53,6 +56,9 @@ assert.ok(appJs.includes('DEFAULT_SEASONAL_CALENDAR'), 'app.js must include 12-m
 assert.ok(appJs.includes('SEASONAL_THEMES'), 'app.js must include auto-scheduled seasonal themes config');
 assert.ok(appJs.includes('toggleSeasonalPanel'), 'app.js must include interactive In Season filter');
 assert.ok(appJs.includes('closeOtherDrawers'), 'app.js must coordinate drawers so only one panel opens at once');
+assert.ok(swJs.includes("url.pathname.startsWith('/api/')"), 'sw.js must bypass caching for /api/ routes');
+assert.ok(swJs.includes("if (req.mode === 'navigate') return caches.match('/')"), 'sw.js must restrict HTML / fallback to navigation requests');
+assert.ok(appJs.includes('findButtonByDataAttr') && appJs.includes('blurActiveElement'), 'app.js must use safe dataset lookup and guarded blur helper');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
 
 // Verify Cloudflare junk was purged from Watch Learn Eat profile page
@@ -164,7 +170,7 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = (route === '/' || route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.6' : '/style.css?v=3.1';
+  const expectedCss = (route === '/' || route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.7' : '/style.css?v=3.1';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
   if (route === '/creators/' || route === '/blog/' || route === '/about/') {
     assert.ok(html.includes('Fraunces') && html.includes('Plus+Jakarta+Sans'), `${route} must load Fraunces + Plus Jakarta Sans font pairing`);
@@ -492,6 +498,31 @@ const watchBlogRes = await fetch(`${BASE}/2026/12/13/vegan-recipe-shorts-tiktok-
 assert.equal(watchBlogRes.status, 200, 'Expected 200 for Watch SEO blog article');
 const watchBlogHtml = await watchBlogRes.text();
 assert.ok(watchBlogHtml.includes('SearchVeg Watch') && watchBlogHtml.includes('/watch/high-protein/'), 'Watch SEO blog article must render cleanly with Watch links');
+
+// Regression checks: $1/$& replacement safety & internal file exposure blocking
+const dollarSearchRes = await fetch(`${BASE}/?q=%241%20ramen`);
+assert.equal(dollarSearchRes.status, 200, 'Expected 200 for /?q=$1 ramen');
+const dollarSearchHtml = await dollarSearchRes.text();
+assert.ok(
+  dollarSearchHtml.includes('<meta property="og:title" content="$1 ramen - Vegan Recipes | SearchVeg">'),
+  'Homepage OG title must preserve literal $1 without backreference corruption'
+);
+
+const dollarVideo = videosPayload.videos.find((v) => typeof v.title === 'string' && /\$\d/.test(v.title) && v.slug);
+if (dollarVideo) {
+  const dollarWatchRes = await fetch(`${BASE}/watch/${encodeURIComponent(dollarVideo.slug)}/`);
+  assert.equal(dollarWatchRes.status, 200, `Expected 200 for /watch/${dollarVideo.slug}/`);
+  const dollarWatchHtml = await dollarWatchRes.text();
+  assert.ok(
+    !dollarWatchHtml.includes('content="The <meta') && dollarWatchHtml.includes(dollarVideo.title.replace(/&/g, '&amp;').replace(/"/g, '&quot;')),
+    `Watch SSR page for "${dollarVideo.title}" must not corrupt $ backreferences in meta tags`
+  );
+}
+
+for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/_layouts/blog_layout.html']) {
+  const blockedRes = await fetch(`${BASE}${blockedPath}`);
+  assert.equal(blockedRes.status, 404, `Expected 404 for internal path ${blockedPath}, got ${blockedRes.status}`);
+}
 
 console.log(
   `✓ Live Express endpoints, Watch Shorts (${videosPayload.videos.length} videos across ${videosPayload.channels_active} channels, initial slice ${videosInitPayload.videos.length}, Clean Slug URLs, 10 Topic Hubs, 1200x630 OG PNG Cards, WebApplication Schema, Watch Video RSS ${watchRssItems} items, IndexNow key, Video Sitemap ${videoSitemapCount}, Contextual Hub Strips, Watch Blog Guide, Local Taste Tuning, Pre-Buffering, Avatars, Shuffle, & Peek API), Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`

@@ -144,21 +144,21 @@ function renderWithLayout({ title, author, formattedDate, content, showMeta }) {
   let layout = fs.readFileSync(layoutPath, 'utf-8');
   layout = layout.replace(/https:\/\/searchveg\.com\//g, '/');
   layout = layout.replace(/\{\{\s*site\.time\s*\|\s*date:\s*'%s'\s*\}\}/g, String(Date.now()));
-  layout = layout.replace(/\{\{\s*page\.title\s*\}\}/g, title);
+  layout = layout.replace(/\{\{\s*page\.title\s*\}\}/g, () => String(title ?? ''));
 
   if (showMeta && formattedDate) {
     layout = layout.replace(
       /\{%\s*if page\.date\s*%\}([\s\S]*?)\{%\s*endif\s*%\}/g,
       (_, inner) =>
         inner
-          .replace(/\{\{\s*page\.author\s*\|\s*default:\s*"SearchVeg"\s*\}\}/g, author || 'SearchVeg')
-          .replace(/\{\{\s*page\.date\s*\|\s*date:\s*"%B %d, %Y"\s*\}\}/g, formattedDate)
+          .replace(/\{\{\s*page\.author\s*\|\s*default:\s*"SearchVeg"\s*\}\}/g, () => String(author || 'SearchVeg'))
+          .replace(/\{\{\s*page\.date\s*\|\s*date:\s*"%B %d, %Y"\s*\}\}/g, () => String(formattedDate))
     );
   } else {
     layout = layout.replace(/\{%\s*if page\.date\s*%\}[\s\S]*?\{%\s*endif\s*%\}/g, '');
   }
 
-  layout = layout.replace(/\{\{\s*content\s*\}\}/g, content);
+  layout = layout.replace(/\{\{\s*content\s*\}\}/g, () => String(content ?? ''));
   return layout;
 }
 
@@ -176,10 +176,10 @@ app.get(['/blog', '/blog/', '/blog/index.html'], (req, res, next) => {
         posts
           .map((post) =>
             itemTpl
-              .replace(/\{\{\s*post\.url\s*\}\}/g, post.url)
-              .replace(/\{\{\s*post\.title\s*\}\}/g, post.title)
-              .replace(/\{\{\s*post\.date\s*\|\s*date:\s*"%B %d, %Y"\s*\}\}/g, post.formattedDate)
-              .replace(/\{\{\s*post\.excerpt[^}]*\}\}/g, post.excerpt)
+              .replace(/\{\{\s*post\.url\s*\}\}/g, () => String(post.url ?? ''))
+              .replace(/\{\{\s*post\.title\s*\}\}/g, () => String(post.title ?? ''))
+              .replace(/\{\{\s*post\.date\s*\|\s*date:\s*"%B %d, %Y"\s*\}\}/g, () => String(post.formattedDate ?? ''))
+              .replace(/\{\{\s*post\.excerpt[^}]*\}\}/g, () => String(post.excerpt ?? ''))
           )
           .join('\n')
     );
@@ -718,38 +718,38 @@ app.get(['/', '/index.html'], (req, res, next) => {
       const shareUrl = `https://searchveg.com${reqPath}`;
 
       html = html
-        .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtmlAttr(title)}</title>`)
+        .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escHtmlAttr(title)}</title>`)
         .replace(
           /(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(desc)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`
         )
         .replace(
           /(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(title)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(title)}${post}`
         )
         .replace(
           /(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(desc)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`
         )
         .replace(
           /(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(previewImg)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(previewImg)}${post}`
         )
         .replace(
           /(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(shareUrl)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(shareUrl)}${post}`
         )
         .replace(
           /(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(title)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(title)}${post}`
         )
         .replace(
           /(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(desc)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`
         )
         .replace(
           /(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/,
-          `$1${escHtmlAttr(previewImg)}$2`
+          (_, pre, post) => `${pre}${escHtmlAttr(previewImg)}${post}`
         );
     }
 
@@ -1011,7 +1011,7 @@ function buildWatchSsrFeedBlock(meta, feedVideos) {
 function replaceWatchLoadingSlot(html, replacementBlock) {
   return html.replace(
     /<div class="watch-loading-slide" id="watchLoadingSlide">[\s\S]*?<\/div>\s*<\/div>/,
-    replacementBlock
+    () => replacementBlock
   );
 }
 
@@ -1105,18 +1105,18 @@ function renderWatchPage({ res, next, vidId = '', catKey = '', topicKey = '', sl
         .slice(0, 10);
 
       html = html
-        .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtmlAttr(title)}</title>`)
-        .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
-        .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(desc)}$2`)
-        .replace(/(<meta[^>]*property="og:type"[^>]*content=")[^"]*("[^>]*>)/, `$1video.other$2`)
-        .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(title)}$2`)
-        .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(desc)}$2`)
-        .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
-        .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
-        .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(title)}$2`)
-        .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(desc)}$2`)
-        .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
-        .replace('</head>', `    <script type="application/ld+json">${safeJsonLd(graphSchema)}</script>\n</head>`);
+        .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escHtmlAttr(title)}</title>`)
+        .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(canonicalUrl)}${post}`)
+        .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`)
+        .replace(/(<meta[^>]*property="og:type"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}video.other${post}`)
+        .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(title)}${post}`)
+        .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`)
+        .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(ogCardUrl)}${post}`)
+        .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(canonicalUrl)}${post}`)
+        .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(title)}${post}`)
+        .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`)
+        .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(ogCardUrl)}${post}`)
+        .replace('</head>', () => `    <script type="application/ld+json">${safeJsonLd(graphSchema)}</script>\n</head>`);
       html = replaceWatchLoadingSlot(html, buildWatchSsrVideoBlock(video, related, matchedRecipe));
       return res.type('html').send(html);
     }
@@ -1230,17 +1230,17 @@ function renderWatchPage({ res, next, vidId = '', catKey = '', topicKey = '', sl
     };
 
     html = html
-      .replace(/<title>[\s\S]*?<\/title>/, `<title>${escHtmlAttr(meta.title)}</title>`)
-      .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
-      .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.desc)}$2`)
-      .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.title)}$2`)
-      .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.desc)}$2`)
-      .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
-      .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(canonicalUrl)}$2`)
-      .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.title)}$2`)
-      .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(meta.desc)}$2`)
-      .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, `$1${escHtmlAttr(ogCardUrl)}$2`)
-      .replace('</head>', `    <script type="application/ld+json">${safeJsonLd(collectionSchema)}</script>\n</head>`);
+      .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escHtmlAttr(meta.title)}</title>`)
+      .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(canonicalUrl)}${post}`)
+      .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(meta.desc)}${post}`)
+      .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(meta.title)}${post}`)
+      .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(meta.desc)}${post}`)
+      .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(ogCardUrl)}${post}`)
+      .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(canonicalUrl)}${post}`)
+      .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(meta.title)}${post}`)
+      .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(meta.desc)}${post}`)
+      .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(ogCardUrl)}${post}`)
+      .replace('</head>', () => `    <script type="application/ld+json">${safeJsonLd(collectionSchema)}</script>\n</head>`);
     html = replaceWatchLoadingSlot(html, buildWatchSsrFeedBlock(meta, feedVideos));
     return res.type('html').send(html);
   } catch (err) {
@@ -1517,7 +1517,7 @@ app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (
       const watchBtn = `<a href="/watch/${firstSlug}/" class="btn" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:10px 20px;">▶ Watch Shorts (${creatorShorts.length})</a>`;
       html = html.replace(
         /(<a href="\/creators\/" class="btn"[^>]*>← All Creators<\/a>)/,
-        `${watchBtn}\n        $1`
+        (_, anchor) => `${watchBtn}\n        ${anchor}`
       );
       const strip = buildShortsStripHtml({
         heading: '▶ Recent Recipe Shorts',
@@ -1526,7 +1526,7 @@ app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (
         shorts: creatorShorts,
         ariaLabel: 'Recent Recipe Shorts',
       });
-      html = html.replace('<main class="gallery">', `${strip}\n<main class="gallery">`);
+      html = html.replace('<main class="gallery">', () => `${strip}\n<main class="gallery">`);
     }
 
     res.type('html').send(html);
@@ -1568,7 +1568,7 @@ app.get(['/vegan/ingredients/:slug', '/vegan/ingredients/:slug/', '/vegan/ingred
         shorts: matchedShorts,
         ariaLabel: `Watch Vegan ${prettyName} Recipe Shorts`,
       });
-      html = html.replace('<main class="gallery">', `${strip}\n<main class="gallery">`);
+      html = html.replace('<main class="gallery">', () => `${strip}\n<main class="gallery">`);
     }
 
     res.type('html').send(html);
@@ -1632,7 +1632,7 @@ app.get(['/vegan/:slug', '/vegan/:slug/', '/vegan/:slug/index.html'], (req, res,
           shorts: matched,
           ariaLabel: rule.heading,
         });
-        html = html.replace('<main class="gallery">', `${strip}\n<main class="gallery">`);
+        html = html.replace('<main class="gallery">', () => `${strip}\n<main class="gallery">`);
       }
     }
 
@@ -2026,6 +2026,50 @@ app.get('/indexnow-key.txt', (req, res) => {
 app.get('/app.js', serveCompressedAsset('app.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.js', serveCompressedAsset('watch/watch.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.css', serveCompressedAsset('watch/watch.css', 'text/css; charset=utf-8'));
+
+// Block public access to server source code, scripts, tests, dotfiles, and internal config/data files
+const BLOCKED_STATIC_DIRS = new Set([
+  '_posts',
+  '_layouts',
+  'tests',
+  '__pycache__',
+  'node_modules',
+]);
+const BLOCKED_STATIC_FILES = new Set([
+  '/server.js',
+  '/package.json',
+  '/package-lock.json',
+  '/requirements.txt',
+  '/cname',
+  '/creator_summaries.json',
+  '/feed_alerts.json',
+  '/indexnow_queue.json',
+  '/shorts_channels.json',
+]);
+const BLOCKED_STATIC_EXT_RE = /\.(py|pyc|md|yml|yaml|lock|mjs|ts|sh)$/i;
+
+app.use((req, res, next) => {
+  let decodedPath = req.path || '/';
+  try {
+    decodedPath = decodeURIComponent(decodedPath);
+  } catch {
+    return res.status(400).end();
+  }
+  const normalized = decodedPath.replace(/\\/g, '/').replace(/\/+/g, '/');
+  const trimmed = normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized;
+  const lower = trimmed.toLowerCase();
+  const segments = lower.split('/').filter(Boolean);
+
+  if (
+    segments.some((seg) => seg.startsWith('.')) ||
+    (segments.length > 0 && BLOCKED_STATIC_DIRS.has(segments[0])) ||
+    BLOCKED_STATIC_FILES.has(lower) ||
+    BLOCKED_STATIC_EXT_RE.test(lower)
+  ) {
+    return res.status(404).end();
+  }
+  return next();
+});
 
 // Serve static site files
 app.use(express.static(__dirname, { extensions: ['html'] }));

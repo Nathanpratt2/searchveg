@@ -394,7 +394,20 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertEqual(len(jul_matches), 1)
         self.assertEqual(jul_matches[0]["title"], "Fresh Summer Tomato Basil Zucchini Pasta")
 
+    def test_shorts_strip_www_preserves_leading_w(self):
+        from fetch_shorts import extract_description_recipe_url, strip_www
 
+        self.assertEqual(strip_www("www.wickedkitchen.com"), "wickedkitchen.com")
+        self.assertEqual(strip_www("wickedkitchen.com"), "wickedkitchen.com")
+        self.assertEqual(strip_www("woonheng.com"), "woonheng.com")
+        self.assertEqual(strip_www("wellyourworld.com"), "wellyourworld.com")
+        self.assertEqual(strip_www("WWW.WatchLearnEat.com"), "watchlearneat.com")
+
+        matched = extract_description_recipe_url(
+            "Gear: https://example.com/pan/ Full recipe: https://wickedkitchen.com/crispy-tofu/",
+            "wickedkitchen.com",
+        )
+        self.assertEqual(matched, "https://wickedkitchen.com/crispy-tofu/")
 
 
 if __name__ == "__main__":

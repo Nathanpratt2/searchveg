@@ -1285,7 +1285,7 @@ body.dark-mode .nav-logo {
     border: none;
     background: transparent;
     color: var(--text-color);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-sans);
     font-size: 0.9em;
     cursor: pointer;
     text-align: left;
@@ -2401,10 +2401,14 @@ body.dark-mode .similar-card {
 
 header.site-header {
     position: relative;
+    z-index: 20;
 }
 header.site-header > *:not(.seasonal-ambient-layer) {
     position: relative;
     z-index: 1;
+}
+header.site-header > .search-row {
+    z-index: 40;
 }
 
 /* --- 1. DECEMBER HOLIDAY (Evergreen + Deep Cranberry) --- */
@@ -2650,7 +2654,9 @@ body.theme-veganuary .seasonal-mote {
 /* =========================================================
    SUBTLE WATCH DISCOVERY (HOMEPAGE & MOBILE NAV)
    ========================================================= */
-.mobile-watch-link {
+.mobile-watch-link,
+.mobile-watch-link:link,
+.mobile-watch-link:visited {
     display: none;
     align-items: center;
     gap: 5px;
@@ -2674,7 +2680,9 @@ body.theme-veganuary .seasonal-mote {
 }
 
 @media (max-width: 768px) {
-    .mobile-watch-link {
+    .mobile-watch-link,
+    .mobile-watch-link:link,
+    .mobile-watch-link:visited {
         display: inline-flex;
     }
 }
@@ -2685,7 +2693,9 @@ body.theme-veganuary .seasonal-mote {
     margin: -6px auto 14px auto;
 }
 
-.watch-subtle-cue {
+.watch-subtle-cue,
+.watch-subtle-cue:link,
+.watch-subtle-cue:visited {
     display: inline-flex;
     align-items: center;
     gap: 6px;
