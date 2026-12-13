@@ -13,7 +13,7 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/app.js?v=2.7"></script>'), 'index.html must load /app.js?v=2.7');
+assert.ok(indexHtml.includes('<script src="/app.js?v=2.8"></script>'), 'index.html must load /app.js?v=2.8');
 assert.ok(indexHtml.includes('/style.css?v=3.7'), 'index.html must load /style.css?v=3.7');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
@@ -24,7 +24,7 @@ assert.ok(indexHtml.includes('id="fridgeBtn"'), 'index.html must include Fridge 
 assert.ok(indexHtml.includes('id="seasonalBtn"'), 'index.html must include In Season button');
 assert.ok(indexHtml.includes('id="seasonalPanel"'), 'index.html must include In Season panel');
 assert.ok(indexHtml.includes('id="seasonalEventBtn"'), 'index.html must include auto-scheduled seasonal event filter button');
-assert.ok(indexHtml.includes('id="seasonalFxBtn"'), 'index.html must include seasonal ambient effect toggle button');
+assert.ok(!indexHtml.includes('id="seasonalFxBtn"'), 'index.html must not include seasonal ambient effect off toggle button');
 assert.ok(indexHtml.includes('id="seasonalAmbientLayer"'), 'index.html must include header-bounded seasonal ambient layer');
 assert.ok(indexHtml.includes('id="planBtn"'), 'index.html must include Meal Plan button');
 assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must include Similar Recipes quick-sheet');
@@ -36,7 +36,7 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=2.7'"), 'sw.js must precache /app.js?v=2.7');
+assert.ok(swJs.includes("'/app.js?v=2.8'"), 'sw.js must precache /app.js?v=2.8');
 assert.ok(swJs.includes("'/style.css?v=3.7'"), 'sw.js must precache /style.css?v=3.7');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
@@ -326,18 +326,20 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=1.7') && watchHtml.includes('/watch/watch.js?v=1.9'), '/watch/ must load watch.css?v=1.7 and watch.js?v=1.9');
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.9') && watchHtml.includes('/watch/watch.js?v=2.1'), '/watch/ must load watch.css?v=1.9 and watch.js?v=2.1');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
 const watchCssSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.css'), 'utf-8');
 assert.ok(watchCssSrc.includes('html.is-android') && watchCssSrc.includes('--watch-bottom-clear'), 'watch.css must clear Android bottom navigation bars');
+assert.ok(watchCssSrc.includes('.watch-search') && watchCssSrc.includes('.watch-topbar.is-search-open'), 'watch.css must style compact desktop and expandable mobile Watch search bar');
 assert.ok(
   watchHtml.includes('id="watchFeed"') &&
     watchHtml.includes('id="watchChips"') &&
+    watchHtml.includes('id="watchSearchInput"') &&
     watchHtml.includes('id="watchPeekOverlay"') &&
     watchHtml.includes('data-topic="tofu"') &&
     watchHtml.includes('data-topic="asian"') &&
     !watchHtml.includes('id="shuffleFeedBtn"'),
-  '/watch/ must render watchFeed, expanded topic chips, Recipe Peek drawer, and no Shuffle button'
+  '/watch/ must render watchFeed, compact search bar, expanded topic chips, Recipe Peek drawer, and no Shuffle button'
 );
 assert.ok(
   watchHtml.includes('"@type":"CollectionPage"') &&
@@ -367,6 +369,8 @@ assert.ok(
 );
 assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('scheduleCueAhead') && watchJsSrc.includes('isDataSaverEnabled'), 'watch.js must include silent frame-0 pre-buffering and cue-ahead hooks');
 assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
+assert.ok(watchJsSrc.includes('scoreWatchVideoSearch') && watchJsSrc.includes('applyWatchSearch'), 'watch.js must support Watch keyword search filtering');
+assert.ok(!watchJsSrc.includes('js-cc-btn') && !watchJsSrc.includes('Open on YouTube'), 'watch.js must not render CC or YouTube buttons in the action rail');
 
 const videoSitemapRes = await fetch(`${BASE}/video-sitemap.xml`, { headers: { 'Accept-Encoding': 'gzip' } });
 assert.equal(videoSitemapRes.status, 200, 'Expected 200 for /video-sitemap.xml');

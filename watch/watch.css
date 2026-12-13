@@ -187,11 +187,11 @@ html, body.watch-body {
     left: 0;
     right: 0;
     height: var(--topbar-height);
-    padding: 0 108px;
+    padding: 0 112px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     background: rgba(12, 15, 11, 0.78);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -216,10 +216,109 @@ html, body.watch-body {
     flex-shrink: 0;
 }
 
+.watch-search {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 168px;
+    height: 34px;
+    padding: 0 8px 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+    transition: width 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.watch-search:focus-within,
+.watch-search.has-value {
+    width: 210px;
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(140, 200, 75, 0.58);
+}
+
+.watch-search.has-value {
+    background: rgba(140, 200, 75, 0.16);
+}
+
+.watch-search-toggle {
+    appearance: none;
+    border: none;
+    background: none;
+    color: var(--watch-muted);
+    padding: 0;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.watch-search.has-value .watch-search-toggle,
+.watch-search:focus-within .watch-search-toggle {
+    color: var(--watch-accent);
+}
+
+.watch-search-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    font-weight: 500;
+    line-height: 1.2;
+    outline: none;
+}
+
+.watch-search-input::placeholder {
+    color: rgba(236, 239, 233, 0.58);
+}
+
+.watch-search-input::-webkit-search-cancel-button,
+.watch-search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.watch-search-clear {
+    appearance: none;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    transition: background-color 0.14s ease;
+}
+
+.watch-search-clear[hidden] {
+    display: none;
+}
+
+.watch-search-clear:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
 .watch-chips {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex: 0 1 auto;
     max-width: 100%;
     min-width: 0;
     overflow-x: auto;
@@ -926,12 +1025,6 @@ html, body.watch-body {
     color: var(--watch-accent);
 }
 
-.watch-cc-badge {
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-}
-
 /* =========================================================
    DESKTOP UP / DOWN STEPPERS
    ========================================================= */
@@ -1099,6 +1192,73 @@ html, body.watch-body {
     }
 
     .watch-back-label {
+        display: none;
+    }
+
+    .watch-search {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        justify-content: center;
+        gap: 0;
+        background: rgba(12, 15, 11, 0.56);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
+    .watch-search-toggle {
+        width: 34px;
+        height: 34px;
+        color: #FFFFFF;
+    }
+
+    .watch-search-input {
+        display: none;
+    }
+
+    .watch-search.has-value {
+        width: auto;
+        max-width: 138px;
+        padding: 0 8px 0 10px;
+        gap: 6px;
+        justify-content: flex-start;
+        background: rgba(140, 200, 75, 0.22);
+        border-color: rgba(140, 200, 75, 0.65);
+    }
+
+    .watch-search.has-value .watch-search-toggle {
+        width: 16px;
+        height: 16px;
+        color: var(--watch-accent);
+    }
+
+    .watch-search.has-value .watch-search-input {
+        display: block;
+    }
+
+    .watch-topbar.is-search-open .watch-search {
+        flex: 1;
+        width: auto;
+        max-width: none;
+        padding: 0 8px 0 10px;
+        gap: 6px;
+        justify-content: flex-start;
+        background: rgba(12, 15, 11, 0.84);
+        border-color: rgba(140, 200, 75, 0.65);
+    }
+
+    .watch-topbar.is-search-open .watch-search-toggle {
+        width: 18px;
+        height: 18px;
+        color: var(--watch-accent);
+    }
+
+    .watch-topbar.is-search-open .watch-search-input {
+        display: block;
+        font-size: 0.92rem;
+    }
+
+    .watch-topbar.is-search-open .watch-chips {
         display: none;
     }
 

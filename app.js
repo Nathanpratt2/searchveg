@@ -196,14 +196,11 @@ let isStrictSearch = false;
 let activeSort = 'relevant';
 
 // --- AUTO-SCHEDULED SEASONAL THEMES (Thanksgiving · Dec Holiday · Veganuary) ---
-const SEASONAL_FX_KEY = 'sv_seasonal_fx';
 const SEASONAL_THEMES = {
     thanksgiving: {
         type: 'thanksgiving',
         btnLabel: '🍂 Thanksgiving',
         chipLabel: '🍂 Thanksgiving',
-        fxLabelOn: '🍂 Leaves',
-        fxLabelOff: '🍂 Leaves Off',
         moteGlyphs: ['🍁', '🍂', '•'],
         themeColor: '#B45309',
         seoTitle: 'Vegan Thanksgiving Recipes | SearchVeg',
@@ -228,8 +225,6 @@ const SEASONAL_THEMES = {
         type: 'holiday',
         btnLabel: '🎄 Holiday',
         chipLabel: '🎄 Holiday',
-        fxLabelOn: '❄️ Snow',
-        fxLabelOff: '❄️ Snow Off',
         moteGlyphs: ['❄', '❅', '•'],
         themeColor: '#2F5D3A',
         seoTitle: 'Vegan Holiday Recipes & Baking | SearchVeg',
@@ -256,8 +251,6 @@ const SEASONAL_THEMES = {
         type: 'veganuary',
         btnLabel: '🌱 Veganuary Prep',
         chipLabel: '🌱 Veganuary Prep',
-        fxLabelOn: '✨ Fresh FX',
-        fxLabelOff: '✨ FX Off',
         moteGlyphs: ['✦', '•', '◦'],
         themeColor: '#2E7D5B',
         seoTitle: 'Veganuary & Meal Prep Recipes | SearchVeg',
@@ -314,31 +307,6 @@ function recipeMatchesSeasonalEvent(recipe, eventType) {
     return false;
 }
 
-function updateSeasonalFxButton() {
-    const btn = document.getElementById('seasonalFxBtn');
-    if (!btn || !activeSeasonalTheme) return;
-    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-        btn.style.display = 'none';
-        return;
-    }
-    const isOff = document.body.classList.contains('seasonal-fx-off');
-    btn.style.display = 'inline-flex';
-    btn.innerText = isOff ? activeSeasonalTheme.fxLabelOff : activeSeasonalTheme.fxLabelOn;
-    btn.setAttribute('aria-pressed', isOff ? 'false' : 'true');
-    btn.title = isOff ? 'Turn on gentle seasonal animation' : 'Turn off gentle seasonal animation';
-}
-
-function toggleSeasonalFx(e) {
-    if (e) e.preventDefault();
-    const turningOff = !document.body.classList.contains('seasonal-fx-off');
-    document.body.classList.toggle('seasonal-fx-off', turningOff);
-    try {
-        localStorage.setItem(SEASONAL_FX_KEY, turningOff ? 'off' : 'on');
-    } catch {}
-    updateSeasonalFxButton();
-}
-
 function toggleSeasonalEvent(e) {
     if (!activeSeasonalTheme) return;
     toggleType(e, activeSeasonalTheme.type);
@@ -375,8 +343,6 @@ function initSeasonalThemeUI() {
             return `<span class="seasonal-mote" style="left:${leftPct}%;--dur:${dur}s;--delay:${delay}s;--sway:${sway}px;font-size:${size}px;">${glyph}</span>`;
         }).join('');
     }
-
-    updateSeasonalFxButton();
 }
 initSeasonalThemeUI();
 

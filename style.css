@@ -2598,9 +2598,6 @@ body.theme-thanksgiving .seasonal-ambient-layer,
 body.theme-veganuary .seasonal-ambient-layer {
     display: block;
 }
-body.seasonal-fx-off .seasonal-ambient-layer {
-    display: none !important;
-}
 
 .seasonal-mote {
     position: absolute;

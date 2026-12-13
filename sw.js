@@ -1,8 +1,8 @@
-const CACHE_NAME = 'searchveg-shell-v24';
+const CACHE_NAME = 'searchveg-shell-v26';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
-  '/app.js?v=2.7',
+  '/app.js?v=2.8',
   '/taxonomy.json',
   '/spotlight.json',
   '/style.css?v=3.7',
@@ -12,8 +12,8 @@ const SHELL_ASSETS = [
   '/logo.png',
   '/manifest.json',
   '/watch/',
-  '/watch/watch.css?v=1.7',
-  '/watch/watch.js?v=1.9',
+  '/watch/watch.css?v=1.9',
+  '/watch/watch.js?v=2.1',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',

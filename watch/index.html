@@ -37,7 +37,7 @@
     <link rel="dns-prefetch" href="https://googlevideo.com">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/watch/watch.css?v=1.7">
+    <link rel="stylesheet" href="/watch/watch.css?v=1.9">
 </head>
 <body class="watch-body">
 <script>
@@ -97,6 +97,26 @@
         </svg>
         <span class="watch-back-label">SearchVeg</span>
     </a>
+
+    <form class="watch-search" id="watchSearchForm" role="search" aria-label="Search vegan recipe Shorts">
+        <button type="button" class="watch-search-toggle" id="watchSearchToggle" aria-label="Search Shorts" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </button>
+        <input
+            type="search"
+            id="watchSearchInput"
+            class="watch-search-input"
+            placeholder="Search Shorts…"
+            aria-label="Search vegan recipe Shorts"
+            inputmode="search"
+            enterkeyhint="search"
+            autocomplete="off"
+        >
+        <button type="button" class="watch-search-clear" id="watchSearchClear" aria-label="Clear search" hidden>✕</button>
+    </form>
 
     <div class="watch-chips" id="watchChips" role="tablist" aria-label="Filter vegan recipe videos">
         <button type="button" class="watch-chip active" role="tab" aria-selected="true" data-cat="all">All</button>
@@ -181,6 +201,6 @@
 
 <div id="watchToast" class="watch-toast" role="status" aria-live="polite"></div>
 
-<script src="/watch/watch.js?v=1.9"></script>
+<script src="/watch/watch.js?v=2.1"></script>
 </body>
 </html>

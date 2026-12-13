@@ -13,7 +13,6 @@
     const SAVED_KEY = 'saved_recipes';
     const MEAL_PLAN_KEY = 'sv_meal_plan';
     const UNMUTED_KEY = 'sv_watch_unmuted';
-    const CC_KEY = 'sv_watch_cc';
     const SEEN_STORAGE_KEY = 'sv_watch_seen_v2';
     const TASTE_STORAGE_KEY = 'sv_watch_taste_v1';
     const FAST_SKIP_MS = 2500;
@@ -24,7 +23,12 @@
     const CREATOR_COOLDOWN = 4;
 
     const feedEl = document.getElementById('watchFeed');
+    const topbarEl = document.querySelector('.watch-topbar');
     const chipsEl = document.getElementById('watchChips');
+    const searchFormEl = document.getElementById('watchSearchForm');
+    const searchToggleEl = document.getElementById('watchSearchToggle');
+    const searchInputEl = document.getElementById('watchSearchInput');
+    const searchClearEl = document.getElementById('watchSearchClear');
     const counterEl = document.getElementById('watchCounter');
     const prevBtn = document.getElementById('prevVideoBtn');
     const nextBtn = document.getElementById('nextVideoBtn');
@@ -46,13 +50,14 @@
     const slideElements = new Map(); // slideIndex -> HTMLElement
     let activeCategory = 'all';
     let activeTopic = null;
+    let activeSearchQuery = '';
+    let searchDebounceTimer = null;
     let activeIndex = 0;
     let totalAllHint = 0;
 
-    // Remembered audio & captions state
+    // Remembered audio state
     let userWantsSound = localStorage.getItem(UNMUTED_KEY) === '1';
     let hasUnlockedAudioThisSession = false;
-    let captionsEnabled = localStorage.getItem(CC_KEY) === '1';
 
     // Virtualized YT.Player state ([active - 1, active + 2] window: active playing, +1 silently pre-buffered at 0:00, +2 iframe cued)
     let ytApiReady = false;
@@ -95,7 +100,6 @@
     const ICON_SHARE = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
     const ICON_SOUND_ON = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
     const ICON_SOUND_OFF = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
-    const ICON_YT = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`;
     const ICON_PLAY = `<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>`;
     const ICON_PAUSE = `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
     const ICON_EXT = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
@@ -289,7 +293,7 @@
     }
 
     function getTimeOfDayBoost(video) {
-        if (!video || activeCategory !== 'all' || activeTopic) return 0;
+        if (!video || activeCategory !== 'all' || activeTopic || activeSearchQuery) return 0;
         const hour = new Date().getHours();
         const dish = detectDishBucket(video);
         const cats = Array.isArray(video.categories) ? video.categories : [];
@@ -762,16 +766,6 @@
         }
     }
 
-    function applyCaptionStateToAllControls() {
-        for (const slide of slideElements.values()) {
-            const btn = slide.querySelector('.js-cc-btn');
-            if (btn) {
-                btn.classList.toggle('is-active', captionsEnabled);
-                btn.setAttribute('aria-pressed', captionsEnabled ? 'true' : 'false');
-            }
-        }
-    }
-
     function setSoundPreference(wantSound) {
         userWantsSound = Boolean(wantSound);
         if (wantSound) hasUnlockedAudioThisSession = true;
@@ -790,25 +784,6 @@
             } catch {}
         }
         applySoundStateToAllControls();
-    }
-
-    function toggleCaptions() {
-        captionsEnabled = !captionsEnabled;
-        try {
-            localStorage.setItem(CC_KEY, captionsEnabled ? '1' : '0');
-        } catch {}
-        applyCaptionStateToAllControls();
-
-        const entry = mountedPlayers.get(activeIndex);
-        let resumeAt = 0;
-        if (entry && entry.ready && entry.player) {
-            try {
-                resumeAt = entry.player.getCurrentTime() || 0;
-            } catch {}
-        }
-        destroyPlayerAt(activeIndex);
-        mountPlayerAt(activeIndex, true, resumeAt);
-        showToast(captionsEnabled ? 'Captions enabled' : 'Captions off');
     }
 
     // ---- Virtualized Player Lifecycle (Silent Frame-0 Pre-Buffering + Cue-Ahead) ----
@@ -919,7 +894,6 @@
                     fs: 0,
                     iv_load_policy: 3,
                     disablekb: 1,
-                    cc_load_policy: captionsEnabled ? 1 : 0,
                     start: Math.floor(startSeconds) || 0,
                     origin: window.location.origin,
                 },
@@ -1533,7 +1507,9 @@
             const slug = getVideoSlug(video);
             const nextPath = `/watch/${encodeURIComponent(slug)}/`;
             let nextQuery = '';
-            if (activeTopic) {
+            if (activeSearchQuery) {
+                nextQuery = `?q=${encodeURIComponent(activeSearchQuery)}`;
+            } else if (activeTopic) {
                 nextQuery = `?topic=${encodeURIComponent(activeTopic)}`;
             } else if (activeCategory !== 'all') {
                 nextQuery = `?cat=${encodeURIComponent(activeCategory)}`;
@@ -1583,7 +1559,7 @@
     }
 
     function updateCounterAndSteppers() {
-        const displayTotal = activeCategory === 'all' && !activeTopic
+        const displayTotal = (activeCategory === 'all' && !activeTopic && !activeSearchQuery)
             ? Math.max(filteredVideos.length, totalAllHint)
             : filteredVideos.length;
         if (counterEl) {
@@ -1797,16 +1773,6 @@
                         <span class="watch-action-circle">${unmuted ? ICON_SOUND_ON : ICON_SOUND_OFF}</span>
                         <span class="watch-action-label">${unmuted ? 'Sound' : 'Muted'}</span>
                     </button>
-
-                    <button type="button" class="watch-action-btn js-cc-btn ${captionsEnabled ? 'is-active' : ''}" aria-pressed="${captionsEnabled ? 'true' : 'false'}" aria-label="Toggle captions">
-                        <span class="watch-action-circle"><span class="watch-cc-badge">CC</span></span>
-                        <span class="watch-action-label">CC</span>
-                    </button>
-
-                    <a href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer" class="watch-action-btn" aria-label="Open on YouTube">
-                        <span class="watch-action-circle">${ICON_YT}</span>
-                        <span class="watch-action-label">YouTube</span>
-                    </a>
                 </div>
             </div>
         `;
@@ -1913,11 +1879,6 @@
             showToast(nextUnmute ? 'Sound on' : 'Muted');
         });
 
-        slide.querySelector('.js-cc-btn').addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            toggleCaptions();
-        });
-
         const skipBtn = slide.querySelector('.js-skip-btn');
         if (skipBtn) {
             skipBtn.addEventListener('click', (ev) => {
@@ -1979,16 +1940,99 @@
         setTimeout(() => ripple.remove(), 650);
     }
 
-    function filterVideoList(videos, cat, topic = null) {
-        if (topic && WATCH_TOPIC_META[topic]) {
-            const kws = WATCH_TOPIC_META[topic].keywords;
-            return videos.filter((v) => {
-                const hay = `${v.title || ''} ${(Array.isArray(v.recipe_notes) ? v.recipe_notes.join(' ') : '')}`.toLowerCase();
-                return kws.some((kw) => hay.includes(kw));
-            });
+    function getSearchTokenVariants(token) {
+        const variants = [token];
+        if (token.length > 4 && token.endsWith('ies')) {
+            variants.push(`${token.slice(0, -3)}y`);
+        } else if (token.length > 4 && token.endsWith('es')) {
+            variants.push(token.slice(0, -2));
+            variants.push(token.slice(0, -1));
+        } else if (token.length > 3 && token.endsWith('s')) {
+            variants.push(token.slice(0, -1));
         }
-        if (cat === 'all') return videos.slice();
-        return videos.filter((v) => Array.isArray(v.categories) && v.categories.includes(cat));
+        return Array.from(new Set(variants));
+    }
+
+    function escapeRegExp(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function scoreWatchVideoSearch(video, rawQuery) {
+        const normalized = String(rawQuery || '').trim().toLowerCase();
+        if (!normalized || !video) return 0;
+        const tokens = normalized.split(/\s+/).filter(Boolean);
+        if (!tokens.length) return 0;
+
+        const title = String(video.title || '').toLowerCase();
+        const creator = String(video.creator || '').toLowerCase();
+        const handle = String(video.handle || '').toLowerCase();
+        const slug = String(video.slug || '').replace(/-/g, ' ').toLowerCase();
+        const cats = (Array.isArray(video.categories) ? video.categories.join(' ') : '').toLowerCase();
+        const notes = (Array.isArray(video.recipe_notes)
+            ? video.recipe_notes.filter((ln) => !/^https?:\/\//i.test(String(ln || '').trim())).join(' ')
+            : '').toLowerCase();
+
+        let score = 0;
+        if (title.includes(normalized)) score += 18;
+        else if (creator.includes(normalized)) score += 10;
+
+        for (const tok of tokens) {
+            const variants = getSearchTokenVariants(tok);
+            let matched = false;
+            let bestTokenScore = 0;
+
+            for (const v of variants) {
+                const wordRe = new RegExp(`\\b${escapeRegExp(v)}`, 'i');
+                if (wordRe.test(title)) {
+                    bestTokenScore = Math.max(bestTokenScore, 10);
+                    matched = true;
+                } else if (title.includes(v)) {
+                    bestTokenScore = Math.max(bestTokenScore, 6);
+                    matched = true;
+                }
+                if (creator.includes(v) || handle.includes(v)) {
+                    bestTokenScore = Math.max(bestTokenScore, 5);
+                    matched = true;
+                }
+                if (slug.includes(v) || cats.includes(v)) {
+                    bestTokenScore = Math.max(bestTokenScore, 3);
+                    matched = true;
+                }
+                if (notes.includes(v)) {
+                    bestTokenScore = Math.max(bestTokenScore, 1);
+                    matched = true;
+                }
+            }
+            if (!matched) return 0;
+            score += bestTokenScore;
+        }
+        return score;
+    }
+
+    function filterVideoList(videos, cat, topic = null, searchQuery = '') {
+        let base = videos;
+        if (!searchQuery) {
+            if (topic && WATCH_TOPIC_META[topic]) {
+                const kws = WATCH_TOPIC_META[topic].keywords;
+                base = videos.filter((v) => {
+                    const hay = `${v.title || ''} ${(Array.isArray(v.recipe_notes) ? v.recipe_notes.join(' ') : '')}`.toLowerCase();
+                    return kws.some((kw) => hay.includes(kw));
+                });
+            } else if (cat !== 'all') {
+                base = videos.filter((v) => Array.isArray(v.categories) && v.categories.includes(cat));
+            } else {
+                base = videos.slice();
+            }
+        }
+        const q = String(searchQuery || '').trim();
+        if (!q) return base;
+        const scored = [];
+        for (const v of base) {
+            const s = scoreWatchVideoSearch(v, q);
+            if (s > 0) scored.push({ v, s });
+        }
+        scored.sort((a, b) => b.s - a.s);
+        return scored.map((item) => item.v);
     }
 
     function renderFeed(promoteVideoId = null) {
@@ -2002,7 +2046,7 @@
         slideElements.clear();
         renderedCount = 0;
 
-        let baseList = filterVideoList(allVideos, activeCategory, activeTopic);
+        let baseList = filterVideoList(allVideos, activeCategory, activeTopic, activeSearchQuery);
         let pinnedVideo = null;
 
         if (promoteVideoId) {
@@ -2017,7 +2061,12 @@
 
         const recentSeed = pinnedVideo ? [pinnedVideo.creator] : [];
         const recentDishSeed = pinnedVideo ? [detectDishBucket(pinnedVideo)] : [];
-        let list = buildRandomizedQueue(baseList, recentSeed, recentDishSeed, !pinnedVideo);
+        let list;
+        if (activeSearchQuery) {
+            list = baseList.slice();
+        } else {
+            list = buildRandomizedQueue(baseList, recentSeed, recentDishSeed, !pinnedVideo);
+        }
         if (pinnedVideo) {
             list.unshift(pinnedVideo);
         }
@@ -2027,17 +2076,27 @@
         feedEl.innerHTML = '';
 
         if (!filteredVideos.length) {
+            const emptyMsg = activeSearchQuery
+                ? `No vegan Shorts matched “${esc(activeSearchQuery)}”.`
+                : 'No videos in this category yet.';
+            const resetLabel = activeSearchQuery ? 'Clear Search' : 'Show All Videos';
             feedEl.innerHTML = `
                 <div class="watch-loading-slide">
                     <div class="watch-loading-stage">
-                        <p>No videos in this category yet.</p>
-                        <button type="button" class="watch-fallback-btn primary" id="resetCatBtn">Show All Videos</button>
+                        <p>${emptyMsg}</p>
+                        <button type="button" class="watch-fallback-btn primary" id="resetCatBtn">${resetLabel}</button>
                     </div>
                 </div>
             `;
             const resetBtn = document.getElementById('resetCatBtn');
             if (resetBtn) {
-                resetBtn.addEventListener('click', () => selectCategory('all'));
+                resetBtn.addEventListener('click', () => {
+                    if (activeSearchQuery) {
+                        clearWatchSearch();
+                    } else {
+                        selectCategory('all');
+                    }
+                });
             }
             updateCounterAndSteppers();
             return;
@@ -2089,30 +2148,104 @@
         allVideos = fullList;
         totalAllHint = fullList.length;
 
+        if (activeSearchQuery && !filteredVideos.length) {
+            renderFeed(null);
+            return;
+        }
+
         const existingIds = new Set(filteredVideos.map((v) => v.id));
-        const extraMatched = filterVideoList(fullList, activeCategory, activeTopic).filter((v) => !existingIds.has(v.id));
+        const extraMatched = filterVideoList(fullList, activeCategory, activeTopic, activeSearchQuery).filter((v) => !existingIds.has(v.id));
 
         if (extraMatched.length) {
             // Merge unrendered tail with full hydrated catalog right after rendered frontier so full 58-creator catalog appears quickly
             const startIdx = Math.max(renderedCount, activeIndex + 3);
             const head = filteredVideos.slice(0, startIdx);
             const unrenderedOld = filteredVideos.slice(startIdx);
-            const tailCreators = head.slice(-CREATOR_COOLDOWN).map((v) => v.creator);
-            const tailDishes = head.slice(-2).map((v) => detectDishBucket(v));
-            const mergedTail = buildRandomizedQueue([...unrenderedOld, ...extraMatched], tailCreators, tailDishes, false);
-            filteredVideos = [...head, ...mergedTail];
+            if (activeSearchQuery) {
+                const combinedTail = [...unrenderedOld, ...extraMatched].sort(
+                    (a, b) => scoreWatchVideoSearch(b, activeSearchQuery) - scoreWatchVideoSearch(a, activeSearchQuery)
+                );
+                filteredVideos = [...head, ...combinedTail];
+            } else {
+                const tailCreators = head.slice(-CREATOR_COOLDOWN).map((v) => v.creator);
+                const tailDishes = head.slice(-2).map((v) => detectDishBucket(v));
+                const mergedTail = buildRandomizedQueue([...unrenderedOld, ...extraMatched], tailCreators, tailDishes, false);
+                filteredVideos = [...head, ...mergedTail];
+            }
             ensureSlidesRenderedThrough(activeIndex + RENDER_LOOKAHEAD);
         }
         updateCounterAndSteppers();
+    }
+
+    function syncSearchUiState() {
+        const rawVal = searchInputEl ? searchInputEl.value : activeSearchQuery;
+        const hasVal = Boolean(String(rawVal || '').trim() || activeSearchQuery);
+        if (searchFormEl) {
+            searchFormEl.classList.toggle('has-value', hasVal);
+        }
+        if (searchClearEl) {
+            searchClearEl.hidden = !hasVal;
+        }
+    }
+
+    function openMobileSearch() {
+        if (topbarEl) topbarEl.classList.add('is-search-open');
+        if (searchToggleEl) searchToggleEl.setAttribute('aria-expanded', 'true');
+        if (searchInputEl) {
+            searchInputEl.focus();
+            try {
+                searchInputEl.select();
+            } catch {}
+        }
+    }
+
+    function closeMobileSearch() {
+        if (topbarEl) topbarEl.classList.remove('is-search-open');
+        if (searchToggleEl) searchToggleEl.setAttribute('aria-expanded', 'false');
+    }
+
+    function applyWatchSearch(nextQuery, { updateUrl = true } = {}) {
+        const cleaned = String(nextQuery || '').trim();
+        if (cleaned === activeSearchQuery) {
+            syncSearchUiState();
+            return;
+        }
+        activeSearchQuery = cleaned;
+        if (cleaned) {
+            activeTopic = null;
+            activeCategory = 'all';
+        }
+        syncSearchUiState();
+        syncActiveChips({ scrollIntoView: !cleaned });
+        if (updateUrl) {
+            try {
+                const nextUrl = cleaned ? `/watch/?q=${encodeURIComponent(cleaned)}` : (WATCH_CAT_TO_PATH[activeCategory] || '/watch/');
+                window.history.replaceState(null, '', nextUrl);
+            } catch {}
+        }
+        renderFeed(null);
+    }
+
+    function clearWatchSearch({ refocus = false } = {}) {
+        clearTimeout(searchDebounceTimer);
+        if (searchInputEl) searchInputEl.value = '';
+        applyWatchSearch('');
+        if (refocus && searchInputEl) {
+            searchInputEl.focus();
+        } else {
+            closeMobileSearch();
+        }
     }
 
     function syncActiveChips({ scrollIntoView = false } = {}) {
         if (!chipsEl) return;
         let activeBtn = null;
         chipsEl.querySelectorAll('.watch-chip').forEach((btn) => {
-            const isAct = activeTopic
-                ? btn.dataset.topic === activeTopic
-                : (!btn.dataset.topic && btn.dataset.cat === activeCategory);
+            const isAct = activeSearchQuery
+                ? false
+                : (activeTopic
+                    ? btn.dataset.topic === activeTopic
+                    : (!btn.dataset.topic && btn.dataset.cat === activeCategory));
             btn.classList.toggle('active', isAct);
             btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
             if (isAct) activeBtn = btn;
@@ -2123,7 +2256,13 @@
     }
 
     function selectCategory(cat) {
-        if (cat === activeCategory && !activeTopic) return;
+        const hadSearch = Boolean(activeSearchQuery);
+        if (cat === activeCategory && !activeTopic && !hadSearch) return;
+        clearTimeout(searchDebounceTimer);
+        activeSearchQuery = '';
+        if (searchInputEl) searchInputEl.value = '';
+        syncSearchUiState();
+        closeMobileSearch();
         activeTopic = null;
         activeCategory = cat;
         syncActiveChips({ scrollIntoView: true });
@@ -2136,7 +2275,13 @@
 
     function selectTopic(topic) {
         if (!topic || !WATCH_TOPIC_META[topic]) return;
-        if (topic === activeTopic) return;
+        const hadSearch = Boolean(activeSearchQuery);
+        if (topic === activeTopic && !hadSearch) return;
+        clearTimeout(searchDebounceTimer);
+        activeSearchQuery = '';
+        if (searchInputEl) searchInputEl.value = '';
+        syncSearchUiState();
+        closeMobileSearch();
         activeTopic = topic;
         activeCategory = 'all';
         syncActiveChips({ scrollIntoView: true });
@@ -2219,6 +2364,69 @@
             );
         }
 
+        // Compact Watch Search Bar (always inline on desktop; expandable pill on mobile)
+        if (searchToggleEl && searchInputEl) {
+            searchToggleEl.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (window.innerWidth < 768 && topbarEl && !topbarEl.classList.contains('is-search-open')) {
+                    openMobileSearch();
+                } else {
+                    searchInputEl.focus();
+                }
+            });
+        }
+        if (searchInputEl) {
+            searchInputEl.addEventListener('focus', () => {
+                if (window.innerWidth < 768 && topbarEl) {
+                    topbarEl.classList.add('is-search-open');
+                    if (searchToggleEl) searchToggleEl.setAttribute('aria-expanded', 'true');
+                }
+            });
+            searchInputEl.addEventListener('input', () => {
+                syncSearchUiState();
+                clearTimeout(searchDebounceTimer);
+                const val = searchInputEl.value;
+                searchDebounceTimer = setTimeout(() => {
+                    applyWatchSearch(val);
+                }, 180);
+            });
+            searchInputEl.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') {
+                    ev.preventDefault();
+                    if (searchInputEl.value || activeSearchQuery) {
+                        clearWatchSearch({ refocus: false });
+                    } else {
+                        searchInputEl.blur();
+                        closeMobileSearch();
+                    }
+                }
+            });
+        }
+        if (searchFormEl && searchInputEl) {
+            searchFormEl.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                clearTimeout(searchDebounceTimer);
+                applyWatchSearch(searchInputEl.value);
+                if (window.innerWidth < 768) {
+                    searchInputEl.blur();
+                    closeMobileSearch();
+                }
+            });
+        }
+        if (searchClearEl) {
+            searchClearEl.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                clearWatchSearch({ refocus: false });
+            });
+        }
+        document.addEventListener('click', (ev) => {
+            if (window.innerWidth < 768 && topbarEl && topbarEl.classList.contains('is-search-open')) {
+                if (searchFormEl && !searchFormEl.contains(ev.target)) {
+                    closeMobileSearch();
+                }
+            }
+        });
+
         if (prevBtn) prevBtn.addEventListener('click', () => scrollToIndex(activeIndex - 1));
         if (nextBtn) nextBtn.addEventListener('click', () => scrollToIndex(activeIndex + 1));
 
@@ -2266,7 +2474,13 @@
             if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
             const key = ev.key;
-            if (key === 'ArrowDown' || key === 'j' || key === 'J') {
+            if (key === '/' && searchInputEl) {
+                ev.preventDefault();
+                searchInputEl.focus();
+                try {
+                    searchInputEl.select();
+                } catch {}
+            } else if (key === 'ArrowDown' || key === 'j' || key === 'J') {
                 ev.preventDefault();
                 scrollToIndex(activeIndex + 1);
             } else if (key === 'ArrowUp' || key === 'k' || key === 'K') {
@@ -2293,9 +2507,6 @@
                 ev.preventDefault();
                 const cur = filteredVideos[activeIndex];
                 if (cur) openRecipePeek(cur);
-            } else if (key === 'c' || key === 'C') {
-                ev.preventDefault();
-                toggleCaptions();
             }
         });
 
@@ -2344,10 +2555,18 @@
         const params = new URLSearchParams(window.location.search);
         const { pathCat, pathTopic, pathSlug } = parseWatchPathRoute();
         let deepLinkId = params.get('v');
+        const initialQuery = (params.get('q') || '').trim();
         const initialTopic = (pathTopic || params.get('topic') || '').toLowerCase();
         const initialCat = pathCat || params.get('cat');
 
-        if (initialTopic && WATCH_TOPIC_META[initialTopic]) {
+        if (initialQuery) {
+            activeSearchQuery = initialQuery;
+            activeTopic = null;
+            activeCategory = 'all';
+            if (searchInputEl) searchInputEl.value = initialQuery;
+            syncSearchUiState();
+            syncActiveChips({ scrollIntoView: false });
+        } else if (initialTopic && WATCH_TOPIC_META[initialTopic]) {
             activeTopic = initialTopic;
             activeCategory = 'all';
             syncActiveChips({ scrollIntoView: true });
@@ -2368,9 +2587,9 @@
                     if (!deepLinkId && pathSlug) {
                         deepLinkId = resolveVideoIdFromSlug(initVideos, pathSlug);
                     }
-                    const needsFullLookup = Boolean(pathSlug && !deepLinkId);
+                    const needsFullLookup = Boolean((pathSlug && !deepLinkId) || activeSearchQuery);
                     const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
-                    const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic);
+                    const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic, activeSearchQuery);
                     const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
                     const hasEnoughInitial = activeTopic
                         ? matchedInit.length >= 4
