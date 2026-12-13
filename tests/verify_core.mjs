@@ -31,6 +31,7 @@ assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must inclu
 assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include autocomplete container');
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
+assert.ok(indexHtml.includes('class="watch-subtle-cue"') && indexHtml.includes('class="mobile-watch-link"'), 'index.html must include subtle Watch discovery cue and mobile Watch nav link');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
 assert.ok(swJs.includes("'/app.js?v=2.6'"), 'sw.js must precache /app.js?v=2.6');
 assert.ok(swJs.includes("'/style.css?v=3.6'"), 'sw.js must precache /style.css?v=3.6');
@@ -163,8 +164,13 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = route === '/' ? '/style.css?v=3.6' : '/style.css?v=3.1';
+  const expectedCss = (route === '/' || route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.6' : '/style.css?v=3.1';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
+  if (route === '/creators/' || route === '/blog/' || route === '/about/') {
+    assert.ok(html.includes('Fraunces') && html.includes('Plus+Jakarta+Sans'), `${route} must load Fraunces + Plus Jakarta Sans font pairing`);
+    assert.ok(html.includes('seasonalLogoAccent') && html.includes('theme-'), `${route} must match homepage seasonal theme hooks`);
+    assert.ok(html.includes('class="site-footer"'), `${route} must render unified site footer`);
+  }
   assert.ok(html.includes('/watch/'), `${route} must include /watch/ in navigation`);
   assert.ok(html.includes('/blog/'), `${route} must include /blog/ in navigation`);
   assert.ok(html.includes('id="themeToggleBtn"'), `${route} must include visible dark-mode toggle`);
@@ -312,7 +318,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=1.4') && watchHtml.includes('/watch/watch.js?v=1.5'), '/watch/ must load watch.css?v=1.4 and watch.js?v=1.5');
+assert.ok(watchHtml.includes('/watch/watch.css?v=1.4') && watchHtml.includes('/watch/watch.js?v=1.6'), '/watch/ must load watch.css?v=1.4 and watch.js?v=1.6');
 assert.ok(watchHtml.includes('id="watchFeed"') && watchHtml.includes('id="watchChips"') && watchHtml.includes('id="watchPeekOverlay"') && watchHtml.includes('id="shuffleFeedBtn"'), '/watch/ must render watchFeed, chips, Shuffle button, and Recipe Peek drawer');
 assert.ok(
   watchHtml.includes('"@type":"CollectionPage"') &&
@@ -333,6 +339,13 @@ assert.ok(indexHtml.includes('/watch/feed.xml'), 'index.html must include /watch
 
 const watchJsSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.js'), 'utf-8');
 assert.ok(watchJsSrc.includes('sv_watch_taste_v1') && watchJsSrc.includes('recordTasteSignal') && watchJsSrc.includes('getTasteBoost'), 'watch.js must include local taste tuning hooks');
+assert.ok(
+  watchJsSrc.includes('diversifyQueue') &&
+    watchJsSrc.includes('rerankUpcomingQueue') &&
+    watchJsSrc.includes('getTimeOfDayBoost') &&
+    watchJsSrc.includes('getSavedRecipeAffinity'),
+  'watch.js must include multi-axis diversity pacing, live mid-session reranking, time-of-day boost, and saved-recipe warm start'
+);
 assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('scheduleCueAhead') && watchJsSrc.includes('isDataSaverEnabled'), 'watch.js must include silent frame-0 pre-buffering and cue-ahead hooks');
 assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
 
@@ -386,7 +399,8 @@ assert.ok(Array.isArray(videosInitPayload.videos) && videosInitPayload.videos.le
 const videosRes = await fetch(`${BASE}/videos.json`, { headers: { 'Accept-Encoding': 'gzip' } });
 assert.equal(videosRes.status, 200, 'Expected 200 for /videos.json');
 const videosPayload = await videosRes.json();
-assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 100, `Expected >=100 Shorts in videos.json, got ${videosPayload.videos?.length}`);
+assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 500, `Expected >=500 Shorts in videos.json, got ${videosPayload.videos?.length}`);
+assert.ok(Number(videosPayload.channels_active) >= 50, `Expected >=50 active verified vegan channels, got ${videosPayload.channels_active}`);
 const sampleVideo = videosPayload.videos.find((v) => v.recipe_url && v.avatar && v.slug) || videosPayload.videos[0];
 assert.ok(sampleVideo && sampleVideo.id && sampleVideo.slug && sampleVideo.creator && sampleVideo.title && sampleVideo.avatar, 'videos.json items must include id, slug, creator, title, and real avatar');
 

@@ -4,25 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vegan Food Bloggers &amp; Creators Directory | SearchVeg</title>
-    <meta name="description" content="Explore all 126 plant-based recipe creators indexed on SearchVeg, including culinary style summaries, recipe counts, and direct links.">
+    <meta name="description" content="Explore all 125 plant-based recipe creators indexed on SearchVeg, including culinary style summaries, recipe counts, and direct links.">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#4D7320">
     <link rel="canonical" href="https://searchveg.com/creators/">
     <meta property="og:title" content="100+ Vegan Recipe Creators | SearchVeg">
-    <meta property="og:description" content="Browse all 126 plant-based bloggers and chefs featured on SearchVeg.">
+    <meta property="og:description" content="Browse all 125 plant-based bloggers and chefs featured on SearchVeg.">
     <meta property="og:image" content="https://searchveg.com/default.png">
     <meta property="og:url" content="https://searchveg.com/creators/">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=3.6">
 </head>
 <body>
-<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
+<script>
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        var p = new URLSearchParams(window.location.search);
+        var ov = (p.get('theme') || '').toLowerCase();
+        var m = new Date().getMonth() + 1;
+        var st = null;
+        if (ov === 'none' || ov === 'off') st = null;
+        else if (ov === 'holiday' || ov === 'thanksgiving' || ov === 'veganuary') st = ov;
+        else if (m === 11) st = 'thanksgiving';
+        else if (m === 12) st = 'holiday';
+        else if (m === 1) st = 'veganuary';
+        if (st) {
+            document.body.classList.add('theme-' + st);
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.content = st === 'holiday' ? '#2F5D3A' : (st === 'thanksgiving' ? '#B45309' : '#2E7D5B');
+        }
+        window.__svSeasonalTheme = st;
+    })();
+</script>
 <nav class="main-nav">
     <a href="/" class="nav-brand-link logo-link" title="Home">
-        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
+        <span id="seasonalLogoAccent" class="seasonal-logo-accent" aria-hidden="true"></span>
         <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
     </a>
     <div class="nav-links" id="navLinks">
@@ -33,80 +57,31 @@
         <a href="/about/">About</a>
     </div>
     <div class="nav-actions">
-        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <a href="/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Watch</span>
+        </a>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
 </nav>
-<header style="max-width:800px;margin:0 auto 24px auto;">
-    <h1 style="color:var(--accent-color);margin-bottom:8px;">126 Vegan Creators Indexed Daily</h1>
-    <p class="sub-intro">Every recipe on SearchVeg links straight to its original creator. Browse styles or filter by creator, cuisine, or dish below—or <a href="/about/" style="color:var(--accent-color);">submit a plant-based blog</a>.</p>
-    <div class="search-row" style="margin-top:16px;">
+<header class="creators-hero">
+    <h1 class="editorial-title">125 Vegan Creators Indexed Daily</h1>
+    <p class="editorial-subtitle">Every recipe on SearchVeg links straight to its original creator. Browse styles or filter below—or <a href="/about/">submit a plant-based blog</a>.</p>
+    <div class="search-row creators-search-row">
         <div class="search-wrapper">
-            <input type="text" id="creatorFilter" placeholder="Filter 126 creators by name, cuisine, or style (e.g. baking, korean, wfpb)..." style="padding:12px 20px;width:100%;box-sizing:border-box;border-radius:25px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--input-text);font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;outline:none;">
+            <label for="creatorFilter" class="sr-only">Filter creators</label>
+            <span class="creator-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </span>
+            <input type="text" id="creatorFilter" placeholder="Filter 125 creators by name, cuisine, or style (e.g. baking, korean, wfpb)..." inputmode="search" autocomplete="off">
         </div>
     </div>
 </header>
 <main class="gallery" id="creatorsGallery">
-        <article class="card creator-card" data-name="the post-punk kitchen theppk.com iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.">
-            <a href="/creators/the-post-punk-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.theppk.com/wp-content/uploads/2026/12/Lentil_and_Mushroom_Shepherd_s_Pie_-_Plated_2-1024x683.jpg" alt="The Post-Punk Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">The Post-Punk Kitchen</h2>
-                    <p class="creator-summary">Iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.</p>
-                    <div class="blogger">350 recipes · theppk.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="gretchen&#039;s vegan bakery gretchensveganbakery.com bakery-style vegan layer cakes, piped cupcakes, pastry creams, and holiday desserts.">
-            <a href="/creators/gretchen-s-vegan-bakery/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.gretchensveganbakery.com/wp-content/uploads/2023/11/white-christmas-cake-resized-3.jpg" alt="Gretchen&#039;s Vegan Bakery" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Gretchen&#039;s Vegan Bakery</h2>
-                    <p class="creator-summary">Bakery-style vegan layer cakes, piped cupcakes, pastry creams, and holiday desserts.</p>
-                    <div class="blogger">349 recipes · gretchensveganbakery.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="elavegan elavegan.com gluten-free and soy-free vegan staples, yeast-free breads, homemade cheeses, and comfort meals.">
-            <a href="/creators/elavegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://elavegan.com/wp-content/uploads/2026/12/A-pair-of-hands-holds-a-single-thin-golden-brown-wavy-textured-chip-over-a-gray-plate-filled-with-similar-crispy-chips.jpg" alt="Elavegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Elavegan</h2>
-                    <p class="creator-summary">Gluten-free and soy-free vegan staples, yeast-free breads, homemade cheeses, and comfort meals.</p>
-                    <div class="blogger">229 recipes · elavegan.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="my vegan minimalist myveganminimalist.com simple 5-ingredient dips, nut-free pestos, cozy coffees, and easy pantry staples.">
-            <a href="/creators/my-vegan-minimalist/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://myveganminimalist.com/wp-content/uploads/2026/09/Easy-Homemade-Frozen-Limeade-Concentrate-1-3.jpg" alt="My Vegan Minimalist" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">My Vegan Minimalist</h2>
-                    <p class="creator-summary">Simple 5-ingredient dips, nut-free pestos, cozy coffees, and easy pantry staples.</p>
-                    <div class="blogger">191 recipes · myveganminimalist.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="jessica in the kitchen jessicainthekitchen.com cacio e pepe beans, homemade nut butters, and caribbean-touched comfort food.">
-            <a href="/creators/jessica-in-the-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://jessicainthekitchen.com/wp-content/uploads/2026/11/Green-Beans-Almondine_16-267x400.jpg" alt="Jessica in the Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Jessica in the Kitchen</h2>
-                    <p class="creator-summary">Cacio e pepe beans, homemade nut butters, and Caribbean-touched comfort food.</p>
-                    <div class="blogger">107 recipes · jessicainthekitchen.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="domestic gothess domesticgothess.com bakery-style vegan cakes, festive bakes, cheesecakes, and cozy british desserts.">
-            <a href="/creators/domestic-gothess/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://domesticgothess.com/wp-content/uploads/2026/12/gingerbread-swiss-roll-featured-image.jpg" alt="Domestic Gothess" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Domestic Gothess</h2>
-                    <p class="creator-summary">Bakery-style vegan cakes, festive bakes, cheesecakes, and cozy British desserts.</p>
-                    <div class="blogger">29 recipes · domesticgothess.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="the conscious plant kitchen theconsciousplantkitchen.com protein-packed vegan snacks, no-bake truffles, and wholesome refined-sugar-free sweet treats.">
             <a href="/creators/the-conscious-plant-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/09/Walnut-Cookies-768x768.jpg" alt="The Conscious Plant Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -124,6 +99,56 @@
                     <h2 class="title">VegNews</h2>
                     <p class="creator-summary">Trend-driven vegan comfort food, festive holiday bakes, and bold global mains.</p>
                     <div class="blogger">350 recipes · vegnews.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="eat figs, not pigs eatfigsnotpigs.com bold vegan comfort food—cajun pastas, filipino noodle soups, and entertaining fare.">
+            <a href="/creators/eat-figs-not-pigs/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/12/Rocky-Road_2110-1024x1024.jpg" alt="Eat Figs, Not Pigs" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Eat Figs, Not Pigs</h2>
+                    <p class="creator-summary">Bold vegan comfort food—Cajun pastas, Filipino noodle soups, and entertaining fare.</p>
+                    <div class="blogger">289 recipes · eatfigsnotpigs.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="veggiekins veggiekinsblog.com wholesome gluten-free asian-fusion bowls, high-protein tofu puddings, and seasonal pies.">
+            <a href="/creators/veggiekins/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://veggiekinsblog.com/wp-content/uploads/2026/12/CZ5A2161-1200x1799.jpg" alt="Veggiekins" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Veggiekins</h2>
+                    <p class="creator-summary">Wholesome gluten-free Asian-fusion bowls, high-protein tofu puddings, and seasonal pies.</p>
+                    <div class="blogger">261 recipes · veggiekinsblog.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="the hidden veggies thehiddenveggies.com budget-friendly oat-milk cheeses, festive roasts, and family comfort skillets.">
+            <a href="/creators/the-hidden-veggies/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://thehiddenveggies.com/wp-content/uploads/2026/12/vegan-crockpot-mac-and-cheese-sq.jpg" alt="The Hidden Veggies" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">The Hidden Veggies</h2>
+                    <p class="creator-summary">Budget-friendly oat-milk cheeses, festive roasts, and family comfort skillets.</p>
+                    <div class="blogger">130 recipes · thehiddenveggies.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="the post-punk kitchen theppk.com iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.">
+            <a href="/creators/the-post-punk-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.theppk.com/wp-content/uploads/2026/12/Lentil_and_Mushroom_Shepherd_s_Pie_-_Plated_2-1024x683.jpg" alt="The Post-Punk Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">The Post-Punk Kitchen</h2>
+                    <p class="creator-summary">Iconic vegan baking and scratch-made comfort dishes—waffles, cookies, and hearty classics.</p>
+                    <div class="blogger">350 recipes · theppk.com</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="gretchen&#039;s vegan bakery gretchensveganbakery.com bakery-style vegan layer cakes, piped cupcakes, pastry creams, and holiday desserts.">
+            <a href="/creators/gretchen-s-vegan-bakery/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://www.gretchensveganbakery.com/wp-content/uploads/2023/11/white-christmas-cake-resized-3.jpg" alt="Gretchen&#039;s Vegan Bakery" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Gretchen&#039;s Vegan Bakery</h2>
+                    <p class="creator-summary">Bakery-style vegan layer cakes, piped cupcakes, pastry creams, and holiday desserts.</p>
+                    <div class="blogger">349 recipes · gretchensveganbakery.com</div>
                 </div>
             </a>
         </article>
@@ -224,16 +249,6 @@
                     <h2 class="title">The Whole Food Plant Based Cooking Show</h2>
                     <p class="creator-summary">Strict oil-free, whole-food plant-based international classics, baking, and family meals.</p>
                     <div class="blogger">292 recipes · plantbasedcookingshow.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="eat figs, not pigs eatfigsnotpigs.com bold vegan comfort food—cajun pastas, filipino noodle soups, and entertaining fare.">
-            <a href="/creators/eat-figs-not-pigs/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/12/Rocky-Road_2110-1024x1024.jpg" alt="Eat Figs, Not Pigs" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Eat Figs, Not Pigs</h2>
-                    <p class="creator-summary">Bold vegan comfort food—Cajun pastas, Filipino noodle soups, and entertaining fare.</p>
-                    <div class="blogger">289 recipes · eatfigsnotpigs.com</div>
                 </div>
             </a>
         </article>
@@ -354,16 +369,6 @@
                     <h2 class="title">The Foodie Takes Flight</h2>
                     <p class="creator-summary">Flavor-loaded East and Southeast Asian noodles, crispy tofu bowls, and dumplings.</p>
                     <div class="blogger">262 recipes · thefoodietakesflight.com</div>
-                </div>
-            </a>
-        </article>
-        <article class="card creator-card" data-name="veggiekins veggiekinsblog.com wholesome gluten-free asian-fusion bowls, high-protein tofu puddings, and seasonal pies.">
-            <a href="/creators/veggiekins/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://veggiekinsblog.com/wp-content/uploads/2026/12/CZ5A2161-1200x1799.jpg" alt="Veggiekins" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">Veggiekins</h2>
-                    <p class="creator-summary">Wholesome gluten-free Asian-fusion bowls, high-protein tofu puddings, and seasonal pies.</p>
-                    <div class="blogger">261 recipes · veggiekinsblog.com</div>
                 </div>
             </a>
         </article>
@@ -617,6 +622,16 @@
                 </div>
             </a>
         </article>
+        <article class="card creator-card" data-name="elavegan elavegan.com gluten-free and soy-free vegan staples, yeast-free breads, homemade cheeses, and comfort meals.">
+            <a href="/creators/elavegan/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://elavegan.com/wp-content/uploads/2026/12/A-pair-of-hands-holds-a-single-thin-golden-brown-wavy-textured-chip-over-a-gray-plate-filled-with-similar-crispy-chips.jpg" alt="Elavegan" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Elavegan</h2>
+                    <p class="creator-summary">Gluten-free and soy-free vegan staples, yeast-free breads, homemade cheeses, and comfort meals.</p>
+                    <div class="blogger">229 recipes · elavegan.com</div>
+                </div>
+            </a>
+        </article>
         <article class="card creator-card" data-name="cadry&#039;s kitchen cadryskitchen.com crispy air-fryer tofu nuggets, buffalo cauliflower tacos, and snappy weeknight staples.">
             <a href="/creators/cadry-s-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://cadryskitchen.com/wp-content/uploads/2026/10/hor-buffalo-tofu-tacos-vegan.jpg" alt="Cadry&#039;s Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -747,6 +762,16 @@
                 </div>
             </a>
         </article>
+        <article class="card creator-card" data-name="my vegan minimalist myveganminimalist.com simple 5-ingredient dips, nut-free pestos, cozy coffees, and easy pantry staples.">
+            <a href="/creators/my-vegan-minimalist/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://myveganminimalist.com/wp-content/uploads/2026/09/Easy-Homemade-Frozen-Limeade-Concentrate-1-3.jpg" alt="My Vegan Minimalist" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">My Vegan Minimalist</h2>
+                    <p class="creator-summary">Simple 5-ingredient dips, nut-free pestos, cozy coffees, and easy pantry staples.</p>
+                    <div class="blogger">191 recipes · myveganminimalist.com</div>
+                </div>
+            </a>
+        </article>
         <article class="card creator-card" data-name="vegan heaven veganheaven.org weeknight yaki udon, creamy bean soups, and 30-minute international favorites.">
             <a href="/creators/vegan-heaven/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://veganheaven.org/wp-content/uploads/2026/10/Tuscan-White-Bean-Soup-12.jpg" alt="Vegan Heaven" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -857,16 +882,6 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="the hidden veggies thehiddenveggies.com budget-friendly oat-milk cheeses, festive roasts, and family comfort skillets.">
-            <a href="/creators/the-hidden-veggies/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://thehiddenveggies.com/wp-content/uploads/2026/12/vegan-crockpot-mac-and-cheese-sq.jpg" alt="The Hidden Veggies" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">The Hidden Veggies</h2>
-                    <p class="creator-summary">Budget-friendly oat-milk cheeses, festive roasts, and family comfort skillets.</p>
-                    <div class="blogger">130 recipes · thehiddenveggies.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="the veg space thevegspace.co.uk quick british weeknight curries, wagamama noodle copycats, and creamy dhals.">
             <a href="/creators/the-veg-space/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://www.thevegspace.co.uk/wp-content/uploads/2022/10/microwave-porridge.jpg" alt="The Veg Space" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -904,6 +919,16 @@
                     <h2 class="title">High Carb Hannah</h2>
                     <p class="creator-summary">Low-fat, high-carb starch staples—banana bread, garlic tofu, and oil-free pasta.</p>
                     <div class="blogger">113 recipes · highcarbhannah.co</div>
+                </div>
+            </a>
+        </article>
+        <article class="card creator-card" data-name="jessica in the kitchen jessicainthekitchen.com cacio e pepe beans, homemade nut butters, and caribbean-touched comfort food.">
+            <a href="/creators/jessica-in-the-kitchen/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://jessicainthekitchen.com/wp-content/uploads/2026/11/Green-Beans-Almondine_16-267x400.jpg" alt="Jessica in the Kitchen" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Jessica in the Kitchen</h2>
+                    <p class="creator-summary">Cacio e pepe beans, homemade nut butters, and Caribbean-touched comfort food.</p>
+                    <div class="blogger">107 recipes · jessicainthekitchen.com</div>
                 </div>
             </a>
         </article>
@@ -1077,6 +1102,16 @@
                 </div>
             </a>
         </article>
+        <article class="card creator-card" data-name="domestic gothess domesticgothess.com bakery-style vegan cakes, festive bakes, cheesecakes, and cozy british desserts.">
+            <a href="/creators/domestic-gothess/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
+                <img src="https://domesticgothess.com/wp-content/uploads/2026/12/gingerbread-swiss-roll-featured-image.jpg" alt="Domestic Gothess" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
+                <div class="info">
+                    <h2 class="title">Domestic Gothess</h2>
+                    <p class="creator-summary">Bakery-style vegan cakes, festive bakes, cheesecakes, and cozy British desserts.</p>
+                    <div class="blogger">29 recipes · domesticgothess.com</div>
+                </div>
+            </a>
+        </article>
         <article class="card creator-card" data-name="plant-based folk plantbasedfolk.com vibrant vegan lebanese and middle eastern home cooking—mezze, stews, and bakes.">
             <a href="/creators/plant-based-folk/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="https://plantbasedfolk.com/wp-content/uploads/2026/11/homemade-trail-mix-3-scaled.jpg" alt="Plant-Based Folk" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -1207,16 +1242,6 @@
                 </div>
             </a>
         </article>
-        <article class="card creator-card" data-name="a couple cooks (vegan recipes) acouplecooks.com approachable party dips, creamy bean appetizers, and festive seasonal mocktails.">
-            <a href="/creators/a-couple-cooks-vegan-recipes/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
-                <img src="https://www.acouplecooks.com/wp-content/uploads/2026/11/Harvest-Salad-Bowl_007.jpg" alt="A Couple Cooks (Vegan Recipes)" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
-                <div class="info">
-                    <h2 class="title">A Couple Cooks (Vegan Recipes)</h2>
-                    <p class="creator-summary">Approachable party dips, creamy bean appetizers, and festive seasonal mocktails.</p>
-                    <div class="blogger">16 recipes · acouplecooks.com</div>
-                </div>
-            </a>
-        </article>
         <article class="card creator-card" data-name="elsa&#039;s wholesome life elsaswholesomelife.com colorful singaporean laksa, jackfruit tacos, and sunlit australian bowls.">
             <a href="/creators/elsa-s-wholesome-life/" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
                 <img src="http://static1.squarespace.com/static/5646cc17e4b0a2863f2ce1a2/58927a08e58c62319356c515/62099bb56a25c62651c19b7b/1644816998563/Untitled+design+%284%29.png?format=1500w" alt="Elsa&#039;s Wholesome Life" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';this.style.padding='20px';">
@@ -1308,20 +1333,81 @@
             </a>
         </article>
 </main>
-<section class="card" style="max-width:760px;margin:40px auto 0 auto;padding:24px;height:auto;cursor:default;">
-    <h2 style="margin-top:0;color:var(--accent-color);font-size:1.2em;">Featured on SearchVeg?</h2>
-    <p style="font-size:0.95em;line-height:1.6;">Share your SearchVeg creator page with your readers or add a clean attribution link on your press/about page:</p>
-    <code id="badgeSnippet" style="display:block;padding:12px;border-radius:8px;background:var(--bg-color);border:1px solid var(--input-border);font-size:13px;overflow-x:auto;margin-bottom:12px;">&lt;a href="https://searchveg.com/creators/" target="_blank" rel="noopener"&gt;Featured on SearchVeg&lt;/a&gt;</code>
-    <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Attribution Link',2000);})">Copy Attribution Link</button>
+<section class="editorial-card creator-attribution-card">
+    <h2>Featured on SearchVeg?</h2>
+    <p>Share your SearchVeg creator page with your readers or add a clean attribution link on your press or about page:</p>
+    <code id="badgeSnippet" class="creator-code-snippet">&lt;a href="https://searchveg.com/creators/" target="_blank" rel="noopener"&gt;Featured on SearchVeg&lt;/a&gt;</code>
+    <button type="button" class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Attribution Link',2000);})">Copy Attribution Link</button>
 </section>
-<footer>
-    <p>SearchVeg sends 100% of recipe clicks directly to the creators who develop and photograph each meal.</p>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid" aria-label="Browse vegan recipe directories">
+            <div class="footer-col">
+                <h3 class="footer-heading">Popular Collections</h3>
+                <ul>
+                    <li><a href="/digest/">Weekly Top 10 Digest</a></li>
+                    <li><a href="/vegan/trending/">Trending Vegan</a></li>
+                    <li><a href="/vegan/high-protein-dinners/">High-Protein Dinners</a></li>
+                    <li><a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a></li>
+                    <li><a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a></li>
+                    <li><a href="/vegan/budget-meals/">Budget Meals</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Diets &amp; Cuisines</h3>
+                <ul>
+                    <li><a href="/vegan/meals/">Vegan Dinners</a></li>
+                    <li><a href="/vegan/sweets/">Vegan Desserts</a></li>
+                    <li><a href="/vegan/snacks-sides/">Snacks &amp; Sides</a></li>
+                    <li><a href="/vegan/high-protein/">High Protein Vegan</a></li>
+                    <li><a href="/vegan/wfpb/">Whole Food Plant Based</a></li>
+                    <li><a href="/vegan/gluten-free/">Gluten Free Vegan</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Top Ingredients</h3>
+                <ul>
+                    <li><a href="/vegan/in-season/">In Season Now</a></li>
+                    <li><a href="/vegan/ingredients/">All 37 Ingredients</a></li>
+                    <li><a href="/vegan/ingredients/tofu/">Tofu Recipes</a></li>
+                    <li><a href="/vegan/ingredients/chickpea/">Chickpea Recipes</a></li>
+                    <li><a href="/vegan/ingredients/lentil/">Lentil Recipes</a></li>
+                    <li><a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Explore SearchVeg</h3>
+                <ul>
+                    <li><a href="/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="/creators/">100+ Creators</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/about/">About SearchVeg</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                    <li><a href="/feed.xml">RSS Feed</a></li>
+                </ul>
+                <p class="footer-about-note">Updated daily with fresh plant-based recipes from 100+ independent vegan creators.</p>
+            </div>
+        </div>
+        <p class="footer-disclaimer">SearchVeg sends 100% of recipe clicks directly to the independent creators who test, photograph, and write each plant-based meal.</p>
+    </div>
 </footer>
 <script>
+(function(){
+    var logoAccents={
+        holiday:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L7 10H10.5L6 16H18L13.5 10H17L12 3Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 16V21"/><circle cx="12" cy="8.5" r="1.2" fill="#9E2A2B" stroke="none"/><circle cx="10" cy="13" r="1.1" fill="#9E2A2B" stroke="none"/><circle cx="14.2" cy="13.5" r="1.1" fill="#9E2A2B" stroke="none"/></svg>',
+        thanksgiving:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 7.5L5 6.5L7.5 11L3.5 12.5L8 15L7 18.5L12 16.5L17 18.5L16 15L20.5 12.5L16.5 11L19 6.5L14.5 7.5L12 2Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 16.5V22"/></svg>',
+        veganuary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 13C12 8.5 8.5 5 4 5C4 9.5 7.5 13 12 13Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 11C12 6.5 15.5 3 20 3C20 7.5 16.5 11 12 11Z" fill="currentColor" fill-opacity="0.18"/></svg>'
+    };
+    var ae=document.getElementById('seasonalLogoAccent');
+    if(ae&&window.__svSeasonalTheme&&logoAccents[window.__svSeasonalTheme])ae.innerHTML=logoAccents[window.__svSeasonalTheme];
+})();
 const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
 if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
 const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
-function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}
+function syncThemeBtn(){
+    const dk=document.body.classList.contains('dark-mode');
+    if(tb){tb.textContent=dk?'☀️':'🌙';tb.setAttribute('aria-label',dk?'Switch to light mode':'Switch to dark mode');tb.title=dk?'Switch to light mode':'Switch to dark mode';}
+}
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 const cf=document.getElementById('creatorFilter');

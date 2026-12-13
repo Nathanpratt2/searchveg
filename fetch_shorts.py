@@ -28,8 +28,8 @@ VIDEO_SITEMAP_FILE = os.path.join(ROOT, "video-sitemap.xml")
 WATCH_FEED_FILE = os.path.join(ROOT, "watch", "feed.xml")
 INDEXNOW_QUEUE_FILE = os.path.join(ROOT, "indexnow_queue.json")
 
-MAX_VIDEOS = 420
-INITIAL_VIDEOS = 24
+MAX_VIDEOS = 720
+INITIAL_VIDEOS = 30
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"
 }
@@ -776,12 +776,13 @@ def main():
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(out_payload, f, ensure_ascii=False, separators=(",", ":"))
 
+    initial_slice = build_curated_initial_slice(interleaved, INITIAL_VIDEOS)
     init_payload = {
         "updated": now_iso,
         "channels_active": effective_channels,
-        "total": min(len(interleaved), INITIAL_VIDEOS),
+        "total": len(initial_slice),
         "total_all": len(interleaved),
-        "videos": interleaved[:INITIAL_VIDEOS],
+        "videos": initial_slice,
     }
     with open(OUTPUT_INITIAL_FILE, "w", encoding="utf-8") as f:
         json.dump(init_payload, f, ensure_ascii=False, separators=(",", ":"))
@@ -800,6 +801,84 @@ def main():
         f"notes: {notes_extracted}, avatars fetched: {avatars_updated}, audited: {len(audit_ids)}, "
         f"pruned: {pruned_unembeddable}, new_indexnow: {len(newly_added_records)})"
     )
+
+
+def build_curated_initial_slice(videos: list[dict], limit: int) -> list[dict]:
+    """Select a high-satisfaction initial slice: unique creators, balanced categories,
+    preferring fresh recipe-linked Shorts with rich extracted notes."""
+    if len(videos) <= limit:
+        return list(videos)
+
+    now = datetime.now(timezone.utc)
+
+    def quality_score(v: dict) -> float:
+        score = 0.0
+        if v.get("recipe_url"):
+            score += 3.0 if v.get("recipe_match_type") == "description" else 2.4
+        notes = v.get("recipe_notes") or []
+        if len(notes) >= 3:
+            score += 1.6
+        elif len(notes) >= 1:
+            score += 0.8
+        if v.get("avatar"):
+            score += 0.3
+        pub = v.get("published") or ""
+        if pub:
+            try:
+                dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
+                age_days = max(0.0, (now - dt).total_seconds() / 86400.0)
+                if age_days < 60:
+                    score += ((60.0 - age_days) / 60.0) * 1.5
+            except Exception:
+                pass
+        return score
+
+    ranked = sorted(videos, key=quality_score, reverse=True)
+    selected: list[dict] = []
+    seen_ids: set[str] = set()
+    used_creators: set[str] = set()
+
+    # Pass 1: Guarantee strong coverage across each major category with unique creators
+    cat_quotas = [("meal", 10), ("protein", 6), ("quick", 6), ("sweet", 6)]
+    for cat, quota in cat_quotas:
+        picked = 0
+        for v in ranked:
+            if len(selected) >= limit or picked >= quota:
+                break
+            vid = v.get("id")
+            creator = v.get("creator")
+            cats = v.get("categories") or []
+            if vid in seen_ids or creator in used_creators:
+                continue
+            if cat in cats:
+                selected.append(v)
+                seen_ids.add(vid)
+                used_creators.add(creator)
+                picked += 1
+
+    # Pass 2: Fill remaining slots with top unique-creator Shorts
+    for v in ranked:
+        if len(selected) >= limit:
+            break
+        vid = v.get("id")
+        creator = v.get("creator")
+        if vid in seen_ids or creator in used_creators:
+            continue
+        selected.append(v)
+        seen_ids.add(vid)
+        used_creators.add(creator)
+
+    # Pass 3: Fallback if fewer unique creators than limit
+    for v in ranked:
+        if len(selected) >= limit:
+            break
+        vid = v.get("id")
+        if vid in seen_ids:
+            continue
+        selected.append(v)
+        seen_ids.add(vid)
+
+    return selected[:limit]
 
 
 def make_video_slug(title: str, video_id: str) -> str:

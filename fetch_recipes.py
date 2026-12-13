@@ -1788,6 +1788,125 @@ def generate_creator_directory(recipes):
 
         personal_badge = html_esc(f'<a href="{canonical}" target="_blank" rel="noopener">Featured on SearchVeg — {c["display"]}</a>')
         interactive_href = f'/?creator={quote(c["raw"])}'
+
+        shared_theme_preload = """<script>
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        var p = new URLSearchParams(window.location.search);
+        var ov = (p.get('theme') || '').toLowerCase();
+        var m = new Date().getMonth() + 1;
+        var st = null;
+        if (ov === 'none' || ov === 'off') st = null;
+        else if (ov === 'holiday' || ov === 'thanksgiving' || ov === 'veganuary') st = ov;
+        else if (m === 11) st = 'thanksgiving';
+        else if (m === 12) st = 'holiday';
+        else if (m === 1) st = 'veganuary';
+        if (st) {
+            document.body.classList.add('theme-' + st);
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.content = st === 'holiday' ? '#2F5D3A' : (st === 'thanksgiving' ? '#B45309' : '#2E7D5B');
+        }
+        window.__svSeasonalTheme = st;
+    })();
+</script>"""
+
+        shared_nav = """<nav class="main-nav">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
+        <span id="seasonalLogoAccent" class="seasonal-logo-accent" aria-hidden="true"></span>
+        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
+    </a>
+    <div class="nav-links" id="navLinks">
+        <a href="/">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
+        <a href="/creators/" class="active-nav">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+    </div>
+    <div class="nav-actions">
+        <a href="/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Watch</span>
+        </a>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+</nav>"""
+
+        shared_footer = """<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid" aria-label="Browse vegan recipe directories">
+            <div class="footer-col">
+                <h3 class="footer-heading">Popular Collections</h3>
+                <ul>
+                    <li><a href="/digest/">Weekly Top 10 Digest</a></li>
+                    <li><a href="/vegan/trending/">Trending Vegan</a></li>
+                    <li><a href="/vegan/high-protein-dinners/">High-Protein Dinners</a></li>
+                    <li><a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a></li>
+                    <li><a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a></li>
+                    <li><a href="/vegan/budget-meals/">Budget Meals</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Diets &amp; Cuisines</h3>
+                <ul>
+                    <li><a href="/vegan/meals/">Vegan Dinners</a></li>
+                    <li><a href="/vegan/sweets/">Vegan Desserts</a></li>
+                    <li><a href="/vegan/snacks-sides/">Snacks &amp; Sides</a></li>
+                    <li><a href="/vegan/high-protein/">High Protein Vegan</a></li>
+                    <li><a href="/vegan/wfpb/">Whole Food Plant Based</a></li>
+                    <li><a href="/vegan/gluten-free/">Gluten Free Vegan</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Top Ingredients</h3>
+                <ul>
+                    <li><a href="/vegan/in-season/">In Season Now</a></li>
+                    <li><a href="/vegan/ingredients/">All 37 Ingredients</a></li>
+                    <li><a href="/vegan/ingredients/tofu/">Tofu Recipes</a></li>
+                    <li><a href="/vegan/ingredients/chickpea/">Chickpea Recipes</a></li>
+                    <li><a href="/vegan/ingredients/lentil/">Lentil Recipes</a></li>
+                    <li><a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Explore SearchVeg</h3>
+                <ul>
+                    <li><a href="/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="/creators/">100+ Creators</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/about/">About SearchVeg</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                    <li><a href="/feed.xml">RSS Feed</a></li>
+                </ul>
+                <p class="footer-about-note">Updated daily with fresh plant-based recipes from 100+ independent vegan creators.</p>
+            </div>
+        </div>
+        <p class="footer-disclaimer">SearchVeg sends 100% of recipe clicks directly to the independent creators who test, photograph, and write each plant-based meal.</p>
+    </div>
+</footer>"""
+
+        shared_theme_script = """(function(){
+    var logoAccents={
+        holiday:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L7 10H10.5L6 16H18L13.5 10H17L12 3Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 16V21"/><circle cx="12" cy="8.5" r="1.2" fill="#9E2A2B" stroke="none"/><circle cx="10" cy="13" r="1.1" fill="#9E2A2B" stroke="none"/><circle cx="14.2" cy="13.5" r="1.1" fill="#9E2A2B" stroke="none"/></svg>',
+        thanksgiving:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 7.5L5 6.5L7.5 11L3.5 12.5L8 15L7 18.5L12 16.5L17 18.5L16 15L20.5 12.5L16.5 11L19 6.5L14.5 7.5L12 2Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 16.5V22"/></svg>',
+        veganuary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 13C12 8.5 8.5 5 4 5C4 9.5 7.5 13 12 13Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 11C12 6.5 15.5 3 20 3C20 7.5 16.5 11 12 11Z" fill="currentColor" fill-opacity="0.18"/></svg>'
+    };
+    var ae=document.getElementById('seasonalLogoAccent');
+    if(ae&&window.__svSeasonalTheme&&logoAccents[window.__svSeasonalTheme])ae.innerHTML=logoAccents[window.__svSeasonalTheme];
+})();
+const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
+if(hb&&nl)hb.addEventListener('click',()=>{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';});
+const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
+function syncThemeBtn(){
+    const dk=document.body.classList.contains('dark-mode');
+    if(tb){tb.textContent=dk?'☀️':'🌙';tb.setAttribute('aria-label',dk?'Switch to light mode':'Switch to dark mode');tb.title=dk?'Switch to light mode':'Switch to dark mode';}
+}
+syncThemeBtn();
+if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});"""
+
         profile_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1796,6 +1915,7 @@ def generate_creator_directory(recipes):
     <title>{html_esc(c['display'])} Vegan Recipes ({c['count']:,}) | SearchVeg</title>
     <meta name="description" content="{html_esc(c['display'])}: {html_esc(summary)} Browse {c['count']:,} indexed recipes on SearchVeg.">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#4D7320">
     <link rel="canonical" href="{canonical}">
     <meta property="og:title" content="{html_esc(c['display'])} Vegan Recipes | SearchVeg">
     <meta property="og:description" content="{html_esc(summary)}">
@@ -1807,59 +1927,37 @@ def generate_creator_directory(recipes):
     <meta name="twitter:description" content="{html_esc(summary)}">
     <meta name="twitter:image" content="{html_esc(og_img)}">
     <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=3.6">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
-<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
-<nav class="main-nav">
-    <a href="/" class="nav-brand-link logo-link" title="Home">
-        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
-        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
-    </a>
-    <div class="nav-links" id="navLinks">
-        <a href="/">Find a Recipe</a>
-        <a href="/watch/">Watch</a>
-        <a href="/creators/" class="active-nav">Creators</a>
-        <a href="/blog/">Blog</a>
-        <a href="/about/">About</a>
-    </div>
-    <div class="nav-actions">
-        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
-        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
-    </div>
-</nav>
-<header style="max-width:860px;margin:0 auto 28px auto;">
-    <h1 style="color:var(--accent-color);margin-bottom:8px;">{html_esc(c['display'])}</h1>
-    <p class="sub-intro" style="max-width:680px;margin:0 auto 12px auto;">{html_esc(summary)}</p>
-    <p style="font-size:0.9em;color:var(--text-muted);margin:0 0 18px 0;">{c['count']:,} recipes indexed from <strong>{html_esc(c['domain'])}</strong> · Updated {latest_day}</p>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-        <a href="{interactive_href}" class="btn active-filter" style="display:inline-flex;text-decoration:none;padding:10px 24px;">Search &amp; Filter All {c['count']:,} Recipes →</a>
-        <a href="/creators/" class="btn" style="display:inline-flex;text-decoration:none;padding:10px 20px;">← All Creators</a>
+{shared_theme_preload}
+{shared_nav}
+<header class="creators-hero">
+    <h1 class="editorial-title">{html_esc(c['display'])}</h1>
+    <p class="editorial-subtitle">{html_esc(summary)}</p>
+    <p class="creator-meta-line">{c['count']:,} recipes indexed from <strong>{html_esc(c['domain'])}</strong> · Updated {latest_day}</p>
+    <div class="creators-hero-actions">
+        <a href="{interactive_href}" class="btn active-filter">Search &amp; Filter All {c['count']:,} Recipes →</a>
+        <a href="/creators/" class="btn">← All Creators</a>
     </div>
 </header>
 <main class="gallery">
 {chr(10).join(recipe_cards_html)}
 </main>
-<section class="card" style="max-width:760px;margin:40px auto 0 auto;padding:24px;height:auto;cursor:default;">
-    <h2 style="margin-top:0;color:var(--accent-color);font-size:1.15em;">Are you {html_esc(c['display'])}?</h2>
-    <p style="font-size:0.95em;line-height:1.6;">Share your SearchVeg creator page with your readers or add an attribution link on your blog:</p>
-    <code id="badgeSnippet" style="display:block;padding:12px;border-radius:8px;background:var(--bg-color);border:1px solid var(--input-border);font-size:13px;overflow-x:auto;margin-bottom:12px;">{personal_badge}</code>
-    <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Creator Link',2000);}})">Copy Creator Link</button>
+<section class="editorial-card creator-attribution-card">
+    <h2>Are you {html_esc(c['display'])}?</h2>
+    <p>Share your SearchVeg creator page with your readers or add a clean attribution link on your blog:</p>
+    <code id="badgeSnippet" class="creator-code-snippet">{personal_badge}</code>
+    <button type="button" class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Creator Link',2000);}})">Copy Creator Link</button>
 </section>
-<footer>
-    <p>Every recipe on SearchVeg opens directly on <strong>{html_esc(c['domain'])}</strong> to support independent vegan creators.</p>
-</footer>
+{shared_footer}
 <script>
-const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
-if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
-const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
-function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
-syncThemeBtn();
-if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
+{shared_theme_script}
 </script>
 </body>
 </html>"""
@@ -1885,6 +1983,7 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
     <title>Vegan Food Bloggers &amp; Creators Directory | SearchVeg</title>
     <meta name="description" content="Explore all {len(sorted_creators)} plant-based recipe creators indexed on SearchVeg, including culinary style summaries, recipe counts, and direct links.">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#4D7320">
     <link rel="canonical" href="https://searchveg.com/creators/">
     <meta property="og:title" content="100+ Vegan Recipe Creators | SearchVeg">
     <meta property="og:description" content="Browse all {len(sorted_creators)} plant-based bloggers and chefs featured on SearchVeg.">
@@ -1892,58 +1991,43 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
     <meta property="og:url" content="https://searchveg.com/creators/">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.1">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=3.6">
 </head>
 <body>
-<script>if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark-mode');</script>
-<nav class="main-nav">
-    <a href="/" class="nav-brand-link logo-link" title="Home">
-        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
-        <script>if(localStorage.getItem('theme')==='dark')document.getElementById('navLogoImg').src='/default_darkmode.png?v=2.1';</script>
-    </a>
-    <div class="nav-links" id="navLinks">
-        <a href="/">Find a Recipe</a>
-        <a href="/watch/">Watch</a>
-        <a href="/creators/" class="active-nav">Creators</a>
-        <a href="/blog/">Blog</a>
-        <a href="/about/">About</a>
-    </div>
-    <div class="nav-actions">
-        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
-        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
-    </div>
-</nav>
-<header style="max-width:800px;margin:0 auto 24px auto;">
-    <h1 style="color:var(--accent-color);margin-bottom:8px;">{len(sorted_creators)} Vegan Creators Indexed Daily</h1>
-    <p class="sub-intro">Every recipe on SearchVeg links straight to its original creator. Browse styles or filter by creator, cuisine, or dish below—or <a href="/about/" style="color:var(--accent-color);">submit a plant-based blog</a>.</p>
-    <div class="search-row" style="margin-top:16px;">
+{shared_theme_preload}
+{shared_nav}
+<header class="creators-hero">
+    <h1 class="editorial-title">{len(sorted_creators)} Vegan Creators Indexed Daily</h1>
+    <p class="editorial-subtitle">Every recipe on SearchVeg links straight to its original creator. Browse styles or filter below—or <a href="/about/">submit a plant-based blog</a>.</p>
+    <div class="search-row creators-search-row">
         <div class="search-wrapper">
-            <input type="text" id="creatorFilter" placeholder="Filter {len(sorted_creators)} creators by name, cuisine, or style (e.g. baking, korean, wfpb)..." style="padding:12px 20px;width:100%;box-sizing:border-box;border-radius:25px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--input-text);font-family:'Poppins',sans-serif;font-size:15px;font-weight:600;outline:none;">
+            <label for="creatorFilter" class="sr-only">Filter creators</label>
+            <span class="creator-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </span>
+            <input type="text" id="creatorFilter" placeholder="Filter {len(sorted_creators)} creators by name, cuisine, or style (e.g. baking, korean, wfpb)..." inputmode="search" autocomplete="off">
         </div>
     </div>
 </header>
 <main class="gallery" id="creatorsGallery">
 {chr(10).join(cards)}
 </main>
-<section class="card" style="max-width:760px;margin:40px auto 0 auto;padding:24px;height:auto;cursor:default;">
-    <h2 style="margin-top:0;color:var(--accent-color);font-size:1.2em;">Featured on SearchVeg?</h2>
-    <p style="font-size:0.95em;line-height:1.6;">Share your SearchVeg creator page with your readers or add a clean attribution link on your press/about page:</p>
-    <code id="badgeSnippet" style="display:block;padding:12px;border-radius:8px;background:var(--bg-color);border:1px solid var(--input-border);font-size:13px;overflow-x:auto;margin-bottom:12px;">{badge_code}</code>
-    <button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Attribution Link',2000);}})">Copy Attribution Link</button>
+<section class="editorial-card creator-attribution-card">
+    <h2>Featured on SearchVeg?</h2>
+    <p>Share your SearchVeg creator page with your readers or add a clean attribution link on your press or about page:</p>
+    <code id="badgeSnippet" class="creator-code-snippet">{badge_code}</code>
+    <button type="button" class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('badgeSnippet').textContent).then(()=>{{this.textContent='✓ Copied';setTimeout(()=>this.textContent='Copy Attribution Link',2000);}})">Copy Attribution Link</button>
 </section>
-<footer>
-    <p>SearchVeg sends 100% of recipe clicks directly to the creators who develop and photograph each meal.</p>
-</footer>
+{shared_footer}
 <script>
-const hb=document.getElementById('hamburgerBtn'),nl=document.getElementById('navLinks');
-if(hb&&nl)hb.addEventListener('click',()=>{{nl.classList.toggle('active');hb.innerText=hb.innerText==='☰'?'✕':'☰';}});
-const tb=document.getElementById('themeToggleBtn'),li=document.getElementById('navLogoImg');
-function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('dark-mode')?'☀️':'🌙';}}
-syncThemeBtn();
-if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
+{shared_theme_script}
 const cf=document.getElementById('creatorFilter');
 if(cf)cf.addEventListener('input',()=>{{
     const q=cf.value.trim().toLowerCase();

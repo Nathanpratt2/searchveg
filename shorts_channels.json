@@ -38,7 +38,7 @@
   {
     "name": "FitGreenMind",
     "handle": "@FitGreenMind",
-    "channel_id": "UCYCsvokUuaNR_h8UqUePPcg",
+    "channel_id": "UCeBRdQWMFduE1cjeoulqaqw",
     "creator_slug": null,
     "blog_name": null,
     "domain": "fitgreenmind.com",
@@ -47,7 +47,7 @@
   {
     "name": "Cheap Lazy Vegan",
     "handle": "@CheapLazyVegan",
-    "channel_id": "UCS_6_6KoUGdi90UeETK2BUA",
+    "channel_id": "UCEjkioV3LO_OIUaSWRxFZ3A",
     "creator_slug": "the-cheap-lazy-vegan",
     "blog_name": "The Cheap Lazy Vegan",
     "domain": "thecheaplazyvegan.com",
@@ -74,7 +74,7 @@
   {
     "name": "Andrew Bernard",
     "handle": "@TheNardDogCooks",
-    "channel_id": "UCl8XKcRJi8fLuR58r7DBXSA",
+    "channel_id": "UCgs9-XogD8tcyylH_YTylqg",
     "creator_slug": "make-it-dairy-free",
     "blog_name": "Make It Dairy Free",
     "domain": "makeitdairyfree.com",
@@ -146,7 +146,7 @@
   {
     "name": "Hot For Food",
     "handle": "@hotforfood",
-    "channel_id": "UCx-S6eBuL9SlwNZTHI6P9Bg",
+    "channel_id": "UCudzojQxnLAI7uQPVYJy_oQ",
     "creator_slug": "hot-for-food",
     "blog_name": "Hot For Food",
     "domain": "hotforfoodblog.com",
@@ -164,7 +164,7 @@
   {
     "name": "Elavegan",
     "handle": "@Elavegan",
-    "channel_id": "UC3iiSjRgsjJb0z8A6EKah6w",
+    "channel_id": "UC80facrUfOSKTiiMA6V6Owg",
     "creator_slug": "elavegan",
     "blog_name": "Elavegan",
     "domain": "elavegan.com",
@@ -295,5 +295,230 @@
     "blog_name": null,
     "domain": "wellyourworld.com",
     "avatar": "https://yt3.googleusercontent.com/Z2oBfMeYTs19iG6bzf1TNMTIcD1JXjxF9SLYUuHeoq5FBtlGFOsIFPHgaajOE3jmA_ZMEwGRspg=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Make It Dairy Free",
+    "handle": "@MakeItDairyFree",
+    "channel_id": "UCl8XKcRJi8fLuR58r7DBXSA",
+    "creator_slug": "make-it-dairy-free",
+    "blog_name": "Make It Dairy Free",
+    "domain": "makeitdairyfree.com",
+    "avatar": "https://yt3.googleusercontent.com/czO_6lEc41WglFhETYvTVYJj1-uqjHDoJKj9Vdy6k_l96p1jdrd8idepojg-31VufnSLqeWENw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Sweet Simple Vegan",
+    "handle": "@SweetSimpleVegan",
+    "channel_id": "UCDYDFqV45Nqp4V8eaCI_UVQ",
+    "creator_slug": "sweet-simple-vegan",
+    "blog_name": "Sweet Simple Vegan",
+    "domain": "sweetsimplevegan.com",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nLiuxRBpBpKESjeHao2z0VV-1DL9x8to9b5K9P6w7VHAo=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "The Happy Pear",
+    "handle": "@thehappypear",
+    "channel_id": "UCr1PC384fLPw5PxyXecQDTw",
+    "creator_slug": "the-happy-pear",
+    "blog_name": "The Happy Pear",
+    "domain": "thehappypear.ie",
+    "avatar": "https://yt3.googleusercontent.com/pevdlxh1CCH9QP0LqnvkuXs6rNp98oxp6Q7lBdIh6nc5o5rnVs6XdPaKCPwDYNage_HUYAo5Kg=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Plantifully Based",
+    "handle": "@PlantifullyBased",
+    "channel_id": "UCfPRhgzwdfJmrs2Lbp_uAFg",
+    "creator_slug": "plantifully-based",
+    "blog_name": "Plantifully Based",
+    "domain": "plantifullybasedblog.com",
+    "avatar": "https://yt3.googleusercontent.com/TeaYMFNOQS5Q0sJLYEYfOAdZNweTdXpTNNB5K8T92Q4uGmEP_Q_6l0k0eOEQecVh6U7uPq_Fyw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Plant-Based on a Budget",
+    "handle": "@ToniOkamoto",
+    "channel_id": "UCGvPMfeZRjr39xGTnIm0dmg",
+    "creator_slug": "plant-based-on-a-budget",
+    "blog_name": "Plant-Based on a Budget",
+    "domain": "plantbasedonabudget.com",
+    "avatar": "https://yt3.googleusercontent.com/-2vFZR89__kra1Z7uBOg29aDYvVcrTBlQ0hf63_zEU98PJraijEkIq_ysVz0A1HypNwRaSj1Fw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Dora's Table",
+    "handle": "@DorasTable",
+    "channel_id": "UCbWTwaTn1QZB8lRFV1ee3zQ",
+    "creator_slug": "dora-s-table",
+    "blog_name": "Dora's Table",
+    "domain": "dorastable.com",
+    "avatar": "https://yt3.googleusercontent.com/5Mcs4GuPzxoaRnt3PDGUgpSBhfVoDd_ngQ8S4tf1Y9PbvypzImJ5YRi9MW-u7jBRDf4yzXVmJg=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Plant Baes",
+    "handle": "@plantbaes",
+    "channel_id": "UCUnWObnapUBWxn44vnK_afw",
+    "creator_slug": "plant-baes",
+    "blog_name": "Plant Baes",
+    "domain": "plantbaes.com",
+    "avatar": "https://yt3.googleusercontent.com/R1vaZPxecN4gw2EN5qdBMsUA0P630CMiLFcnTJO7uL0SWQ2r6_5YPJO7Hd7aQ1948Gdz7job=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "The Banana Diaries",
+    "handle": "@TheBananaDiaries",
+    "channel_id": "UCPWer69XvGjd3Di__2oFDtg",
+    "creator_slug": "the-banana-diaries",
+    "blog_name": "The Banana Diaries",
+    "domain": "thebananadiaries.com",
+    "avatar": "https://yt3.googleusercontent.com/q9XBpyLgWDYrN3zSmBU27PHW9Whneez4scL8D2vgAcwKLnHZhnQwoCrScrJgab1iOQthx44q=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Shane & Simple",
+    "handle": "@ShaneAndSimple",
+    "channel_id": "UCimNoc4PHfD_8ZC2yV-vxmw",
+    "creator_slug": "shane-simple",
+    "blog_name": "Shane & Simple",
+    "domain": "shaneandsimple.com",
+    "avatar": "https://yt3.googleusercontent.com/-tyB6p51xvRa9B5TSWtUIo-pD45B7JcrGHfCktWW4NXvDEYmZjshqBQs6K6L4J08Kd4eRcroGw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Rachel Ama",
+    "handle": "@RachelAma",
+    "channel_id": "UCdkRT_G7eqNTytm52zMw40g",
+    "creator_slug": "rachel-ama",
+    "blog_name": "Rachel Ama",
+    "domain": "rachelama.com",
+    "avatar": "https://yt3.googleusercontent.com/WYtFWLkYpkOKswtsb6OV0i0E-nom-QERkPE0pR-ErRIqUzYVMz9rvPuU0epIx6Y2RjEHTSsVJp4=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Chef Bai",
+    "handle": "@chefbai",
+    "channel_id": "UCXBgxWFUScOK7cT100KbXMQ",
+    "creator_slug": "chef-bai",
+    "blog_name": "Chef Bai",
+    "domain": "chefbai.kitchen",
+    "avatar": "https://yt3.googleusercontent.com/88D7ZnkRVic8lLRlLYp4qRw4YxpSOlCyfGsSn862XKO_Ry6Errkji0UIUgExAm7SdGCTkVwpkvU=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Vegan Cocotte",
+    "handle": "@VeganCocotte",
+    "channel_id": "UCLo1yOxElrpXYh-TiKQZh1g",
+    "creator_slug": "vegan-cocotte",
+    "blog_name": "Vegan Cocotte",
+    "domain": "vegancocotte.com",
+    "avatar": "https://yt3.googleusercontent.com/n1JVgCKVr8ajOWftKt193d8EjmTD4LT_SV9k-mqzAmunWgGqe6Z0MMOjndTV11BDUGtxOjyTPQ=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "A Virtual Vegan",
+    "handle": "@AVirtualVegan",
+    "channel_id": "UCSuG8vcREbW3WzJs3uAa8Xw",
+    "creator_slug": "a-virtual-vegan",
+    "blog_name": "A Virtual Vegan",
+    "domain": "avirtualvegan.com",
+    "avatar": "https://yt3.googleusercontent.com/gwDgeL7aqvJPzVXCykj_r7Bwry_QfzAZ-PXqrwh-A5vXfXO30ONiVMj9t-fnfWyhTH_K-WeUDvw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "The Little Blog of Vegan",
+    "handle": "@TheLittleBlogOfVegan",
+    "channel_id": "UCCkdBFuUzP4P_AI9XoBXmNQ",
+    "creator_slug": "the-little-blog-of-vegan",
+    "blog_name": "The Little Blog of Vegan",
+    "domain": "thelittleblogofvegan.com",
+    "avatar": "https://yt3.googleusercontent.com/SqcCTvI7MQINcDT13K7qBPzbmMszy6-Mq3VRbrGy7ySqYqr5ha-SwIlvaC47pNr1Sx_mgyiqCw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Vegan Yack Attack",
+    "handle": "@VeganYackAttack",
+    "channel_id": "UCKKWDhU_w1Pa9h7V1bQ0GSw",
+    "creator_slug": "vegan-yack-attack",
+    "blog_name": "Vegan Yack Attack",
+    "domain": "veganyackattack.com",
+    "avatar": "https://yt3.googleusercontent.com/97hu59yegTsYwwIFn44xgxzrJVouhCky28jleVqvBE8O7WkWHmi3Rx3nWL6T6ya-rQ3L76EDBA=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Vegan Recipe Club",
+    "handle": "@VeganRecipeClub",
+    "channel_id": "UCZEKy5VXxgSADYBxoRyfsnA",
+    "creator_slug": "vegan-recipe-club",
+    "blog_name": "Vegan Recipe Club",
+    "domain": "veganrecipeclub.org.uk",
+    "avatar": "https://yt3.googleusercontent.com/-3x_E_9JgjmSOGgeXlsZp-6MtqCsDJF7un6WIfJQ5JLqdf4KJtRe-Rzg9x_3DVEAxD_yC5i3vA=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "My Darling Vegan",
+    "handle": "@MyDarlingVegan",
+    "channel_id": "UCVOwjldC5XZXB1hbKNmt6BA",
+    "creator_slug": "my-darling-vegan",
+    "blog_name": "My Darling Vegan",
+    "domain": "mydarlingvegan.com",
+    "avatar": "https://yt3.googleusercontent.com/R6dIEmmngdHHenuscjhNOghg3BkWhkHRZ59Iq8nKEj_grEH6MWUW_v7xWkzE_mhBtFFNvfUD=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Plant Power Couple",
+    "handle": "@PlantPowerCouple",
+    "channel_id": "UCRAzGQV1y3tJHhZ3g-qtnug",
+    "creator_slug": "plant-power-couple",
+    "blog_name": "Plant Power Couple",
+    "domain": "plantpowercouple.com",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nxwedX6Ae0OZgYjJzpPSkX02tJVxyyhQjt5Fv1TSGovDE=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "High Carb Hannah",
+    "handle": "@HighCarbHannah",
+    "channel_id": "UCs1uwp7bB1J_3r5xN2ioL_w",
+    "creator_slug": "high-carb-hannah",
+    "blog_name": "High Carb Hannah",
+    "domain": "highcarbhannah.co",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_ly5xJ3MDx0COhNbDXtYV18aedYG5RwcVixgt-cRRgyQmc=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "From My Bowl",
+    "handle": "@CaitlinShoemaker",
+    "channel_id": "UC0cxMY7jZ_kiE2bvykJffZA",
+    "creator_slug": "from-my-bowl",
+    "blog_name": "From My Bowl",
+    "domain": "frommybowl.com",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mf5PBELvYqunZpSyFZHT93yC-abJbPGNQ-YGSjHMWBEkw=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Alfie Cooks",
+    "handle": "@AlfieCooks",
+    "channel_id": "UCeYz69YiPGVUGjNBTTSQaDw",
+    "creator_slug": null,
+    "blog_name": null,
+    "domain": "alfiecooks.com",
+    "avatar": "https://yt3.googleusercontent.com/fhS783rrIJwVY_nAJhtK6VIMTlf_3BpkXIyOaJFz9nCLBGifk9DPhXsItDRVZODK5K93wvr5cFA=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Healthy Vegan Eating",
+    "handle": "@HealthyVeganEating",
+    "channel_id": "UCFTEl73CW2csy8i7qxg8cRA",
+    "creator_slug": null,
+    "blog_name": null,
+    "domain": "healthyveganeating.com",
+    "avatar": "https://yt3.googleusercontent.com/7C021cOCmH8UlMueM9acyK7TT-ddDXVmdRTx6vQ4iRIDXE2e1Ag_FWSJuYnxVTKEAZGI0kN2Fg=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Mina Rome",
+    "handle": "@mina_rome",
+    "channel_id": "UCBy9QPDqagPyrdV_01-c9Xw",
+    "creator_slug": null,
+    "blog_name": null,
+    "domain": "mina-rome.com",
+    "avatar": "https://yt3.googleusercontent.com/qzpx666YBL_XA_dOLyBub2Pfux6Fu0konYyxUf2LIOxJvPEP2Rc-OuFumB6fX_wCkl2ewj8CZA=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Chef Jana",
+    "handle": "@ChefJana",
+    "channel_id": "UCWMJuxW6JIC-Zt24cgVRZ4A",
+    "creator_slug": null,
+    "blog_name": null,
+    "domain": "chefjana.com",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mHMT4foJArNZyCA4BMOK8zVOVOmCrmhWu19I3Rs1Wy-O4=s176-c-k-c0x00ffffff-no-rj"
+  },
+  {
+    "name": "Broke Bank Vegan",
+    "handle": "@BrokeBankVegan",
+    "channel_id": "UC0YWwk55MLCSEvnQcgQTaFw",
+    "creator_slug": null,
+    "blog_name": null,
+    "domain": "brokebankvegan.com",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nx43ZJTyupJS7hnzUSWISz-4juy_5r4rVNlj3mawpWdyc=s176-c-k-c0x00ffffff-no-rj"
   }
 ]

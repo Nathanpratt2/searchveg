@@ -148,14 +148,14 @@ function renderWithLayout({ title, author, formattedDate, content, showMeta }) {
 
   if (showMeta && formattedDate) {
     layout = layout.replace(
-      /\{%\s*if page\.date\s*%\}([\s\S]*?)\{%\s*endif\s*%\}/,
+      /\{%\s*if page\.date\s*%\}([\s\S]*?)\{%\s*endif\s*%\}/g,
       (_, inner) =>
         inner
           .replace(/\{\{\s*page\.author\s*\|\s*default:\s*"SearchVeg"\s*\}\}/g, author || 'SearchVeg')
           .replace(/\{\{\s*page\.date\s*\|\s*date:\s*"%B %d, %Y"\s*\}\}/g, formattedDate)
     );
   } else {
-    layout = layout.replace(/\{%\s*if page\.date\s*%\}[\s\S]*?\{%\s*endif\s*%\}/, '');
+    layout = layout.replace(/\{%\s*if page\.date\s*%\}[\s\S]*?\{%\s*endif\s*%\}/g, '');
   }
 
   layout = layout.replace(/\{\{\s*content\s*\}\}/g, content);

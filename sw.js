@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v16';
+const CACHE_NAME = 'searchveg-shell-v19';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -13,7 +13,7 @@ const SHELL_ASSETS = [
   '/manifest.json',
   '/watch/',
   '/watch/watch.css?v=1.4',
-  '/watch/watch.js?v=1.5',
+  '/watch/watch.js?v=1.6',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
@@ -46,9 +46,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('data.json')) return;
 
-  // Network-first for HTML, initial JSON, and daily Shorts feeds so content stays fresh
+  // Network-first for HTML, core CSS, initial JSON, and daily Shorts feeds so updates appear immediately
   if (
     req.mode === 'navigate' ||
+    url.pathname.endsWith('style.css') ||
+    url.pathname.endsWith('watch.css') ||
     url.pathname.endsWith('data-initial.json') ||
     url.pathname.endsWith('videos-initial.json') ||
     url.pathname.endsWith('videos.json')

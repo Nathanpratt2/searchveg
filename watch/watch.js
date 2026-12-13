@@ -77,10 +77,17 @@
 
     // Saved recipes, Meal Plan & Local Taste Profile (100% client-side, schema-compatible with SearchVeg app.js)
     let savedMap = new Map();
+    let savedAffinityCache = { creators: Object.create(null), cats: Object.create(null) };
     let mealPlan = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
     const seenIds = loadSeenIds();
     let tasteProfile = loadTasteProfile();
     let activeViewState = null;
+    let consecutiveFastSkips = 0;
+    const sessionMoodPenalty = {
+        creators: Object.create(null),
+        cats: Object.create(null),
+        dishes: Object.create(null),
+    };
 
     // ---- SVG Icons ----
     const ICON_HEART = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
@@ -198,7 +205,141 @@
         } catch {}
     }
 
-    function recordTasteSignal(video, creatorDelta, catDelta) {
+    function detectDishBucket(video) {
+        if (!video) return 'other';
+        const title = String(video.title || '').toLowerCase();
+        const cats = Array.isArray(video.categories) ? video.categories : [];
+        if (/\b(pancake|waffle|oat|oatmeal|overnight oats|smoothie|scramble|chia|granola|breakfast|muffin|french toast|bagel|latte|matcha|coffee)\b/.test(title)) {
+            return 'breakfast';
+        }
+        if (cats.includes('sweet') || /\b(cookie|brownie|cake|cheesecake|tiramisu|pie|tart|chocolate|ice cream|cupcake|cinnamon roll|pudding|fudge|bark|truffle|dessert|crumble|donut|doughnut|caramel|biscoff)\b/.test(title)) {
+            return 'sweet';
+        }
+        if (/\b(soup|stew|chili|chowder|broth|ramen|pho|bisque|gumbo|minestrone)\b/.test(title)) {
+            return 'soup';
+        }
+        if (/\b(pasta|noodle|spaghetti|mac|gnocchi|lasagna|ravioli|alfredo|carbonara|udon|pad thai|bolognese|ziti|shells|orzo)\b/.test(title)) {
+            return 'pasta';
+        }
+        if (/\b(salad|slaw|bowl|wrap|sandwich|panini|pita|taco|burrito|quesadilla|nachos)\b/.test(title)) {
+            return 'bowl_wrap';
+        }
+        if (/\b(burger|nugget|wing|fries|pizza|hot dog|ribs|steak|meatball|sausage|kfc|crispy|sandwich)\b/.test(title)) {
+            return 'comfort';
+        }
+        if (/\b(curry|tikka|masala|dal|daal|stir[- ]?fry|teriyaki|dumpling|kimchi|gochujang|sesame|miso|thai)\b/.test(title)) {
+            return 'global';
+        }
+        if (/\b(tofu|tempeh|seitan|edamame|chickpea|lentil|bean)\b/.test(title)) {
+            return 'protein_main';
+        }
+        if (/\b(bread|loaf|sourdough|focaccia|roll|biscuit|dip|hummus|sauce|gravy|cheese|ricotta|dressing)\b/.test(title)) {
+            return 'staple';
+        }
+        return 'other';
+    }
+
+    function buildSavedRecipeAffinity() {
+        const creators = Object.create(null);
+        const cats = Object.create(null);
+        if (!savedMap || !savedMap.size) {
+            savedAffinityCache = { creators, cats };
+            return;
+        }
+        for (const item of savedMap.values()) {
+            if (!item) continue;
+            const blog = String(item.blog_name || '').trim().toLowerCase();
+            if (blog) {
+                creators[blog] = Math.min(1, (creators[blog] || 0) + 0.35);
+            }
+            const hay = `${item.title || ''} ${(Array.isArray(item.special_tags) ? item.special_tags.join(' ') : '')}`.toLowerCase();
+            if (/\b(protein|tofu|tempeh|seitan|lentil|chickpea|edamame)\b/.test(hay)) {
+                cats.protein = Math.min(1, (cats.protein || 0) + 0.25);
+            }
+            if (/\b(sweet|dessert|cookie|cake|brownie|chocolate|pie|muffin|tiramisu|ice cream)\b/.test(hay)) {
+                cats.sweet = Math.min(1, (cats.sweet || 0) + 0.25);
+            }
+            if (/\b(easy|quick|5[- ]?min|10[- ]?min|15[- ]?min|20[- ]?min|30[- ]?min|one[- ]?pot|lazy)\b/.test(hay)) {
+                cats.quick = Math.min(1, (cats.quick || 0) + 0.25);
+            }
+            if (/\b(dinner|meal|curry|pasta|soup|stew|taco|bowl|stir[- ]?fry|lasagna|burger)\b/.test(hay)) {
+                cats.meal = Math.min(1, (cats.meal || 0) + 0.2);
+            }
+        }
+        savedAffinityCache = { creators, cats };
+    }
+
+    function getSavedRecipeAffinity(video) {
+        if (!video || !savedAffinityCache) return 0;
+        const cKey = String(video.creator || '').trim().toLowerCase();
+        const creatorWarm = (cKey && savedAffinityCache.creators[cKey]) || 0;
+        let catWarm = 0;
+        if (Array.isArray(video.categories) && video.categories.length) {
+            let sum = 0;
+            let count = 0;
+            for (const cat of video.categories) {
+                if (cat && cat !== 'all') {
+                    sum += savedAffinityCache.cats[cat] || 0;
+                    count += 1;
+                }
+            }
+            if (count > 0) catWarm = sum / count;
+        }
+        // Soft warm-start lift [0, +0.16] so existing SearchVeg saved recipes inform Watch immediately
+        return clampScore(creatorWarm * 0.11 + catWarm * 0.07, 0, 0.16);
+    }
+
+    function getTimeOfDayBoost(video) {
+        if (!video || activeCategory !== 'all' || activeTopic) return 0;
+        const hour = new Date().getHours();
+        const dish = detectDishBucket(video);
+        const cats = Array.isArray(video.categories) ? video.categories : [];
+        if (hour >= 5 && hour <= 10) {
+            // Morning: breakfast, oats, smoothies, coffee & quick starts
+            if (dish === 'breakfast') return 0.12;
+            if (cats.includes('quick')) return 0.05;
+            return 0;
+        }
+        if (hour >= 11 && hour <= 15) {
+            // Midday: bowls, wraps, salads, soups & quick high-protein lunches
+            if (dish === 'bowl_wrap' || dish === 'soup') return 0.09;
+            if (cats.includes('quick') || cats.includes('protein')) return 0.05;
+            return 0;
+        }
+        if (hour >= 16 && hour <= 20) {
+            // Dinner prime: hearty meals & high-protein mains; gently temper pure desserts
+            if (cats.includes('meal') && cats.includes('protein')) return 0.11;
+            if (cats.includes('meal') || cats.includes('protein')) return 0.07;
+            if (dish === 'sweet') return -0.04;
+            return 0;
+        }
+        // Late evening (21:00–4:59): sweet treats & cozy snacks
+        if (dish === 'sweet' || cats.includes('sweet')) return 0.11;
+        if (dish === 'comfort' || dish === 'staple') return 0.04;
+        return 0;
+    }
+
+    function getSessionMoodPenalty(video) {
+        if (!video) return 0;
+        const dish = detectDishBucket(video);
+        let penalty = 0;
+        if (video.creator && sessionMoodPenalty.creators[video.creator]) {
+            penalty += sessionMoodPenalty.creators[video.creator];
+        }
+        if (dish && sessionMoodPenalty.dishes[dish]) {
+            penalty += sessionMoodPenalty.dishes[dish];
+        }
+        if (Array.isArray(video.categories)) {
+            for (const cat of video.categories) {
+                if (cat && cat !== 'all' && sessionMoodPenalty.cats[cat]) {
+                    penalty += sessionMoodPenalty.cats[cat] * 0.5;
+                }
+            }
+        }
+        return clampScore(penalty, -0.22, 0);
+    }
+
+    function recordTasteSignal(video, creatorDelta, catDelta, options = {}) {
         if (!video) return;
         // Subtle decay so tastes adapt naturally over time without locking into a filter bubble
         for (const k of Object.keys(tasteProfile.creators)) {
@@ -220,6 +361,10 @@
             }
         }
         persistTasteProfile();
+
+        if (options.rerankNow) {
+            rerankUpcomingQueue();
+        }
     }
 
     function getTasteBoost(video) {
@@ -237,16 +382,19 @@
             }
             if (count > 0) catAvg = sum / count;
         }
-        // Bounded nudge [-0.22, +0.26] on top of Math.random() [0, 1] to preserve genuine discovery
-        return clampScore(creatorScore * 0.16 + catAvg * 0.14, -0.22, 0.26);
+        const savedWarm = getSavedRecipeAffinity(video);
+        const moodPenalty = getSessionMoodPenalty(video);
+        // Bounded nudge [-0.28, +0.30] on top of Math.random() [0, 1] to preserve genuine discovery
+        return clampScore(creatorScore * 0.16 + catAvg * 0.14 + savedWarm + moodPenalty, -0.28, 0.30);
     }
 
     function markActiveEngaged(video, creatorDelta, catDelta) {
         if (!video) return;
+        consecutiveFastSkips = 0;
         if (activeViewState && activeViewState.video && activeViewState.video.id === video.id) {
             activeViewState.engaged = true;
         }
-        recordTasteSignal(video, creatorDelta, catDelta);
+        recordTasteSignal(video, creatorDelta, catDelta, { rerankNow: true });
     }
 
     function flushPreviousViewSignal() {
@@ -257,23 +405,59 @@
             !activeViewState.completed &&
             Date.now() - activeViewState.playStartedAt < FAST_SKIP_MS
         ) {
-            recordTasteSignal(activeViewState.video, -0.10, -0.05);
+            const skipped = activeViewState.video;
+            consecutiveFastSkips += 1;
+            const dish = detectDishBucket(skipped);
+            if (skipped.creator) {
+                sessionMoodPenalty.creators[skipped.creator] = clampScore(
+                    (sessionMoodPenalty.creators[skipped.creator] || 0) - 0.12,
+                    -0.22,
+                    0
+                );
+            }
+            if (dish && dish !== 'other') {
+                sessionMoodPenalty.dishes[dish] = clampScore(
+                    (sessionMoodPenalty.dishes[dish] || 0) - 0.08,
+                    -0.16,
+                    0
+                );
+            }
+            if (Array.isArray(skipped.categories)) {
+                for (const cat of skipped.categories) {
+                    if (cat && cat !== 'all') {
+                        sessionMoodPenalty.cats[cat] = clampScore(
+                            (sessionMoodPenalty.cats[cat] || 0) - 0.06,
+                            -0.14,
+                            0
+                        );
+                    }
+                }
+            }
+            recordTasteSignal(skipped, -0.10, -0.05, { rerankNow: consecutiveFastSkips >= 2 });
+        } else if (activeViewState.playStartedAt > 0 && Date.now() - activeViewState.playStartedAt >= FAST_SKIP_MS) {
+            consecutiveFastSkips = 0;
         }
     }
 
-    // Weighted creator-spaced shuffle: fresh, recipe-linked & locally taste-tuned clips get a gentle lift while keeping order genuinely random
+    // Weighted shuffle: fresh, recipe-rich, time-appropriate & locally taste-tuned clips rise while keeping discovery organic
     function weightedRandomOrder(items) {
         const now = Date.now();
         return items
             .map((v) => {
                 let score = Math.random();
-                if (v.recipe_url) score += 0.22;
+                if (v.recipe_url) {
+                    score += v.recipe_match_type === 'description' ? 0.25 : 0.20;
+                }
+                const noteCount = Array.isArray(v.recipe_notes) ? v.recipe_notes.length : 0;
+                if (noteCount >= 2) score += 0.08;
+                else if (noteCount === 1) score += 0.04;
                 if (v.published) {
                     const ageDays = Math.max(0, (now - new Date(v.published).getTime()) / 86400000);
                     if (!Number.isNaN(ageDays) && ageDays < 45) {
                         score += ((45 - ageDays) / 45) * 0.14;
                     }
                 }
+                score += getTimeOfDayBoost(v);
                 score += getTasteBoost(v);
                 return { v, score };
             })
@@ -281,28 +465,55 @@
             .map((x) => x.v);
     }
 
-    function spaceByCreator(orderedList, recentCreatorsInit = []) {
+    // Multi-axis diversity pacing: enforces creator cooldown AND prevents back-to-back identical dish/flavor fatigue
+    function diversifyQueue(orderedList, recentCreatorsInit = [], recentDishesInit = []) {
         const pool = orderedList.slice();
         const result = [];
-        const recent = recentCreatorsInit.slice(-CREATOR_COOLDOWN);
+        const recentCreators = recentCreatorsInit.slice(-CREATOR_COOLDOWN);
+        const recentDishes = recentDishesInit.slice(-2);
+        const enforceDishVariety = activeCategory === 'all' && !activeTopic;
+        const LOOKAHEAD = 18;
+
         while (pool.length > 0) {
             let pickIdx = -1;
-            for (let i = 0; i < pool.length; i++) {
-                if (!recent.includes(pool[i].creator)) {
+            const scanLimit = Math.min(pool.length, LOOKAHEAD);
+
+            // Pass 1: Fresh creator AND fresh dish bucket (never back-to-back same flavor/sweet on All)
+            if (enforceDishVariety) {
+                const lastDish = recentDishes[recentDishes.length - 1];
+                for (let i = 0; i < scanLimit; i++) {
+                    const cand = pool[i];
+                    if (recentCreators.includes(cand.creator)) continue;
+                    const dish = detectDishBucket(cand);
+                    if (dish !== 'other' && dish === lastDish) continue;
+                    if (dish === 'sweet' && recentDishes.includes('sweet')) continue;
                     pickIdx = i;
                     break;
                 }
             }
+
+            // Pass 2: Enforce creator cooldown strictly
+            if (pickIdx === -1) {
+                for (let i = 0; i < pool.length; i++) {
+                    if (!recentCreators.includes(pool[i].creator)) {
+                        pickIdx = i;
+                        break;
+                    }
+                }
+            }
+
             if (pickIdx === -1) pickIdx = 0;
             const [picked] = pool.splice(pickIdx, 1);
             result.push(picked);
-            recent.push(picked.creator);
-            if (recent.length > CREATOR_COOLDOWN) recent.shift();
+            recentCreators.push(picked.creator);
+            if (recentCreators.length > CREATOR_COOLDOWN) recentCreators.shift();
+            recentDishes.push(detectDishBucket(picked));
+            if (recentDishes.length > 2) recentDishes.shift();
         }
         return result;
     }
 
-    function buildRandomizedQueue(list, recentCreatorsInit = []) {
+    function buildRandomizedQueue(list, recentCreatorsInit = [], recentDishesInit = [], promoteStrongOpener = false) {
         if (!list.length) return [];
         const unseen = [];
         const seen = [];
@@ -310,12 +521,39 @@
             if (seenIds.has(v.id)) seen.push(v);
             else unseen.push(v);
         }
-        const shuffledUnseen = spaceByCreator(weightedRandomOrder(unseen), recentCreatorsInit);
+        const shuffledUnseen = diversifyQueue(weightedRandomOrder(unseen), recentCreatorsInit, recentDishesInit);
+
+        // Ensure first slide on a fresh open is a high-satisfaction recipe-linked clip when available in top 6
+        if (promoteStrongOpener && shuffledUnseen.length > 1 && !shuffledUnseen[0].recipe_url) {
+            const strongIdx = shuffledUnseen
+                .slice(1, 7)
+                .findIndex((v) => v.recipe_url && getTasteBoost(v) >= -0.05);
+            if (strongIdx >= 0) {
+                const [opener] = shuffledUnseen.splice(strongIdx + 1, 1);
+                shuffledUnseen.unshift(opener);
+            }
+        }
+
         const tailCreators = shuffledUnseen.length
             ? shuffledUnseen.slice(-CREATOR_COOLDOWN).map((v) => v.creator)
             : recentCreatorsInit;
-        const shuffledSeen = spaceByCreator(weightedRandomOrder(seen), tailCreators);
+        const tailDishes = shuffledUnseen.length
+            ? shuffledUnseen.slice(-2).map((v) => detectDishBucket(v))
+            : recentDishesInit;
+        const shuffledSeen = diversifyQueue(weightedRandomOrder(seen), tailCreators, tailDishes);
         return [...shuffledUnseen, ...shuffledSeen];
+    }
+
+    // Live mid-session adaptation: silently re-ranks ONLY unrendered upcoming slides (zero DOM/player jank)
+    function rerankUpcomingQueue() {
+        const startIdx = Math.max(renderedCount, activeIndex + 3);
+        if (startIdx >= filteredVideos.length - 1) return;
+        const head = filteredVideos.slice(0, startIdx);
+        const tail = filteredVideos.slice(startIdx);
+        const recentCreators = head.slice(-CREATOR_COOLDOWN).map((v) => v.creator);
+        const recentDishes = head.slice(-2).map((v) => detectDishBucket(v));
+        const rerankedTail = buildRandomizedQueue(tail, recentCreators, recentDishes, false);
+        filteredVideos.splice(startIdx, tail.length, ...rerankedTail);
     }
 
     function getVerticalPosterUrl(videoId) {
@@ -335,6 +573,7 @@
         } catch {
             savedMap = new Map();
         }
+        buildSavedRecipeAffinity();
         updateSavedBadge();
     }
 
@@ -744,7 +983,8 @@
                         } else if (ev.data === window.YT.PlayerState.ENDED) {
                             if (activeViewState && activeViewState.index === index && !activeViewState.completed) {
                                 activeViewState.completed = true;
-                                recordTasteSignal(activeViewState.video, 0.14, 0.09);
+                                consecutiveFastSkips = 0;
+                                recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
                             }
                             try {
                                 ev.target.seekTo(0, true);
@@ -868,7 +1108,8 @@
                     if (bar) bar.style.width = `${pct.toFixed(1)}%`;
                     if (pct >= 75 && activeViewState && activeViewState.index === activeIndex && !activeViewState.completed) {
                         activeViewState.completed = true;
-                        recordTasteSignal(activeViewState.video, 0.14, 0.09);
+                        consecutiveFastSkips = 0;
+                        recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
                     }
                 }
             } catch {}
@@ -1703,7 +1944,8 @@
         }
 
         const recentSeed = pinnedVideo ? [pinnedVideo.creator] : [];
-        let list = buildRandomizedQueue(baseList, recentSeed);
+        const recentDishSeed = pinnedVideo ? [detectDishBucket(pinnedVideo)] : [];
+        let list = buildRandomizedQueue(baseList, recentSeed, recentDishSeed, !pinnedVideo);
         if (pinnedVideo) {
             list.unshift(pinnedVideo);
         }
@@ -1779,9 +2021,14 @@
         const extraMatched = filterVideoList(fullList, activeCategory, activeTopic).filter((v) => !existingIds.has(v.id));
 
         if (extraMatched.length) {
-            const tailCreators = filteredVideos.slice(-CREATOR_COOLDOWN).map((v) => v.creator);
-            const randomizedExtra = buildRandomizedQueue(extraMatched, tailCreators);
-            filteredVideos.push(...randomizedExtra);
+            // Merge unrendered tail with full hydrated catalog right after rendered frontier so full 58-creator catalog appears quickly
+            const startIdx = Math.max(renderedCount, activeIndex + 3);
+            const head = filteredVideos.slice(0, startIdx);
+            const unrenderedOld = filteredVideos.slice(startIdx);
+            const tailCreators = head.slice(-CREATOR_COOLDOWN).map((v) => v.creator);
+            const tailDishes = head.slice(-2).map((v) => detectDishBucket(v));
+            const mergedTail = buildRandomizedQueue([...unrenderedOld, ...extraMatched], tailCreators, tailDishes, false);
+            filteredVideos = [...head, ...mergedTail];
             ensureSlidesRenderedThrough(activeIndex + RENDER_LOOKAHEAD);
         }
         updateCounterAndSteppers();
@@ -2028,8 +2275,12 @@
                     const needsFullLookup = Boolean(pathSlug && !deepLinkId);
                     const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
                     const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic);
-                    const hasEnoughInitial = activeTopic ? matchedInit.length >= 4 : (matchedInit.length > 0 || activeCategory === 'all');
-                    if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial) {
+                    const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
+                    const hasEnoughInitial = activeTopic
+                        ? matchedInit.length >= 4
+                        : (matchedInit.length > 0 || activeCategory === 'all');
+                    const freshEnoughForReturning = Boolean(deepLinkId) || unseenInitCount >= 6 || seenIds.size === 0;
+                    if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial && freshEnoughForReturning) {
                         allVideos = initVideos;
                         renderFeed(deepLinkId);
                         renderedFromInitial = true;

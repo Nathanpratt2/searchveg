@@ -4,103 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ page.title }} | SearchVeg</title>
-    
-    <!-- CSS & Fonts -->
-    <link rel="stylesheet" href="https://searchveg.com/style.css?v=3.1">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="https://searchveg.com/logo.png" type="image/png">
 
-    <style>
-        /* Professional Blog Reading Styles */
-        .blog-wrapper {
-            max-width: 800px;
-            margin: 60px auto; /* More breathing room top and bottom */
-            padding: 40px; /* Better internal spacing */
-            background: var(--card-bg);
-            border-radius: 12px;
-            box-shadow: 0 4px 25px var(--shadow-color); /* Softer, larger shadow */
-        }
-        .blog-wrapper h1 {
-            color: var(--accent-color);
-            margin-bottom: 15px;
-            font-size: 2.5em; /* Larger main title */
-            line-height: 1.2;
-        }
-        .blog-wrapper h2 {
-            color: var(--accent-color);
-            margin-top: 50px; /* Forces space above new sections */
-            margin-bottom: 20px;
-            font-size: 1.8em;
-            border-bottom: 2px solid var(--input-border); /* Nice professional divider under headers */
-            padding-bottom: 10px;
-        }
-        .blog-wrapper h3 {
-            color: var(--accent-color);
-            margin-top: 30px;
-        }
-        .blog-wrapper p {
-            line-height: 1.8;
-            font-size: 1.15em;
-            margin-bottom: 25px;
-            color: var(--text-color);
-        }
-        .blog-wrapper img {
-            max-width: 100%;
-            max-height: 450px; 
-            width: auto;
-            height: auto;
-            object-fit: contain;
-            display: block;
-            margin: 50px auto;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px var(--shadow-color);
-            background-color: white; 
-            padding: 20px; 
-            box-sizing: border-box; 
-        }
-        .blog-wrapper a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-weight: 600;
-            border-bottom: 1px solid transparent;
-            transition: border-bottom 0.2s ease;
-        }
-        .blog-wrapper a:hover {
-            border-bottom: 1px solid var(--accent-color);
-        }
-        .blog-wrapper hr {
-            border: 0;
-            height: 1px;
-            background: var(--input-border);
-            margin: 50px 0;
-        }
-        .post-meta {
-            color: var(--text-muted);
-            font-size: 1.05em;
-            margin-bottom: 40px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--input-border);
-            display: block;
-        }
-    </style>
+    <meta name="theme-color" content="#4D7320">
+    <link rel="icon" href="https://searchveg.com/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="https://searchveg.com/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://searchveg.com/style.css?v=3.6">
 </head>
 <body>
-
 <script>
-    if(localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-    }
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        var p = new URLSearchParams(window.location.search);
+        var ov = (p.get('theme') || '').toLowerCase();
+        var m = new Date().getMonth() + 1;
+        var st = null;
+        if (ov === 'none' || ov === 'off') st = null;
+        else if (ov === 'holiday' || ov === 'thanksgiving' || ov === 'veganuary') st = ov;
+        else if (m === 11) st = 'thanksgiving';
+        else if (m === 12) st = 'holiday';
+        else if (m === 1) st = 'veganuary';
+        if (st) {
+            document.body.classList.add('theme-' + st);
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.content = st === 'holiday' ? '#2F5D3A' : (st === 'thanksgiving' ? '#B45309' : '#2E7D5B');
+        }
+        window.__svSeasonalTheme = st;
+    })();
 </script>
+
 <nav class="main-nav">
     <a href="https://searchveg.com/index.html" class="nav-brand-link logo-link" title="Home">
-        <img src="https://searchveg.com/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg">
+        <img src="https://searchveg.com/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
+        <span id="seasonalLogoAccent" class="seasonal-logo-accent" aria-hidden="true"></span>
         <script>
-            if(localStorage.getItem('theme') === 'dark') {
+            if (localStorage.getItem('theme') === 'dark') {
                 document.getElementById('navLogoImg').src = 'https://searchveg.com/default_darkmode.png?v=2.1';
             }
         </script>
     </a>
-    
+
     <div class="nav-links" id="navLinks">
         <a href="https://searchveg.com/index.html">Find a Recipe</a>
         <a href="https://searchveg.com/watch/">Watch</a>
@@ -110,32 +58,104 @@
     </div>
 
     <div class="nav-actions">
+        <a href="https://searchveg.com/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Watch</span>
+        </a>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
 </nav>
 
-<main class="blog-wrapper">
-    <!-- This is the magic tag where Jekyll injects your blog text -->
-    <h1>{{ page.title }}</h1>
-    
-    <!-- Only show Author/Date if it is actually a blog post, not the main blog page -->
-    {% if page.date %}
-    <p class="post-meta">
-        <strong>By: {{ page.author | default: "SearchVeg" }}</strong> &nbsp;|&nbsp; {{ page.date | date: "%B %d, %Y" }}
-    </p>
-    {% endif %}
-        
+<main class="editorial-shell{% if page.date %} is-article{% endif %}">
+    <header class="editorial-header">
+        {% if page.date %}
+        <a href="https://searchveg.com/blog/" class="editorial-back-link">← All Articles</a>
+        {% endif %}
+        <h1 class="editorial-title">{{ page.title }}</h1>
+        {% if page.date %}
+        <p class="post-meta">
+            <strong>{{ page.author | default: "SearchVeg" }}</strong>
+            <span aria-hidden="true">·</span>
+            <span>{{ page.date | date: "%B %d, %Y" }}</span>
+        </p>
+        {% endif %}
+    </header>
+
     <div class="post-content">
         {{ content }}
     </div>
 </main>
 
-<footer>
-    <!-- Footer text removed as requested -->
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid" aria-label="Browse vegan recipe directories">
+            <div class="footer-col">
+                <h3 class="footer-heading">Popular Collections</h3>
+                <ul>
+                    <li><a href="https://searchveg.com/digest/">Weekly Top 10 Digest</a></li>
+                    <li><a href="https://searchveg.com/vegan/trending/">Trending Vegan</a></li>
+                    <li><a href="https://searchveg.com/vegan/high-protein-dinners/">High-Protein Dinners</a></li>
+                    <li><a href="https://searchveg.com/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a></li>
+                    <li><a href="https://searchveg.com/vegan/quick-30-minute/">Quick 30-Minute Meals</a></li>
+                    <li><a href="https://searchveg.com/vegan/budget-meals/">Budget Meals</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Diets &amp; Cuisines</h3>
+                <ul>
+                    <li><a href="https://searchveg.com/vegan/meals/">Vegan Dinners</a></li>
+                    <li><a href="https://searchveg.com/vegan/sweets/">Vegan Desserts</a></li>
+                    <li><a href="https://searchveg.com/vegan/snacks-sides/">Snacks &amp; Sides</a></li>
+                    <li><a href="https://searchveg.com/vegan/high-protein/">High Protein Vegan</a></li>
+                    <li><a href="https://searchveg.com/vegan/wfpb/">Whole Food Plant Based</a></li>
+                    <li><a href="https://searchveg.com/vegan/gluten-free/">Gluten Free Vegan</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Top Ingredients</h3>
+                <ul>
+                    <li><a href="https://searchveg.com/vegan/in-season/">In Season Now</a></li>
+                    <li><a href="https://searchveg.com/vegan/ingredients/">All 37 Ingredients</a></li>
+                    <li><a href="https://searchveg.com/vegan/ingredients/tofu/">Tofu Recipes</a></li>
+                    <li><a href="https://searchveg.com/vegan/ingredients/chickpea/">Chickpea Recipes</a></li>
+                    <li><a href="https://searchveg.com/vegan/ingredients/lentil/">Lentil Recipes</a></li>
+                    <li><a href="https://searchveg.com/vegan/ingredients/mushroom/">Mushroom Recipes</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Explore SearchVeg</h3>
+                <ul>
+                    <li><a href="https://searchveg.com/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="https://searchveg.com/creators/">100+ Creators</a></li>
+                    <li><a href="https://searchveg.com/blog/">Blog</a></li>
+                    <li><a href="https://searchveg.com/about/">About SearchVeg</a></li>
+                    <li><a href="https://searchveg.com/privacy/">Privacy Policy</a></li>
+                    <li><a href="https://searchveg.com/feed.xml">RSS Feed</a></li>
+                </ul>
+                <p class="footer-about-note">Updated daily with fresh plant-based recipes from 100+ independent vegan creators.</p>
+            </div>
+        </div>
+        <p class="footer-disclaimer">SearchVeg brings together plant-based cooking from independent bloggers—easy vegan dinners, high-protein meals, WFPB dishes, gluten-free sweets, and vertical recipe Shorts.</p>
+    </div>
 </footer>
 
 <script>
+    (function() {
+        var logoAccents = {
+            holiday: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L7 10H10.5L6 16H18L13.5 10H17L12 3Z" fill="currentColor" fill-opacity="0.16"/><path d="M12 16V21"/><circle cx="12" cy="8.5" r="1.2" fill="#9E2A2B" stroke="none"/><circle cx="10" cy="13" r="1.1" fill="#9E2A2B" stroke="none"/><circle cx="14.2" cy="13.5" r="1.1" fill="#9E2A2B" stroke="none"/></svg>',
+            thanksgiving: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L9.5 7.5L5 6.5L7.5 11L3.5 12.5L8 15L7 18.5L12 16.5L17 18.5L16 15L20.5 12.5L16.5 11L19 6.5L14.5 7.5L12 2Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 16.5V22"/></svg>',
+            veganuary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 13C12 8.5 8.5 5 4 5C4 9.5 7.5 13 12 13Z" fill="currentColor" fill-opacity="0.18"/><path d="M12 11C12 6.5 15.5 3 20 3C20 7.5 16.5 11 12 11Z" fill="currentColor" fill-opacity="0.18"/></svg>'
+        };
+        var accentEl = document.getElementById('seasonalLogoAccent');
+        if (accentEl && window.__svSeasonalTheme && logoAccents[window.__svSeasonalTheme]) {
+            accentEl.innerHTML = logoAccents[window.__svSeasonalTheme];
+        }
+    })();
+
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     function syncThemeToggleUI() {
         const isDark = document.body.classList.contains('dark-mode');
@@ -176,8 +196,7 @@
 
     const hamburgerBtn = document.getElementById('hamburgerBtn');
     const navLinks = document.getElementById('navLinks');
-    
-    if(hamburgerBtn && navLinks) {
+    if (hamburgerBtn && navLinks) {
         hamburgerBtn.addEventListener('click', function() {
             navLinks.classList.toggle('active');
             this.innerText = this.innerText === '☰' ? '✕' : '☰';
