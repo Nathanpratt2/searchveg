@@ -1,12 +1,12 @@
-const CACHE_NAME = 'searchveg-shell-v28';
+const CACHE_NAME = 'searchveg-shell-v30';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/app.js?v=2.9',
+  '/mobile-nav.js?v=1.0',
   '/taxonomy.json',
   '/spotlight.json',
   '/style.css?v=3.7',
-  '/style.css?v=3.1',
   '/default.png?v=2.1',
   '/default_darkmode.png?v=2.1',
   '/logo.png',
@@ -51,6 +51,7 @@ self.addEventListener('fetch', (event) => {
   if (
     req.mode === 'navigate' ||
     url.pathname.endsWith('app.js') ||
+    url.pathname.endsWith('mobile-nav.js') ||
     url.pathname.endsWith('watch.js') ||
     url.pathname.endsWith('style.css') ||
     url.pathname.endsWith('watch.css') ||

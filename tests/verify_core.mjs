@@ -371,7 +371,7 @@ assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('sch
 assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
 assert.ok(watchJsSrc.includes('scoreWatchVideoSearch') && watchJsSrc.includes('applyWatchSearch'), 'watch.js must support Watch keyword search filtering');
 assert.ok(!watchJsSrc.includes('js-cc-btn') && !watchJsSrc.includes('Open on YouTube'), 'watch.js must not render CC or YouTube buttons in the action rail');
-assert.ok(watchJsSrc.includes('Similar Recipes') && !watchJsSrc.includes('More Recipes') && watchJsSrc.includes('/?similar='), 'watch.js must replace More Recipes button with Similar Recipes linking to /?similar=');
+assert.ok(!watchJsSrc.includes('watch-hub-chip') && !watchJsSrc.includes('More Recipes') && watchJsSrc.includes('/?similar='), 'watch.js must not render Similar Recipes button on the slide overlay while keeping /?similar= in Recipe Peek');
 assert.ok(
   watchJsSrc.includes('MAX_SEEN_IDS = 2500') &&
     watchJsSrc.includes('orderSeenFallback') &&

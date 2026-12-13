@@ -514,6 +514,34 @@ function closeOtherDrawers(keep) {
         });
         activeSubMenu = null;
     }
+    syncFilterAriaStates();
+}
+
+function syncFilterAriaStates() {
+    const expandedMap = [
+        ['moodsBtn', activeSubMenu === 'mood'],
+        ['cuisinesBtn', activeSubMenu === 'cuisine'],
+        ['dietsBtn', activeSubMenu === 'diet'],
+        ['fridgeBtn', isFridgePanelOpen],
+        ['seasonalBtn', isSeasonalPanelOpen],
+        ['planBtn', isMealPlanView]
+    ];
+    expandedMap.forEach(([id, isOpen]) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    const toggleIds = [
+        'mealsBtn', 'sweetsBtn', 'snacksBtn', 'trendingBtn', 'newSinceBtn', 'seasonalEventBtn',
+        'savedBtn', 'recentBtn', 'easyBtn', 'budgetBtn', 'proteinBtn', 'gfBtn', 'wfpbBtn'
+    ];
+    toggleIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('aria-pressed', el.classList.contains('active-filter') ? 'true' : 'false');
+    });
+    document.querySelectorAll('.mood-btn, .cuisine-btn, .diet-btn').forEach(el => {
+        el.setAttribute('aria-pressed', el.classList.contains('active-filter') ? 'true' : 'false');
+    });
 }
 
 // --- FAVORITES & COLLECTIONS LOGIC ---
@@ -570,11 +598,15 @@ function saveToStorage() {
 
 function updateSavedCount() {
     const btn = document.getElementById('savedBtn');
-    if (!btn) return;
     const count = savedRecipesMap.size;
-    btn.innerText = `💚 Saved (${count})`;
-    btn.style.opacity = (count === 0 && !isSavedView) ? '0.68' : '1';
-    btn.style.pointerEvents = 'auto';
+    if (btn) {
+        btn.innerText = `💚 Saved (${count})`;
+        btn.style.opacity = (count === 0 && !isSavedView) ? '0.68' : '1';
+        btn.style.pointerEvents = 'auto';
+    }
+    window.__svIsSavedView = Boolean(isSavedView);
+    if (window.svSyncBottomNav) window.svSyncBottomNav();
+    window.dispatchEvent(new CustomEvent('sv:saved-changed'));
 }
 
 function assignRecipeFolder(recipeLink, folderName) {
@@ -722,6 +754,8 @@ function toggleSavedView(e) {
         shareSavedBtn.style.display = 'flex';
     }
     renderSavedCollectionsBar();
+    window.__svIsSavedView = Boolean(isSavedView);
+    if (window.svSyncBottomNav) window.svSyncBottomNav();
     applyFilters(true);
 }
 
@@ -1173,6 +1207,7 @@ function renderMealPlanPanel() {
     `;
     panel.style.display = 'block';
     updatePlanButtonBadge();
+    syncFilterAriaStates();
 
     panel.querySelector('#toggleGroceryBtn')?.addEventListener('click', () => {
         isGroceryListOpen = !isGroceryListOpen;
@@ -1300,6 +1335,7 @@ function syncFridgeUI() {
         input.value = activeFridgeItems.join(', ');
     }
     renderFridgeQuickChips();
+    syncFilterAriaStates();
 }
 
 function toggleFridgePanel(e) {
@@ -1401,6 +1437,7 @@ function syncSeasonalUI() {
     if (isSeasonalPanelOpen) {
         renderSeasonalPanel();
     }
+    syncFilterAriaStates();
 }
 
 function renderSeasonalPanel() {
@@ -1740,6 +1777,8 @@ function toggleRecentView(e) {
         if (shareSavedBtn) shareSavedBtn.style.display = 'none';
     }
     renderSavedCollectionsBar();
+    window.__svIsSavedView = Boolean(isSavedView);
+    if (window.svSyncBottomNav) window.svSyncBottomNav();
     applyFilters(true);
 }
 
@@ -1955,6 +1994,121 @@ try {
 let isFullDataLoaded = false;
 let isFullDataLoading = false;
 let isShuffled = false;
+let fullDataScheduled = false;
+let serverSearchAbort = null;
+let isServerSearchLoading = false;
+let serverSearchTotal = null;
+let serverSearchSig = '';
+
+function getCurrentFilterSignature() {
+    const rawInput = (document.getElementById('searchInput')?.value || '').trim();
+    return JSON.stringify({
+        q: rawInput,
+        strict: isStrictSearch,
+        type: activeType || '',
+        tags: Array.from(activeTags).sort(),
+        cuisines: Array.from(activeCuisines).sort(),
+        moods: Array.from(activeMoods).sort(),
+        diets: Array.from(activeDiets).sort(),
+        fridge: activeFridgeItems,
+        season: activeSeasonMonth || 0,
+        produce: activeSeasonProduce || '',
+        sort: activeSort
+    });
+}
+
+function hasServerSearchableFilters() {
+    if (isSavedView || isRecentView || collectionLinks || activeSimilarVideoId || activeType === 'new_since') {
+        return false;
+    }
+    const rawInput = (document.getElementById('searchInput')?.value || '').trim();
+    return Boolean(
+        rawInput ||
+        activeType ||
+        activeTags.size > 0 ||
+        activeCuisines.size > 0 ||
+        activeMoods.size > 0 ||
+        activeDiets.size > 0 ||
+        activeFridgeItems.length > 0 ||
+        activeSeasonMonth
+    );
+}
+
+function buildServerSearchUrl() {
+    const params = new URLSearchParams();
+    const rawInput = (document.getElementById('searchInput')?.value || '').trim();
+    if (rawInput) {
+        if (isStrictSearch) params.set('creator', rawInput);
+        else params.set('q', rawInput);
+    }
+    if (activeType) params.set('type', activeType);
+    if (activeTags.size > 0) params.set('tag', Array.from(activeTags).join(','));
+    if (activeCuisines.size > 0) params.set('cuisine', Array.from(activeCuisines).join(','));
+    if (activeMoods.size > 0) params.set('mood', Array.from(activeMoods).join(','));
+    if (activeDiets.size > 0) params.set('diet', Array.from(activeDiets).join(','));
+    if (activeFridgeItems.length > 0) params.set('fridge', activeFridgeItems.join(','));
+    if (activeSeasonMonth) {
+        params.set('season', String(activeSeasonMonth));
+        if (activeSeasonProduce) params.set('produce', activeSeasonProduce);
+    }
+    if (activeSort === 'newest') params.set('sort', 'newest');
+    params.set('limit', '80');
+    return `/api/search?${params.toString()}`;
+}
+
+function fetchServerSearchResults(term) {
+    if (isFullDataLoaded || !hasServerSearchableFilters()) return;
+    const sig = getCurrentFilterSignature();
+    if (serverSearchAbort) {
+        serverSearchAbort.abort();
+    }
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    serverSearchAbort = ctrl;
+    isServerSearchLoading = true;
+    serverSearchTotal = null;
+    serverSearchSig = '';
+
+    fetch(buildServerSearchUrl(), ctrl ? { signal: ctrl.signal } : undefined)
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then(payload => {
+            if (isFullDataLoaded || sig !== getCurrentFilterSignature()) return;
+            isServerSearchLoading = false;
+            const list = Array.isArray(payload.recipes) ? payload.recipes : [];
+            list.forEach(r => {
+                if (Array.isArray(r.fridge_matches) && r._fridgeMatches == null) {
+                    r._fridgeMatches = r.fridge_matches.length;
+                }
+            });
+            serverSearchTotal = Number.isFinite(payload.total) ? payload.total : list.length;
+            serverSearchSig = sig;
+            updateSEO(list);
+            renderResultsBar(serverSearchTotal, term);
+            resetView(list);
+        })
+        .catch(err => {
+            if (err && err.name === 'AbortError') return;
+            if (sig === getCurrentFilterSignature()) {
+                isServerSearchLoading = false;
+                if (currentContext.length === 0) renderNextBatch();
+            }
+        });
+}
+
+function ensureFullDataLoaded() {
+    if (isFullDataLoaded || isFullDataLoading) return;
+    startBackgroundFullLoad(initialCacheBust);
+}
+
+function scheduleDeferredFullDataLoad() {
+    if (fullDataScheduled || isFullDataLoaded || isFullDataLoading) return;
+    fullDataScheduled = true;
+    const trigger = () => ensureFullDataLoaded();
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(trigger, { timeout: 3500 });
+    } else {
+        setTimeout(trigger, 2800);
+    }
+}
 
 function ensureMinTrending(recipes) {
     const MIN_TRENDING = 7;
@@ -1979,6 +2133,11 @@ function hydrateFullData(fullData) {
     updateNewSinceLastVisitButton(allRecipes);
     isFullDataLoaded = true;
     isFullDataLoading = false;
+    isServerSearchLoading = false;
+    if (serverSearchAbort) {
+        serverSearchAbort.abort();
+        serverSearchAbort = null;
+    }
     hydrateSharedPlanIfPending();
 
     if (trendingCount > 0) {
@@ -1992,6 +2151,7 @@ function hydrateFullData(fullData) {
         return;
     }
 
+    const curSig = getCurrentFilterSignature();
     const { filtered, term } = computeFilteredRecipes();
     updateSEO(filtered);
     renderResultsBar(filtered.length, term);
@@ -2009,7 +2169,8 @@ function hydrateFullData(fullData) {
         }
     }
 
-    if (currentContext.length === 0 || renderedCount === 0 || activeFridgeItems.length > 0 || activeSeasonMonth || (term.length > 0 && activeSort === 'relevant' && !isStrictSearch && !isShuffled)) {
+    const alreadyHydratedViaServer = Boolean(serverSearchSig && serverSearchSig === curSig && renderedCount > 0);
+    if (!alreadyHydratedViaServer && (currentContext.length === 0 || renderedCount === 0 || activeFridgeItems.length > 0 || activeSeasonMonth || (term.length > 0 && activeSort === 'relevant' && !isStrictSearch && !isShuffled))) {
         resetView(filtered);
         return;
     }
@@ -2039,7 +2200,7 @@ function hydrateFullData(fullData) {
 }
 
 function startBackgroundFullLoad(cacheBust) {
-    if (isFullDataLoaded) return;
+    if (isFullDataLoaded || isFullDataLoading) return;
     isFullDataLoading = true;
     const loader = document.getElementById('loader');
     if (loader && currentContext.length > 0) loader.style.display = 'block';
@@ -2051,8 +2212,9 @@ function startBackgroundFullLoad(cacheBust) {
         })
         .then(fullData => hydrateFullData(fullData))
         .catch(err => {
-            console.warn('Background full recipe fetch failed:', err);
             isFullDataLoading = false;
+            if (err && err.name === 'AbortError') return;
+            console.warn('Background full recipe fetch failed:', err);
             if (loader && renderedCount >= currentContext.length) loader.style.display = 'none';
         });
 }
@@ -2153,7 +2315,7 @@ fetch('data-initial.json?v=' + initialCacheBust)
     .then(data => {
         allRecipes = data;
         rebuildCreatorIndex(allRecipes);
-        isFullDataLoading = true;
+        isFullDataLoading = false;
         const trendingCount = ensureMinTrending(allRecipes);
         updateNewSinceLastVisitButton(allRecipes);
         currentContext = allRecipes;
@@ -2167,12 +2329,16 @@ fetch('data-initial.json?v=' + initialCacheBust)
         parseURLState();
         hydrateSharedPlanIfPending();
         loadSpotlightStrip();
-        setTimeout(() => startBackgroundFullLoad(initialCacheBust), 20);
+        scheduleDeferredFullDataLoad();
     })
-    .catch(() => {
+    .catch(initErr => {
+        if (initErr && initErr.name === 'AbortError') return;
         isFullDataLoading = true;
         fetch('data.json?v=' + initialCacheBust)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) throw new Error('Full payload unavailable');
+                return response.json();
+            })
             .then(data => {
                 allRecipes = data;
                 rebuildCreatorIndex(allRecipes);
@@ -2194,6 +2360,7 @@ fetch('data-initial.json?v=' + initialCacheBust)
             })
             .catch(error => {
                 isFullDataLoading = false;
+                if (error && error.name === 'AbortError') return;
                 console.error('Error loading data:', error);
                 document.getElementById('gallery').innerHTML = '<p style="text-align:center">Could not load recipes.</p>';
                 document.getElementById('gallery').setAttribute('aria-busy', 'false');
@@ -2382,6 +2549,8 @@ function parseURLState() {
     } else {
         document.getElementById('shareSavedBtn').style.display = 'none';
     }
+    window.__svIsSavedView = Boolean(isSavedView);
+    if (window.svSyncBottomNav) window.svSyncBottomNav();
 
     if (params.has('type')) {
         const type = params.get('type');
@@ -2449,6 +2618,7 @@ function parseURLState() {
     syncSeasonalUI();
     renderSavedCollectionsBar();
     renderMealPlanPanel();
+    syncFilterAriaStates();
     applyFilters(false);
 }
 
@@ -2744,6 +2914,7 @@ function clearAllFilters() {
     syncSeasonalUI();
     renderSavedCollectionsBar();
     renderMealPlanPanel();
+    syncFilterAriaStates();
     applyFilters(true);
 }
 
@@ -2796,7 +2967,7 @@ function renderNextBatch() {
     gallery.setAttribute('aria-busy', 'false');
 
     if (currentContext.length === 0) {
-        if ((isFullDataLoading || similarLoading) && !isSavedView && !isRecentView) {
+        if ((isFullDataLoading || isServerSearchLoading || similarLoading) && !isSavedView && !isRecentView) {
             gallery.innerHTML = '';
             loader.style.display = 'block';
             return;
@@ -3321,28 +3492,43 @@ function openSimilarSheet(recipe) {
     const sheet = document.getElementById('similarSheet');
     if (!overlay || !sheet || !recipe) return;
 
+    ensureFullDataLoaded();
     const displayBlogger = BLOG_DISPLAY_MAP[recipe.blog_name] || recipe.blog_name;
-    const matches = findSimilarRecipes(recipe, 8);
+    let matches = findSimilarRecipes(recipe, 8);
     const seedQuery = (Array.isArray(recipe.ing) && recipe.ing.length > 0)
         ? recipe.ing.slice(0, 2).join(' ')
         : extractSignificantWords(recipe.title).slice(0, 2).join(' ');
 
+    const renderCards = (items) => items.map(({ recipe: r, displayBlog, reason }) => {
+        const rawImg = r.image || 'logo.png';
+        const optImg = brokenImageSet.has(rawImg) ? 'logo.png' : optimizeCardImageUrl(rawImg, 240);
+        return `
+            <a class="similar-card" href="${escapeHtmlText(r.link)}" target="_blank" rel="noopener noreferrer" data-sim-link="${escapeHtmlText(r.link)}">
+                <img src="${escapeHtmlText(optImg)}" alt="${escapeHtmlText(r.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
+                <div class="similar-card-info">
+                    <h3 class="similar-card-title">${escapeHtmlText(r.title)}</h3>
+                    <div class="similar-card-meta">by ${escapeHtmlText(displayBlog)}</div>
+                    <span class="similar-reason">✨ ${escapeHtmlText(reason)}</span>
+                </div>
+            </a>
+        `;
+    }).join('');
+
+    const bindSimilarClicks = (items) => {
+        sheet.querySelectorAll('.similar-card').forEach(el => {
+            el.addEventListener('click', () => {
+                const matched = items.find(m => m.recipe.link === el.dataset.simLink);
+                if (matched) {
+                    trackInteraction(matched.recipe.link, 'click_similar');
+                    recordRecipeView(matched.recipe);
+                }
+            });
+        });
+    };
+
     const cardsHtml = matches.length > 0
-        ? matches.map(({ recipe: r, displayBlog, reason }) => {
-            const rawImg = r.image || 'logo.png';
-            const optImg = brokenImageSet.has(rawImg) ? 'logo.png' : optimizeCardImageUrl(rawImg, 240);
-            return `
-                <a class="similar-card" href="${escapeHtmlText(r.link)}" target="_blank" rel="noopener noreferrer" data-sim-link="${escapeHtmlText(r.link)}">
-                    <img src="${escapeHtmlText(optImg)}" alt="${escapeHtmlText(r.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
-                    <div class="similar-card-info">
-                        <h3 class="similar-card-title">${escapeHtmlText(r.title)}</h3>
-                        <div class="similar-card-meta">by ${escapeHtmlText(displayBlog)}</div>
-                        <span class="similar-reason">✨ ${escapeHtmlText(reason)}</span>
-                    </div>
-                </a>
-            `;
-        }).join('')
-        : `<p class="fridge-subtitle" style="grid-column:1/-1;">Loading full recipe catalog—try again in a moment for cross-creator matches.</p>`;
+        ? renderCards(matches)
+        : `<p class="fridge-subtitle" style="grid-column:1/-1;">Finding cross-creator matches…</p>`;
 
     sheet.innerHTML = `
         <div class="similar-sheet-header">
@@ -3374,15 +3560,26 @@ function openSimilarSheet(recipe) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     });
-    sheet.querySelectorAll('.similar-card').forEach(el => {
-        el.addEventListener('click', () => {
-            const matched = matches.find(m => m.recipe.link === el.dataset.simLink);
-            if (matched) {
-                trackInteraction(matched.recipe.link, 'click_similar');
-                recordRecipeView(matched.recipe);
-            }
-        });
-    });
+    bindSimilarClicks(matches);
+
+    if (!isFullDataLoaded && matches.length < 4 && recipe.link) {
+        fetch(`/api/similar?link=${encodeURIComponent(recipe.link)}&limit=8`)
+            .then(r => (r.ok ? r.json() : null))
+            .then(payload => {
+                if (!payload || !Array.isArray(payload.recipes) || payload.recipes.length === 0) return;
+                if (!overlay.classList.contains('open')) return;
+                const body = sheet.querySelector('.similar-sheet-body');
+                if (!body) return;
+                const apiMatches = payload.recipes.map(r => ({
+                    recipe: r,
+                    displayBlog: BLOG_DISPLAY_MAP[r.blog_name] || r.blog_name,
+                    reason: r.similar_reason || 'Similar style'
+                }));
+                body.innerHTML = renderCards(apiMatches);
+                bindSimilarClicks(apiMatches);
+            })
+            .catch(() => {});
+    }
 }
 
 const similarOverlayEl = document.getElementById('similarSheetOverlay');
@@ -3446,6 +3643,9 @@ function setupInfiniteScroll() {
         lastScrollY = currentScrollY;
 
         const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        if ((window.innerHeight + currentScrollY) >= scrollHeight - 1600) {
+            ensureFullDataLoaded();
+        }
         if ((window.innerHeight + currentScrollY) >= scrollHeight - 1000) {
             if (renderedCount < currentContext.length) renderNextBatch();
         }
@@ -3465,6 +3665,7 @@ function resetView(newContext) {
 }
 
 function shuffleRecipes() {
+    ensureFullDataLoaded();
     const btn = document.getElementById('shuffleIconBtn');
     if (btn) {
         btn.classList.remove('jiggle');
@@ -3483,6 +3684,7 @@ function shuffleRecipes() {
 }
 
 function feelingLucky() {
+    ensureFullDataLoaded();
     const btn = document.getElementById('luckyBtn');
     const pool = (currentContext && currentContext.length > 0) ? currentContext : allRecipes;
     if (pool.length === 0) return;
@@ -3609,6 +3811,7 @@ function toggleSubMenu(e, menuName) {
         wrapper.classList.add('open');
         activeSubMenu = menuName;
     }
+    syncFilterAriaStates();
 }
 
 function toggleCuisine(e, cuisineName) {
@@ -3900,9 +4103,12 @@ function renderResultsBar(totalCount, term) {
         return;
     }
 
-    const countText = isFullDataLoading && !isSavedView && !isRecentView
-        ? `Showing ${totalCount.toLocaleString()}+ recipes…`
-        : `Showing ${totalCount.toLocaleString()} ${totalCount === 1 ? 'recipe' : 'recipes'}`;
+    const curSig = getCurrentFilterSignature();
+    const hasServerCount = !isFullDataLoaded && serverSearchSig === curSig && serverSearchTotal !== null;
+    const displayCount = hasServerCount ? serverSearchTotal : totalCount;
+    const countText = (!isFullDataLoaded && !hasServerCount && (isFullDataLoading || isServerSearchLoading) && !isSavedView && !isRecentView)
+        ? `Showing ${displayCount.toLocaleString()}+ recipes…`
+        : `Showing ${displayCount.toLocaleString()} ${displayCount === 1 ? 'recipe' : 'recipes'}`;
 
     const chipsHtml = chips.map(ch =>
         `<button type="button" class="filter-chip" data-kind="${escapeHtmlText(ch.kind)}" data-value="${escapeHtmlText(ch.value)}" aria-label="Remove ${escapeHtmlText(ch.label)} filter">${escapeHtmlText(ch.label)} <span aria-hidden="true">✕</span></button>`
@@ -3936,6 +4142,25 @@ function renderResultsBar(totalCount, term) {
 
 function applyFilters(pushState = true) {
     isShuffled = false;
+    syncFilterAriaStates();
+    if (!isFullDataLoaded && hasServerSearchableFilters()) {
+        const { filtered, term } = computeFilteredRecipes();
+        if (pushState) updateURL();
+        fetchServerSearchResults(term);
+        updateSEO(filtered);
+        renderResultsBar(filtered.length, term);
+        resetView(filtered);
+        ensureFullDataLoaded();
+        return;
+    }
+    if (serverSearchAbort) {
+        serverSearchAbort.abort();
+        serverSearchAbort = null;
+    }
+    isServerSearchLoading = false;
+    serverSearchTotal = null;
+    serverSearchSig = '';
+
     const { filtered, term } = computeFilteredRecipes();
 
     if (pushState) updateURL();
@@ -3964,6 +4189,7 @@ function toggleSearchButtons(hasText) {
 }
 
 if (fridgeInputEl) {
+    fridgeInputEl.addEventListener('focus', ensureFullDataLoaded);
     fridgeInputEl.addEventListener('input', processFridgeChange);
     fridgeInputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -3977,9 +4203,11 @@ if (fridgeInputEl) {
 
 if (searchInput) {
     searchInput.addEventListener('focus', () => {
+        ensureFullDataLoaded();
         renderSearchSuggestions();
     });
     searchInput.addEventListener('input', () => {
+        ensureFullDataLoaded();
         isStrictSearch = false;
         toggleSearchButtons(searchInput.value.length > 0);
         renderSearchSuggestions();
@@ -4088,7 +4316,9 @@ if (shareSearchBtn) {
     shareSearchBtn.addEventListener('click', () => {
         const url = window.location.href;
         if (navigator.share) {
-            navigator.share({ title: document.title || 'SearchVeg Recipes', url }).catch(console.error);
+            navigator.share({ title: document.title || 'SearchVeg Recipes', url }).catch(err => {
+                if (err && err.name !== 'AbortError') console.error(err);
+            });
         } else if (navigator.clipboard) {
             navigator.clipboard.writeText(url).then(() => showToast("Search URL copied to clipboard!"));
         }
@@ -4240,7 +4470,9 @@ function shareSavedList() {
             title: `${label} (${recipes.length}) | SearchVeg`,
             text: `Check out ${label.toLowerCase()} on SearchVeg:`,
             url: collectionUrl
-        }).catch(console.error);
+        }).catch(err => {
+            if (err && err.name !== 'AbortError') console.error(err);
+        });
     } else if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast("Shareable collection link copied!"));
     }
@@ -4259,11 +4491,28 @@ function shareRecipe(e, title, link) {
     trackInteraction(link, isSearching ? 'share_search' : 'share');
 
     if (navigator.share) {
-        navigator.share({ title, url: link }).catch(console.error);
+        navigator.share({ title, url: link }).catch(err => {
+            if (err && err.name !== 'AbortError') console.error(err);
+        });
     } else if (navigator.clipboard) {
         navigator.clipboard.writeText(link).then(() => showToast("Link copied to clipboard!"));
     }
 }
+
+window.svNavActions = {
+    openRecipes() {
+        if (isSavedView) {
+            toggleSavedView(null);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    openSaved() {
+        if (!isSavedView) {
+            toggleSavedView(null);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+};
 
 // --- APP INACTIVITY REFRESH LOGIC ---
 safeSetStorage('app_last_hidden', Date.now());

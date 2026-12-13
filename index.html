@@ -8,6 +8,7 @@
     <!-- SEO & Social Meta Tags -->
     <meta id="metaDesc" name="description" content="Search thousands of fresh vegan recipes from top plant-based bloggers. Filter by gluten-free, WFPB, budget, meals, and sweets.">
     <meta id="metaRobots" name="robots" content="index, follow, max-image-preview:large">
+    <link id="canonicalLink" rel="canonical" href="https://searchveg.com/">
     
     <!-- BIGGEST SEO FIX: Instant Dynamic Canonical & Meta (Executes before DOM load to fix SPA Indexing) -->
     <script>
@@ -70,11 +71,14 @@
             document.title = title;
             document.getElementById('metaDesc').content = desc;
 
-            var link = document.createElement('link');
-            link.id = 'canonicalLink';
-            link.rel = 'canonical';
+            var link = document.getElementById('canonicalLink');
+            if (!link) {
+                link = document.createElement('link');
+                link.id = 'canonicalLink';
+                link.rel = 'canonical';
+                document.head.appendChild(link);
+            }
             link.href = "https://searchveg.com/" + canonicalPath;
-            document.head.appendChild(link);
         })();
     </script>
 
@@ -130,6 +134,7 @@
         
 </head>
 <body>
+<a href="#gallery" class="skip-link">Skip to recipes</a>
 <script>
     // PRELOAD THEME & AUTO-SCHEDULED SEASONAL PALETTE: Run immediately to prevent flash
     (function() {
@@ -251,41 +256,41 @@
             </svg>
         </button>
 
-        <button id="newSinceBtn" class="btn" style="display:none;" onclick="toggleType(event, 'new_since')">🆕 New</button>
-        <button id="trendingBtn" class="btn" onclick="toggleType(event, 'trending')">🔥 Trending</button>
-        <button id="seasonalEventBtn" class="btn seasonal-event-btn" style="display:none;" onclick="toggleSeasonalEvent(event)"></button>
-        <a href="?type=meal" class="btn" id="mealsBtn" onclick="toggleType(event, 'meal')">🍝 Meals</a>
-        <a href="?type=sweet" class="btn" id="sweetsBtn" onclick="toggleType(event, 'sweet')">🍪 Sweets</a>
-        <a href="?type=snack" class="btn" id="snacksBtn" onclick="toggleType(event, 'snack')">🥨 Snacks &amp; Sides</a>
+        <button id="newSinceBtn" class="btn" style="display:none;" aria-pressed="false" onclick="toggleType(event, 'new_since')">🆕 New</button>
+        <button id="trendingBtn" class="btn" aria-pressed="false" onclick="toggleType(event, 'trending')">🔥 Trending</button>
+        <button id="seasonalEventBtn" class="btn seasonal-event-btn" style="display:none;" aria-pressed="false" onclick="toggleSeasonalEvent(event)"></button>
+        <a href="?type=meal" class="btn" id="mealsBtn" aria-pressed="false" onclick="toggleType(event, 'meal')">🍝 Meals</a>
+        <a href="?type=sweet" class="btn" id="sweetsBtn" aria-pressed="false" onclick="toggleType(event, 'sweet')">🍪 Sweets</a>
+        <a href="?type=snack" class="btn" id="snacksBtn" aria-pressed="false" onclick="toggleType(event, 'snack')">🥨 Snacks &amp; Sides</a>
 
         <!-- MOOD DROPDOWN BUTTON -->
-        <button id="moodsBtn" class="btn" onclick="toggleSubMenu(event, 'mood')">
+        <button id="moodsBtn" class="btn" aria-expanded="false" aria-controls="moodChips" onclick="toggleSubMenu(event, 'mood')">
             ✨ Moods
             <svg class="dropdown-arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
         </button>
         
         <!-- CUISINE DROPDOWN BUTTON -->
-        <button id="cuisinesBtn" class="btn" onclick="toggleSubMenu(event, 'cuisine')">
+        <button id="cuisinesBtn" class="btn" aria-expanded="false" aria-controls="cuisineChips" onclick="toggleSubMenu(event, 'cuisine')">
             🌎 Cuisines
             <svg class="dropdown-arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
         </button>
 
        <!-- DIET DROPDOWN BUTTON -->
-        <button id="dietsBtn" class="btn" onclick="toggleSubMenu(event, 'diet')">
+        <button id="dietsBtn" class="btn" aria-expanded="false" aria-controls="dietChips" onclick="toggleSubMenu(event, 'diet')">
             🥗 Diet
             <svg class="dropdown-arrow" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
         </button>      
     </div>
 
     <div class="tools-bar" aria-label="Kitchen Tools">
-        <button id="fridgeBtn" class="btn tool-btn" onclick="toggleFridgePanel(event)">🥕 Fridge</button>
-        <button id="seasonalBtn" class="btn tool-btn" onclick="toggleSeasonalPanel(event)">🌿 In Season</button>
-        <button id="planBtn" class="btn tool-btn" onclick="toggleMealPlanView(event)">📅 Meal Plan</button>
-        <a href="?view=saved" class="btn tool-btn" id="savedBtn" onclick="toggleSavedView(event)">💚 Saved (0)</a>
+        <button id="fridgeBtn" class="btn tool-btn" aria-expanded="false" aria-controls="fridgePanel" onclick="toggleFridgePanel(event)">🥕 Fridge</button>
+        <button id="seasonalBtn" class="btn tool-btn" aria-expanded="false" aria-controls="seasonalPanel" onclick="toggleSeasonalPanel(event)">🌿 In Season</button>
+        <button id="planBtn" class="btn tool-btn" aria-expanded="false" aria-controls="mealPlanPanel" onclick="toggleMealPlanView(event)">📅 Meal Plan</button>
+        <a href="?view=saved" class="btn tool-btn" id="savedBtn" aria-pressed="false" onclick="toggleSavedView(event)">💚 Saved (0)</a>
         <button id="shareSavedBtn" class="btn" onclick="shareSavedList()" title="Share Collection" aria-label="Share Saved Collection" style="display:none;">
             <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
         </button>
-        <button id="recentBtn" class="btn tool-btn" style="display:none;" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
+        <button id="recentBtn" class="btn tool-btn" style="display:none;" aria-pressed="false" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
         <button id="installBtn" class="btn tool-btn install-btn" style="display:none;" onclick="installPWA()">📲 Install App</button>
     </div>
 
@@ -556,6 +561,7 @@
 </div>
 
 <script src="/app.js?v=2.9"></script>
+<script src="/mobile-nav.js?v=1.0" defer></script>
 
 </body>
 </html>

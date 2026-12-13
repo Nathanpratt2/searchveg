@@ -71,6 +71,16 @@
     let progressTimer = null;
     let prewarmTimer = null;
     let cueAheadTimer = null;
+    let firstVideoPlayingResolved = false;
+    let resolveFirstVideoPlaying = null;
+    const firstVideoPlayingPromise = new Promise((res) => {
+        resolveFirstVideoPlaying = () => {
+            if (!firstVideoPlayingResolved) {
+                firstVideoPlayingResolved = true;
+                res();
+            }
+        };
+    });
     let programmaticTargetIndex = null;
     let programmaticUnlockTimer = null;
     let toastTimer = null;
@@ -681,6 +691,7 @@
 
     function updateSavedBadge() {
         if (savedCountEl) savedCountEl.textContent = String(savedMap.size);
+        window.dispatchEvent(new CustomEvent('sv:saved-changed'));
     }
 
     function isVideoSaved(video) {
@@ -1034,6 +1045,9 @@
                             entry.primed = true;
                             slide.classList.add('is-playing');
                             slide.classList.remove('is-paused');
+                            if (typeof resolveFirstVideoPlaying === 'function') {
+                                resolveFirstVideoPlaying();
+                            }
                             if (activeViewState && activeViewState.index === index && !activeViewState.playStartedAt) {
                                 activeViewState.playStartedAt = Date.now();
                             }
@@ -1058,6 +1072,9 @@
                     onError: () => {
                         slide.classList.add('is-error');
                         slide.classList.remove('is-playing', 'is-paused');
+                        if (index === activeIndex && typeof resolveFirstVideoPlaying === 'function') {
+                            resolveFirstVideoPlaying();
+                        }
                         destroyPlayerAt(index);
                     },
                 },
@@ -1073,6 +1090,8 @@
         if (!ytApiReady || nextIndex < 0 || nextIndex >= filteredVideos.length) return;
         prewarmTimer = setTimeout(() => {
             if (nextIndex !== activeIndex + 1) return;
+            preloadPoster(activeIndex + 2);
+            preloadPoster(activeIndex + 3);
             const existing = mountedPlayers.get(nextIndex);
             if (!existing) {
                 mountPlayerAt(nextIndex, isDataSaverEnabled() ? 'cue' : 'prime');
@@ -1146,13 +1165,14 @@
         // Mount & play active slide (near-instant when already silently primed!)
         mountPlayerAt(activeIndex, !isPeekOpen ? 'active' : 'cue');
 
-        // Fallback timer to start pre-buffering next slide (also accelerated to 40ms once active fires PLAYING)
-        schedulePrewarmNext(activeIndex + 1, 600);
+        // Fallback timer to start pre-buffering next slide (also accelerated to 40ms once active fires PLAYING).
+        // Keep Slide 0 uncontested longer on cold 5G start so Slide 1 does not steal first-frame bandwidth.
+        const activeEntry = mountedPlayers.get(activeIndex);
+        const isColdInitialSlide = activeIndex === 0 && (!activeEntry || !activeEntry.primed);
+        schedulePrewarmNext(activeIndex + 1, isColdInitialSlide ? 2400 : 600);
 
-        // Preload upcoming posters
+        // Preload immediate next poster; +2 and +3 wait for prewarm after active playback starts
         preloadPoster(activeIndex + 1);
-        preloadPoster(activeIndex + 2);
-        preloadPoster(activeIndex + 3);
     }
 
     function startProgressTicker() {
@@ -1772,7 +1792,6 @@
                 </button>
             `;
         }
-        ctaHtml += `<a href="/?similar=${encodeURIComponent(video.id)}" class="watch-hub-chip" aria-label="Find vegan recipes similar to ${esc(video.title)}">Similar Recipes</a>`;
 
         const avatarHtml = video.avatar
             ? `<img src="${esc(video.avatar)}" alt="" class="watch-avatar-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
@@ -1793,6 +1812,7 @@
                         alt="${esc(video.title)}"
                         class="watch-poster"
                         loading="${index < 3 ? 'eager' : 'lazy'}"
+                        fetchpriority="${index === 0 ? 'high' : 'auto'}"
                         decoding="async"
                     >
                     <div class="watch-player-layer" aria-hidden="true"></div>
@@ -2686,10 +2706,10 @@
         }
 
         try {
-            // Start full catalog fetch immediately in parallel so returning users never wait sequentially
-            const fullFetchPromise = fetch('/videos.json', { cache: 'default' });
+            // Start loading YouTube IFrame API immediately in parallel with the 26KB initial slice
+            ensureYouTubeApi();
             let renderedFromInitial = false;
-            const preferFullCatalogDirectly = seenIds.size >= 8 && !deepLinkId && !pathSlug && !activeSearchQuery;
+            const preferFullCatalogDirectly = seenIds.size >= 26 && !deepLinkId && !pathSlug && !activeSearchQuery;
 
             if (!preferFullCatalogDirectly) {
                 try {
@@ -2708,7 +2728,7 @@
                         const hasEnoughInitial = activeTopic
                             ? matchedInit.length >= 4
                             : (matchedInit.length > 0 || activeCategory === 'all');
-                        const freshEnoughForReturning = Boolean(deepLinkId) || unseenInitCount >= 10 || seenIds.size === 0;
+                        const freshEnoughForReturning = Boolean(deepLinkId) || unseenInitCount >= 3 || seenIds.size === 0;
                         if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial && freshEnoughForReturning) {
                             allVideos = initVideos;
                             renderFeed(deepLinkId, { preHydration: !deepLinkId });
@@ -2718,8 +2738,16 @@
                 } catch {}
             }
 
-            // Hydrate full videos.json (already in-flight in parallel!)
-            const fullResp = await fullFetchPromise;
+            // Defer the 683KB full catalog download until Slide 0 is actively playing (or 1.5s fallback)
+            // so initial 5G bandwidth goes 100% to YouTube player + Slide 0 video stream
+            if (renderedFromInitial) {
+                await Promise.race([
+                    firstVideoPlayingPromise,
+                    new Promise((resolve) => setTimeout(resolve, 1500)),
+                ]);
+            }
+
+            const fullResp = await fetch('/videos.json', { cache: 'default' });
             if (!fullResp.ok) {
                 if (!renderedFromInitial) throw new Error(`HTTP ${fullResp.status}`);
                 return;
@@ -2737,6 +2765,7 @@
                 renderFeed(deepLinkId);
             }
         } catch (err) {
+            if (err && err.name === 'AbortError') return;
             console.error('Failed to load videos feed:', err);
             feedEl.innerHTML = `
                 <div class="watch-loading-slide">

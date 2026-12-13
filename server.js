@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
@@ -9,7 +10,31 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-app.use(express.json());
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+const CSP_HEADER = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline' https://cdnjs.buymeacoffee.com https://www.youtube.com https://s.ytimg.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' https: data: blob:",
+  "connect-src 'self' https://nwxnbqtipgygryqinexu.supabase.co https://api.buymeacoffee.com https://cdnjs.buymeacoffee.com https://www.youtube.com",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://buymeacoffee.com https://www.buymeacoffee.com",
+  "media-src 'self' https: blob:",
+].join('; ');
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', CSP_HEADER);
+  next();
+});
+
+app.use(express.json({ limit: '16kb' }));
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
@@ -820,16 +845,47 @@ app.get(['/', '/index.html'], (req, res, next) => {
         desc = `Curated ${primary.toLowerCase()} vegan dishes for every craving.`;
       }
 
+      let canonicalPath = '';
+      let shouldNoIndex = false;
+      if (similar || collection || plan || view === 'plan' || view === 'saved' || view === 'recent' || fridge || q) {
+        shouldNoIndex = true;
+      } else if (creator) {
+        canonicalPath = `?creator=${encodeURIComponent(String(creator))}`;
+      } else if (type) {
+        canonicalPath = `?type=${encodeURIComponent(String(type))}`;
+      } else if (cuisine) {
+        canonicalPath = `?cuisine=${encodeURIComponent(String(cuisine).split(',')[0])}`;
+      } else if (tag) {
+        canonicalPath = `?tag=${encodeURIComponent(String(tag).split(',')[0])}`;
+      } else if (diet) {
+        canonicalPath = `?diet=${encodeURIComponent(String(diet).split(',')[0])}`;
+      } else if (mood) {
+        canonicalPath = `?mood=${encodeURIComponent(String(mood).split(',')[0])}`;
+      } else if (season) {
+        const prodClean = String(produce || '').trim();
+        canonicalPath = `?season=${encodeURIComponent(String(season))}${prodClean ? `&produce=${encodeURIComponent(prodClean)}` : ''}`;
+      }
+
       const preview = pickPreviewRecipe(req.query);
       const previewImg = preview ? preview.image : 'https://searchveg.com/default.png';
       const reqPath = req.originalUrl && req.originalUrl !== '/index.html' ? req.originalUrl : '/';
       const shareUrl = `https://searchveg.com${reqPath}`;
+      const canonicalUrl = `https://searchveg.com/${canonicalPath}`;
+      const robotsContent = shouldNoIndex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
 
       html = html
         .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escHtmlAttr(title)}</title>`)
         .replace(
           /(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/,
           (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`
+        )
+        .replace(
+          /(<meta[^>]*id="metaRobots"[^>]*content=")[^"]*("[^>]*>)/,
+          (_, pre, post) => `${pre}${escHtmlAttr(robotsContent)}${post}`
+        )
+        .replace(
+          /(<link[^>]*id="canonicalLink"[^>]*href=")[^"]*("[^>]*>)/,
+          (_, pre, post) => `${pre}${escHtmlAttr(canonicalUrl)}${post}`
         )
         .replace(
           /(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/,
@@ -1640,7 +1696,7 @@ app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (
       html = html.replace('<main class="gallery">', () => `${strip}\n<main class="gallery">`);
     }
 
-    res.type('html').send(html);
+    res.type('html').send(injectMobileNavScript(html));
   } catch (err) {
     next(err);
   }
@@ -1682,7 +1738,7 @@ app.get(['/vegan/ingredients/:slug', '/vegan/ingredients/:slug/', '/vegan/ingred
       html = html.replace('<main class="gallery">', () => `${strip}\n<main class="gallery">`);
     }
 
-    res.type('html').send(html);
+    res.type('html').send(injectMobileNavScript(html));
   } catch (err) {
     next(err);
   }
@@ -1747,22 +1803,62 @@ app.get(['/vegan/:slug', '/vegan/:slug/', '/vegan/:slug/index.html'], (req, res,
       }
     }
 
-    res.type('html').send(html);
+    res.type('html').send(injectMobileNavScript(html));
   } catch (err) {
     next(err);
   }
 });
 
-// Server-side Gemini creator summary generator (on-demand refresh for new creators)
+const summaryRateWindow = new Map();
+const SUMMARY_RATE_LIMIT = 10;
+const SUMMARY_RATE_WINDOW_MS = 60 * 1000;
+
+function verifyAdminBearer(req) {
+  const expected = String(process.env.SUMMARY_ADMIN_TOKEN || '').trim();
+  if (!expected) return { ok: false, status: 503, error: 'Creator summary endpoint is disabled (SUMMARY_ADMIN_TOKEN not configured).' };
+  const authHeader = String(req.headers.authorization || '');
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const provided = match ? match[1].trim() : '';
+  if (!provided) return { ok: false, status: 401, error: 'Authentication required.' };
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return { ok: false, status: 403, error: 'Invalid credentials.' };
+  }
+  return { ok: true };
+}
+
+function checkSummaryRateLimit(ip) {
+  const now = Date.now();
+  const key = String(ip || 'unknown');
+  if (summaryRateWindow.size > 500) summaryRateWindow.clear();
+  const recent = (summaryRateWindow.get(key) || []).filter((ts) => now - ts < SUMMARY_RATE_WINDOW_MS);
+  if (recent.length >= SUMMARY_RATE_LIMIT) {
+    summaryRateWindow.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  summaryRateWindow.set(key, recent);
+  return true;
+}
+
+// Server-side Gemini creator summary generator (admin-authenticated & rate-limited)
 app.post('/api/creator-summary', async (req, res) => {
   try {
+    const authCheck = verifyAdminBearer(req);
+    if (!authCheck.ok) {
+      return res.status(authCheck.status).json({ error: authCheck.error });
+    }
+    if (!checkSummaryRateLimit(req.ip)) {
+      return res.status(429).json({ error: 'Rate limit exceeded. Try again shortly.' });
+    }
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(503).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
     }
     const creatorName = String(req.body?.creator || '').trim();
-    if (!creatorName) {
-      return res.status(400).json({ error: 'Missing creator name.' });
+    if (!creatorName || creatorName.length > 100) {
+      return res.status(400).json({ error: 'Invalid creator name.' });
     }
 
     const blogDisplay = getTaxonomy().BLOG_DISPLAY_MAP || {};
@@ -1808,7 +1904,9 @@ app.post('/api/creator-summary', async (req, res) => {
       cache = JSON.parse(fs.readFileSync(cachePath, 'utf-8'));
     }
     cache[creatorName] = summary;
-    fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2) + '\n', 'utf-8');
+    const tmpPath = `${cachePath}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(cache, null, 2) + '\n', 'utf-8');
+    fs.renameSync(tmpPath, cachePath);
 
     return res.json({ creator: creatorName, summary });
   } catch (err) {
@@ -1828,12 +1926,24 @@ app.get('/api/search', (req, res) => {
     const offset = Math.max(0, Number.parseInt(String(req.query.offset || '0'), 10) || 0);
     const limit = Math.min(200, Math.max(1, Number.parseInt(String(req.query.limit || '50'), 10) || 50));
     const slice = matched.slice(offset, offset + limit);
-    return res.json({
-      total: matched.length,
-      offset,
-      limit,
-      recipes: slice,
-    });
+    const payload = Buffer.from(
+      JSON.stringify({
+        total: matched.length,
+        offset,
+        limit,
+        recipes: slice,
+      }),
+      'utf-8'
+    );
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.setHeader('Vary', 'Accept-Encoding');
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    if (acceptEnc.includes('gzip') && payload.length > 512) {
+      res.setHeader('Content-Encoding', 'gzip');
+      return res.send(zlib.gzipSync(payload, { level: 6 }));
+    }
+    return res.send(payload);
   } catch (err) {
     console.error('Search API error:', err);
     return res.status(500).json({ error: 'Failed to search recipes.' });
@@ -2206,7 +2316,14 @@ app.get('/indexnow-key.txt', (req, res) => {
   if (!fs.existsSync(keyPath)) return res.status(404).end();
   return res.type('text/plain; charset=utf-8').send(fs.readFileSync(keyPath, 'utf-8'));
 });
+function injectMobileNavScript(html) {
+  if (!html || html.includes('/mobile-nav.js')) return html;
+  return html.replace('</body>', () => '<script src="/mobile-nav.js?v=1.0" defer></script>\n</body>');
+}
+
+app.get('/style.css', serveCompressedAsset('style.css', 'text/css; charset=utf-8'));
 app.get('/app.js', serveCompressedAsset('app.js', 'application/javascript; charset=utf-8'));
+app.get('/mobile-nav.js', serveCompressedAsset('mobile-nav.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.js', serveCompressedAsset('watch/watch.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.css', serveCompressedAsset('watch/watch.css', 'text/css; charset=utf-8'));
 
@@ -2250,6 +2367,32 @@ app.use((req, res, next) => {
     BLOCKED_STATIC_EXT_RE.test(lower)
   ) {
     return res.status(404).end();
+  }
+  return next();
+});
+
+// Inject shared mobile bottom navigation script on static HTML pages (/creators/, /about/, /digest/, /vegan/*, etc.)
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  try {
+    const decodedPath = decodeURIComponent(req.path || '/');
+    const rel = decodedPath.replace(/^\/+/, '');
+    const rootWithSep = __dirname.endsWith(path.sep) ? __dirname : __dirname + path.sep;
+    const baseCandidate = path.resolve(__dirname, rel);
+    if (baseCandidate !== __dirname && !baseCandidate.startsWith(rootWithSep)) {
+      return next();
+    }
+    const candidates = rel.endsWith('.html')
+      ? [baseCandidate]
+      : [path.join(baseCandidate, 'index.html'), `${baseCandidate}.html`];
+    for (const filePath of candidates) {
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+        const html = fs.readFileSync(filePath, 'utf-8');
+        return res.type('html').send(injectMobileNavScript(html));
+      }
+    }
+  } catch {
+    return next();
   }
   return next();
 });

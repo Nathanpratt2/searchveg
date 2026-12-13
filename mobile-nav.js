@@ -1,0 +1,419 @@
+(function () {
+    'use strict';
+
+    const SAVED_KEY = 'saved_recipes';
+
+    const ICON_RECIPES_OUTLINE =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3 10.5L12 3l9 7.5"></path>' +
+        '<path d="M5.5 9.5V20a1 1 0 0 0 1 1H10v-5.5a2 2 0 0 1 4 0V21h3.5a1 1 0 0 0 1-1V9.5"></path>' +
+        '</svg>';
+    const ICON_RECIPES_SOLID =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' +
+        '<path d="M12 2.2L2.6 10a1 1 0 0 0 1.28 1.54L5 10.6V20a1.5 1.5 0 0 0 1.5 1.5H10v-5.75a2 2 0 0 1 4 0V21.5h3.5A1.5 1.5 0 0 0 19 20v-9.4l1.12.94A1 1 0 1 0 21.4 10L12 2.2z"></path>' +
+        '</svg>';
+
+    const ICON_WATCH_OUTLINE =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="3" width="18" height="18" rx="5"></rect>' +
+        '<polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"></polygon>' +
+        '</svg>';
+    const ICON_WATCH_SOLID =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' +
+        '<path d="M8 2.2h8A5.8 5.8 0 0 1 21.8 8v8A5.8 5.8 0 0 1 16 21.8H8A5.8 5.8 0 0 1 2.2 16V8A5.8 5.8 0 0 1 8 2.2zm2 6.2v7.2l6.2-3.6-6.2-3.6z"></path>' +
+        '</svg>';
+
+    const ICON_SAVED_OUTLINE =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>' +
+        '</svg>';
+    const ICON_SAVED_SOLID =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' +
+        '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>' +
+        '</svg>';
+
+    const ICON_MORE =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>' +
+        '<rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect>' +
+        '<rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>' +
+        '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>' +
+        '</svg>';
+    const ICON_MORE_SOLID =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' +
+        '<rect x="3" y="3" width="8" height="8" rx="2.2"></rect>' +
+        '<rect x="13" y="3" width="8" height="8" rx="2.2"></rect>' +
+        '<rect x="3" y="13" width="8" height="8" rx="2.2"></rect>' +
+        '<rect x="13" y="13" width="8" height="8" rx="2.2"></rect>' +
+        '</svg>';
+
+    const MORE_ITEMS = [
+        {
+            href: '/creators/',
+            label: 'Creators Directory',
+            sub: 'Browse 126 plant-based food bloggers',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+        },
+        {
+            href: '/digest/',
+            label: 'Weekly Top 10 Digest',
+            sub: 'Trending dishes & Creator of the Week',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.7 3.2-.6 5.2-2.2 6.8C8.3 10.3 7 12.1 7 14.5A5 5 0 0 0 17 14.5c0-3.3-2.3-5.7-3.6-7.6-.4-.6-.9-1.9-1.4-4.9z"></path></svg>',
+        },
+        {
+            href: '/vegan/in-season/',
+            label: 'In-Season Produce',
+            sub: 'Peak plant-based picks this month',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>',
+        },
+        {
+            href: '/vegan/ingredients/',
+            label: 'Ingredients Directory',
+            sub: 'Explore recipes by key ingredient',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>',
+        },
+        {
+            href: '/blog/',
+            label: 'Blog',
+            sub: 'Cooking guides & kitchen highlights',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>',
+        },
+        {
+            href: '/about/',
+            label: 'About SearchVeg',
+            sub: 'How it works & submit a vegan blog',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
+        },
+        {
+            href: 'https://buymeacoffee.com/natethevegan',
+            label: 'Buy Me a Coffee',
+            sub: 'Support SearchVeg development',
+            external: true,
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>',
+        },
+    ];
+
+    function getSavedCount() {
+        try {
+            const raw = localStorage.getItem(SAVED_KEY);
+            if (!raw) return 0;
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed.length : 0;
+        } catch {
+            return 0;
+        }
+    }
+
+    function detectActiveTab() {
+        const path = (window.location.pathname || '/').toLowerCase();
+        if (path === '/watch' || path.startsWith('/watch/')) return 'watch';
+        if (
+            path.startsWith('/creators') ||
+            path.startsWith('/blog') ||
+            path.startsWith('/about') ||
+            path.startsWith('/digest') ||
+            path.startsWith('/privacy') ||
+            /^\/\d{4}\/\d{2}\/\d{2}\//.test(path)
+        ) {
+            return 'more';
+        }
+        const isHome = path === '/' || path === '/index.html';
+        if (isHome) {
+            if (typeof window.__svIsSavedView === 'boolean') {
+                return window.__svIsSavedView ? 'saved' : 'recipes';
+            }
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('view') === 'saved') return 'saved';
+            } catch {}
+        }
+        return 'recipes';
+    }
+
+    function ensureBottomNavDom() {
+        let nav = document.getElementById('svBottomNav');
+        const isWatchPage = (window.location.pathname || '').toLowerCase().startsWith('/watch');
+        if (!nav) {
+            nav = document.createElement('nav');
+            nav.id = 'svBottomNav';
+            nav.className = isWatchPage ? 'sv-bottom-nav sv-bottom-nav--watch' : 'sv-bottom-nav';
+            nav.setAttribute('aria-label', 'Mobile Navigation');
+            nav.innerHTML =
+                '<a href="/" class="sv-bottom-tab" data-sv-tab="recipes">' +
+                '  <span class="sv-bottom-icon"></span>' +
+                '  <span class="sv-bottom-label">Recipes</span>' +
+                '</a>' +
+                '<a href="/watch/" class="sv-bottom-tab" data-sv-tab="watch">' +
+                '  <span class="sv-bottom-icon"></span>' +
+                '  <span class="sv-bottom-label">Watch</span>' +
+                '</a>' +
+                '<a href="/?view=saved" class="sv-bottom-tab" data-sv-tab="saved">' +
+                '  <span class="sv-bottom-icon-wrap">' +
+                '    <span class="sv-bottom-icon"></span>' +
+                '    <span class="sv-bottom-badge" id="svBottomSavedCount" hidden>0</span>' +
+                '  </span>' +
+                '  <span class="sv-bottom-label">Saved</span>' +
+                '</a>' +
+                '<button type="button" class="sv-bottom-tab" data-sv-tab="more" id="svMoreTabBtn" aria-expanded="false" aria-controls="svMoreSheet">' +
+                '  <span class="sv-bottom-icon"></span>' +
+                '  <span class="sv-bottom-label">More</span>' +
+                '</button>';
+            document.body.appendChild(nav);
+        }
+
+        let overlay = document.getElementById('svMoreSheetOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'svMoreSheetOverlay';
+            overlay.className = isWatchPage ? 'sv-more-overlay sv-more-overlay--watch' : 'sv-more-overlay';
+            overlay.setAttribute('aria-hidden', 'true');
+
+            const path = (window.location.pathname || '/').toLowerCase();
+            const listHtml = MORE_ITEMS.map((item) => {
+                const isCurrent = !item.external && (path === item.href || (item.href !== '/' && path.startsWith(item.href)));
+                const externalAttrs = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+                return (
+                    '<a href="' + item.href + '"' + externalAttrs + ' class="sv-more-row' + (isCurrent ? ' is-current' : '') + '">' +
+                    '  <span class="sv-more-row-icon" aria-hidden="true">' + item.icon + '</span>' +
+                    '  <span class="sv-more-row-text">' +
+                    '    <span class="sv-more-row-title">' + item.label + '</span>' +
+                    '    <span class="sv-more-row-sub">' + item.sub + '</span>' +
+                    '  </span>' +
+                    '  <svg class="sv-more-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+                    '</a>'
+                );
+            }).join('');
+
+            overlay.innerHTML =
+                '<div id="svMoreSheet" class="sv-more-sheet" role="dialog" aria-modal="true" aria-labelledby="svMoreSheetTitle">' +
+                '  <div class="sv-more-handle" aria-hidden="true"></div>' +
+                '  <div class="sv-more-head">' +
+                '    <h2 class="sv-more-title" id="svMoreSheetTitle">Explore SearchVeg</h2>' +
+                '    <button type="button" class="sv-more-close" id="svMoreCloseBtn" aria-label="Close menu">' +
+                '      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+                '    </button>' +
+                '  </div>' +
+                '  <div class="sv-more-body">' +
+                '    <nav class="sv-more-list" aria-label="Explore SearchVeg sections">' +
+                listHtml +
+                '    </nav>' +
+                '    <div class="sv-more-divider"></div>' +
+                '    <button type="button" class="sv-more-row sv-more-theme-row" id="svMoreThemeBtn">' +
+                '      <span class="sv-more-row-icon" id="svMoreThemeIcon" aria-hidden="true">🌙</span>' +
+                '      <span class="sv-more-row-text">' +
+                '        <span class="sv-more-row-title" id="svMoreThemeTitle">Dark Mode</span>' +
+                '        <span class="sv-more-row-sub" id="svMoreThemeSub">Switch appearance across SearchVeg</span>' +
+                '      </span>' +
+                '      <span class="sv-more-theme-state" id="svMoreThemeState">Off</span>' +
+                '    </button>' +
+                '  </div>' +
+                '</div>';
+
+            document.body.appendChild(overlay);
+        }
+
+        return { nav, overlay };
+    }
+
+    function syncThemeRow() {
+        const isDark = document.body.classList.contains('dark-mode');
+        const iconEl = document.getElementById('svMoreThemeIcon');
+        const titleEl = document.getElementById('svMoreThemeTitle');
+        const stateEl = document.getElementById('svMoreThemeState');
+        if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
+        if (titleEl) titleEl.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        if (stateEl) stateEl.textContent = isDark ? 'Dark' : 'Light';
+    }
+
+    function toggleSiteTheme() {
+        const existingBtn = document.getElementById('themeToggleBtn');
+        if (existingBtn) {
+            existingBtn.click();
+            syncThemeRow();
+            return;
+        }
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        try {
+            if (isDark) localStorage.setItem('theme', 'dark');
+            else localStorage.removeItem('theme');
+        } catch {}
+        const navLogo = document.getElementById('navLogoImg');
+        if (navLogo) {
+            navLogo.src = isDark ? '/default_darkmode.png?v=2.1' : '/default.png?v=2.1';
+        }
+        syncThemeRow();
+    }
+
+    function syncBottomNav() {
+        const nav = document.getElementById('svBottomNav');
+        if (!nav) return;
+
+        const overlay = document.getElementById('svMoreSheetOverlay');
+        const isMoreOpen = Boolean(overlay && overlay.classList.contains('open'));
+        const activeTab = isMoreOpen ? 'more' : detectActiveTab();
+        const savedCount = getSavedCount();
+
+        const tabs = nav.querySelectorAll('.sv-bottom-tab[data-sv-tab]');
+        tabs.forEach((tab) => {
+            const key = tab.getAttribute('data-sv-tab');
+            const isActive = key === activeTab;
+            tab.classList.toggle('is-active', isActive);
+            if (tab.tagName === 'A') {
+                if (isActive) tab.setAttribute('aria-current', 'page');
+                else tab.removeAttribute('aria-current');
+            }
+            const iconSlot = tab.querySelector('.sv-bottom-icon');
+            if (iconSlot) {
+                if (key === 'recipes') iconSlot.innerHTML = isActive ? ICON_RECIPES_SOLID : ICON_RECIPES_OUTLINE;
+                else if (key === 'watch') iconSlot.innerHTML = isActive ? ICON_WATCH_SOLID : ICON_WATCH_OUTLINE;
+                else if (key === 'saved') iconSlot.innerHTML = isActive ? ICON_SAVED_SOLID : ICON_SAVED_OUTLINE;
+                else if (key === 'more') iconSlot.innerHTML = isActive ? ICON_MORE_SOLID : ICON_MORE;
+            }
+        });
+
+        const badge = document.getElementById('svBottomSavedCount');
+        if (badge) {
+            if (savedCount > 0) {
+                badge.textContent = savedCount > 99 ? '99+' : String(savedCount);
+                badge.hidden = false;
+            } else {
+                badge.textContent = '0';
+                badge.hidden = true;
+            }
+        }
+    }
+
+    function initMobileNav() {
+        const { nav, overlay } = ensureBottomNavDom();
+        const sheet = document.getElementById('svMoreSheet');
+        const moreBtn = document.getElementById('svMoreTabBtn');
+        const closeBtn = document.getElementById('svMoreCloseBtn');
+        const themeRowBtn = document.getElementById('svMoreThemeBtn');
+
+        function openMoreSheet() {
+            syncThemeRow();
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+            if (moreBtn) moreBtn.setAttribute('aria-expanded', 'true');
+            syncBottomNav();
+        }
+
+        function closeMoreSheet() {
+            if (!overlay.classList.contains('open')) return;
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+            if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
+            syncBottomNav();
+        }
+
+        if (moreBtn) {
+            moreBtn.addEventListener('click', () => {
+                if (overlay.classList.contains('open')) closeMoreSheet();
+                else openMoreSheet();
+            });
+        }
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeMoreSheet);
+        }
+
+        overlay.addEventListener('click', (ev) => {
+            if (ev.target === overlay) closeMoreSheet();
+        });
+
+        if (sheet) {
+            sheet.addEventListener('click', (ev) => ev.stopPropagation());
+            let dragStartY = null;
+            let dragDeltaY = 0;
+            sheet.addEventListener(
+                'touchstart',
+                (ev) => {
+                    if (!overlay.classList.contains('open') || ev.touches.length !== 1) return;
+                    dragStartY = ev.touches[0].clientY;
+                    dragDeltaY = 0;
+                    sheet.classList.add('is-dragging');
+                },
+                { passive: true }
+            );
+            sheet.addEventListener(
+                'touchmove',
+                (ev) => {
+                    if (dragStartY === null || ev.touches.length !== 1) return;
+                    const dy = ev.touches[0].clientY - dragStartY;
+                    if (dy > 0) {
+                        dragDeltaY = dy;
+                        sheet.style.transform = 'translateY(' + Math.min(dy, 320) + 'px)';
+                    } else {
+                        dragDeltaY = 0;
+                        sheet.style.transform = '';
+                    }
+                },
+                { passive: true }
+            );
+            const finishDrag = () => {
+                if (dragStartY === null) return;
+                sheet.classList.remove('is-dragging');
+                sheet.style.transform = '';
+                const shouldClose = dragDeltaY > 84;
+                dragStartY = null;
+                dragDeltaY = 0;
+                if (shouldClose) closeMoreSheet();
+            };
+            sheet.addEventListener('touchend', finishDrag);
+            sheet.addEventListener('touchcancel', finishDrag);
+        }
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && overlay.classList.contains('open')) {
+                closeMoreSheet();
+            }
+        });
+
+        if (themeRowBtn) {
+            themeRowBtn.addEventListener('click', toggleSiteTheme);
+        }
+
+        // In-page switching on homepage for instant feel without full page reloads
+        nav.addEventListener('click', (ev) => {
+            const tab = ev.target.closest('.sv-bottom-tab[data-sv-tab]');
+            if (!tab) return;
+            const key = tab.getAttribute('data-sv-tab');
+            if (key === 'more') return;
+
+            if (overlay.classList.contains('open')) {
+                closeMoreSheet();
+            }
+
+            const path = (window.location.pathname || '/').toLowerCase();
+            const isHome = path === '/' || path === '/index.html';
+            if (isHome && window.svNavActions) {
+                if (key === 'saved' && typeof window.svNavActions.openSaved === 'function') {
+                    ev.preventDefault();
+                    window.svNavActions.openSaved();
+                    syncBottomNav();
+                } else if (key === 'recipes' && typeof window.svNavActions.openRecipes === 'function') {
+                    ev.preventDefault();
+                    window.svNavActions.openRecipes();
+                    syncBottomNav();
+                }
+            }
+        });
+
+        window.addEventListener('sv:saved-changed', syncBottomNav);
+        window.addEventListener('storage', (ev) => {
+            if (ev.key === SAVED_KEY) syncBottomNav();
+        });
+
+        syncThemeRow();
+        syncBottomNav();
+    }
+
+    window.svSyncBottomNav = syncBottomNav;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMobileNav, { once: true });
+    } else {
+        initMobileNav();
+    }
+})();
