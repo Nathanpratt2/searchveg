@@ -1394,24 +1394,115 @@ body.dark-mode .nav-logo {
 
 .fridge-input-row {
     display: flex;
+    align-items: center;
     gap: 8px;
     margin-bottom: 10px;
 }
 
 .fridge-input {
     flex: 1 1 auto;
+    min-width: 0;
     padding: 10px 14px;
     border-radius: 999px;
     border: 1px solid var(--input-border);
     background-color: var(--input-bg);
     color: var(--text-color);
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-sans);
     font-size: 14px;
     outline: none;
 }
 
 .fridge-input:focus {
     border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.fridge-add-btn {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-color);
+    background-color: var(--accent-color);
+    color: var(--accent-on-fill);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.fridge-add-btn:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.fridge-add-btn.is-ready {
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-color) 35%, transparent);
+}
+
+.fridge-add-btn:active {
+    transform: scale(0.96);
+}
+
+.fridge-selected-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px 0;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background-color: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-color) 24%, transparent);
+}
+
+.fridge-selected-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-right: 2px;
+    white-space: nowrap;
+}
+
+.fridge-added-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-color);
+    background-color: var(--accent-color);
+    color: var(--accent-on-fill);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.fridge-added-chip:hover {
+    opacity: 0.88;
+}
+
+.fridge-added-chip:active {
+    transform: scale(0.95);
+}
+
+.fridge-added-x {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    line-height: 1;
+}
+
+.fridge-quick-label {
+    margin: 0 0 6px 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
 }
 
 .fridge-quick-chips {

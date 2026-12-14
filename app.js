@@ -1360,6 +1360,24 @@ function parseFridgeText(rawText) {
     return items.slice(0, 8);
 }
 
+function renderFridgeSelectedChips() {
+    const row = document.getElementById('fridgeSelectedRow');
+    if (!row) return;
+    if (activeFridgeItems.length === 0) {
+        row.style.display = 'none';
+        row.innerHTML = '';
+        return;
+    }
+    row.style.display = 'flex';
+    const chipsHtml = activeFridgeItems.map(item =>
+        `<button type="button" class="fridge-added-chip" data-item="${escapeHtmlText(item)}" aria-label="Remove ${escapeHtmlText(item)}"><span>${escapeHtmlText(item)}</span><span class="fridge-added-x" aria-hidden="true">✕</span></button>`
+    ).join('');
+    row.innerHTML = `<span class="fridge-selected-label">Added (${activeFridgeItems.length}):</span>${chipsHtml}`;
+    row.querySelectorAll('.fridge-added-chip').forEach(btn => {
+        btn.addEventListener('click', () => removeFridgeIngredient(btn.dataset.item));
+    });
+}
+
 function renderFridgeQuickChips() {
     const container = document.getElementById('fridgeQuickChips');
     if (!container) return;
@@ -1373,19 +1391,25 @@ function renderFridgeQuickChips() {
     });
 }
 
+function updateFridgeAddBtnState() {
+    const input = document.getElementById('fridgeInput');
+    const addBtn = document.getElementById('fridgeAddBtn');
+    if (!addBtn) return;
+    const hasText = Boolean(input && input.value.trim().length >= 2);
+    addBtn.classList.toggle('is-ready', hasText);
+}
+
 function syncFridgeUI() {
     const panel = document.getElementById('fridgePanel');
     const btn = document.getElementById('fridgeBtn');
-    const input = document.getElementById('fridgeInput');
     if (panel) panel.style.display = isFridgePanelOpen ? 'block' : 'none';
     if (btn) {
         btn.classList.toggle('active-filter', isFridgePanelOpen || activeFridgeItems.length > 0);
         btn.innerText = activeFridgeItems.length > 0 ? `🥕 Fridge (${activeFridgeItems.length})` : '🥕 Fridge';
     }
-    if (input && document.activeElement !== input) {
-        input.value = activeFridgeItems.join(', ');
-    }
+    renderFridgeSelectedChips();
     renderFridgeQuickChips();
+    updateFridgeAddBtnState();
     syncFilterAriaStates();
 }
 
@@ -1401,16 +1425,60 @@ function toggleFridgePanel(e) {
     }
 }
 
+function addFridgeIngredientFromInput(keepFocus = true) {
+    const input = document.getElementById('fridgeInput');
+    if (!input) return;
+    const parsed = parseFridgeText(input.value);
+    if (parsed.length === 0) {
+        input.focus();
+        return;
+    }
+    ensureFullDataLoaded();
+    let addedCount = 0;
+    let reachedCap = false;
+    parsed.forEach(item => {
+        const stem = stemIngredient(item);
+        const alreadyIn = activeFridgeItems.some(existing => stemIngredient(existing) === stem);
+        if (alreadyIn) return;
+        if (activeFridgeItems.length >= 8) {
+            reachedCap = true;
+            return;
+        }
+        activeFridgeItems.push(item);
+        addedCount++;
+    });
+
+    input.value = '';
+    syncFridgeUI();
+    if (addedCount > 0) {
+        applyFilters(true);
+    } else if (reachedCap) {
+        showToast('Up to 8 pantry ingredients at once — remove one to add more.');
+    }
+    if (keepFocus) input.focus();
+}
+
+function removeFridgeIngredient(item) {
+    const targetStem = stemIngredient(item);
+    const idx = activeFridgeItems.findIndex(existing => stemIngredient(existing) === targetStem);
+    if (idx >= 0) {
+        activeFridgeItems.splice(idx, 1);
+        syncFridgeUI();
+        applyFilters(true);
+    }
+}
+
 function toggleFridgeChip(staple) {
     const targetStem = stemIngredient(staple);
     const existsIdx = activeFridgeItems.findIndex(item => stemIngredient(item) === targetStem);
     if (existsIdx >= 0) {
         activeFridgeItems.splice(existsIdx, 1);
+    } else if (activeFridgeItems.length >= 8) {
+        showToast('Up to 8 pantry ingredients at once — remove one to add more.');
+        return;
     } else {
         activeFridgeItems.push(staple.toLowerCase());
     }
-    const input = document.getElementById('fridgeInput');
-    if (input) input.value = activeFridgeItems.join(', ');
     syncFridgeUI();
     applyFilters(true);
 }
@@ -2649,7 +2717,7 @@ function parseURLState() {
         activeFridgeItems = parseFridgeText(params.get('fridge'));
         isFridgePanelOpen = activeFridgeItems.length > 0;
         const fi = document.getElementById('fridgeInput');
-        if (fi) fi.value = activeFridgeItems.join(', ');
+        if (fi) fi.value = '';
     }
 
     if (params.has('season')) {
@@ -4486,13 +4554,6 @@ function applyFilters(pushState = true) {
 }
 
 const processSearchChange = debounce(() => applyFilters(true), 240);
-const processFridgeChange = debounce(() => {
-    const input = document.getElementById('fridgeInput');
-    if (!input) return;
-    activeFridgeItems = parseFridgeText(input.value);
-    syncFridgeUI();
-    applyFilters(true);
-}, 240);
 
 const searchInput = document.getElementById('searchInput');
 const clearBtn = document.getElementById('clearBtn');
@@ -4506,13 +4567,17 @@ function toggleSearchButtons(hasText) {
 
 if (fridgeInputEl) {
     fridgeInputEl.addEventListener('focus', ensureFullDataLoaded);
-    fridgeInputEl.addEventListener('input', processFridgeChange);
+    fridgeInputEl.addEventListener('input', () => {
+        if (fridgeInputEl.value.includes(',')) {
+            addFridgeIngredientFromInput(true);
+            return;
+        }
+        updateFridgeAddBtnState();
+    });
     fridgeInputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            activeFridgeItems = parseFridgeText(fridgeInputEl.value);
-            syncFridgeUI();
-            applyFilters(true);
+            addFridgeIngredientFromInput(true);
         }
     });
 }

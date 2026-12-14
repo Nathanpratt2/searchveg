@@ -130,7 +130,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/style.css?v=4.0">
+    <link rel="stylesheet" href="/style.css?v=4.1">
         
 </head>
 <body>
@@ -349,13 +349,16 @@
     <div class="fridge-header">
         <div>
             <p class="fridge-title">🥕 What's in Your Fridge?</p>
-            <p class="fridge-subtitle">Enter 2–5 ingredients you already have—we'll rank recipes by best pantry match.</p>
+            <p class="fridge-subtitle">Enter a few ingredients you already have. We'll rank recipes by best pantry match.</p>
         </div>
         <button type="button" class="clear-chips-btn" onclick="clearFridgeIngredients()">Clear Pantry</button>
     </div>
     <div class="fridge-input-row">
-        <input type="text" id="fridgeInput" class="fridge-input" placeholder="e.g. tofu, broccoli, garlic, rice..." autocomplete="off">
+        <input type="text" id="fridgeInput" class="fridge-input" placeholder="Type an ingredient (e.g. tofu, raisins)..." autocomplete="off" enterkeyhint="done">
+        <button type="button" id="fridgeAddBtn" class="fridge-add-btn" onclick="addFridgeIngredientFromInput()">+ Add</button>
     </div>
+    <div id="fridgeSelectedRow" class="fridge-selected-row" style="display:none;" aria-label="Added ingredients"></div>
+    <p class="fridge-quick-label">Quick add:</p>
     <div class="fridge-quick-chips" id="fridgeQuickChips"></div>
 </div>
 
@@ -560,7 +563,7 @@
 </div>
 
 <script src="/capacitor-bridge.js?v=1.0"></script>
-<script src="/app.js?v=3.4"></script>
+<script src="/app.js?v=3.5"></script>
 <script src="/mobile-nav.js?v=1.2" defer></script>
 
 </body>
