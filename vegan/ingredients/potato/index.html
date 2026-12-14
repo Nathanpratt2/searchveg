@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vegan Potato Recipes (1,259) | SearchVeg</title>
     <meta name="description" content="Crispy roasted potatoes, creamy vegan mashed potatoes, soups, curries, and skillet hashes.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -294,6 +294,7 @@ function syncThemeBtn(){if(tb)tb.textContent=document.body.classList.contains('d
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.searchveg.www.twa",
+      "sha256_cert_fingerprints": [
+        "CE:42:39:A5:70:BF:DE:52:93:F0:28:D2:2A:3D:CD:1A:E9:74:DB:B3:8F:EB:11:A3:9F:F0:CE:E6:80:B0:EA:EF"
+      ]
+    }
+  }
+]

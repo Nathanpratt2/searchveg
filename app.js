@@ -136,8 +136,58 @@ if (hamburgerBtn && navLinks) {
 let allRecipes = [];
 let currentContext = [];
 
-const SUPABASE_URL = 'https://nwxnbqtipgygryqinexu.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53eG5icXRpcGd5Z3J5cWluZXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5NDI4MzcsImV4cCI6MjA4OTUxODgzN30.X4-KaumMxKBQqziYT7SY4N3EP9ZoHM4VFqj6jVW7Da0';
+const SV_NATIVE = (typeof window !== 'undefined' && window.SearchVegNative) || null;
+const SUPABASE_URL = (SV_NATIVE && SV_NATIVE.SUPABASE_URL) || 'https://nwxnbqtipgygryqinexu.supabase.co';
+const SUPABASE_ANON_KEY = (SV_NATIVE && SV_NATIVE.SUPABASE_ANON_KEY) || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53eG5icXRpcGd5Z3J5cWluZXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5NDI4MzcsImV4cCI6MjA4OTUxODgzN30.X4-KaumMxKBQqziYT7SY4N3EP9ZoHM4VFqj6jVW7Da0';
+
+function svFetch(url, opts, timeoutMs) {
+    if (SV_NATIVE && typeof SV_NATIVE.fetchWithTimeout === 'function') {
+        return SV_NATIVE.fetchWithTimeout(url, opts, timeoutMs);
+    }
+    return fetch(url, opts);
+}
+
+function svBuildApiUrl(apiPath) {
+    if (SV_NATIVE && typeof SV_NATIVE.buildApiUrl === 'function') {
+        return SV_NATIVE.buildApiUrl(apiPath);
+    }
+    return apiPath;
+}
+
+function svBuildPublicUrl(pathOrQuery) {
+    if (SV_NATIVE && typeof SV_NATIVE.buildPublicUrl === 'function') {
+        return SV_NATIVE.buildPublicUrl(pathOrQuery);
+    }
+    const raw = String(pathOrQuery || '/');
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `${window.location.origin}${raw.startsWith('/') ? raw : `/${raw}`}`;
+}
+
+function svOpenExternal(url) {
+    if (SV_NATIVE && typeof SV_NATIVE.openExternalUrl === 'function') {
+        SV_NATIVE.openExternalUrl(url);
+        return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function svShare(opts) {
+    if (SV_NATIVE && typeof SV_NATIVE.shareContent === 'function') {
+        SV_NATIVE.shareContent(opts);
+        return;
+    }
+    const { title, text, url, clipboardText, onCopied } = opts || {};
+    if (navigator.share) {
+        const payload = { title: title || 'SearchVeg' };
+        if (text) payload.text = text;
+        if (url) payload.url = url;
+        navigator.share(payload).catch(() => {});
+    } else if (navigator.clipboard && (clipboardText || url || text)) {
+        navigator.clipboard.writeText(clipboardText || url || text).then(() => {
+            if (onCopied) onCopied();
+        }).catch(() => {});
+    }
+}
 
 const TRACKED_EVENTS_KEY = 'sv_tracked_events';
 const MAX_TRACKED_EVENTS = 500;
@@ -929,16 +979,14 @@ function shareMealPlan() {
         showToast('Add at least one meal to share your week!');
         return;
     }
-    const shareUrl = `${window.location.origin}/?plan=${token}`;
-    if (navigator.share) {
-        navigator.share({
-            title: 'My Weekly Vegan Meal Plan | SearchVeg',
-            text: 'Check out my Monday–Sunday vegan meal plan on SearchVeg:',
-            url: shareUrl
-        }).catch(() => {});
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(shareUrl).then(() => showToast('Shareable meal plan link copied!'));
-    }
+    const shareUrl = svBuildPublicUrl(`/?plan=${token}`);
+    svShare({
+        title: 'My Weekly Vegan Meal Plan | SearchVeg',
+        text: 'Check out my Monday–Sunday vegan meal plan on SearchVeg:',
+        url: shareUrl,
+        clipboardText: shareUrl,
+        onCopied: () => showToast('Shareable meal plan link copied!'),
+    });
 }
 
 // --- WEEKLY GROCERY LIST (AUTO-GENERATED FROM MEAL PLAN) ---
@@ -1088,11 +1136,12 @@ function copyWeeklyGroceryList() {
     }
 
     const text = lines.join('\n').trim();
-    if (navigator.share) {
-        navigator.share({ title: 'My Weekly Vegan Grocery List', text }).catch(() => {});
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast(`Copied ${uncheckedCount} grocery items!`));
-    }
+    svShare({
+        title: 'My Weekly Vegan Grocery List',
+        text,
+        clipboardText: text,
+        onCopied: () => showToast(`Copied ${uncheckedCount} grocery items!`),
+    });
 }
 
 function renderGroceryDrawerHtml() {
@@ -1690,8 +1739,15 @@ let prevVisitTs = 0;
 
 function loadSimilarForVideo(videoId) {
     if (!videoId) return;
+    const apiUrl = svBuildApiUrl(`/api/watch/peek?id=${encodeURIComponent(videoId)}&limit=24`);
+    if (!apiUrl) {
+        similarLoading = false;
+        similarSourceRecipes = [];
+        applyFilters(false);
+        return;
+    }
     similarLoading = true;
-    fetch(`/api/watch/peek?id=${encodeURIComponent(videoId)}&limit=24`)
+    svFetch(apiUrl, undefined, 10000)
         .then(r => {
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.json();
@@ -2053,11 +2109,16 @@ function buildServerSearchUrl() {
     }
     if (activeSort === 'newest') params.set('sort', 'newest');
     params.set('limit', '80');
-    return `/api/search?${params.toString()}`;
+    return svBuildApiUrl(`/api/search?${params.toString()}`);
 }
 
 function fetchServerSearchResults(term) {
     if (isFullDataLoaded || !hasServerSearchableFilters()) return;
+    const apiUrl = buildServerSearchUrl();
+    if (!apiUrl) {
+        ensureFullDataLoaded();
+        return;
+    }
     const sig = getCurrentFilterSignature();
     if (serverSearchAbort) {
         serverSearchAbort.abort();
@@ -2068,7 +2129,7 @@ function fetchServerSearchResults(term) {
     serverSearchTotal = null;
     serverSearchSig = '';
 
-    fetch(buildServerSearchUrl(), ctrl ? { signal: ctrl.signal } : undefined)
+    fetch(apiUrl, ctrl ? { signal: ctrl.signal } : undefined)
         .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
         .then(payload => {
             if (isFullDataLoaded || sig !== getCurrentFilterSignature()) return;
@@ -2205,12 +2266,15 @@ function startBackgroundFullLoad(cacheBust) {
     const loader = document.getElementById('loader');
     if (loader && currentContext.length > 0) loader.style.display = 'block';
 
-    fetch('data.json?v=' + cacheBust)
+    svFetch('data.json?v=' + cacheBust, undefined, 25000)
         .then(response => {
             if (!response.ok) throw new Error('Failed to load full data');
             return response.json();
         })
-        .then(fullData => hydrateFullData(fullData))
+        .then(fullData => {
+            // Yield one frame before indexing 6.9MB catalog so mid-range Android WebViews stay fluid
+            setTimeout(() => hydrateFullData(fullData), 0);
+        })
         .catch(err => {
             isFullDataLoading = false;
             if (err && err.name === 'AbortError') return;
@@ -2283,7 +2347,22 @@ function populateRecipeVideoMapFromVideosList(videos) {
 }
 
 function loadRecipeVideoMap() {
-    fetch('/api/watch/recipe-map')
+    const fallbackToVideosJson = () => {
+        svFetch('/videos.json', undefined, 12000)
+            .then(r => (r.ok ? r.json() : null))
+            .then(payload => {
+                if (payload && Array.isArray(payload.videos)) {
+                    populateRecipeVideoMapFromVideosList(payload.videos);
+                }
+            })
+            .catch(() => {});
+    };
+    const apiUrl = svBuildApiUrl('/api/watch/recipe-map');
+    if (!apiUrl) {
+        fallbackToVideosJson();
+        return;
+    }
+    svFetch(apiUrl, undefined, 8000)
         .then(r => (r.ok ? r.json() : Promise.reject(new Error('recipe-map unavailable'))))
         .then(payload => {
             if (payload && payload.map && typeof payload.map === 'object') {
@@ -2295,21 +2374,12 @@ function loadRecipeVideoMap() {
                 hydrateWatchButtonsOnRenderedCards();
             }
         })
-        .catch(() => {
-            fetch('/videos.json')
-                .then(r => (r.ok ? r.json() : null))
-                .then(payload => {
-                    if (payload && Array.isArray(payload.videos)) {
-                        populateRecipeVideoMapFromVideosList(payload.videos);
-                    }
-                })
-                .catch(() => {});
-        });
+        .catch(fallbackToVideosJson);
 }
 
 const initialCacheBust = new Date().getTime();
 loadRecipeVideoMap();
-fetch('data-initial.json?v=' + initialCacheBust)
+svFetch('data-initial.json?v=' + initialCacheBust, undefined, 12000)
     .then(response => {
         if (!response.ok) throw new Error('Initial payload unavailable');
         return response.json();
@@ -2336,7 +2406,7 @@ fetch('data-initial.json?v=' + initialCacheBust)
     .catch(initErr => {
         if (initErr && initErr.name === 'AbortError') return;
         isFullDataLoading = true;
-        fetch('data.json?v=' + initialCacheBust)
+        svFetch('data.json?v=' + initialCacheBust, undefined, 25000)
             .then(response => {
                 if (!response.ok) throw new Error('Full payload unavailable');
                 return response.json();
@@ -2364,8 +2434,15 @@ fetch('data-initial.json?v=' + initialCacheBust)
                 isFullDataLoading = false;
                 if (error && error.name === 'AbortError') return;
                 console.error('Error loading data:', error);
-                document.getElementById('gallery').innerHTML = '<p style="text-align:center">Could not load recipes.</p>';
-                document.getElementById('gallery').setAttribute('aria-busy', 'false');
+                const galleryEl = document.getElementById('gallery');
+                if (galleryEl) {
+                    if (SV_NATIVE && typeof SV_NATIVE.showFatalFallback === 'function') {
+                        SV_NATIVE.showFatalFallback(galleryEl, 'Could not load recipes right now.', () => window.location.reload());
+                    } else {
+                        galleryEl.innerHTML = '<p style="text-align:center">Could not load recipes.</p>';
+                    }
+                    galleryEl.setAttribute('aria-busy', 'false');
+                }
                 const tBtn = document.getElementById('trendingBtn');
                 if (tBtn) tBtn.style.display = 'none';
             });
@@ -3070,7 +3147,7 @@ function createCard(recipe, isLcp = false) {
         cardPressTimer = setTimeout(() => {
             wasSecretTriggered = true;
             if ("vibrate" in navigator) navigator.vibrate([100, 50, 100]);
-            window.open("https://www.justtherecipe.com/?url=" + encodeURIComponent(recipe.link), "_blank");
+            svOpenExternal("https://www.justtherecipe.com/?url=" + encodeURIComponent(recipe.link));
             cancelCardPress();
         }, 5000);
     };
@@ -3564,8 +3641,9 @@ function openSimilarSheet(recipe) {
     });
     bindSimilarClicks(matches);
 
-    if (!isFullDataLoaded && matches.length < 4 && recipe.link) {
-        fetch(`/api/similar?link=${encodeURIComponent(recipe.link)}&limit=8`)
+    const similarApiUrl = svBuildApiUrl(`/api/similar?link=${encodeURIComponent(recipe.link)}&limit=8`);
+    if (!isFullDataLoaded && matches.length < 4 && recipe.link && similarApiUrl) {
+        svFetch(similarApiUrl, undefined, 8000)
             .then(r => (r.ok ? r.json() : null))
             .then(payload => {
                 if (!payload || !Array.isArray(payload.recipes) || payload.recipes.length === 0) return;
@@ -3699,10 +3777,10 @@ function feelingLucky() {
         btn.classList.add('spin-catch');
         setTimeout(() => {
             btn.classList.remove('spin-catch');
-            window.open(randomRecipe.link, '_blank');
+            svOpenExternal(randomRecipe.link);
         }, 1000);
     } else {
-        window.open(randomRecipe.link, '_blank');
+        svOpenExternal(randomRecipe.link);
     }
 }
 
@@ -4316,14 +4394,14 @@ function filterByBlogger(e, bloggerName) {
 
 if (shareSearchBtn) {
     shareSearchBtn.addEventListener('click', () => {
-        const url = window.location.href;
-        if (navigator.share) {
-            navigator.share({ title: document.title || 'SearchVeg Recipes', url }).catch(err => {
-                if (err && err.name !== 'AbortError') console.error(err);
-            });
-        } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(url).then(() => showToast("Search URL copied to clipboard!"));
-        }
+        const pathWithQuery = `${window.location.pathname || '/'}${window.location.search || ''}`;
+        const url = svBuildPublicUrl(pathWithQuery);
+        svShare({
+            title: document.title || 'SearchVeg Recipes',
+            url,
+            clipboardText: url,
+            onCopied: () => showToast("Search URL copied to clipboard!"),
+        });
     });
 }
 
@@ -4423,6 +4501,7 @@ let deferredPrompt;
 const installBtn = document.getElementById('installBtn');
 
 window.addEventListener('beforeinstallprompt', (e) => {
+    if (SV_NATIVE && SV_NATIVE.isNative()) return;
     e.preventDefault();
     deferredPrompt = e;
     try {
@@ -4463,26 +4542,22 @@ function shareSavedList() {
     const links = recipes.slice(0, 15).map(r => r.link);
     const token = encodeCollectionLinks(links);
     const nameParam = listName ? `&name=${encodeURIComponent(listName)}` : '';
-    const collectionUrl = token ? `${window.location.origin}/?collection=${token}${nameParam}` : `${window.location.origin}/`;
+    const collectionUrl = token ? svBuildPublicUrl(`/?collection=${token}${nameParam}`) : svBuildPublicUrl('/');
 
     const label = listName ? `My "${listName}" Vegan Recipes` : 'My Saved Vegan Recipes';
     let text = `${label} (${recipes.length}) on SearchVeg:\n${collectionUrl}\n\nIncludes:\n`;
     recipes.slice(0, 5).forEach(r => { text += `• ${r.title}\n`; });
 
-    if (navigator.share) {
-        navigator.share({
-            title: `${label} (${recipes.length}) | SearchVeg`,
-            text: `Check out ${label.toLowerCase()} on SearchVeg:`,
-            url: collectionUrl
-        }).catch(err => {
-            if (err && err.name !== 'AbortError') console.error(err);
-        });
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast("Shareable collection link copied!"));
-    }
+    svShare({
+        title: `${label} (${recipes.length}) | SearchVeg`,
+        text: `Check out ${label.toLowerCase()} on SearchVeg:`,
+        url: collectionUrl,
+        clipboardText: text,
+        onCopied: () => showToast("Shareable collection link copied!"),
+    });
 }
 
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !(SV_NATIVE && SV_NATIVE.isNative())) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
@@ -4494,13 +4569,43 @@ function shareRecipe(e, title, link) {
     const isSearching = searchInput && searchInput.value.trim().length > 0;
     trackInteraction(link, isSearching ? 'share_search' : 'share');
 
-    if (navigator.share) {
-        navigator.share({ title, url: link }).catch(err => {
-            if (err && err.name !== 'AbortError') console.error(err);
-        });
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).then(() => showToast("Link copied to clipboard!"));
-    }
+    svShare({
+        title,
+        url: link,
+        clipboardText: link,
+        onCopied: () => showToast("Link copied to clipboard!"),
+    });
+}
+
+if (SV_NATIVE && typeof SV_NATIVE.registerBackHandler === 'function') {
+    SV_NATIVE.registerBackHandler(95, () => {
+        const overlay = document.getElementById('similarSheetOverlay');
+        if (overlay && overlay.classList.contains('open')) {
+            closeSimilarSheet();
+            return true;
+        }
+        return false;
+    });
+    SV_NATIVE.registerBackHandler(80, () => {
+        if (isGroceryListOpen) {
+            isGroceryListOpen = false;
+            renderMealPlanPanel();
+            return true;
+        }
+        return false;
+    });
+    SV_NATIVE.registerBackHandler(60, () => {
+        const navLinksEl = document.getElementById('navLinks');
+        if (navLinksEl && navLinksEl.classList.contains('active')) {
+            navLinksEl.classList.remove('active');
+            return true;
+        }
+        if (isSavedView) {
+            toggleSavedView(null);
+            return true;
+        }
+        return false;
+    });
 }
 
 window.svNavActions = {

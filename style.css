@@ -35,14 +35,18 @@
             --nav-glass: rgba(27, 30, 25, 0.90);
         }
 
+        html {
+            overflow-x: clip;
+        }
+
         body {
             font-family: var(--font-sans);
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
-            padding: 20px;
-            padding-bottom: 64px;
+            padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 64px;
             line-height: 1.5;
+            overflow-x: clip;
             -webkit-font-smoothing: antialiased;
             transition: background-color 0.25s ease, color 0.25s ease;
         }
@@ -3272,7 +3276,8 @@ body.theme-veganuary .seasonal-mote {
 
 @media (max-width: 768px) {
     body {
-        padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        padding-top: calc(12px + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     }
 
     #bmc-wbtn,
@@ -3281,14 +3286,14 @@ body.theme-veganuary .seasonal-mote {
     }
 
     #scrollTopBtn {
-        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
         right: 16px;
-        width: 44px;
-        height: 44px;
+        width: 48px;
+        height: 48px;
     }
 
     #svToast {
-        bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     .sv-bottom-nav {
@@ -3296,7 +3301,7 @@ body.theme-veganuary .seasonal-mote {
         left: 0;
         right: 0;
         bottom: 0;
-        height: calc(56px + env(safe-area-inset-bottom, 0px));
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
         padding: 4px 6px env(safe-area-inset-bottom, 0px);
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3315,7 +3320,8 @@ body.theme-veganuary .seasonal-mote {
         background: transparent;
         margin: 0;
         padding: 4px 2px;
-        min-height: 44px;
+        min-width: 48px;
+        min-height: 48px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3453,13 +3459,21 @@ body.theme-veganuary .seasonal-mote {
         border: 1px solid var(--input-border);
         background: var(--surface-subtle);
         color: var(--text-color);
-        width: 34px;
-        height: 34px;
+        width: 44px;
+        height: 44px;
+        min-width: 48px;
+        min-height: 48px;
         border-radius: 50%;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.12s ease, background-color 0.14s ease;
+    }
+
+    .sv-more-close:active {
+        transform: scale(0.92);
     }
 
     .sv-more-body {
@@ -3560,6 +3574,234 @@ body.theme-veganuary .seasonal-mote {
         transition: none;
     }
 }
+
+/* =========================================================
+   CAPACITOR ANDROID NATIVE POLISH: OFFLINE BANNER, RETRY UI & TOUCH TARGETS
+   ========================================================= */
+.sv-offline-banner {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    z-index: 3000;
+    padding: 8px 16px;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.sv-offline-banner[hidden] {
+    display: none;
+}
+
+.sv-offline-banner.is-offline {
+    background: #9A3412;
+    color: #FFFFFF;
+}
+
+.sv-offline-banner.is-online {
+    background: #2E6F23;
+    color: #FFFFFF;
+}
+
+.sv-error-fallback {
+    grid-column: 1 / -1;
+    max-width: 440px;
+    margin: 32px auto;
+    padding: 24px 20px;
+    border-radius: 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--input-border);
+    box-shadow: 0 8px 24px var(--shadow-color);
+    text-align: center;
+}
+
+.sv-error-fallback-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.sv-error-fallback-sub {
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.sv-error-fallback-btn {
+    appearance: none;
+    border: none;
+    min-width: 120px;
+    min-height: 48px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--accent-on-fill);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, opacity 0.14s ease;
+}
+
+.sv-error-fallback-btn:active {
+    transform: scale(0.95);
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .similar-sheet-close,
+    .card-footer-btn,
+    .filter-pill,
+    .clear-chips-btn {
+        min-height: 44px;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .similar-sheet-close {
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    .card-footer-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .card-footer-btn:active,
+    .filter-pill:active,
+    .clear-chips-btn:active {
+        transform: scale(0.94);
+    }
+}
+
+@media (hover: none) {
+    .recipe-card:hover {
+        transform: none;
+    }
+}
+
+
+/* =========================================================
+   CAPACITOR ANDROID NATIVE POLISH: OFFLINE BANNER, RETRY UI & TOUCH TARGETS
+   ========================================================= */
+.sv-offline-banner {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    z-index: 3000;
+    padding: 8px 16px;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.sv-offline-banner[hidden] {
+    display: none;
+}
+
+.sv-offline-banner.is-offline {
+    background: #9A3412;
+    color: #FFFFFF;
+}
+
+.sv-offline-banner.is-online {
+    background: #2E6F23;
+    color: #FFFFFF;
+}
+
+.sv-error-fallback {
+    grid-column: 1 / -1;
+    max-width: 440px;
+    margin: 32px auto;
+    padding: 24px 20px;
+    border-radius: 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--input-border);
+    box-shadow: 0 8px 24px var(--shadow-color);
+    text-align: center;
+}
+
+.sv-error-fallback-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.sv-error-fallback-sub {
+    margin: 0 0 18px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.sv-error-fallback-btn {
+    appearance: none;
+    border: none;
+    min-width: 120px;
+    min-height: 48px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: var(--accent-on-fill);
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.12s ease, opacity 0.14s ease;
+}
+
+.sv-error-fallback-btn:active {
+    transform: scale(0.95);
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .similar-sheet-close,
+    .card-footer-btn,
+    .filter-pill,
+    .clear-chips-btn {
+        min-height: 44px;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .similar-sheet-close {
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    .card-footer-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .card-footer-btn:active,
+    .filter-pill:active,
+    .clear-chips-btn:active {
+        transform: scale(0.94);
+    }
+}
+
+@media (hover: none) {
+    .recipe-card:hover {
+        transform: none;
+    }
+}
+
 
 
 

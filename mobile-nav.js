@@ -370,6 +370,26 @@
             }
         });
 
+        if (window.SearchVegNative && typeof window.SearchVegNative.registerBackHandler === 'function') {
+            window.SearchVegNative.registerBackHandler(85, () => {
+                if (overlay.classList.contains('open')) {
+                    closeMoreSheet();
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        if (window.SearchVegNative && typeof window.SearchVegNative.registerBackHandler === 'function') {
+            window.SearchVegNative.registerBackHandler(85, () => {
+                if (overlay.classList.contains('open')) {
+                    closeMoreSheet();
+                    return true;
+                }
+                return false;
+            });
+        }
+
         if (themeRowBtn) {
             themeRowBtn.addEventListener('click', toggleSiteTheme);
         }

@@ -1059,26 +1059,35 @@
         mountedPlayers.set(index, entry);
 
         try {
+            const playerVars = {
+                autoplay: shouldAutoplay ? 1 : 0,
+                mute: startMuted ? 1 : 0,
+                controls: 0,
+                playsinline: 1,
+                rel: 0,
+                modestbranding: 1,
+                fs: 0,
+                iv_load_policy: 3,
+                disablekb: 1,
+                start: Math.floor(startSeconds) || 0,
+            };
+            const curOrigin = window.location && window.location.origin;
+            const curHost = (window.location && window.location.hostname) || '';
+            if (curOrigin && /^https?:\/\//i.test(curOrigin) && curHost !== 'localhost' && curHost !== '127.0.0.1') {
+                playerVars.origin = curOrigin;
+            }
             entry.player = new window.YT.Player(mountId, {
                 videoId: video.id,
                 width: '100%',
                 height: '100%',
-                playerVars: {
-                    autoplay: shouldAutoplay ? 1 : 0,
-                    mute: startMuted ? 1 : 0,
-                    controls: 0,
-                    playsinline: 1,
-                    rel: 0,
-                    modestbranding: 1,
-                    fs: 0,
-                    iv_load_policy: 3,
-                    disablekb: 1,
-                    start: Math.floor(startSeconds) || 0,
-                    origin: window.location.origin,
-                },
+                playerVars,
                 events: {
                     onReady: (ev) => {
                         entry.ready = true;
+                        try {
+                            const iframe = ev.target && typeof ev.target.getIframe === 'function' ? ev.target.getIframe() : null;
+                            if (iframe) iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                        } catch {}
                         if (index === activeIndex && !isPeekOpen) {
                             try {
                                 if (effectiveShouldUnmute()) {
@@ -1598,7 +1607,22 @@
         `;
 
         try {
-            const resp = await fetch(`/api/watch/peek?id=${encodeURIComponent(video.id)}&limit=4`);
+            const nativeBridge = window.SearchVegNative;
+            const peekApiUrl = nativeBridge && typeof nativeBridge.buildApiUrl === 'function'
+                ? nativeBridge.buildApiUrl(`/api/watch/peek?id=${encodeURIComponent(video.id)}&limit=4`)
+                : `/api/watch/peek?id=${encodeURIComponent(video.id)}&limit=4`;
+            if (!peekApiUrl) {
+                const localPayload = { video, recipe: null, similar: [] };
+                peekCache.set(video.id, localPayload);
+                if (isPeekOpen && peekVideo && peekVideo.id === video.id) {
+                    renderPeekContent(video, localPayload);
+                }
+                return;
+            }
+            const fetcher = nativeBridge && typeof nativeBridge.fetchWithTimeout === 'function'
+                ? (u) => nativeBridge.fetchWithTimeout(u, undefined, 9000)
+                : fetch;
+            const resp = await fetcher(peekApiUrl);
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const data = await resp.json();
             peekCache.set(video.id, data);
@@ -1709,8 +1733,22 @@
     async function shareVideo(video) {
         if (!video) return;
         markActiveEngaged(video, 0.20, 0.12);
-        const shareUrl = `${window.location.origin}/watch/${encodeURIComponent(getVideoSlug(video))}/`;
+        const nativeBridge = window.SearchVegNative;
+        const sharePath = `/watch/${encodeURIComponent(getVideoSlug(video))}/`;
+        const shareUrl = nativeBridge && typeof nativeBridge.buildPublicUrl === 'function'
+            ? nativeBridge.buildPublicUrl(sharePath)
+            : `${window.location.origin}${sharePath}`;
         const shareText = `${video.title} — by ${video.creator} on SearchVeg`;
+        if (nativeBridge && typeof nativeBridge.shareContent === 'function') {
+            const outcome = await nativeBridge.shareContent({
+                title: video.title,
+                text: shareText,
+                url: shareUrl,
+                clipboardText: shareUrl,
+                onCopied: () => showToast('Video link copied to clipboard!'),
+            });
+            if (outcome !== 'failed') return;
+        }
         if (navigator.share) {
             try {
                 await navigator.share({ title: video.title, text: shareText, url: shareUrl });
@@ -2770,9 +2808,14 @@
             let renderedFromInitial = false;
             const preferFullCatalogDirectly = seenIds.size >= 26 && !deepLinkId && !effectiveSlug && !activeSearchQuery;
 
+            const nativeBridge = window.SearchVegNative;
+            const safeFetch = nativeBridge && typeof nativeBridge.fetchWithTimeout === 'function'
+                ? (u, opts, ms) => nativeBridge.fetchWithTimeout(u, opts, ms)
+                : (u, opts) => fetch(u, opts);
+
             if (!preferFullCatalogDirectly) {
                 try {
-                    const initResp = await fetch('/videos-initial.json', { cache: 'default' });
+                    const initResp = await safeFetch('/videos-initial.json', { cache: 'default' }, 10000);
                     if (initResp.ok) {
                         const initPayload = await initResp.json();
                         const initVideos = Array.isArray(initPayload.videos) ? initPayload.videos : [];
@@ -2806,7 +2849,7 @@
                 ]);
             }
 
-            const fullResp = await fetch('/videos.json', { cache: 'default' });
+            const fullResp = await safeFetch('/videos.json', { cache: 'default' }, 18000);
             if (!fullResp.ok) {
                 if (!renderedFromInitial) throw new Error(`HTTP ${fullResp.status}`);
                 return;
@@ -2835,6 +2878,34 @@
                 </div>
             `;
         }
+    }
+
+    // Pause YouTube playback cleanly whenever Android backgrounds the app or switches tabs
+    window.addEventListener('sv:app-background', () => {
+        pauseActivePlayer();
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            pauseActivePlayer();
+        }
+    });
+
+    // Register Android hardware Back button handlers (Recipe Peek -> Mobile Search)
+    if (window.SearchVegNative && typeof window.SearchVegNative.registerBackHandler === 'function') {
+        window.SearchVegNative.registerBackHandler(95, () => {
+            if (isPeekOpen) {
+                closeRecipePeek();
+                return true;
+            }
+            return false;
+        });
+        window.SearchVegNative.registerBackHandler(70, () => {
+            if (topbarEl && topbarEl.classList.contains('is-search-open')) {
+                closeMobileSearch();
+                return true;
+            }
+            return false;
+        });
     }
 
     init();

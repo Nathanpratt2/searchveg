@@ -2328,9 +2328,17 @@ function injectMobileNavScript(html) {
 
 app.get('/style.css', serveCompressedAsset('style.css', 'text/css; charset=utf-8'));
 app.get('/app.js', serveCompressedAsset('app.js', 'application/javascript; charset=utf-8'));
+app.get('/capacitor-bridge.js', serveCompressedAsset('capacitor-bridge.js', 'application/javascript; charset=utf-8'));
 app.get('/mobile-nav.js', serveCompressedAsset('mobile-nav.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.js', serveCompressedAsset('watch/watch.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.css', serveCompressedAsset('watch/watch.css', 'text/css; charset=utf-8'));
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const filePath = path.join(__dirname, '.well-known', 'assetlinks.json');
+  if (!fs.existsSync(filePath)) return res.status(404).end();
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.sendFile(filePath);
+});
 
 // Block public access to server source code, scripts, tests, dotfiles, and internal config/data files
 const BLOCKED_STATIC_DIRS = new Set([

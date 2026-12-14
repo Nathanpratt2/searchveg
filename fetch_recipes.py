@@ -1478,7 +1478,7 @@ def generate_category_pages(recipes):
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{html_esc(cat['title'])} | SearchVeg</title>
     <meta name="description" content="{html_esc(cat['desc'])}">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -1542,7 +1542,8 @@ function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
         out_dir = os.path.join("vegan", cat["slug"])
@@ -1977,7 +1978,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{html_esc(c['display'])} Vegan Recipes ({c['count']:,}) | SearchVeg</title>
     <meta name="description" content="{html_esc(c['display'])}: {html_esc(summary)} Browse {c['count']:,} indexed recipes on SearchVeg.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -1997,7 +1998,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.8">
+    <link rel="stylesheet" href="/style.css?v=3.9">
     <script type="application/ld+json">{schema_json}</script>
 </head>
 <body>
@@ -2025,7 +2026,8 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
 <script>
 {shared_theme_script}
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
         c_dir = os.path.join("creators", c["slug"])
@@ -2046,7 +2048,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vegan Food Bloggers &amp; Creators Directory | SearchVeg</title>
     <meta name="description" content="Explore all {len(sorted_creators)} plant-based recipe creators indexed on SearchVeg, including culinary style summaries, recipe counts, and direct links.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -2062,7 +2064,7 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.8">
+    <link rel="stylesheet" href="/style.css?v=3.9">
 </head>
 <body>
 {shared_theme_preload}
@@ -2103,7 +2105,8 @@ if(cf)cf.addEventListener('input',()=>{{
     }});
 }});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
     with open(os.path.join("creators", "index.html"), "w", encoding="utf-8") as f:
@@ -2263,7 +2266,7 @@ def generate_ingredient_pages(recipes):
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vegan {html_esc(item['name'])} Recipes ({len(matched):,}) | SearchVeg</title>
     <meta name="description" content="{html_esc(item['desc'])}">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -2332,7 +2335,8 @@ function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
         out_dir = os.path.join("vegan", "ingredients", item["slug"])
@@ -2379,7 +2383,7 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Browse Vegan Recipes by Ingredient ({len(directory_entries)} Staples) | SearchVeg</title>
     <meta name="description" content="Explore {len(directory_entries)} high-intent vegan ingredient hubs—from tofu, chickpeas, and lentils to jackfruit, miso, and seasonal produce.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -2443,7 +2447,8 @@ if(inf)inf.addEventListener('input',()=>{{
     document.querySelectorAll('.creator-card').forEach(c=>{{c.style.display=!q||c.dataset.name.includes(q)?'':'none';}});
 }});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
     os.makedirs(os.path.join("vegan", "ingredients"), exist_ok=True)
@@ -2584,7 +2589,7 @@ def generate_seasonal_page(recipes, month=None):
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>What's In Season: {html_esc(month_name)} Vegan Recipes ({len(matched):,}) | SearchVeg</title>
     <meta name="description" content="{html_esc(tagline)}. Explore {len(matched):,} peak {html_esc(month_name)} seasonal vegan recipes featuring {html_esc(pretty_produce)}.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -2658,7 +2663,8 @@ function syncThemeBtn(){{if(tb)tb.textContent=document.body.classList.contains('
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();}});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
     out_dir = os.path.join("vegan", "in-season")
@@ -2827,7 +2833,7 @@ def generate_weekly_digest_page(recipes):
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Weekly Top 10 Vegan Recipes Digest | SearchVeg</title>
     <meta name="description" content="This week's Top 10 trending plant-based recipes plus our featured vegan creator spotlight—refreshed daily on SearchVeg.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -2893,7 +2899,8 @@ if(cdb)cdb.addEventListener('click',()=>{{
     else if(navigator.clipboard){{navigator.clipboard.writeText(url).then(()=>{{cdb.textContent='✓ Link Copied!';setTimeout(()=>cdb.textContent="🔗 Share This Week's Digest",2000);}});}}
 }});
 </script>
-<script src="/mobile-nav.js?v=1.1" defer></script>
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/mobile-nav.js?v=1.2" defer></script>
 </body>
 </html>"""
     with open(os.path.join("digest", "index.html"), "w", encoding="utf-8") as f:

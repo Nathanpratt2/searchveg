@@ -2072,13 +2072,21 @@ html, body.watch-body {
         border: 1px solid rgba(255, 255, 255, 0.16);
         background: rgba(255, 255, 255, 0.08);
         color: #FFFFFF;
-        width: 34px;
-        height: 34px;
+        width: 44px;
+        height: 44px;
+        min-width: 48px;
+        min-height: 48px;
         border-radius: 50%;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.12s ease;
+    }
+
+    .sv-more-overlay--watch .sv-more-close:active {
+        transform: scale(0.92);
     }
 
     .sv-more-overlay--watch .sv-more-body {
@@ -2165,4 +2173,63 @@ html, body.watch-body {
         color: var(--watch-accent);
         flex-shrink: 0;
     }
+
+    .sv-bottom-tab {
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    .watch-action-btn {
+        min-width: 48px;
+        min-height: 48px;
+        justify-content: center;
+    }
+
+    .watch-peek-close {
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    .watch-chip:active,
+    .watch-search-toggle:active {
+        transform: scale(0.94);
+    }
 }
+
+.sv-offline-banner {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    z-index: 90;
+    padding: 8px 14px;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.sv-offline-banner[hidden] {
+    display: none;
+}
+
+.sv-offline-banner.is-offline {
+    background: #9A3412;
+    color: #FFFFFF;
+}
+
+.sv-offline-banner.is-online {
+    background: #2E6F23;
+    color: #FFFFFF;
+}
+
+@media (hover: none) {
+    .watch-action-btn:hover .watch-action-circle {
+        transform: none;
+    }
+    .watch-recipe-cta:hover {
+        transform: none;
+    }
+}
+
