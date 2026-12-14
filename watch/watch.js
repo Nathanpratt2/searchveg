@@ -1910,20 +1910,22 @@
                     <div class="watch-scrim" aria-hidden="true"></div>
 
                     <div class="watch-info">
-                        <a
-                            href="${esc(creatorHref)}"
-                            ${creatorExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
-                            class="watch-creator-row"
-                        >
-                            <span class="watch-avatar" aria-hidden="true">${avatarHtml}</span>
-                            <span class="watch-creator-meta">
-                                <span class="watch-creator-name">${esc(video.creator)}</span>
-                                ${relDate ? `<span class="watch-creator-sub">${esc(relDate)}</span>` : ''}
-                            </span>
-                        </a>
+                        <div class="watch-creator-bar">
+                            <a
+                                href="${esc(creatorHref)}"
+                                ${creatorExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                                class="watch-creator-row"
+                            >
+                                <span class="watch-avatar" aria-hidden="true">${avatarHtml}</span>
+                                <span class="watch-creator-meta">
+                                    <span class="watch-creator-name">${esc(video.creator)}</span>
+                                    ${relDate ? `<span class="watch-creator-sub">${esc(relDate)}</span>` : ''}
+                                </span>
+                            </a>
+                            <div class="watch-cta-row">${ctaHtml}</div>
+                        </div>
 
                         <h2 class="watch-title">${esc(video.title)}</h2>
-                        <div class="watch-cta-row">${ctaHtml}</div>
                     </div>
 
                     <div class="watch-progress-scrubber" role="slider" aria-label="Seek video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1">

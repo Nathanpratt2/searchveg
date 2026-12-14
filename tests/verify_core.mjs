@@ -327,7 +327,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.1') && watchHtml.includes('/watch/watch.js?v=3.0'), '/watch/ must load watch.css?v=2.1 and watch.js?v=3.0');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.3') && watchHtml.includes('/watch/watch.js?v=3.1'), '/watch/ must load watch.css?v=2.3 and watch.js?v=3.1');
 const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
 assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');

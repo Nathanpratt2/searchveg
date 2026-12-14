@@ -192,9 +192,8 @@ html, body.watch-body {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background: rgba(12, 15, 11, 0.78);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #0C0F0B;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     z-index: 35;
 }
 
@@ -665,13 +664,23 @@ html, body.watch-body {
     pointer-events: auto;
 }
 
+.watch-creator-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
 .watch-creator-row {
     display: inline-flex;
     align-items: center;
     gap: 9px;
     text-decoration: none;
     color: #FFFFFF;
-    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
 }
 
 .watch-creator-row:hover .watch-creator-name {
@@ -755,41 +764,44 @@ html, body.watch-body {
 }
 
 .watch-cta-row {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 2px;
+    flex-shrink: 0;
+    gap: 6px;
+    margin-top: 0;
 }
 
 .watch-recipe-cta {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 40px;
-    padding: 8px 16px;
-    border: none;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 13px;
+    border: 1px solid rgba(206, 244, 158, 0.42);
     border-radius: 999px;
-    background: var(--watch-accent);
+    background: rgba(140, 200, 75, 0.78);
     color: var(--watch-accent-ink);
     text-decoration: none;
     font-family: inherit;
-    font-size: 0.86rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: -0.005em;
+    white-space: nowrap;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-    transition: transform 0.14s ease, background-color 0.16s ease;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    transition: transform 0.14s ease, background-color 0.16s ease, opacity 0.16s ease;
 }
 
 .watch-recipe-cta svg {
-    width: 17px;
-    height: 17px;
+    width: 15px;
+    height: 15px;
     flex-shrink: 0;
 }
 
 .watch-recipe-cta:hover {
-    background: #A0DC5E;
+    background: rgba(160, 220, 94, 0.96);
     transform: translateY(-1px);
 }
 
@@ -798,15 +810,15 @@ html, body.watch-body {
 }
 
 .watch-recipe-cta.is-secondary {
-    background: rgba(255, 255, 255, 0.16);
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(12, 15, 11, 0.34);
+    color: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
 
 .watch-recipe-cta.is-secondary:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(20, 26, 18, 0.62);
 }
 
 .watch-hub-chip {
@@ -940,17 +952,25 @@ html, body.watch-body {
     text-decoration: none;
     cursor: pointer;
     font-family: var(--font-sans);
+    opacity: 0.78;
+    transition: opacity 0.16s ease;
     -webkit-tap-highlight-color: transparent;
+}
+
+.watch-action-btn:hover,
+.watch-action-btn:focus-visible,
+.watch-action-btn:active {
+    opacity: 1;
 }
 
 .watch-action-circle {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.11);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(12, 15, 11, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -958,8 +978,12 @@ html, body.watch-body {
     transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
+.watch-action-circle svg {
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+}
+
 .watch-action-btn:hover .watch-action-circle {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.22);
     transform: scale(1.06);
 }
 
@@ -974,9 +998,13 @@ html, body.watch-body {
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
 }
 
+.watch-action-btn.is-saved {
+    opacity: 0.96;
+}
+
 .watch-action-btn.is-saved .watch-action-circle {
-    background: rgba(255, 77, 109, 0.22);
-    border-color: rgba(255, 77, 109, 0.65);
+    background: rgba(255, 77, 109, 0.26);
+    border-color: rgba(255, 77, 109, 0.68);
     color: var(--watch-heart);
 }
 
@@ -985,16 +1013,20 @@ html, body.watch-body {
 }
 
 .watch-action-btn.is-active .watch-action-circle {
-    background: rgba(140, 200, 75, 0.22);
-    border-color: rgba(140, 200, 75, 0.65);
+    background: rgba(12, 15, 11, 0.28);
+    border-color: rgba(140, 200, 75, 0.45);
     color: var(--watch-accent);
 }
 
+.watch-action-btn.is-muted {
+    opacity: 0.95;
+}
+
 .watch-action-btn.is-muted .watch-action-circle {
-    background: linear-gradient(135deg, #EF4444, #DC2626);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 0.9));
     border-color: rgba(255, 255, 255, 0.55);
     color: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.32), 0 6px 18px rgba(220, 38, 38, 0.52);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3), 0 6px 18px rgba(220, 38, 38, 0.48);
     animation: watchMutePulse 2.2s ease-in-out infinite;
 }
 
@@ -1160,18 +1192,14 @@ html, body.watch-body {
     .watch-topbar {
         top: 0;
         height: auto;
-        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 14px;
         justify-content: flex-start;
         gap: 8px;
-        background: linear-gradient(
-            to bottom,
-            rgba(8, 10, 7, 0.78) 0%,
-            rgba(8, 10, 7, 0.36) 70%,
-            rgba(8, 10, 7, 0) 100%
-        );
+        background: #0C0F0B;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
-        pointer-events: none;
+        pointer-events: auto;
     }
 
     .watch-topbar > * {
@@ -1192,9 +1220,10 @@ html, body.watch-body {
         padding: 0;
         justify-content: center;
         gap: 0;
-        background: rgba(12, 15, 11, 0.56);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+        background: #1B2019;
+        border-color: rgba(255, 255, 255, 0.16);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     .watch-search-toggle {
@@ -1213,7 +1242,7 @@ html, body.watch-body {
         padding: 0 8px 0 10px;
         gap: 6px;
         justify-content: flex-start;
-        background: rgba(140, 200, 75, 0.22);
+        background: #1F2E1A;
         border-color: rgba(140, 200, 75, 0.65);
     }
 
@@ -1234,7 +1263,7 @@ html, body.watch-body {
         padding: 0 8px 0 10px;
         gap: 6px;
         justify-content: flex-start;
-        background: rgba(12, 15, 11, 0.84);
+        background: #1B2019;
         border-color: rgba(140, 200, 75, 0.65);
     }
 
@@ -1264,9 +1293,16 @@ html, body.watch-body {
         min-height: 36px;
         padding: 6px 13px;
         font-size: 0.82rem;
-        background: rgba(12, 15, 11, 0.56);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+        background: #1B2019;
+        border-color: rgba(255, 255, 255, 0.16);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .watch-chip.active {
+        background: var(--watch-accent);
+        border-color: var(--watch-accent);
+        color: var(--watch-accent-ink);
     }
 
     .watch-shell {
@@ -1295,28 +1331,49 @@ html, body.watch-body {
     }
 
     .watch-scrim {
-        height: 42%;
+        height: 34%;
     }
 
     .watch-info {
         left: 14px;
-        right: 14px;
+        right: 64px;
         bottom: var(--watch-bottom-clear);
+        gap: 6px;
         z-index: 11;
     }
 
+    .watch-creator-bar {
+        gap: 8px;
+    }
+
+    .watch-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .watch-creator-name {
+        font-size: 0.88rem;
+    }
+
     .watch-cta-row {
-        width: 100%;
-        padding-right: 148px;
+        width: auto;
+        padding-right: 0;
+    }
+
+    .watch-recipe-cta {
+        min-height: 32px;
+        padding: 6px 11px;
+        gap: 5px;
+        font-size: 0.78rem;
     }
 
     .watch-rail {
         position: absolute;
-        right: 14px;
+        right: 12px;
         bottom: var(--watch-bottom-clear);
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         padding-bottom: 0;
         z-index: 12;
     }
@@ -1338,16 +1395,39 @@ html, body.watch-body {
         padding-bottom: calc(22px + var(--watch-bottom-clear));
     }
 
+    .watch-action-btn {
+        opacity: 0.72;
+    }
+
+    .watch-action-btn:hover,
+    .watch-action-btn:focus-visible,
+    .watch-action-btn:active {
+        opacity: 1;
+    }
+
+    .watch-action-btn.is-saved,
+    .watch-action-btn.is-muted {
+        opacity: 0.94;
+    }
+
     .watch-action-circle {
         width: 40px;
         height: 40px;
-        background: rgba(12, 15, 11, 0.58);
+        background: rgba(12, 15, 11, 0.26);
         border-color: rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+
+    .watch-action-btn.is-active .watch-action-circle {
+        background: rgba(12, 15, 11, 0.26);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: rgba(255, 255, 255, 0.92);
     }
 
     .watch-action-btn.is-muted .watch-action-circle {
-        background: linear-gradient(135deg, #EF4444, #DC2626);
-        border-color: rgba(255, 255, 255, 0.65);
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 0.9));
+        border-color: rgba(255, 255, 255, 0.6);
         color: #FFFFFF;
     }
 
@@ -1362,17 +1442,18 @@ html, body.watch-body {
 }
 
 @media (max-width: 359px) {
-    .watch-cta-row {
-        padding-right: 134px;
+    .watch-info {
+        right: 58px;
     }
 
     .watch-recipe-cta {
-        padding: 8px 13px;
-        font-size: 0.82rem;
+        padding: 5px 10px;
+        font-size: 0.75rem;
     }
 
     .watch-rail {
-        gap: 6px;
+        right: 10px;
+        gap: 8px;
     }
 
     .watch-action-circle {
