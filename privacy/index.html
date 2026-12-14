@@ -3,36 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Privacy Policy - SearchVeg</title>
-    
-    <link rel="stylesheet" href="/style.css?v=3.2">
-    
+    <title>Privacy Policy — SearchVeg</title>
+    <meta name="description" content="Privacy Policy for the SearchVeg website and SearchVeg Android app. Learn how SearchVeg handles on-device storage, anonymous trending counts, and third-party recipe links.">
+    <meta name="theme-color" content="#4D7320">
+    <link rel="canonical" href="https://searchveg.com/privacy/">
+
     <link rel="icon" href="/logo.png" type="image/png">
-    
-    <!-- Google Fonts -->
+    <link rel="apple-touch-icon" href="/logo.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=4.1">
 </head>
 <body>
 <script>
-    // 1. PRELOAD THEME: Turns the page background dark instantly
-    if(localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-    }
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+    })();
 </script>
 
-<!-- NAVIGATION BAR -->
 <nav class="main-nav">
     <a href="/index.html" class="nav-brand-link logo-link" title="Home">
         <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
         <script>
-            if(localStorage.getItem('theme') === 'dark') {
+            if (localStorage.getItem('theme') === 'dark') {
                 document.getElementById('navLogoImg').src = '/default_darkmode.png?v=2.1';
             }
         </script>
     </a>
-    
+
     <div class="nav-links" id="navLinks">
         <a href="/index.html">Find a Recipe</a>
         <a href="/watch/">Watch</a>
@@ -40,71 +42,195 @@
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
     </div>
-    
+
     <div class="nav-actions">
+        <a href="/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Watch</span>
+        </a>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
 </nav>
 
-<!-- MAIN CONTENT -->
-<main style="max-width: 800px; margin: 0 auto; padding: 20px;">
-    
-    <section style="text-align: center; margin-bottom: 40px;">
-        <h1 style="font-size: 2.5em; margin-bottom: 10px; color: var(--accent-color);">Privacy Policy</h1>
-        <p style="color: var(--text-muted);" id="dynamicDate">Last Updated: </p>
-        <script>
-            // Automatically sets the current month and year
-            const dateEl = document.getElementById('dynamicDate');
-            const now = new Date();
-            const month = now.toLocaleString('default', { month: 'long' });
-            const year = now.getFullYear();
-            dateEl.innerText = `Last Updated: ${month} ${year}`;
-        </script>
-    </section>
+<main class="editorial-shell">
+    <header class="editorial-header centered">
+        <h1 class="editorial-title">Privacy Policy</h1>
+        <p class="editorial-subtitle">Applies to the SearchVeg website (searchveg.com) and the SearchVeg Android app.</p>
+        <p style="color: var(--text-muted); margin-top: 8px; font-size: 0.92rem;">Effective Date: December 14, 2026</p>
+    </header>
 
-    <article class="card" style="padding: 40px; cursor: default; height: auto;">
-        
-        <h2 style="color: var(--text-color);">Advertising & Cookies</h2>
-        <p style="line-height: 1.8; color: var(--text-color);">
-            We are committed to keeping this website safe and transparent. This policy explains how we handle data and how we work with advertising partners to keep the site free to use. By using this website, you are consenting that you understand this Privacy policy. We only partner with brands we think will actually be truly useful to you. These partners sometimes use tracking “cookies” based on your visit to this and other websites on the internet in order to keep track of where traffic to their website came from and to ensure they are only showing you relevant content. You can choose to opt-out of personalized advertising by visiting your browser settings.
+    <article class="editorial-card">
+        <h2>1. Overview &amp; No Accounts Required</h2>
+        <p>
+            SearchVeg is an independent vegan recipe discovery engine operated by SearchVeg. You can browse, search, save recipes, build a weekly meal plan, and watch plant-based cooking Shorts without creating an account or signing in. We do not collect your name, email address, phone number, precise location, contacts, photos, or payment information inside the app.
         </p>
 
-        <hr style="border: 0; border-top: 1px solid var(--input-border); margin: 30px 0;">
+        <hr class="editorial-divider">
 
-        <h2 style="color: var(--text-color);">External Links</h2>
-        <p style="line-height: 1.8; color: var(--text-color);">
-            Our site contains links to many recipe creators so please be aware that once you click a recipe link and leave our site, we do not have control over the privacy practices of those external websites. We encourage you to read the privacy policies of any site you visit.
+        <h2>2. Data Stored Locally on Your Device</h2>
+        <p>
+            To make SearchVeg fast and convenient without requiring a login, the following preferences and kitchen tools are stored strictly on your own device using browser/app local storage (<code>localStorage</code>):
+        </p>
+        <ul class="about-feature-list">
+            <li>
+                <span class="about-feature-title">Saved recipes &amp; collections</span>
+                <span class="about-feature-desc">Your bookmarked recipes and custom collections stay on your device.</span>
+            </li>
+            <li>
+                <span class="about-feature-title">Meal plan &amp; grocery list</span>
+                <span class="about-feature-desc">Your weekly meal plan slots, checked grocery items, and custom grocery entries stay on your device.</span>
+            </li>
+            <li>
+                <span class="about-feature-title">App preferences &amp; history</span>
+                <span class="about-feature-desc">Dark mode preference, recent recipe searches, and watched-video history used to avoid repeating Shorts.</span>
+            </li>
+        </ul>
+        <p>
+            This local data is never tied to a personal identity and is never sold. You can delete all locally stored data at any time by clearing site/app storage in your browser or Android device settings, or by uninstalling the app.
         </p>
 
+        <hr class="editorial-divider">
+
+        <h2>3. Anonymous Interaction Counts (Trending)</h2>
+        <p>
+            To power our <strong>Trending</strong> feed, when you open a recipe, save a recipe, share a recipe, or finish watching a cooking video, SearchVeg sends a lightweight, anonymous event over encrypted HTTPS containing only two fields: the recipe or video URL and the action type (for example, <code>click</code>, <code>save</code>, <code>share</code>, or <code>watch_complete</code>).
+        </p>
+        <p>
+            These counts are stored in our database hosted on Supabase solely to rank popular recipes. No user account, name, email address, advertising ID, or personal profile is attached to these events, and we do not sell or share this data with third-party data brokers or ad networks.
+        </p>
+
+        <hr class="editorial-divider">
+
+        <h2>4. Advertising</h2>
+        <p>
+            SearchVeg does not run third-party ad networks, banner ads, or behavioral ad tracking inside the SearchVeg app. Please note that when you click out to an independent recipe creator's website, that external website may display its own ads or use its own cookies.
+        </p>
+
+        <hr class="editorial-divider">
+
+        <h2>5. Third-Party Services &amp; External Links</h2>
+        <p>
+            SearchVeg connects with a small set of third-party services strictly to deliver core features:
+        </p>
+        <ul class="about-feature-list">
+            <li>
+                <span class="about-feature-title">YouTube Embedded Player (Watch tab)</span>
+                <span class="about-feature-desc">Recipe Shorts in the Watch section play through YouTube's official embed player (Google LLC), which operates under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a> and <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube's Terms of Service</a>.</span>
+            </li>
+            <li>
+                <span class="about-feature-title">Independent Recipe Creators</span>
+                <span class="about-feature-desc">SearchVeg links directly to external plant-based food blogs. Once you leave SearchVeg to view a full recipe on a creator's website, that site's own privacy policy applies.</span>
+            </li>
+            <li>
+                <span class="about-feature-title">Optional Contact Form</span>
+                <span class="about-feature-desc">If you voluntarily submit a blog recommendation or feedback through our Google Form on the About page, only the information you choose to enter is sent to us so we can review your request.</span>
+            </li>
+        </ul>
+
+        <hr class="editorial-divider">
+
+        <h2>6. Data Security &amp; Retention</h2>
+        <p>
+            All connections between SearchVeg and our servers use HTTPS encryption in transit. Because we do not collect personal accounts or user-identifiable records, there are no personal user profiles stored on our servers. Anonymous aggregate recipe interaction counts are retained only to calculate trending rankings.
+        </p>
+
+        <hr class="editorial-divider">
+
+        <h2>7. Children's Privacy</h2>
+        <p>
+            SearchVeg is a general-audience cooking and recipe discovery service intended for users aged 13 and older. We do not knowingly collect personal information from children under 13.
+        </p>
+
+        <hr class="editorial-divider">
+
+        <h2>8. Changes &amp; Contact Us</h2>
+        <p>
+            We may update this Privacy Policy as SearchVeg evolves. Any changes will be posted on this page with an updated effective date.
+        </p>
+        <p>
+            If you have any questions about this Privacy Policy, data practices, or deletion requests, please reach out through our <a href="https://docs.google.com/forms/d/e/1FAIpQLSebPr9UwQMRnvpHEQ35zTEjM7dyEAGY9Mh2WvFwZCvbJUWIWA/viewform" target="_blank" rel="noopener noreferrer">SearchVeg Contact Form</a>.
+        </p>
+
+        <div class="editorial-actions">
+            <a href="/index.html" class="editorial-cta primary">Back to Recipes</a>
+            <a href="/about/" class="editorial-cta secondary">About SearchVeg</a>
+        </div>
     </article>
-
-    <div style="text-align: center; margin-top: 50px; color: var(--text-muted);">
-       <p>Have questions? Reach out via our <a href="https://docs.google.com/forms/d/e/1FAIpQLSebPr9UwQMRnvpHEQ35zTEjM7dyEAGY9Mh2WvFwZCvbJUWIWA/viewform" target="_blank" rel="noopener noreferrer" style="color: var(--accent-color); text-decoration: none;">Contact Form</a>.</p>
-       <p style="margin-top: 20px;">
-            <a href="../index.html" class="btn active-filter" style="display: inline-flex; text-decoration: none; justify-content: center; padding: 12px 30px; font-size: 1.1em;">Back to Recipes</a>
-        </p>
-    </div>
-    
 </main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid" aria-label="Browse vegan recipe directories">
+            <div class="footer-col">
+                <h3 class="footer-heading">Popular Collections</h3>
+                <ul>
+                    <li><a href="/digest/">Weekly Top 10 Digest</a></li>
+                    <li><a href="/vegan/trending/">Trending Vegan</a></li>
+                    <li><a href="/vegan/high-protein-dinners/">High-Protein Dinners</a></li>
+                    <li><a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a></li>
+                    <li><a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a></li>
+                    <li><a href="/vegan/budget-meals/">Budget Meals</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Diets &amp; Cuisines</h3>
+                <ul>
+                    <li><a href="/vegan/meals/">Vegan Dinners</a></li>
+                    <li><a href="/vegan/sweets/">Vegan Desserts</a></li>
+                    <li><a href="/vegan/snacks-sides/">Snacks &amp; Sides</a></li>
+                    <li><a href="/vegan/high-protein/">High Protein Vegan</a></li>
+                    <li><a href="/vegan/wfpb/">Whole Food Plant Based</a></li>
+                    <li><a href="/vegan/gluten-free/">Gluten Free Vegan</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Top Ingredients</h3>
+                <ul>
+                    <li><a href="/vegan/in-season/">In Season Now</a></li>
+                    <li><a href="/vegan/ingredients/">All 37 Ingredients</a></li>
+                    <li><a href="/vegan/ingredients/tofu/">Tofu Recipes</a></li>
+                    <li><a href="/vegan/ingredients/chickpea/">Chickpea Recipes</a></li>
+                    <li><a href="/vegan/ingredients/lentil/">Lentil Recipes</a></li>
+                    <li><a href="/vegan/ingredients/mushroom/">Mushroom Recipes</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="footer-heading">Explore SearchVeg</h3>
+                <ul>
+                    <li><a href="/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="/creators/">100+ Creators</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/about/">About SearchVeg</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                    <li><a href="/feed.xml">RSS Feed</a></li>
+                </ul>
+                <p class="footer-about-note">Updated daily with fresh plant-based recipes from 100+ independent vegan creators.</p>
+            </div>
+        </div>
+        <p class="footer-disclaimer">SearchVeg brings together plant-based cooking from independent bloggers—easy vegan dinners, high-protein meals, WFPB dishes, gluten-free sweets, and vertical recipe Shorts.</p>
+    </div>
+</footer>
+
 <script>
-    // MOBILE MENU LOGIC
     const hamburgerBtn = document.getElementById('hamburgerBtn');
     const navLinks = document.getElementById('navLinks');
-    
-    if(hamburgerBtn && navLinks) {
+
+    if (hamburgerBtn && navLinks) {
         hamburgerBtn.addEventListener('click', function() {
             navLinks.classList.toggle('active');
             this.innerText = this.innerText === '☰' ? '✕' : '☰';
         });
     }
 
-    // DARK MODE TOGGLE (Logo Long Press)
     let pressTimer;
     let isLongPress = false;
     const logoLink = document.querySelector('.logo-link');
-
     const themeToggleBtn = document.getElementById('themeToggleBtn');
+
     function syncThemeToggleUI() {
         const isDark = document.body.classList.contains('dark-mode');
         if (themeToggleBtn) {
@@ -116,9 +242,9 @@
 
     function toggleDarkMode() {
         document.body.classList.toggle('dark-mode');
-        if("vibrate" in navigator) navigator.vibrate(50);
+        if ("vibrate" in navigator) navigator.vibrate(50);
         const logoImg = document.getElementById('navLogoImg');
-        if(document.body.classList.contains('dark-mode')) {
+        if (document.body.classList.contains('dark-mode')) {
             localStorage.setItem('theme', 'dark');
             if (logoImg) logoImg.src = '/default_darkmode.png?v=2.1';
         } else {
@@ -130,30 +256,15 @@
     syncThemeToggleUI();
     if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleDarkMode);
 
-    function startPress(e) {
-        isLongPress = false;
-        pressTimer = setTimeout(() => {
-            isLongPress = true;
-            toggleDarkMode();
-        }, 1000); 
-    }
-
-    function cancelPress() {
-        clearTimeout(pressTimer);
-    }
-
-    if(logoLink) {
+    if (logoLink) {
+        const startPress = () => { isLongPress = false; pressTimer = setTimeout(() => { isLongPress = true; toggleDarkMode(); }, 1000); };
+        const cancelPress = () => clearTimeout(pressTimer);
         logoLink.addEventListener('mousedown', startPress);
         logoLink.addEventListener('touchstart', startPress);
         logoLink.addEventListener('mouseup', cancelPress);
         logoLink.addEventListener('mouseleave', cancelPress);
         logoLink.addEventListener('touchend', cancelPress);
-        logoLink.addEventListener('click', (e) => {
-            if(isLongPress) {
-                e.preventDefault();
-                isLongPress = false; 
-            }
-        });
+        logoLink.addEventListener('click', (e) => { if (isLongPress) { e.preventDefault(); isLongPress = false; } });
     }
 </script>
 

@@ -178,7 +178,7 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = route === '/' ? '/style.css?v=4.1' : (route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.9' : '/style.css?v=3.2';
+  const expectedCss = (route === '/' || route === '/privacy/') ? '/style.css?v=4.1' : (route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.9' : '/style.css?v=3.2';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
   if (route === '/creators/' || route === '/blog/' || route === '/about/') {
     assert.ok(html.includes('Fraunces') && html.includes('Plus+Jakarta+Sans'), `${route} must load Fraunces + Plus Jakarta Sans font pairing`);

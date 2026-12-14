@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v43';
+const CACHE_NAME = 'searchveg-shell-v44';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -21,7 +21,8 @@ const SHELL_ASSETS = [
   '/digest/',
   '/creators/',
   '/blog/',
-  '/about/'
+  '/about/',
+  '/privacy/'
 ];
 
 self.addEventListener('install', (event) => {

@@ -85,13 +85,38 @@
             icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>',
         },
         {
+            href: '/privacy/',
+            label: 'Privacy Policy',
+            sub: 'How SearchVeg handles data & local storage',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+        },
+    ];
+
+    const isAndroidAppShell = (() => {
+        try {
+            if (typeof document !== 'undefined' && typeof document.referrer === 'string' && document.referrer.indexOf('android-app://') === 0) {
+                sessionStorage.setItem('sv_android_shell', '1');
+                return true;
+            }
+            if (sessionStorage.getItem('sv_android_shell') === '1') return true;
+        } catch {}
+        return Boolean(
+            typeof window !== 'undefined' &&
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === 'function' &&
+            window.Capacitor.isNativePlatform()
+        );
+    })();
+
+    if (!isAndroidAppShell) {
+        MORE_ITEMS.push({
             href: 'https://buymeacoffee.com/natethevegan',
             label: 'Buy Me a Coffee',
             sub: 'Support SearchVeg development',
             external: true,
             icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>',
-        },
-    ];
+        });
+    }
 
     function getSavedCount() {
         try {
