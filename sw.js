@@ -1,9 +1,9 @@
-const CACHE_NAME = 'searchveg-shell-v41';
+const CACHE_NAME = 'searchveg-shell-v42';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/capacitor-bridge.js?v=1.0',
-  '/app.js?v=3.3',
+  '/app.js?v=3.4',
   '/mobile-nav.js?v=1.2',
   '/taxonomy.json',
   '/spotlight.json',

@@ -582,7 +582,7 @@ function syncFilterAriaStates() {
     });
 
     const toggleIds = [
-        'mealsBtn', 'sweetsBtn', 'snacksBtn', 'trendingBtn', 'newSinceBtn', 'seasonalEventBtn',
+        'mealsBtn', 'sweetsBtn', 'snacksBtn', 'trendingBtn', 'seasonalEventBtn',
         'savedBtn', 'recentBtn', 'easyBtn', 'budgetBtn', 'proteinBtn', 'gfBtn', 'wfpbBtn'
     ];
     toggleIds.forEach(id => {
@@ -1730,14 +1730,13 @@ function renderSearchSuggestions() {
     });
 }
 
-// --- RECENTLY VIEWED & NEW SINCE LAST VISIT RETENTION ---
+// --- RECENTLY VIEWED & SIMILAR STATE ---
 let recentRecipesMap = new Map();
 let isRecentView = false;
 let collectionLinks = null;
 let activeSimilarVideoId = null;
 let similarSourceRecipes = null;
 let similarLoading = false;
-let prevVisitTs = 0;
 
 function loadSimilarForVideo(videoId) {
     if (!videoId) return;
@@ -1854,36 +1853,6 @@ function safeSetStorage(key, value) {
     } catch {}
 }
 
-function initVisitTracker() {
-    try {
-        const now = Date.now();
-        const meta = safeGetStorage('sv_visit_meta', '{"currTs":0,"prevTs":0}');
-        if (!meta.currTs) {
-            safeSetStorage('sv_visit_meta', { currTs: now, prevTs: 0 });
-            prevVisitTs = 0;
-        } else if ((now - meta.currTs) > (2 * 60 * 60 * 1000)) {
-            prevVisitTs = meta.currTs;
-            safeSetStorage('sv_visit_meta', { currTs: now, prevTs: meta.currTs });
-        } else {
-            prevVisitTs = meta.prevTs || 0;
-        }
-    } catch {
-        prevVisitTs = 0;
-    }
-}
-
-function updateNewSinceLastVisitButton(recipes) {
-    const btn = document.getElementById('newSinceBtn');
-    if (!btn || !prevVisitTs || !recipes || recipes.length === 0) return;
-    const newCount = recipes.filter(r => new Date(r.date).getTime() > prevVisitTs).length;
-    if (newCount > 0 && newCount < recipes.length) {
-        btn.innerText = `🆕 ${newCount} New`;
-        btn.style.display = 'inline-flex';
-    } else {
-        btn.style.display = 'none';
-    }
-}
-
 function encodeCollectionLinks(links) {
     try {
         const json = JSON.stringify(links);
@@ -1929,7 +1898,6 @@ function saveAllFromCollection() {
 }
 
 loadRecentRecipes();
-initVisitTracker();
 loadSavedRecipes();
 loadMealPlan();
 renderFridgeQuickChips();
@@ -2076,7 +2044,7 @@ function getCurrentFilterSignature() {
 }
 
 function hasServerSearchableFilters() {
-    if (isSavedView || isRecentView || collectionLinks || activeSimilarVideoId || activeType === 'new_since') {
+    if (isSavedView || isRecentView || collectionLinks || activeSimilarVideoId) {
         return false;
     }
     const rawInput = (document.getElementById('searchInput')?.value || '').trim();
@@ -2193,7 +2161,6 @@ function hydrateFullData(fullData) {
     allRecipes = fullData;
     rebuildCreatorIndex(allRecipes);
     const trendingCount = ensureMinTrending(allRecipes);
-    updateNewSinceLastVisitButton(allRecipes);
     isFullDataLoaded = true;
     isFullDataLoading = false;
     isServerSearchLoading = false;
@@ -2483,7 +2450,6 @@ svFetch('data-initial.json?v=' + initialCacheBust, undefined, 12000)
         rebuildCreatorIndex(allRecipes);
         isFullDataLoading = false;
         const trendingCount = ensureMinTrending(allRecipes);
-        updateNewSinceLastVisitButton(allRecipes);
         currentContext = allRecipes;
 
         if (trendingCount === 0) {
@@ -2511,7 +2477,6 @@ svFetch('data-initial.json?v=' + initialCacheBust, undefined, 12000)
                 isFullDataLoaded = true;
                 isFullDataLoading = false;
                 const trendingCount = ensureMinTrending(allRecipes);
-                updateNewSinceLastVisitButton(allRecipes);
                 currentContext = allRecipes;
 
                 if (trendingCount === 0) {
@@ -2727,27 +2692,25 @@ function parseURLState() {
 
     if (params.has('type')) {
         const type = params.get('type');
-        activeType = type;
-        if (type === 'meal') document.getElementById('mealsBtn').classList.add('active-filter');
-        if (type === 'sweet') document.getElementById('sweetsBtn').classList.add('active-filter');
-        if (type === 'snack') {
-            const snacksBtn = document.getElementById('snacksBtn');
-            if (snacksBtn) snacksBtn.classList.add('active-filter');
-        }
-        if (type === 'trending') {
-            const trendingBtn = document.getElementById('trendingBtn');
-            if (trendingBtn) trendingBtn.classList.add('active-filter');
-        }
-        if (type === 'new_since') {
-            const newBtn = document.getElementById('newSinceBtn');
-            if (newBtn) newBtn.classList.add('active-filter');
-        }
-        if (SEASONAL_THEMES[type]) {
-            const seBtn = document.getElementById('seasonalEventBtn');
-            if (seBtn) {
-                seBtn.textContent = SEASONAL_THEMES[type].btnLabel;
-                seBtn.style.display = 'inline-flex';
-                seBtn.classList.add('active-filter');
+        if (type !== 'new_since') {
+            activeType = type;
+            if (type === 'meal') document.getElementById('mealsBtn').classList.add('active-filter');
+            if (type === 'sweet') document.getElementById('sweetsBtn').classList.add('active-filter');
+            if (type === 'snack') {
+                const snacksBtn = document.getElementById('snacksBtn');
+                if (snacksBtn) snacksBtn.classList.add('active-filter');
+            }
+            if (type === 'trending') {
+                const trendingBtn = document.getElementById('trendingBtn');
+                if (trendingBtn) trendingBtn.classList.add('active-filter');
+            }
+            if (SEASONAL_THEMES[type]) {
+                const seBtn = document.getElementById('seasonalEventBtn');
+                if (seBtn) {
+                    seBtn.textContent = SEASONAL_THEMES[type].btnLabel;
+                    seBtn.style.display = 'inline-flex';
+                    seBtn.classList.add('active-filter');
+                }
             }
         }
     }
@@ -2913,10 +2876,6 @@ function updateSEO(currentRecipes = []) {
         title = `${safeSearch} - Search | SearchVeg`;
         desc = `Best vegan recipes matching "${safeSearch}".`;
         breadcrumbName = `Search: ${safeSearch}`;
-    } else if (activeType === 'new_since') {
-        title = "New Vegan Recipes Since Your Last Visit | SearchVeg";
-        desc = "Fresh plant-based recipes added since your last SearchVeg session.";
-        breadcrumbName = "New Since Last Visit";
     } else if (activeType === 'meal') {
         title = "Vegan Dinner & Meal Ideas | SearchVeg";
         desc = "Discover savory vegan meals, dinners, and lunch ideas from top plant-based blogs.";
@@ -3954,10 +3913,9 @@ function toggleType(e, type) {
     const sweetsBtn = document.getElementById('sweetsBtn');
     const snacksBtn = document.getElementById('snacksBtn');
     const trendingBtn = document.getElementById('trendingBtn');
-    const newSinceBtn = document.getElementById('newSinceBtn');
     const seasonalEventBtn = document.getElementById('seasonalEventBtn');
 
-    [mealsBtn, sweetsBtn, snacksBtn, trendingBtn, newSinceBtn, seasonalEventBtn].forEach(b => b && b.classList.remove('active-filter'));
+    [mealsBtn, sweetsBtn, snacksBtn, trendingBtn, seasonalEventBtn].forEach(b => b && b.classList.remove('active-filter'));
 
     if (activeType === type) {
         activeType = null;
@@ -3970,7 +3928,6 @@ function toggleType(e, type) {
             trendingBtn.classList.add('active-filter');
             ensureWatchVideosLoaded();
         }
-        else if (type === 'new_since' && newSinceBtn) newSinceBtn.classList.add('active-filter');
         else if (SEASONAL_THEMES[type] && seasonalEventBtn) seasonalEventBtn.classList.add('active-filter');
     }
     applyFilters(true);
@@ -4180,7 +4137,6 @@ function computeFilteredRecipes(overrides = null) {
             }
             if (!r.is_trending && recipeLocalWatchBoost < WATCH_TREND_MIN_HOT_SCORE) continue;
         }
-        if (effType === 'new_since' && (!prevVisitTs || new Date(r.date).getTime() <= prevVisitTs)) continue;
         if (effType && SEASONAL_THEMES[effType] && !recipeMatchesSeasonalEvent(r, effType)) continue;
 
         if (wantProteinTag && !(m & MASK_PROTEIN)) continue;
@@ -4442,7 +4398,6 @@ function renderResultsBar(totalCount, term) {
         sweet: 'Sweets',
         snack: 'Snacks & Sides',
         trending: 'Trending',
-        new_since: 'New Since Last Visit',
         holiday: '🎄 Holiday',
         thanksgiving: '🍂 Thanksgiving',
         veganuary: '🌱 Veganuary Prep'
