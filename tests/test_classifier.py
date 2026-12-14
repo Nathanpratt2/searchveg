@@ -443,6 +443,25 @@ class TestRecipeClassifier(unittest.TestCase):
             cats = classify_video(title, "", self.tax)
             self.assertNotIn("meal", cats, f"Did not expect 'meal' for non-meal: {title} (got {cats})")
 
+    def test_watch_video_trending_points(self):
+        from datetime import datetime, timedelta, timezone
+        from recipe_classifier import calculate_trending_map
+
+        now = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
+        rows = [
+            {"link": "https://example.com/r1/", "action": "watch_complete", "created_at_dt": now},
+            {"link": "https://example.com/r2/", "action": "watch_save", "created_at_dt": now},
+            {"link": "https://example.com/r3/", "action": "watch_share", "created_at_dt": now},
+            {"link": "https://www.youtube.com/shorts/abc123", "action": "watch_complete", "created_at_dt": now - timedelta(days=3)},
+        ]
+        valid = {r["link"] for r in rows}
+        hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0, min_hot_score=1.5)
+        self.assertAlmostEqual(scores["https://example.com/r1/"], 5.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/r2/"], 6.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/r3/"], 7.0, places=2)
+        self.assertAlmostEqual(scores["https://www.youtube.com/shorts/abc123"], 2.5, places=2)
+        self.assertIn("https://www.youtube.com/shorts/abc123", hot)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -13,8 +13,8 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.2"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.2');
-assert.ok(indexHtml.includes('/style.css?v=3.9'), 'index.html must load /style.css?v=3.9');
+assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.3"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.3');
+assert.ok(indexHtml.includes('/style.css?v=4.0'), 'index.html must load /style.css?v=4.0');
 assert.ok(indexHtml.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover for Android safe areas');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
@@ -37,8 +37,8 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=3.2'"), 'sw.js must precache /app.js?v=3.2');
-assert.ok(swJs.includes("'/style.css?v=3.9'"), 'sw.js must precache /style.css?v=3.9');
+assert.ok(swJs.includes("'/app.js?v=3.3'"), 'sw.js must precache /app.js?v=3.3');
+assert.ok(swJs.includes("'/style.css?v=4.0'"), 'sw.js must precache /style.css?v=4.0');
 assert.ok(swJs.includes("'/capacitor-bridge.js?v=1.0'"), 'sw.js must precache /capacitor-bridge.js?v=1.0');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
@@ -64,6 +64,8 @@ assert.ok(appJs.includes('findButtonByDataAttr') && appJs.includes('blurActiveEl
 assert.ok(appJs.includes('loadRecipeVideoMap') && appJs.includes('createWatchCardButton') && appJs.includes('card-footer-btn watch-btn'), 'app.js must render conditional Watch button on matched recipe cards');
 assert.ok(appJs.includes('/watch/?v=') && appJs.includes('/watch/?cat=meal'), 'app.js Watch cards and strip links must use direct /watch/?v= and /watch/?cat= URLs for static hosting compatibility');
 assert.ok(styleCssSrc.includes('.card-footer-btn.watch-btn'), 'style.css must style .card-footer-btn.watch-btn');
+assert.ok(styleCssSrc.includes('.card-video-badge') && styleCssSrc.includes('.card--video'), 'style.css must style Trending video short cards');
+assert.ok(appJs.includes('sv_video_trending_local_v1') && appJs.includes('buildWatchTrendingCardItem') && appJs.includes('ensureWatchVideosLoaded'), 'app.js must blend watch-completed & trending Shorts into homepage Trending tab');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
 
 // Verify Cloudflare junk was purged from Watch Learn Eat profile page
@@ -175,7 +177,7 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = (route === '/' || route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.9' : '/style.css?v=3.2';
+  const expectedCss = route === '/' ? '/style.css?v=4.0' : (route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.9' : '/style.css?v=3.2';
   assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
   if (route === '/creators/' || route === '/blog/' || route === '/about/') {
     assert.ok(html.includes('Fraunces') && html.includes('Plus+Jakarta+Sans'), `${route} must load Fraunces + Plus Jakarta Sans font pairing`);
@@ -329,7 +331,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.2') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.2, and capacitor-bridge.js?v=1.0');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.3') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.3, and capacitor-bridge.js?v=1.0');
 const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
 assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
@@ -394,6 +396,12 @@ assert.ok(
     watchJsSrc.includes('getCreatorRecencyPenalty') &&
     watchJsSrc.includes('preferFullCatalogDirectly'),
   'watch.js must retain up to 2500 seen IDs, sort seen fallback oldest-first, cool down recent session creators, and skip starter slice for returning users'
+);
+assert.ok(
+  watchJsSrc.includes('trackWatchTrendingInteraction') &&
+    watchJsSrc.includes('watch_complete') &&
+    watchJsSrc.includes('sv_video_trending_local_v1'),
+  'watch.js must track 85%+ video completions and write local Trending signals'
 );
 assert.ok(appJs.includes('activeSimilarVideoId') && appJs.includes('loadSimilarForVideo'), 'app.js must support /?similar=<videoId> similar recipes view');
 

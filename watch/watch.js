@@ -742,6 +742,63 @@
         return video.recipe_url || `https://www.youtube.com/shorts/${video.id}`;
     }
 
+    // ---- Trending Video Signal Tracking (Supabase recipe_interactions + Instant Local Boost) ----
+    const WATCH_TRACKED_KEY = 'sv_tracked_events';
+    const WATCH_LOCAL_TRENDS_KEY = 'sv_video_trending_local_v1';
+    const WATCH_TRENDING_POINTS = {
+        watch_complete: 5,
+        watch_recipe_click: 5,
+        watch_save: 6,
+        watch_share: 7,
+    };
+
+    function trackWatchTrendingInteraction(video, action) {
+        if (!video || !video.id || !action) return;
+        const pts = WATCH_TRENDING_POINTS[action];
+        if (!pts) return;
+        const link = getVideoSaveLink(video);
+        const eventKey = `${action}|${link}`;
+
+        try {
+            const rawTracked = localStorage.getItem(WATCH_TRACKED_KEY);
+            const trackedList = rawTracked ? JSON.parse(rawTracked) : [];
+            const safeList = Array.isArray(trackedList) ? trackedList : [];
+            if (safeList.includes(eventKey)) return;
+
+            const nativeCfg = window.SearchVegNative || {};
+            const sbUrl = nativeCfg.SUPABASE_URL || 'https://nwxnbqtipgygryqinexu.supabase.co';
+            const sbKey = nativeCfg.SUPABASE_ANON_KEY ||
+                'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53eG5icXRpcGd5Z3J5cWluZXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5NDI4MzcsImV4cCI6MjA4OTUxODgzN30.X4-KaumMxKBQqziYT7SY4N3EP9ZoHM4VFqj6jVW7Da0';
+
+            fetch(`${sbUrl}/rest/v1/recipe_interactions`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    apikey: sbKey,
+                    Authorization: `Bearer ${sbKey}`,
+                },
+                body: JSON.stringify({ link, action }),
+            }).catch(() => {});
+
+            safeList.push(eventKey);
+            localStorage.setItem(WATCH_TRACKED_KEY, JSON.stringify(safeList.slice(-500)));
+
+            // Record instant local trending signal so Trending tab reflects watched videos immediately
+            const rawLocal = localStorage.getItem(WATCH_LOCAL_TRENDS_KEY);
+            const localEntries = rawLocal ? JSON.parse(rawLocal) : [];
+            const nextLocal = Array.isArray(localEntries) ? localEntries : [];
+            nextLocal.push({
+                id: video.id,
+                link,
+                recipe_url: video.recipe_url || '',
+                action,
+                pts,
+                ts: Date.now(),
+            });
+            localStorage.setItem(WATCH_LOCAL_TRENDS_KEY, JSON.stringify(nextLocal.slice(-80)));
+        } catch {}
+    }
+
     function loadSavedMap() {
         try {
             const raw = localStorage.getItem(SAVED_KEY);
@@ -861,6 +918,7 @@
         persistSavedMap();
         syncSaveButtonsForVideo(video.id, true);
         markActiveEngaged(video, 0.28, 0.18);
+        trackWatchTrendingInteraction(video, 'watch_save');
         showToast(video.recipe_url ? 'Recipe saved to your Saved list' : 'Video saved to your Saved list');
         return true;
     }
@@ -1145,10 +1203,16 @@
                             slide.classList.add('is-paused');
                             stopProgressTicker();
                         } else if (ev.data === window.YT.PlayerState.ENDED) {
-                            if (activeViewState && activeViewState.index === index && !activeViewState.completed) {
-                                activeViewState.completed = true;
-                                consecutiveFastSkips = 0;
-                                recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
+                            if (activeViewState && activeViewState.index === index) {
+                                if (!activeViewState.completed) {
+                                    activeViewState.completed = true;
+                                    consecutiveFastSkips = 0;
+                                    recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
+                                }
+                                if (!activeViewState.trendingCompleted && (activeViewState.watchedMs || 0) >= 4000) {
+                                    activeViewState.trendingCompleted = true;
+                                    trackWatchTrendingInteraction(activeViewState.video, 'watch_complete');
+                                }
                             }
                             try {
                                 ev.target.seekTo(0, true);
@@ -1220,8 +1284,11 @@
                 video,
                 index,
                 playStartedAt: 0,
+                watchedMs: 0,
+                lastTickAt: 0,
                 engaged: false,
                 completed: false,
+                trendingCompleted: false,
             };
         }
 
@@ -1264,6 +1331,9 @@
 
     function startProgressTicker() {
         stopProgressTicker();
+        if (activeViewState && activeViewState.index === activeIndex) {
+            activeViewState.lastTickAt = Date.now();
+        }
         progressTimer = setInterval(() => {
             if (isScrubbing) return;
             const entry = mountedPlayers.get(activeIndex);
@@ -1271,6 +1341,16 @@
             try {
                 const dur = entry.player.getDuration();
                 const cur = entry.player.getCurrentTime();
+                const now = Date.now();
+                if (activeViewState && activeViewState.index === activeIndex) {
+                    if (activeViewState.lastTickAt > 0) {
+                        const dt = now - activeViewState.lastTickAt;
+                        if (dt > 0 && dt <= 1000) {
+                            activeViewState.watchedMs = (activeViewState.watchedMs || 0) + dt;
+                        }
+                    }
+                    activeViewState.lastTickAt = now;
+                }
                 if (dur > 0) {
                     const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
                     const slide = slideElements.get(activeIndex);
@@ -1281,12 +1361,27 @@
                         consecutiveFastSkips = 0;
                         recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
                     }
+                    // Best-practice 85% completion + anti-scrub real playback guard for Trending score (+5 pts)
+                    const minRealWatchMs = Math.min(Math.max(4500, dur * 450), 22000);
+                    if (
+                        pct >= 85 &&
+                        activeViewState &&
+                        activeViewState.index === activeIndex &&
+                        !activeViewState.trendingCompleted &&
+                        (activeViewState.watchedMs || 0) >= minRealWatchMs
+                    ) {
+                        activeViewState.trendingCompleted = true;
+                        trackWatchTrendingInteraction(activeViewState.video, 'watch_complete');
+                    }
                 }
             } catch {}
         }, 200);
     }
 
     function stopProgressTicker() {
+        if (activeViewState) {
+            activeViewState.lastTickAt = 0;
+        }
         if (progressTimer) {
             clearInterval(progressTimer);
             progressTimer = null;
@@ -1560,6 +1655,7 @@
         peekBodyEl.querySelectorAll('.js-peek-primary-link').forEach((primaryLink) => {
             primaryLink.addEventListener('click', () => {
                 markActiveEngaged(video, 0.22, 0.12);
+                trackWatchTrendingInteraction(video, 'watch_recipe_click');
             });
         });
 
@@ -1733,6 +1829,7 @@
     async function shareVideo(video) {
         if (!video) return;
         markActiveEngaged(video, 0.20, 0.12);
+        trackWatchTrendingInteraction(video, 'watch_share');
         const nativeBridge = window.SearchVegNative;
         const sharePath = `/watch/${encodeURIComponent(getVideoSlug(video))}/`;
         const shareUrl = nativeBridge && typeof nativeBridge.buildPublicUrl === 'function'

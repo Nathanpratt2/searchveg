@@ -554,10 +554,12 @@ def calculate_trending_map(interactions, valid_links_set, now_utc, half_life_day
         weight = 0.5 ** (age_days / half_life_days)
         if action in ("share_search", "save_search"):
             pts = 8
-        elif action == "share":
+        elif action in ("share", "watch_share"):
             pts = 7
-        elif action in ("save", "click_search"):
+        elif action in ("save", "click_search", "watch_save"):
             pts = 6
+        elif action in ("watch_complete", "watch_recipe_click"):
+            pts = 5
         elif action == "click":
             pts = 4
         else:

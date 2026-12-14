@@ -748,12 +748,13 @@ function renderSavedCollectionsBar() {
     }
 }
 
-function toggleSave(e, recipeLink) {
+function toggleSave(e, recipeLink, fallbackItem = null, isWatchVideo = false) {
     e.preventDefault();
     e.stopPropagation();
 
     let recipe = allRecipes.find(r => r.link === recipeLink);
     if (!recipe) recipe = savedRecipesMap.get(recipeLink);
+    if (!recipe && fallbackItem) recipe = fallbackItem;
     if (!recipe) return;
 
     const heartBtn = e.currentTarget;
@@ -772,7 +773,8 @@ function toggleSave(e, recipeLink) {
         heartBtn.classList.add('active');
         const searchInput = document.getElementById('searchInput');
         const isSearching = searchInput && searchInput.value.trim().length > 0;
-        trackInteraction(recipeLink, isSearching ? 'save_search' : 'save');
+        const action = isWatchVideo ? 'watch_save' : (isSearching ? 'save_search' : 'save');
+        trackInteraction(recipeLink, action);
         if (isSavedView && card) card.classList.remove('dimmed');
     }
     saveToStorage();
@@ -2284,6 +2286,12 @@ function startBackgroundFullLoad(cacheBust) {
 }
 
 let recipeVideoMap = new Map();
+let allWatchVideos = [];
+let isWatchVideosLoading = false;
+let isWatchVideosLoaded = false;
+const WATCH_LOCAL_TRENDS_KEY = 'sv_video_trending_local_v1';
+const WATCH_TREND_HALF_LIFE_DAYS = 3.0;
+const WATCH_TREND_MIN_HOT_SCORE = 1.5;
 
 function normalizeRecipeUrlForVideo(rawUrl) {
     try {
@@ -2294,6 +2302,78 @@ function normalizeRecipeUrlForVideo(rawUrl) {
     } catch {
         return '';
     }
+}
+
+function getLocalVideoTrendingBoosts() {
+    const byVideoId = new Map();
+    const byRecipeNorm = new Map();
+    try {
+        const raw = localStorage.getItem(WATCH_LOCAL_TRENDS_KEY);
+        if (!raw) return { byVideoId, byRecipeNorm };
+        const entries = JSON.parse(raw);
+        if (!Array.isArray(entries)) return { byVideoId, byRecipeNorm };
+        const now = Date.now();
+        entries.forEach(ev => {
+            if (!ev || typeof ev !== 'object') return;
+            const pts = Number(ev.pts || 0);
+            if (!(pts > 0)) return;
+            const ts = Number(ev.ts || now);
+            const ageDays = Math.max(0, (now - ts) / 86400000);
+            if (ageDays > 14) return;
+            const decayed = pts * Math.pow(0.5, ageDays / WATCH_TREND_HALF_LIFE_DAYS);
+            if (ev.id) {
+                const vid = String(ev.id);
+                byVideoId.set(vid, (byVideoId.get(vid) || 0) + decayed);
+            }
+            const recipeTarget = ev.recipe_url || (ev.link && !/youtube\.com\/shorts\//i.test(ev.link) ? ev.link : '');
+            if (recipeTarget) {
+                const norm = normalizeRecipeUrlForVideo(recipeTarget);
+                if (norm) {
+                    byRecipeNorm.set(norm, (byRecipeNorm.get(norm) || 0) + decayed);
+                }
+            }
+        });
+    } catch {}
+    return { byVideoId, byRecipeNorm };
+}
+
+function buildWatchTrendingCardItem(video, combinedScore) {
+    const vid = String(video.id || '').trim();
+    const cats = Array.isArray(video.categories) ? video.categories : [];
+    const specialTags = [];
+    if (cats.includes('quick')) specialTags.push('Easy');
+    if (cats.includes('gf')) specialTags.push('GF');
+    if (cats.includes('wfpb')) specialTags.push('WFPB');
+    if (cats.includes('budget')) specialTags.push('Budget');
+
+    let mask = 0;
+    if (cats.includes('meal')) mask |= MASK_MEAL;
+    if (cats.includes('sweet')) mask |= MASK_SWEET;
+    if (cats.includes('snack')) mask |= MASK_SNACK;
+    if (cats.includes('protein')) mask |= MASK_PROTEIN;
+
+    const trackLink = video.recipe_url || `https://www.youtube.com/shorts/${vid}`;
+    return {
+        _isWatchVideo: true,
+        _videoId: vid,
+        _videoSlug: video.slug || vid,
+        _creatorSlug: video.creator_slug || '',
+        _recipeUrl: video.recipe_url || '',
+        _saveKey: trackLink,
+        _trackLink: trackLink,
+        title: video.title || 'Vegan Recipe Short',
+        blog_name: video.creator || 'SearchVeg Creator',
+        link: `/watch/?v=${encodeURIComponent(vid)}`,
+        image: `https://i.ytimg.com/vi/${vid}/oar2.jpg`,
+        _fallbackImage: video.thumb || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+        date: video.published || new Date().toISOString(),
+        special_tags: specialTags,
+        is_trending: true,
+        trending_score: Math.round(combinedScore * 100) / 100,
+        _effectiveTrendScore: combinedScore,
+        m: mask,
+        cz: 0
+    };
 }
 
 function getWatchVideoForRecipe(recipeLink) {
@@ -2346,16 +2426,30 @@ function populateRecipeVideoMapFromVideosList(videos) {
     hydrateWatchButtonsOnRenderedCards();
 }
 
+function ensureWatchVideosLoaded() {
+    if (isWatchVideosLoaded || isWatchVideosLoading) return;
+    isWatchVideosLoading = true;
+    svFetch('/videos.json', undefined, 12000)
+        .then(r => (r.ok ? r.json() : null))
+        .then(payload => {
+            if (payload && Array.isArray(payload.videos)) {
+                allWatchVideos = payload.videos;
+                isWatchVideosLoaded = true;
+                populateRecipeVideoMapFromVideosList(payload.videos);
+                if (activeType === 'trending') {
+                    applyFilters(false);
+                }
+            }
+        })
+        .catch(() => {})
+        .finally(() => {
+            isWatchVideosLoading = false;
+        });
+}
+
 function loadRecipeVideoMap() {
     const fallbackToVideosJson = () => {
-        svFetch('/videos.json', undefined, 12000)
-            .then(r => (r.ok ? r.json() : null))
-            .then(payload => {
-                if (payload && Array.isArray(payload.videos)) {
-                    populateRecipeVideoMapFromVideosList(payload.videos);
-                }
-            })
-            .catch(() => {});
+        ensureWatchVideosLoaded();
     };
     const apiUrl = svBuildApiUrl('/api/watch/recipe-map');
     if (!apiUrl) {
@@ -3106,17 +3200,22 @@ function renderNextBatch() {
 }
 
 function createCard(recipe, isLcp = false) {
-    const card = document.createElement('article');
-    card.className = 'card';
+    const isVideoCard = Boolean(recipe._isWatchVideo);
+    const saveKey = (isVideoCard && recipe._saveKey) ? recipe._saveKey : recipe.link;
 
-    const isSaved = savedRecipesMap.has(recipe.link);
+    const card = document.createElement('article');
+    card.className = isVideoCard ? 'card card--video' : 'card';
+
+    const isSaved = savedRecipesMap.has(saveKey);
     if (isSavedView && !isSaved) card.className += ' dimmed';
 
     const link = document.createElement('a');
     link.className = 'card-link';
     link.href = recipe.link;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    if (!isVideoCard) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+    }
 
     let cardHoldFeedbackTimer = null;
     let cardPressTimer = null;
@@ -3124,80 +3223,84 @@ function createCard(recipe, isLcp = false) {
     let startX = 0;
     let startY = 0;
 
-    const startCardPress = (e) => {
-        if (e.button === 2) return;
-        if (e.target && e.target.closest('button, select, input, .action-btn, .card-footer, .card-saved-controls')) return;
-        wasSecretTriggered = false;
-        if (e.type === 'mousedown') {
-            startX = e.clientX;
-            startY = e.clientY;
-        } else if (e.type === 'touchstart') {
-            if (e.touches && e.touches.length > 1) return;
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-        }
-        card.style.webkitTouchCallout = "none";
-
-        // Only engage visual hold feedback after 350ms so normal taps feel instant
-        cardHoldFeedbackTimer = setTimeout(() => {
-            card.style.transform = "scale(0.97)";
-            card.style.transition = "transform 4.6s ease-in";
-        }, 350);
-
-        cardPressTimer = setTimeout(() => {
-            wasSecretTriggered = true;
-            if ("vibrate" in navigator) navigator.vibrate([100, 50, 100]);
-            svOpenExternal("https://www.justtherecipe.com/?url=" + encodeURIComponent(recipe.link));
-            cancelCardPress();
-        }, 5000);
-    };
-
-    const cancelCardPress = () => {
-        if (cardHoldFeedbackTimer) {
-            clearTimeout(cardHoldFeedbackTimer);
-            cardHoldFeedbackTimer = null;
-        }
-        if (cardPressTimer) {
-            clearTimeout(cardPressTimer);
-            cardPressTimer = null;
-        }
-        card.style.transform = "";
-        card.style.transition = "";
-        card.style.webkitTouchCallout = "";
-    };
-
-    const handleMove = (e) => {
-        if (!cardPressTimer) return;
-        let currentX = 0;
-        let currentY = 0;
-        if (e.type === 'mousemove') {
-            currentX = e.clientX;
-            currentY = e.clientY;
-        } else if (e.type === 'touchmove') {
-            if (e.touches && e.touches.length > 1) {
-                cancelCardPress();
-                return;
+    if (!isVideoCard) {
+        const startCardPress = (e) => {
+            if (e.button === 2) return;
+            if (e.target && e.target.closest('button, select, input, .action-btn, .card-footer, .card-saved-controls')) return;
+            wasSecretTriggered = false;
+            if (e.type === 'mousedown') {
+                startX = e.clientX;
+                startY = e.clientY;
+            } else if (e.type === 'touchstart') {
+                if (e.touches && e.touches.length > 1) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
             }
-            currentX = e.touches[0].clientX;
-            currentY = e.touches[0].clientY;
-        }
-        if (Math.abs(currentX - startX) > 10 || Math.abs(currentY - startY) > 10) cancelCardPress();
-    };
+            card.style.webkitTouchCallout = "none";
 
-    card.addEventListener('mousedown', startCardPress);
-    card.addEventListener('touchstart', startCardPress, { passive: true });
-    card.addEventListener('mouseup', cancelCardPress);
-    card.addEventListener('mouseleave', cancelCardPress);
-    card.addEventListener('touchend', cancelCardPress);
-    card.addEventListener('touchcancel', cancelCardPress);
-    card.addEventListener('touchmove', handleMove, { passive: true });
-    card.addEventListener('mousemove', handleMove);
-    card.addEventListener('contextmenu', (e) => { if (cardPressTimer) e.preventDefault(); });
+            // Only engage visual hold feedback after 350ms so normal taps feel instant
+            cardHoldFeedbackTimer = setTimeout(() => {
+                card.style.transform = "scale(0.97)";
+                card.style.transition = "transform 4.6s ease-in";
+            }, 350);
+
+            cardPressTimer = setTimeout(() => {
+                wasSecretTriggered = true;
+                if ("vibrate" in navigator) navigator.vibrate([100, 50, 100]);
+                svOpenExternal("https://www.justtherecipe.com/?url=" + encodeURIComponent(recipe.link));
+                cancelCardPress();
+            }, 5000);
+        };
+
+        const cancelCardPress = () => {
+            if (cardHoldFeedbackTimer) {
+                clearTimeout(cardHoldFeedbackTimer);
+                cardHoldFeedbackTimer = null;
+            }
+            if (cardPressTimer) {
+                clearTimeout(cardPressTimer);
+                cardPressTimer = null;
+            }
+            card.style.transform = "";
+            card.style.transition = "";
+            card.style.webkitTouchCallout = "";
+        };
+
+        const handleMove = (e) => {
+            if (!cardPressTimer) return;
+            let currentX = 0;
+            let currentY = 0;
+            if (e.type === 'mousemove') {
+                currentX = e.clientX;
+                currentY = e.clientY;
+            } else if (e.type === 'touchmove') {
+                if (e.touches && e.touches.length > 1) {
+                    cancelCardPress();
+                    return;
+                }
+                currentX = e.touches[0].clientX;
+                currentY = e.touches[0].clientY;
+            }
+            if (Math.abs(currentX - startX) > 10 || Math.abs(currentY - startY) > 10) cancelCardPress();
+        };
+
+        card.addEventListener('mousedown', startCardPress);
+        card.addEventListener('touchstart', startCardPress, { passive: true });
+        card.addEventListener('mouseup', cancelCardPress);
+        card.addEventListener('mouseleave', cancelCardPress);
+        card.addEventListener('touchend', cancelCardPress);
+        card.addEventListener('touchcancel', cancelCardPress);
+        card.addEventListener('touchmove', handleMove, { passive: true });
+        card.addEventListener('mousemove', handleMove);
+        card.addEventListener('contextmenu', (e) => { if (cardPressTimer) e.preventDefault(); });
+    }
 
     link.onclick = (e) => {
         if (wasSecretTriggered) {
             e.preventDefault();
             wasSecretTriggered = false;
+        } else if (isVideoCard) {
+            trackInteraction(recipe._trackLink || recipe.link, 'click');
         } else {
             const searchInput = document.getElementById('searchInput');
             const isSearching = searchInput && searchInput.value.trim().length > 0;
@@ -3211,15 +3314,19 @@ function createCard(recipe, isLcp = false) {
 
     const img = document.createElement('img');
     const rawImg = recipe.image || 'logo.png';
-    const optimizedImg = brokenImageSet.has(rawImg) ? 'logo.png' : optimizeCardImageUrl(rawImg, 600);
+    const optimizedImg = brokenImageSet.has(rawImg)
+        ? (recipe._fallbackImage || 'logo.png')
+        : (isVideoCard ? rawImg : optimizeCardImageUrl(rawImg, 600));
     img.src = optimizedImg;
-    if (brokenImageSet.has(rawImg)) {
+    if (brokenImageSet.has(rawImg) && !recipe._fallbackImage) {
         img.classList.add('is-fallback');
     }
     img.width = 400;
     img.height = 250;
     img.sizes = "(max-width: 600px) 92vw, 380px";
-    img.alt = `${recipe.title} - Vegan Recipe by ${recipe.blog_name}`;
+    img.alt = isVideoCard
+        ? `${recipe.title} - Vegan Recipe Short by ${recipe.blog_name}`
+        : `${recipe.title} - Vegan Recipe by ${recipe.blog_name}`;
     img.decoding = "async";
     if (isLcp) {
         img.loading = "eager";
@@ -3229,6 +3336,11 @@ function createCard(recipe, isLcp = false) {
     }
     img.referrerPolicy = "no-referrer";
     img.onerror = function() {
+        if (recipe._fallbackImage && !this.dataset.triedFallback && this.src !== recipe._fallbackImage) {
+            this.dataset.triedFallback = '1';
+            this.src = recipe._fallbackImage;
+            return;
+        }
         if (this.src !== rawImg && !this.dataset.triedRaw && rawImg !== 'logo.png') {
             this.dataset.triedRaw = '1';
             this.src = rawImg;
@@ -3240,6 +3352,14 @@ function createCard(recipe, isLcp = false) {
         this.classList.add('is-fallback');
     };
     mediaWrap.appendChild(img);
+
+    if (isVideoCard) {
+        const videoBadge = document.createElement('span');
+        videoBadge.className = 'card-video-badge';
+        videoBadge.setAttribute('aria-hidden', 'true');
+        videoBadge.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg><span>Short</span>`;
+        mediaWrap.appendChild(videoBadge);
+    }
 
     const info = document.createElement('div');
     info.className = 'info';
@@ -3257,11 +3377,15 @@ function createCard(recipe, isLcp = false) {
         metaParts.push('<span class="meta-highlight meta-fresh">New</span>');
     }
 
+    if (isVideoCard) {
+        metaParts.push('<span class="meta-tag meta-video-tag">Video Short</span>');
+    }
+
     if (Array.isArray(recipe.special_tags) && recipe.special_tags.length > 0) {
         const tagLabelMap = { WFPB: 'WFPB', Easy: 'Easy', Budget: 'Budget', GF: 'GF' };
         const cleanTags = recipe.special_tags
             .filter(tag => tagLabelMap[tag])
-            .slice(0, 3)
+            .slice(0, isVideoCard ? 2 : 3)
             .map(tag => `<span class="meta-tag">${tagLabelMap[tag]}</span>`);
         metaParts.push(...cleanTags);
     }
@@ -3289,7 +3413,15 @@ function createCard(recipe, isLcp = false) {
     bloggerBtn.className = 'blogger';
     bloggerBtn.title = `See all recipes by ${displayBlogger}`;
     bloggerBtn.textContent = displayBlogger;
-    bloggerBtn.onclick = (e) => filterByBlogger(e, recipe.blog_name);
+    bloggerBtn.onclick = (e) => {
+        if (isVideoCard && recipe._creatorSlug) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = `/creators/${encodeURIComponent(recipe._creatorSlug)}/`;
+            return;
+        }
+        filterByBlogger(e, recipe.blog_name);
+    };
 
     const footerActions = document.createElement('div');
     footerActions.className = 'card-footer-actions';
@@ -3303,23 +3435,36 @@ function createCard(recipe, isLcp = false) {
     similarBtn.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (isVideoCard && recipe._videoId) {
+            window.location.href = `/?similar=${encodeURIComponent(recipe._videoId)}`;
+            return;
+        }
         openSimilarSheet(recipe);
     };
 
     const shareBtn = document.createElement('button');
     shareBtn.type = 'button';
     shareBtn.className = 'card-footer-btn share-btn';
-    shareBtn.setAttribute('aria-label', 'Share Recipe');
-    shareBtn.title = 'Share recipe';
+    shareBtn.setAttribute('aria-label', isVideoCard ? 'Share Video Short' : 'Share Recipe');
+    shareBtn.title = isVideoCard ? 'Share video short' : 'Share recipe';
     shareBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>`;
-    shareBtn.onclick = (e) => shareRecipe(e, recipe.title, recipe.link);
+    shareBtn.onclick = (e) => {
+        if (isVideoCard) {
+            const shareUrl = svBuildPublicUrl(`/watch/${encodeURIComponent(recipe._videoSlug || recipe._videoId)}/`);
+            shareRecipe(e, recipe.title, shareUrl, recipe._trackLink || shareUrl, 'watch_share');
+            return;
+        }
+        shareRecipe(e, recipe.title, recipe.link);
+    };
 
-    const recipeNorm = normalizeRecipeUrlForVideo(recipe.link);
-    if (recipeNorm) card.dataset.recipeNorm = recipeNorm;
+    if (!isVideoCard) {
+        const recipeNorm = normalizeRecipeUrlForVideo(recipe.link);
+        if (recipeNorm) card.dataset.recipeNorm = recipeNorm;
 
-    const matchedVideo = recipeNorm ? (recipeVideoMap.get(recipeNorm) || null) : null;
-    if (matchedVideo) {
-        footerActions.appendChild(createWatchCardButton(matchedVideo));
+        const matchedVideo = recipeNorm ? (recipeVideoMap.get(recipeNorm) || null) : null;
+        if (matchedVideo) {
+            footerActions.appendChild(createWatchCardButton(matchedVideo));
+        }
     }
     footerActions.appendChild(similarBtn);
     footerActions.appendChild(shareBtn);
@@ -3333,7 +3478,21 @@ function createCard(recipe, isLcp = false) {
     heartBtn.setAttribute('aria-label', isSaved ? "Unsave Recipe" : "Save Recipe");
     heartBtn.title = isSaved ? "Saved — click to remove" : "Save recipe";
     heartBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-    heartBtn.onclick = (e) => toggleSave(e, recipe.link);
+    heartBtn.onclick = (e) => {
+        if (isVideoCard) {
+            const fallbackSaved = {
+                title: recipe.title,
+                blog_name: recipe.blog_name,
+                link: saveKey,
+                image: recipe._fallbackImage || recipe.image,
+                date: recipe.date,
+                special_tags: recipe.special_tags || []
+            };
+            toggleSave(e, saveKey, fallbackSaved, true);
+            return;
+        }
+        toggleSave(e, recipe.link);
+    };
 
     link.appendChild(mediaWrap);
     link.appendChild(info);
@@ -3807,7 +3966,10 @@ function toggleType(e, type) {
         if (type === 'meal' && mealsBtn) mealsBtn.classList.add('active-filter');
         else if (type === 'sweet' && sweetsBtn) sweetsBtn.classList.add('active-filter');
         else if (type === 'snack' && snacksBtn) snacksBtn.classList.add('active-filter');
-        else if (type === 'trending' && trendingBtn) trendingBtn.classList.add('active-filter');
+        else if (type === 'trending' && trendingBtn) {
+            trendingBtn.classList.add('active-filter');
+            ensureWatchVideosLoaded();
+        }
         else if (type === 'new_since' && newSinceBtn) newSinceBtn.classList.add('active-filter');
         else if (SEASONAL_THEMES[type] && seasonalEventBtn) seasonalEventBtn.classList.add('active-filter');
     }
@@ -3996,6 +4158,11 @@ function computeFilteredRecipes(overrides = null) {
         ? (effSeasonProduce ? [effSeasonProduce] : (getSeasonInfo(effSeasonMonth).items || []))
         : [];
 
+    const isTrendingFeed = effType === 'trending' && !isSavedView && !isRecentView && !activeSimilarVideoId && !(collectionLinks && collectionLinks.length);
+    const localWatchBoosts = (isTrendingFeed && !isPreviewRun)
+        ? getLocalVideoTrendingBoosts()
+        : { byVideoId: new Map(), byRecipeNorm: new Map() };
+
     // 2. Single-pass filter over recipes using precomputed masks + text/exclusions + fridge
     const filtered = [];
     for (let i = 0; i < source.length; i++) {
@@ -4005,7 +4172,14 @@ function computeFilteredRecipes(overrides = null) {
         if (effType === 'meal' && !(m & MASK_MEAL)) continue;
         if (effType === 'sweet' && !(m & MASK_SWEET)) continue;
         if (effType === 'snack' && !(m & MASK_SNACK)) continue;
-        if (effType === 'trending' && !r.is_trending) continue;
+        let recipeLocalWatchBoost = 0;
+        if (effType === 'trending') {
+            if (!isPreviewRun && localWatchBoosts.byRecipeNorm.size > 0) {
+                const rNorm = normalizeRecipeUrlForVideo(r.link);
+                recipeLocalWatchBoost = rNorm ? (localWatchBoosts.byRecipeNorm.get(rNorm) || 0) : 0;
+            }
+            if (!r.is_trending && recipeLocalWatchBoost < WATCH_TREND_MIN_HOT_SCORE) continue;
+        }
         if (effType === 'new_since' && (!prevVisitTs || new Date(r.date).getTime() <= prevVisitTs)) continue;
         if (effType && SEASONAL_THEMES[effType] && !recipeMatchesSeasonalEvent(r, effType)) continue;
 
@@ -4072,7 +4246,109 @@ function computeFilteredRecipes(overrides = null) {
             delete r._seasonHits;
         }
 
+        if (!isPreviewRun && effType === 'trending') {
+            r._effectiveTrendScore = (r.trending_score || 0) + recipeLocalWatchBoost;
+        }
         filtered.push(r);
+    }
+
+    // Blend trending Watch Shorts into the Trending tab (linked videos boost their written recipe; standalone Shorts appear as Video cards)
+    if (!isPreviewRun && isTrendingFeed && allWatchVideos.length > 0 && !useFridge && !useSeason) {
+        const includedByNorm = new Map();
+        for (let i = 0; i < filtered.length; i++) {
+            const norm = normalizeRecipeUrlForVideo(filtered[i].link);
+            if (norm) includedByNorm.set(norm, filtered[i]);
+        }
+
+        const videoMatchesSecondaryFilters = (item) => {
+            if (wantProteinTag && !(item.m & MASK_PROTEIN)) return false;
+            if (strictTags.length > 0) {
+                const tags = item.special_tags || [];
+                for (let k = 0; k < strictTags.length; k++) {
+                    if (!tags.includes(strictTags[k])) return false;
+                }
+            }
+            if (cuisineNeedMask || moodNeedMask || wantNutFree || wantSoyFree) return false;
+            if (hasSearch) {
+                if (isStrictSearch) {
+                    const b = (item.blog_name || '').toLowerCase().replace(/-/g, ' ');
+                    if (b !== strictTerm) return false;
+                } else {
+                    const hay = `${(item.title || '').toLowerCase().replace(/-/g, ' ')} ${(item.blog_name || '').toLowerCase().replace(/-/g, ' ')} ${(item.special_tags || []).join(' ').toLowerCase()}`;
+                    if (excludeRegexes.some(re => re.test(hay))) return false;
+                    if (term.length > 0 && !isFuzzyMatch(term, hay)) return false;
+                }
+            }
+            return true;
+        };
+
+        const scoredVideoCards = [];
+        for (let i = 0; i < allWatchVideos.length; i++) {
+            const v = allWatchVideos[i];
+            if (!v || !v.id) continue;
+            const baseScore = Number(v.trending_score || 0);
+            const localIdBoost = localWatchBoosts.byVideoId.get(v.id) || 0;
+            const vNorm = v.recipe_url ? normalizeRecipeUrlForVideo(v.recipe_url) : '';
+            const localNormBoost = vNorm ? (localWatchBoosts.byRecipeNorm.get(vNorm) || 0) : 0;
+            const localBoost = Math.max(localIdBoost, localNormBoost);
+            const combinedScore = baseScore + localBoost;
+
+            if (vNorm && includedByNorm.has(vNorm)) {
+                if (combinedScore > 0) {
+                    const existing = includedByNorm.get(vNorm);
+                    existing._effectiveTrendScore = Math.max(
+                        existing._effectiveTrendScore || existing.trending_score || 0,
+                        (existing.trending_score || 0) + localBoost,
+                        combinedScore
+                    );
+                }
+                continue;
+            }
+
+            if (v.is_trending || combinedScore >= WATCH_TREND_MIN_HOT_SCORE) {
+                const cardItem = buildWatchTrendingCardItem(v, combinedScore);
+                if (videoMatchesSecondaryFilters(cardItem)) {
+                    scoredVideoCards.push(cardItem);
+                }
+            }
+        }
+
+        scoredVideoCards.sort((a, b) => (b._effectiveTrendScore || 0) - (a._effectiveTrendScore || 0));
+
+        // Cold-start fallback: if no standalone Short has hit trending threshold yet, surface 2 recent Shorts cleanly
+        if (
+            scoredVideoCards.length === 0 &&
+            !hasSearch &&
+            !wantProteinTag &&
+            strictTags.length === 0 &&
+            !cuisineNeedMask &&
+            !moodNeedMask &&
+            !wantNutFree &&
+            !wantSoyFree
+        ) {
+            const writtenScores = filtered
+                .map(r => r._effectiveTrendScore ?? r.trending_score ?? 0)
+                .sort((a, b) => b - a);
+            const anchorScore = writtenScores.length >= 4
+                ? Math.max(WATCH_TREND_MIN_HOT_SCORE, writtenScores[Math.min(3, writtenScores.length - 1)] - 0.05)
+                : WATCH_TREND_MIN_HOT_SCORE;
+            const seenCreators = new Set();
+            const recentPool = allWatchVideos
+                .filter(v => v && v.id && !(v.recipe_url && includedByNorm.has(normalizeRecipeUrlForVideo(v.recipe_url))))
+                .slice()
+                .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+            for (let i = 0; i < recentPool.length && scoredVideoCards.length < 2; i++) {
+                const v = recentPool[i];
+                if (seenCreators.has(v.creator)) continue;
+                seenCreators.add(v.creator);
+                scoredVideoCards.push(buildWatchTrendingCardItem(v, Math.max(0.5, anchorScore - scoredVideoCards.length * 0.1)));
+            }
+        }
+
+        const topVideoCards = scoredVideoCards.slice(0, 6);
+        for (let i = 0; i < topVideoCards.length; i++) {
+            filtered.push(topVideoCards[i]);
+        }
     }
 
     if (!isPreviewRun) {
@@ -4082,7 +4358,9 @@ function computeFilteredRecipes(overrides = null) {
                 ((b.trending_score || 0) - (a.trending_score || 0))
             );
         } else if (effType === 'trending') {
-            filtered.sort((a, b) => (b.trending_score || 0) - (a.trending_score || 0));
+            filtered.sort((a, b) =>
+                ((b._effectiveTrendScore ?? b.trending_score ?? 0) - (a._effectiveTrendScore ?? a.trending_score ?? 0))
+            );
         } else if (term.length > 0 && !isStrictSearch && activeSort === 'relevant') {
             const qTokens = term.split(/\s+/).filter(Boolean);
             const scored = filtered.map((recipe, idx) => ({
@@ -4223,6 +4501,9 @@ function renderResultsBar(totalCount, term) {
 function applyFilters(pushState = true) {
     isShuffled = false;
     syncFilterAriaStates();
+    if (activeType === 'trending' && !isWatchVideosLoaded) {
+        ensureWatchVideosLoaded();
+    }
     if (!isFullDataLoaded && hasServerSearchableFilters()) {
         const { filtered, term } = computeFilteredRecipes();
         if (pushState) updateURL();
@@ -4563,11 +4844,12 @@ if ('serviceWorker' in navigator && !(SV_NATIVE && SV_NATIVE.isNative())) {
     });
 }
 
-function shareRecipe(e, title, link) {
+function shareRecipe(e, title, link, trackLink = null, trackAction = null) {
     e.preventDefault();
     e.stopPropagation();
     const isSearching = searchInput && searchInput.value.trim().length > 0;
-    trackInteraction(link, isSearching ? 'share_search' : 'share');
+    const action = trackAction || (isSearching ? 'share_search' : 'share');
+    trackInteraction(trackLink || link, action);
 
     svShare({
         title,

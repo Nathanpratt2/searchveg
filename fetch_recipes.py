@@ -4105,8 +4105,25 @@ try:
         if res.status_code == 200:
                 interactions = res.json()
                 trending_events_count = len(interactions)
+                def _norm_trend_url(raw_u):
+                    try:
+                        p = urlparse(str(raw_u or "").strip())
+                        host = (p.netloc or "").lower()
+                        if host.startswith("www."):
+                            host = host[4:]
+                        return f"{host}{(p.path or '').rstrip('/').lower()}"
+                    except Exception:
+                        return ""
+
                 recipe_title_map = {r['link']: r['title'] for r in final_pruned_list}
+                norm_to_recipe_link = {}
+                for r in final_pruned_list:
+                    nk = _norm_trend_url(r.get('link'))
+                    if nk and nk not in norm_to_recipe_link:
+                        norm_to_recipe_link[nk] = r['link']
+
                 parsed_rows = []
+                raw_watch_rows = []
                 for row in interactions:
                     link = row.get("link")
                     created_at_str = row.get("created_at")
@@ -4118,9 +4135,16 @@ try:
                             created_at = created_at.replace(tzinfo=timezone.utc)
                     except Exception:
                         created_at = now_utc
-                    parsed_rows.append({
+                    action_val = row.get("action")
+                    raw_watch_rows.append({
                         "link": link,
-                        "action": row.get("action"),
+                        "action": action_val,
+                        "created_at_dt": created_at,
+                    })
+                    canonical_link = link if link in recipe_title_map else norm_to_recipe_link.get(_norm_trend_url(link), link)
+                    parsed_rows.append({
+                        "link": canonical_link,
+                        "action": action_val,
                         "created_at_dt": created_at,
                     })
 
@@ -4131,6 +4155,76 @@ try:
                     half_life_days=TRENDING_HALF_LIFE_DAYS,
                     min_hot_score=MIN_HOT_SCORE,
                 )
+
+                # Score Watch Shorts videos from the same Supabase engagement rows (both standalone Shorts & linked recipe URLs)
+                try:
+                    if os.path.exists("videos.json"):
+                        with open("videos.json", "r", encoding="utf-8") as vf:
+                            v_payload = json.load(vf)
+                        v_list = v_payload.get("videos") if isinstance(v_payload, dict) else None
+                        if isinstance(v_list, list) and v_list:
+                            valid_vid_links = set()
+                            norm_to_vid_links = {}
+                            for v in v_list:
+                                vid_id = str(v.get("id") or "").strip()
+                                if not vid_id:
+                                    continue
+                                yt_link = f"https://www.youtube.com/shorts/{vid_id}"
+                                valid_vid_links.add(yt_link)
+                                norm_to_vid_links.setdefault(_norm_trend_url(yt_link), []).append(yt_link)
+                                if v.get("recipe_url"):
+                                    norm_to_vid_links.setdefault(_norm_trend_url(v["recipe_url"]), []).append(yt_link)
+                            mapped_vid_rows = []
+                            for rr in raw_watch_rows:
+                                targets = norm_to_vid_links.get(_norm_trend_url(rr["link"]), [])
+                                for t_link in targets:
+                                    mapped_vid_rows.append({
+                                        "link": t_link,
+                                        "action": rr["action"],
+                                        "created_at_dt": rr["created_at_dt"],
+                                    })
+                            _, vid_scores, _ = calculate_trending_map(
+                                mapped_vid_rows,
+                                valid_vid_links,
+                                now_utc,
+                                half_life_days=TRENDING_HALF_LIFE_DAYS,
+                                min_hot_score=MIN_HOT_SCORE,
+                            )
+                            top_vid_links = {
+                                l for l, s in sorted(vid_scores.items(), key=lambda kv: kv[1], reverse=True)[:12]
+                                if s >= MIN_HOT_SCORE
+                            }
+                            vid_score_by_id = {}
+                            for v in v_list:
+                                vid_id = str(v.get("id") or "").strip()
+                                yt_link = f"https://www.youtube.com/shorts/{vid_id}"
+                                sc = round(vid_scores.get(yt_link, 0.0), 2)
+                                if sc > 0:
+                                    v["trending_score"] = sc
+                                    v["is_trending"] = yt_link in top_vid_links
+                                    vid_score_by_id[vid_id] = (sc, v["is_trending"])
+                                else:
+                                    v.pop("trending_score", None)
+                                    v.pop("is_trending", None)
+                            with open("videos.tmp.json", "w", encoding="utf-8") as vf_out:
+                                json.dump(v_payload, vf_out, separators=(",", ":"))
+                            os.replace("videos.tmp.json", "videos.json")
+                            if os.path.exists("videos-initial.json"):
+                                with open("videos-initial.json", "r", encoding="utf-8") as vif:
+                                    vi_payload = json.load(vif)
+                                if isinstance(vi_payload, dict) and isinstance(vi_payload.get("videos"), list):
+                                    for v in vi_payload["videos"]:
+                                        vid_id = str(v.get("id") or "").strip()
+                                        if vid_id in vid_score_by_id:
+                                            v["trending_score"], v["is_trending"] = vid_score_by_id[vid_id]
+                                        else:
+                                            v.pop("trending_score", None)
+                                            v.pop("is_trending", None)
+                                    with open("videos-initial.tmp.json", "w", encoding="utf-8") as vif_out:
+                                        json.dump(vi_payload, vif_out, separators=(",", ":"))
+                                    os.replace("videos-initial.tmp.json", "videos-initial.json")
+                except Exception as ve:
+                    print(f"   [!] Video trending annotation skipped: {ve}", flush=True)
 
                 # Helper to extract clean keywords from a title
                 def get_title_keywords(title_str):
