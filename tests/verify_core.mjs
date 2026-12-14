@@ -327,7 +327,7 @@ assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6,
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.0') && watchHtml.includes('/watch/watch.js?v=2.5'), '/watch/ must load watch.css?v=2.0 and watch.js?v=2.5');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.1') && watchHtml.includes('/watch/watch.js?v=3.0'), '/watch/ must load watch.css?v=2.1 and watch.js?v=3.0');
 const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
 assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
@@ -364,6 +364,14 @@ assert.ok(indexHtml.includes('/watch/feed.xml'), 'index.html must include /watch
 const watchJsSrc = fs.readFileSync(path.join(ROOT, 'watch', 'watch.js'), 'utf-8');
 assert.ok(watchJsSrc.includes('sv_watch_taste_v1') && watchJsSrc.includes('recordTasteSignal') && watchJsSrc.includes('getTasteBoost'), 'watch.js must include local taste tuning hooks');
 assert.ok(
+  watchJsSrc.includes('SEASONAL_WATCH_RULES') &&
+    watchJsSrc.includes('getSeasonalBoost') &&
+    watchJsSrc.includes('thanksgiving') &&
+    watchJsSrc.includes('holiday') &&
+    watchJsSrc.includes('veganuary'),
+  'watch.js must layer seasonal boosts (Thanksgiving/Nov, Holiday/Dec, Meal Prep/Jan) into feed ranking'
+);
+assert.ok(
   watchJsSrc.includes('diversifyQueue') &&
     watchJsSrc.includes('rerankUpcomingQueue') &&
     watchJsSrc.includes('getTimeOfDayBoost') &&
@@ -374,6 +382,9 @@ assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('sch
 assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
 assert.ok(watchJsSrc.includes('scoreWatchVideoSearch') && watchJsSrc.includes('applyWatchSearch'), 'watch.js must support Watch keyword search filtering');
 assert.ok(!watchJsSrc.includes('js-cc-btn') && !watchJsSrc.includes('Open on YouTube'), 'watch.js must not render CC or YouTube buttons in the action rail');
+assert.ok(!watchJsSrc.includes('100% Vegan') && !watchJsSrc.includes('playlist: video.id'), 'watch.js must not show 100% Vegan under creator name or enable YouTube playlist prev/next buttons');
+assert.ok(watchJsSrc.includes('More from this creator →') && !watchJsSrc.includes('Creator Hub →'), 'watch.js Recipe Peek must label creator button "More from this creator →"');
+assert.ok(!watchJsSrc.includes('Tap for sound') && watchJsSrc.includes("'is-muted'") && watchCssSrc.includes('.watch-action-btn.is-muted .watch-action-circle'), 'watch page must remove top Tap for sound pill and style muted sound button noticeably red');
 assert.ok(!watchJsSrc.includes('watch-hub-chip') && !watchJsSrc.includes('More Recipes') && watchJsSrc.includes('/?similar='), 'watch.js must not render Similar Recipes button on the slide overlay while keeping /?similar= in Recipe Peek');
 assert.ok(
   watchJsSrc.includes('MAX_SEEN_IDS = 2500') &&
@@ -547,6 +558,13 @@ const creatorHubRes = await fetch(`${BASE}/creators/rainbow-plant-life/`);
 assert.equal(creatorHubRes.status, 200, 'Expected 200 for /creators/rainbow-plant-life/');
 const creatorHubHtml = await creatorHubRes.text();
 assert.ok(creatorHubHtml.includes('Recent Recipe Shorts') && creatorHubHtml.includes('Watch Shorts'), 'Creator hub with Shorts must render Recent Recipe Shorts strip & Watch CTA');
+const staticRplHtml = fs.readFileSync(path.join(ROOT, 'creators', 'rainbow-plant-life', 'index.html'), 'utf-8');
+assert.ok(
+  staticRplHtml.includes('class="creator-shorts-strip"') &&
+    staticRplHtml.includes('Recent Recipe Shorts') &&
+    staticRplHtml.includes('/watch/?v='),
+  'Static creator HTML must bake in Recent Recipe Shorts with direct /watch/?v= links for GitHub Pages'
+);
 
 const tofuHubRes = await fetch(`${BASE}/vegan/ingredients/tofu/`);
 assert.equal(tofuHubRes.status, 200, 'Expected 200 for /vegan/ingredients/tofu/');

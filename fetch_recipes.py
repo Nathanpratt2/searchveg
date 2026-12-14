@@ -1723,6 +1723,20 @@ def generate_creator_directory(recipes):
             summaries = {}
     summaries_dirty = False
 
+    videos_by_slug = {}
+    if os.path.exists("videos.json"):
+        try:
+            with open("videos.json", "r", encoding="utf-8") as vf:
+                vpayload = json.load(vf)
+            for v in (vpayload.get("videos") or []):
+                vslug = str(v.get("creator_slug") or "").strip().lower()
+                if vslug and v.get("id"):
+                    videos_by_slug.setdefault(vslug, []).append(v)
+            for vslug in videos_by_slug:
+                videos_by_slug[vslug].sort(key=lambda x: str(x.get("published") or ""), reverse=True)
+        except Exception:
+            videos_by_slug = {}
+
     sorted_creators = _collect_creator_profiles(recipes)
     cards = []
     for c in sorted_creators:
@@ -1908,6 +1922,57 @@ function syncThemeBtn(){
 syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});"""
 
+        creator_shorts = videos_by_slug.get(c["slug"], [])
+        shorts_cta_html = ""
+        shorts_section_html = ""
+        if creator_shorts:
+            first_vid_href = f"/watch/?v={quote(str(creator_shorts[0]['id']), safe='')}"
+            shorts_cta_html = f'\n        <a href="{first_vid_href}" class="btn">▶ Watch Shorts ({len(creator_shorts)})</a>'
+            short_cards = []
+            for sv in creator_shorts[:12]:
+                sv_id = quote(str(sv["id"]), safe="")
+                sv_href = f"/watch/?v={sv_id}"
+                sv_poster = f"https://i.ytimg.com/vi/{sv_id}/oar2.jpg"
+                sv_fallback = f"https://i.ytimg.com/vi/{sv_id}/hqdefault.jpg"
+                sv_title = html_esc(sv.get("title") or "")
+                sv_creator = html_esc(sv.get("creator") or c["display"])
+                short_cards.append(f"""            <a href="{sv_href}" class="creator-short-card" aria-label="Watch {sv_title}">
+                <div class="creator-short-thumb">
+                    <img src="{sv_poster}" alt="{sv_title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{sv_fallback}';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">{sv_title}</span>
+                <span class="creator-short-creator">{sv_creator}</span>
+            </a>""")
+            shorts_section_html = f"""
+<section class="creator-shorts-strip" aria-label="Recent Recipe Shorts">
+    <style>
+        .creator-shorts-strip{{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}}
+        .creator-shorts-head{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}}
+        .creator-shorts-head h2{{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}}
+        .creator-shorts-head a{{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}}
+        .creator-shorts-head a:hover{{text-decoration:underline;}}
+        .creator-shorts-row{{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}}
+        .creator-short-card{{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}}
+        .creator-short-thumb{{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}}
+        .creator-short-thumb img{{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}}
+        .creator-short-card:hover .creator-short-thumb img{{transform:scale(1.04);}}
+        .creator-short-play{{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}}
+        .creator-short-title{{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}}
+        .creator-short-creator{{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
+        .creator-written-head{{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}}
+        .creator-written-head h2{{margin:0;font-size:1.15rem;color:var(--text-main);}}
+    </style>
+    <div class="creator-shorts-head">
+        <h2>▶ Recent Recipe Shorts</h2>
+        <a href="{first_vid_href}">Open in Watch →</a>
+    </div>
+    <div class="creator-shorts-row">
+{chr(10).join(short_cards)}
+    </div>
+</section>
+<div class="creator-written-head"><h2>Written Recipes</h2></div>"""
+
         profile_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1943,10 +2008,10 @@ if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode
     <p class="editorial-subtitle">{html_esc(summary)}</p>
     <p class="creator-meta-line">{c['count']:,} recipes indexed from <strong>{html_esc(c['domain'])}</strong> · Updated {latest_day}</p>
     <div class="creators-hero-actions">
-        <a href="{interactive_href}" class="btn active-filter">Search &amp; Filter All {c['count']:,} Recipes →</a>
+        <a href="{interactive_href}" class="btn active-filter">Search &amp; Filter All {c['count']:,} Recipes →</a>{shorts_cta_html}
         <a href="/creators/" class="btn">← All Creators</a>
     </div>
-</header>
+</header>{shorts_section_html}
 <main class="gallery">
 {chr(10).join(recipe_cards_html)}
 </main>

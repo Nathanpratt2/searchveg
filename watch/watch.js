@@ -490,6 +490,85 @@
         return words.slice(0, 4).join(' ');
     }
 
+    const SEASONAL_WATCH_RULES = {
+        thanksgiving: {
+            tier1: /\b(thanksgiving|friendsgiving|stuffing|cranberry|green bean casserole|sweet potato casserole|mashed potato(?:es)?|pumpkin pie|pecan pie|tofurky|seitan roast|lentil loaf|mushroom gravy|vegan gravy)\b/i,
+            tier2: /\b(gravy|butternut|acorn squash|delicata|brussels sprout|apple pie|apple crisp|cornbread|dinner roll|biscuit|roast(?:ed)?|pumpkin|autumn|harvest|sage)\b/i,
+        },
+        holiday: {
+            tier1: /\b(christmas|holiday|gingerbread|peppermint|eggnog|egg nog|candy cane|sugar cookie|shortbread|snickerdoodle|wellington|hot cocoa|hot chocolate|yule|stollen|linzer|thumbprint|snowball|festive|mulled|cranberry)\b/i,
+            tier2: /\b(nut roast|lentil loaf|mushroom gravy|roast potato(?:es)?|brussels sprout|cinnamon roll|cheesecake|truffle|fudge|chestnut|gratin|pecan pie|cookie tray|cozy)\b/i,
+        },
+        veganuary: {
+            tier1: /\b(meal prep|veganuary|make ahead|make-ahead|batch cook|weekly prep|freezer|overnight oats|buddha bowl|grain bowl|burrito bowl|power bowl|macro)\b/i,
+            tier2: /\b(high[- ]?protein|sheet pan|one[- ]?pot|one pan|chia pudding|quinoa|lentil|chickpea|tofu|15[- ]?min|20[- ]?min|weeknight)\b/i,
+        },
+        spring: {
+            tier1: /\b(asparagus|artichoke|spring|rhubarb|strawberry|strawberries|pea|peas|lemon herb|pesto|fresh greens|matcha|salad bowl)\b/i,
+            tier2: /\b(salad|greens|fresh|lemon|avocado|herb|sprout|smoothie)\b/i,
+        },
+        summer: {
+            tier1: /\b(summer|grill(?:ed|ing)?|bbq|barbecue|watermelon|peach|corn on the cob|gazpacho|ice cream|popsicle|no[- ]?bake|mango|berry|berries|zucchini)\b/i,
+            tier2: /\b(salad|slaw|tomato|ceviche|smoothie|taco|cold noodle|pasta salad)\b/i,
+        },
+        fall: {
+            tier1: /\b(pumpkin|butternut|squash|autumn|fall|apple crisp|apple pie|chili|stew|chai|maple|sweet potato)\b/i,
+            tier2: /\b(soup|curry|roast|cinnamon|cozy|sage|comfort)\b/i,
+        },
+        winter: {
+            tier1: /\b(soup|stew|chili|ramen|pho|hot chocolate|hot cocoa|curry|chocolate|cozy)\b/i,
+            tier2: /\b(roast|baked|pasta|noodle|comfort|warm)\b/i,
+        },
+    };
+
+    function getActiveWatchSeason() {
+        try {
+            const p = new URLSearchParams(window.location.search);
+            const ov = (p.get('theme') || '').toLowerCase();
+            if (ov === 'none' || ov === 'off') return null;
+            if (SEASONAL_WATCH_RULES[ov]) return ov;
+        } catch {}
+        const month = new Date().getMonth() + 1;
+        if (month === 11) return 'thanksgiving';
+        if (month === 12) return 'holiday';
+        if (month === 1) return 'veganuary';
+        if (month >= 3 && month <= 5) return 'spring';
+        if (month >= 6 && month <= 8) return 'summer';
+        if (month === 9 || month === 10) return 'fall';
+        return 'winter';
+    }
+
+    function getSeasonalBoost(video) {
+        if (!video || activeSearchQuery) return 0;
+        const seasonKey = getActiveWatchSeason();
+        if (!seasonKey || !SEASONAL_WATCH_RULES[seasonKey]) return 0;
+        const rules = SEASONAL_WATCH_RULES[seasonKey];
+        const title = String(video.title || '');
+        const notes = Array.isArray(video.recipe_notes) ? video.recipe_notes.join(' ') : '';
+        const isMajorEvent = seasonKey === 'holiday' || seasonKey === 'thanksgiving' || seasonKey === 'veganuary';
+
+        // Avoid boosting off-season Christmas/Thanksgiving clips during January Veganuary meal prep
+        if (seasonKey === 'veganuary' && /\b(christmas|thanksgiving|gingerbread|eggnog|candy cane)\b/i.test(title)) {
+            return 0;
+        }
+
+        let boost = 0;
+        if (rules.tier1.test(title)) {
+            boost = seasonKey === 'veganuary' ? 0.09 : (isMajorEvent ? 0.13 : 0.07);
+        } else if (notes && rules.tier1.test(notes)) {
+            boost = seasonKey === 'veganuary' ? 0.06 : (isMajorEvent ? 0.09 : 0.05);
+        } else if (rules.tier2.test(title)) {
+            boost = seasonKey === 'veganuary' ? 0.04 : (isMajorEvent ? 0.06 : 0.04);
+        } else if (notes && rules.tier2.test(notes)) {
+            boost = seasonKey === 'veganuary' ? 0.02 : (isMajorEvent ? 0.04 : 0.02);
+        }
+
+        if (!boost) return 0;
+        // Scale subtly when user explicitly picked a category/topic chip so seasonal vibe still surfaces without dominating
+        const filterScale = (activeCategory !== 'all' || activeTopic) ? 0.65 : 1;
+        return boost * filterScale;
+    }
+
     function getCreatorRecencyPenalty(creator, strongerForOpener = false) {
         if (!creator || !recentSessionCreators.length) return 0;
         const idx = recentSessionCreators.lastIndexOf(creator);
@@ -498,7 +577,7 @@
         return strongerForOpener ? -0.34 * recency : -0.14 * recency;
     }
 
-    // Weighted shuffle: fresh, recipe-rich, time-appropriate & locally taste-tuned clips rise while keeping discovery organic
+    // Weighted shuffle: fresh, recipe-rich, time/season-appropriate & locally taste-tuned clips rise while keeping discovery organic
     function weightedRandomOrder(items, strongerOpenerFreshness = false) {
         const now = Date.now();
         return items
@@ -517,6 +596,7 @@
                     }
                 }
                 score += getTimeOfDayBoost(v);
+                score += getSeasonalBoost(v);
                 score += getTasteBoost(v);
                 score += getCreatorRecencyPenalty(v.creator, strongerOpenerFreshness);
                 return { v, score };
@@ -856,14 +936,14 @@
             const btn = slide.querySelector('.js-sound-btn');
             if (btn) {
                 btn.classList.toggle('is-active', unmuted);
+                btn.classList.toggle('is-muted', !unmuted);
                 btn.setAttribute('aria-pressed', unmuted ? 'true' : 'false');
+                btn.setAttribute('aria-label', unmuted ? 'Mute video' : 'Unmute video');
                 const circle = btn.querySelector('.watch-action-circle');
                 const label = btn.querySelector('.watch-action-label');
                 if (circle) circle.innerHTML = unmuted ? ICON_SOUND_ON : ICON_SOUND_OFF;
                 if (label) label.textContent = unmuted ? 'Sound' : 'Muted';
             }
-            const pill = slide.querySelector('.js-sound-pill');
-            if (pill) pill.classList.toggle('hidden', unmuted);
         }
     }
 
@@ -990,8 +1070,6 @@
                     playsinline: 1,
                     rel: 0,
                     modestbranding: 1,
-                    loop: 1,
-                    playlist: video.id,
                     fs: 0,
                     iv_load_policy: 3,
                     disablekb: 1,
@@ -1453,7 +1531,7 @@
                     ${saved ? ICON_HEART : ICON_HEART_OUTLINE}
                     <span>${saved ? 'Saved' : 'Save'}</span>
                 </button>
-                ${video.creator_slug ? `<a href="/creators/${esc(video.creator_slug)}/" class="watch-peek-btn">Creator Hub →</a>` : ''}
+                ${video.creator_slug ? `<a href="/creators/${esc(video.creator_slug)}/" class="watch-peek-btn">More from this creator →</a>` : ''}
             </div>
 
             ${tags.length > 0 ? `<div class="watch-peek-tags">${tags.map((t) => `<span class="watch-peek-tag">${esc(t)}</span>`).join('')}</div>` : ''}
@@ -1816,12 +1894,7 @@
                         decoding="async"
                     >
                     <div class="watch-player-layer" aria-hidden="true"></div>
-                    <div class="watch-gesture-shield" role="button" tabindex="-1" aria-label="Tap to play or pause, double-tap center to save or edges to seek"></div>
-
-                    <button type="button" class="watch-sound-pill js-sound-pill ${unmuted ? 'hidden' : ''}" aria-label="Tap to unmute video">
-                        ${ICON_SOUND_OFF}
-                        <span>Tap for sound</span>
-                    </button>
+                    <div class="watch-gesture-shield" role="button" tabindex="-1" aria-label="Tap to play or pause, double-tap to save"></div>
 
                     <div class="watch-play-indicator" aria-hidden="true">${ICON_PLAY}</div>
 
@@ -1845,10 +1918,7 @@
                             <span class="watch-avatar" aria-hidden="true">${avatarHtml}</span>
                             <span class="watch-creator-meta">
                                 <span class="watch-creator-name">${esc(video.creator)}</span>
-                                <span class="watch-creator-sub">
-                                    <span class="watch-vegan-dot" aria-hidden="true"></span>
-                                    <span>100% Vegan${relDate ? ' · ' + esc(relDate) : ''}</span>
-                                </span>
+                                ${relDate ? `<span class="watch-creator-sub">${esc(relDate)}</span>` : ''}
                             </span>
                         </a>
 
@@ -1877,7 +1947,7 @@
                         <span class="watch-action-label">Share</span>
                     </button>
 
-                    <button type="button" class="watch-action-btn js-sound-btn ${unmuted ? 'is-active' : ''}" aria-pressed="${unmuted ? 'true' : 'false'}" aria-label="Toggle sound">
+                    <button type="button" class="watch-action-btn js-sound-btn ${unmuted ? 'is-active' : 'is-muted'}" aria-pressed="${unmuted ? 'true' : 'false'}" aria-label="${unmuted ? 'Mute video' : 'Unmute video'}">
                         <span class="watch-action-circle">${unmuted ? ICON_SOUND_ON : ICON_SOUND_OFF}</span>
                         <span class="watch-action-label">${unmuted ? 'Sound' : 'Muted'}</span>
                     </button>
@@ -1920,7 +1990,7 @@
             });
         }
 
-        // Gesture Shield: single-tap play/pause, double-tap left/right edges ±5s seek, double-tap center heart save
+        // Gesture Shield: single-tap play/pause, double-tap anywhere to save/favorite (Instagram-style)
         const shield = slide.querySelector('.watch-gesture-shield');
         const stage = slide.querySelector('.watch-stage');
         let lastTapTime = 0;
@@ -1928,39 +1998,24 @@
 
         shield.addEventListener('click', (ev) => {
             const now = Date.now();
-            if (now - lastTapTime < 260) {
+            if (now - lastTapTime < 320) {
                 clearTimeout(singleTapTimer);
                 lastTapTime = 0;
-                const rect = stage.getBoundingClientRect();
-                const relX = rect.width ? (ev.clientX - rect.left) / rect.width : 0.5;
-                if (relX < 0.28) {
-                    seekActiveBy(-5);
-                    spawnSeekRipple(stage, 'left', '↺ -5s');
-                } else if (relX > 0.72) {
-                    seekActiveBy(5);
-                    spawnSeekRipple(stage, 'right', '+5s ↻');
-                } else {
-                    toggleSaveVideo(video, true);
-                    spawnHeartBurst(stage, ev);
+                toggleSaveVideo(video, true);
+                spawnHeartBurst(stage, ev);
+                if ('vibrate' in navigator) {
+                    try { navigator.vibrate(28); } catch {}
                 }
                 return;
             }
             lastTapTime = now;
             singleTapTimer = setTimeout(() => {
                 togglePlayPause(index);
-            }, 240);
+            }, 280);
         });
 
         // Interactive progress bar scrubbing
         bindScrubber(slide, index);
-
-        // Tap-for-sound pill
-        const soundPill = slide.querySelector('.js-sound-pill');
-        soundPill.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            setSoundPreference(true);
-            showToast('Sound on — remembered across swipes');
-        });
 
         // Recipe Peek CTA & rail action buttons
         slide.querySelectorAll('.js-peek-btn').forEach((btn) => {
@@ -2034,7 +2089,7 @@
         burst.className = 'watch-heart-burst';
         burst.style.left = `${x}px`;
         burst.style.top = `${y}px`;
-        burst.innerHTML = `<svg viewBox="0 0 24 24" width="76" height="76" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        burst.innerHTML = `<svg viewBox="0 0 24 24" width="90" height="90" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
         stageEl.appendChild(burst);
         setTimeout(() => burst.remove(), 760);
     }

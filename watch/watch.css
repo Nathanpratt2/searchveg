@@ -569,41 +569,6 @@ html, body.watch-body {
     100% { opacity: 0; transform: translateY(-50%) scale(0.94); }
 }
 
-/* Floating "Tap for sound" Pill */
-.watch-sound-pill {
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 8;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 15px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: rgba(12, 15, 11, 0.74);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: #FFFFFF;
-    font-family: var(--font-sans);
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    transition: opacity 0.2s ease, transform 0.16s ease, background-color 0.16s ease;
-}
-
-.watch-sound-pill:hover {
-    background: rgba(20, 26, 18, 0.9);
-    transform: translateX(-50%) scale(1.03);
-}
-
-.watch-sound-pill.hidden {
-    opacity: 0;
-    pointer-events: none;
-}
-
 /* Unembeddable Video Fallback Overlay */
 .watch-fallback-card {
     position: absolute;
@@ -1025,6 +990,32 @@ html, body.watch-body {
     color: var(--watch-accent);
 }
 
+.watch-action-btn.is-muted .watch-action-circle {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.32), 0 6px 18px rgba(220, 38, 38, 0.52);
+    animation: watchMutePulse 2.2s ease-in-out infinite;
+}
+
+.watch-action-btn.is-muted:hover .watch-action-circle {
+    background: linear-gradient(135deg, #F87171, #DC2626);
+}
+
+.watch-action-btn.is-muted .watch-action-label {
+    color: #FCA5A5;
+    font-weight: 700;
+}
+
+@keyframes watchMutePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.34), 0 6px 16px rgba(220, 38, 38, 0.48);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.16), 0 8px 22px rgba(220, 38, 38, 0.62);
+    }
+}
+
 /* =========================================================
    DESKTOP UP / DOWN STEPPERS
    ========================================================= */
@@ -1303,10 +1294,6 @@ html, body.watch-body {
         box-shadow: none;
     }
 
-    .watch-sound-pill {
-        top: calc(64px + env(safe-area-inset-top, 0px));
-    }
-
     .watch-scrim {
         height: 42%;
     }
@@ -1356,6 +1343,12 @@ html, body.watch-body {
         height: 40px;
         background: rgba(12, 15, 11, 0.58);
         border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .watch-action-btn.is-muted .watch-action-circle {
+        background: linear-gradient(135deg, #EF4444, #DC2626);
+        border-color: rgba(255, 255, 255, 0.65);
+        color: #FFFFFF;
     }
 
     .watch-action-circle svg {
@@ -1804,7 +1797,8 @@ html, body.watch-body {
 
 @media (prefers-reduced-motion: reduce) {
     .watch-heart-burst,
-    .watch-spinner {
+    .watch-spinner,
+    .watch-action-btn.is-muted .watch-action-circle {
         animation: none;
     }
     .watch-progress-fill,

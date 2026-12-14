@@ -1624,9 +1624,9 @@ app.get('/api/watch/og', async (req, res, next) => {
 function buildShortsStripHtml({ heading, ctaHref, ctaLabel, shorts, ariaLabel }) {
   if (!Array.isArray(shorts) || shorts.length === 0) return '';
   const cardsHtml = shorts
-    .slice(0, 6)
+    .slice(0, 12)
     .map((v) => {
-      const href = `/watch/${encodeURIComponent(makeVideoSlug(v))}/`;
+      const href = `/watch/?v=${encodeURIComponent(v.id)}`;
       const poster = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
       const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
       return `
@@ -1657,6 +1657,8 @@ function buildShortsStripHtml({ heading, ctaHref, ctaLabel, shorts, ariaLabel })
         .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
         .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
         .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
+        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
     </style>
     <div class="creator-shorts-head">
         <h2>${escHtmlAttr(heading)}</h2>
@@ -1666,7 +1668,7 @@ function buildShortsStripHtml({ heading, ctaHref, ctaLabel, shorts, ariaLabel })
 </section>`;
 }
 
-// Enrich /creators/:slug/ profile pages with a live "Recent Recipe Shorts" strip & clean slug Watch CTA
+// Enrich /creators/:slug/ profile pages with a live "Recent Recipe Shorts" strip & Watch CTA (when not already baked into static HTML)
 app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (req, res, next) => {
   try {
     const slug = String(req.params.slug || '').trim().toLowerCase();
@@ -1675,25 +1677,27 @@ app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (
     if (!fs.existsSync(pagePath)) return next();
 
     let html = fs.readFileSync(pagePath, 'utf-8');
-    const creatorShorts = getVideosForMeta()
-      .filter((v) => v.creator_slug === slug)
-      .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+    if (!html.includes('class="creator-shorts-strip"')) {
+      const creatorShorts = getVideosForMeta()
+        .filter((v) => v.creator_slug === slug)
+        .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
 
-    if (creatorShorts.length > 0) {
-      const firstSlug = encodeURIComponent(makeVideoSlug(creatorShorts[0]));
-      const watchBtn = `<a href="/watch/${firstSlug}/" class="btn" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:10px 20px;">▶ Watch Shorts (${creatorShorts.length})</a>`;
-      html = html.replace(
-        /(<a href="\/creators\/" class="btn"[^>]*>← All Creators<\/a>)/,
-        (_, anchor) => `${watchBtn}\n        ${anchor}`
-      );
-      const strip = buildShortsStripHtml({
-        heading: '▶ Recent Recipe Shorts',
-        ctaHref: `/watch/${firstSlug}/`,
-        ctaLabel: 'Open in Watch →',
-        shorts: creatorShorts,
-        ariaLabel: 'Recent Recipe Shorts',
-      });
-      html = html.replace('<main class="gallery">', () => `${strip}\n<main class="gallery">`);
+      if (creatorShorts.length > 0) {
+        const firstHref = `/watch/?v=${encodeURIComponent(creatorShorts[0].id)}`;
+        const watchBtn = `<a href="${firstHref}" class="btn" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;padding:10px 20px;">▶ Watch Shorts (${creatorShorts.length})</a>`;
+        html = html.replace(
+          /(<a href="\/creators\/" class="btn"[^>]*>← All Creators<\/a>)/,
+          (_, anchor) => `${watchBtn}\n        ${anchor}`
+        );
+        const strip = buildShortsStripHtml({
+          heading: '▶ Recent Recipe Shorts',
+          ctaHref: firstHref,
+          ctaLabel: 'Open in Watch →',
+          shorts: creatorShorts,
+          ariaLabel: 'Recent Recipe Shorts',
+        });
+        html = html.replace('<main class="gallery">', () => `${strip}\n<div class="creator-written-head"><h2>Written Recipes</h2></div>\n<main class="gallery">`);
+      }
     }
 
     res.type('html').send(injectMobileNavScript(html));
