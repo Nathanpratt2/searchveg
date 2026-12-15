@@ -57,6 +57,8 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -76,9 +78,132 @@
     <p class="creator-meta-line">314 recipes indexed from <strong>lazycatkitchen.com</strong> · Updated 2026-12-05</p>
     <div class="creators-hero-actions">
         <a href="/?creator=Lazy%20Cat%20Kitchen" class="btn active-filter">Search &amp; Filter All 314 Recipes →</a>
+        <a href="/watch/?v=aOY4vHhA438" class="btn">▶ Watch Shorts (15)</a>
         <a href="/creators/" class="btn">← All Creators</a>
     </div>
 </header>
+<section class="creator-shorts-strip" aria-label="Recent Recipe Shorts">
+    <style>
+        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
+        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
+        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
+        .creator-shorts-head a:hover{text-decoration:underline;}
+        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
+        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
+        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
+        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
+        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
+        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
+        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
+        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
+    </style>
+    <div class="creator-shorts-head">
+        <h2>▶ Recent Recipe Shorts</h2>
+        <a href="/watch/?v=aOY4vHhA438">Open in Watch →</a>
+    </div>
+    <div class="creator-shorts-row">
+            <a href="/watch/?v=aOY4vHhA438" class="creator-short-card" aria-label="Watch Vegan wellington">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/aOY4vHhA438/oar2.jpg" alt="Vegan wellington" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/aOY4vHhA438/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Vegan wellington</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=eTJc18A165A" class="creator-short-card" aria-label="Watch Vegan lemon drizzle cake">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/eTJc18A165A/oar2.jpg" alt="Vegan lemon drizzle cake" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/eTJc18A165A/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Vegan lemon drizzle cake</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=p0tWT5U9LHs" class="creator-short-card" aria-label="Watch Vegan carrot cake with cashew frosting">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/p0tWT5U9LHs/oar2.jpg" alt="Vegan carrot cake with cashew frosting" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/p0tWT5U9LHs/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Vegan carrot cake with cashew frosting</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=Y11hxaTIH_A" class="creator-short-card" aria-label="Watch Gluten free multiseed bread final">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/Y11hxaTIH_A/oar2.jpg" alt="Gluten free multiseed bread final" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Y11hxaTIH_A/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Gluten free multiseed bread final</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=V4kc-b7weu8" class="creator-short-card" aria-label="Watch Asian slaw with peanut tofu">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/V4kc-b7weu8/oar2.jpg" alt="Asian slaw with peanut tofu" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/V4kc-b7weu8/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Asian slaw with peanut tofu</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=wBPj8GoNmjg" class="creator-short-card" aria-label="Watch Chana masala">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/wBPj8GoNmjg/oar2.jpg" alt="Chana masala" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/wBPj8GoNmjg/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Chana masala</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=pluOlxbBT_0" class="creator-short-card" aria-label="Watch Amaretto truffles">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/pluOlxbBT_0/oar2.jpg" alt="Amaretto truffles" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/pluOlxbBT_0/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Amaretto truffles</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=GeERi9osKqE" class="creator-short-card" aria-label="Watch Vegan focaccia with tomatoes and rosemary">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/GeERi9osKqE/oar2.jpg" alt="Vegan focaccia with tomatoes and rosemary" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/GeERi9osKqE/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Vegan focaccia with tomatoes and rosemary</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=z6wqq2h_-ck" class="creator-short-card" aria-label="Watch Peanut butter brookies">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/z6wqq2h_-ck/oar2.jpg" alt="Peanut butter brookies" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/z6wqq2h_-ck/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Peanut butter brookies</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=UvVLT-xHdEQ" class="creator-short-card" aria-label="Watch Tofu dengaku bowl">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/UvVLT-xHdEQ/oar2.jpg" alt="Tofu dengaku bowl" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/UvVLT-xHdEQ/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Tofu dengaku bowl</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=WuSbZkZ4MTQ" class="creator-short-card" aria-label="Watch Chocolate and walnut vegan challah">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/WuSbZkZ4MTQ/oar2.jpg" alt="Chocolate and walnut vegan challah" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/WuSbZkZ4MTQ/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Chocolate and walnut vegan challah</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+            <a href="/watch/?v=RHx0wkBKv1o" class="creator-short-card" aria-label="Watch Vegan latkes">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/RHx0wkBKv1o/oar2.jpg" alt="Vegan latkes" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/RHx0wkBKv1o/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Vegan latkes</span>
+                <span class="creator-short-creator">Lazy Cat Kitchen</span>
+            </a>
+    </div>
+</section>
+<div class="creator-written-head"><h2>Written Recipes</h2></div>
 <main class="gallery">
         <article class="card">
             <a href="https://www.lazycatkitchen.com/vegan-panforte/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">

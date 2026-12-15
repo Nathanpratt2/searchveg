@@ -57,6 +57,8 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -76,9 +78,132 @@
     <p class="creator-meta-line">108 recipes indexed from <strong>jessicainthekitchen.com</strong> · Updated 2026-12-14</p>
     <div class="creators-hero-actions">
         <a href="/?creator=Jessica%20in%20the%20Kitchen" class="btn active-filter">Search &amp; Filter All 108 Recipes →</a>
+        <a href="/watch/?v=_CszQIJezDc" class="btn">▶ Watch Shorts (15)</a>
         <a href="/creators/" class="btn">← All Creators</a>
     </div>
 </header>
+<section class="creator-shorts-strip" aria-label="Recent Recipe Shorts">
+    <style>
+        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
+        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
+        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
+        .creator-shorts-head a:hover{text-decoration:underline;}
+        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
+        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
+        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
+        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
+        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
+        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
+        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
+        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
+    </style>
+    <div class="creator-shorts-head">
+        <h2>▶ Recent Recipe Shorts</h2>
+        <a href="/watch/?v=_CszQIJezDc">Open in Watch →</a>
+    </div>
+    <div class="creator-shorts-row">
+            <a href="/watch/?v=_CszQIJezDc" class="creator-short-card" aria-label="Watch The BEST chocolate cake recipe on the internet 😍🍰🍫">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/_CszQIJezDc/oar2.jpg" alt="The BEST chocolate cake recipe on the internet 😍🍰🍫" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/_CszQIJezDc/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">The BEST chocolate cake recipe on the internet 😍🍰🍫</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=KLQAUfJkfrc" class="creator-short-card" aria-label="Watch $1 No Knead Bread (Easiest Dutch Oven Bread) 🥖">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/KLQAUfJkfrc/oar2.jpg" alt="$1 No Knead Bread (Easiest Dutch Oven Bread) 🥖" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/KLQAUfJkfrc/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">$1 No Knead Bread (Easiest Dutch Oven Bread) 🥖</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=u5jGJUSm9Mc" class="creator-short-card" aria-label="Watch French Onion Soup… in pasta form! 😍🍝✨">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/u5jGJUSm9Mc/oar2.jpg" alt="French Onion Soup… in pasta form! 😍🍝✨" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/u5jGJUSm9Mc/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">French Onion Soup… in pasta form! 😍🍝✨</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=Oq5S6z0z9Fw" class="creator-short-card" aria-label="Watch Lazy Girl Sugar Cookies 🎄🍪✨">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/Oq5S6z0z9Fw/oar2.jpg" alt="Lazy Girl Sugar Cookies 🎄🍪✨" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Oq5S6z0z9Fw/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Lazy Girl Sugar Cookies 🎄🍪✨</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=8PtNLWU7V-k" class="creator-short-card" aria-label="Watch My AWARD WINNING Brownies! Chewy &amp; Fudgy 😍🍫🎄">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/8PtNLWU7V-k/oar2.jpg" alt="My AWARD WINNING Brownies! Chewy &amp; Fudgy 😍🍫🎄" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8PtNLWU7V-k/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">My AWARD WINNING Brownies! Chewy &amp; Fudgy 😍🍫🎄</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=KvFWaqUO9-s" class="creator-short-card" aria-label="Watch Me the SECOND Thanksgiving is over 😅🎄🍪">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/KvFWaqUO9-s/oar2.jpg" alt="Me the SECOND Thanksgiving is over 😅🎄🍪" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/KvFWaqUO9-s/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Me the SECOND Thanksgiving is over 😅🎄🍪</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=ZDg_qy6OjkQ" class="creator-short-card" aria-label="Watch Miso Collard Greens are a MUST at Thanksgiving! 🥬🍂">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/ZDg_qy6OjkQ/oar2.jpg" alt="Miso Collard Greens are a MUST at Thanksgiving! 🥬🍂" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/ZDg_qy6OjkQ/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Miso Collard Greens are a MUST at Thanksgiving! 🥬🍂</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=r5Yodfz8bQI" class="creator-short-card" aria-label="Watch Creamy Vegan “Chicken” Pot Pie Casserole 🧡🥧🍂">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/r5Yodfz8bQI/oar2.jpg" alt="Creamy Vegan “Chicken” Pot Pie Casserole 🧡🥧🍂" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/r5Yodfz8bQI/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Creamy Vegan “Chicken” Pot Pie Casserole 🧡🥧🍂</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=lBTCDyt8jes" class="creator-short-card" aria-label="Watch You’ve never had collard greens like these before!! 😍🥬">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/lBTCDyt8jes/oar2.jpg" alt="You’ve never had collard greens like these before!! 😍🥬" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/lBTCDyt8jes/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">You’ve never had collard greens like these before!! 😍🥬</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=h2BqsR06TYM" class="creator-short-card" aria-label="Watch Asked to bring a side dish to Thanksgiving? Here are 10 vegan favorites!">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/h2BqsR06TYM/oar2.jpg" alt="Asked to bring a side dish to Thanksgiving? Here are 10 vegan favorites!" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/h2BqsR06TYM/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Asked to bring a side dish to Thanksgiving? Here are 10 vegan favorites!</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=awQu-rQebXk" class="creator-short-card" aria-label="Watch The BEST Thanksgiving Side Dish 😍🧀✨">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/awQu-rQebXk/oar2.jpg" alt="The BEST Thanksgiving Side Dish 😍🧀✨" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/awQu-rQebXk/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">The BEST Thanksgiving Side Dish 😍🧀✨</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+            <a href="/watch/?v=Hh_clvVWcpE" class="creator-short-card" aria-label="Watch What’s on my Thanksgiving menu? 🥰🍂✨">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/Hh_clvVWcpE/oar2.jpg" alt="What’s on my Thanksgiving menu? 🥰🍂✨" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Hh_clvVWcpE/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">What’s on my Thanksgiving menu? 🥰🍂✨</span>
+                <span class="creator-short-creator">Jessica in the Kitchen</span>
+            </a>
+    </div>
+</section>
+<div class="creator-written-head"><h2>Written Recipes</h2></div>
 <main class="gallery">
         <article class="card">
             <a href="https://jessicainthekitchen.com/unstuffed-cabbage-rolls/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">

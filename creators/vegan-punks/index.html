@@ -57,6 +57,8 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -76,9 +78,132 @@
     <p class="creator-meta-line">204 recipes indexed from <strong>veganpunks.com</strong> · Updated 2023-10-19</p>
     <div class="creators-hero-actions">
         <a href="/?creator=Vegan%20Punks" class="btn active-filter">Search &amp; Filter All 204 Recipes →</a>
+        <a href="/watch/?v=nEn-gnl_xGg" class="btn">▶ Watch Shorts (15)</a>
         <a href="/creators/" class="btn">← All Creators</a>
     </div>
 </header>
+<section class="creator-shorts-strip" aria-label="Recent Recipe Shorts">
+    <style>
+        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
+        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
+        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
+        .creator-shorts-head a:hover{text-decoration:underline;}
+        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
+        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
+        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
+        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
+        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
+        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
+        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
+        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
+    </style>
+    <div class="creator-shorts-head">
+        <h2>▶ Recent Recipe Shorts</h2>
+        <a href="/watch/?v=nEn-gnl_xGg">Open in Watch →</a>
+    </div>
+    <div class="creator-shorts-row">
+            <a href="/watch/?v=nEn-gnl_xGg" class="creator-short-card" aria-label="Watch DOUBLE TOFU STUFFED FLATBREADS 🫓#Tofu">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/nEn-gnl_xGg/oar2.jpg" alt="DOUBLE TOFU STUFFED FLATBREADS 🫓#Tofu" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/nEn-gnl_xGg/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">DOUBLE TOFU STUFFED FLATBREADS 🫓#Tofu</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=jvBuB5PjAQI" class="creator-short-card" aria-label="Watch DOUBLE TOFU PIEROGI 🥟">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/jvBuB5PjAQI/oar2.jpg" alt="DOUBLE TOFU PIEROGI 🥟" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/jvBuB5PjAQI/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">DOUBLE TOFU PIEROGI 🥟</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=0rj-5vpwomQ" class="creator-short-card" aria-label="Watch DOUBLE TOFU GOCHUJANG MAC &amp; CHEESE 🧀#Tofu">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/0rj-5vpwomQ/oar2.jpg" alt="DOUBLE TOFU GOCHUJANG MAC &amp; CHEESE 🧀#Tofu" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/0rj-5vpwomQ/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">DOUBLE TOFU GOCHUJANG MAC &amp; CHEESE 🧀#Tofu</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=XaG-CZQVVwA" class="creator-short-card" aria-label="Watch TOFU SCIENCE PT.6 👨‍🔬">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/XaG-CZQVVwA/oar2.jpg" alt="TOFU SCIENCE PT.6 👨‍🔬" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/XaG-CZQVVwA/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">TOFU SCIENCE PT.6 👨‍🔬</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=A6gMYpjcBhw" class="creator-short-card" aria-label="Watch 3 Tofu Techniques! 👨‍🔬">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/A6gMYpjcBhw/oar2.jpg" alt="3 Tofu Techniques! 👨‍🔬" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/A6gMYpjcBhw/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">3 Tofu Techniques! 👨‍🔬</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=XV_wXFMcMEg" class="creator-short-card" aria-label="Watch Gochujang Tofu Fries 🍟">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/XV_wXFMcMEg/oar2.jpg" alt="Gochujang Tofu Fries 🍟" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/XV_wXFMcMEg/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Gochujang Tofu Fries 🍟</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=4MkmCE1LWLM" class="creator-short-card" aria-label="Watch STICKY PINEAPPLE TOFU 🍍#Tofu">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/4MkmCE1LWLM/oar2.jpg" alt="STICKY PINEAPPLE TOFU 🍍#Tofu" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/4MkmCE1LWLM/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">STICKY PINEAPPLE TOFU 🍍#Tofu</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=1rBISwmhw7g" class="creator-short-card" aria-label="Watch TOFU SCIENCE - PRESSING VS BOILING 👨‍🔬#Tofu">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/1rBISwmhw7g/oar2.jpg" alt="TOFU SCIENCE - PRESSING VS BOILING 👨‍🔬#Tofu" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/1rBISwmhw7g/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">TOFU SCIENCE - PRESSING VS BOILING 👨‍🔬#Tofu</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=42KU2sEw6og" class="creator-short-card" aria-label="Watch DOUBLE TOFU CARBONARA 🍝">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/42KU2sEw6og/oar2.jpg" alt="DOUBLE TOFU CARBONARA 🍝" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/42KU2sEw6og/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">DOUBLE TOFU CARBONARA 🍝</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=ZCMpXy_u5pE" class="creator-short-card" aria-label="Watch Tteokbokki with Smoked Tofu">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/ZCMpXy_u5pE/oar2.jpg" alt="Tteokbokki with Smoked Tofu" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/ZCMpXy_u5pE/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Tteokbokki with Smoked Tofu</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=5KKhxgmDOSA" class="creator-short-card" aria-label="Watch TOFU FRIES WITH TOFU CHEESE DIP 🍟">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/5KKhxgmDOSA/oar2.jpg" alt="TOFU FRIES WITH TOFU CHEESE DIP 🍟" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/5KKhxgmDOSA/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">TOFU FRIES WITH TOFU CHEESE DIP 🍟</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+            <a href="/watch/?v=wr89Ot9V2Fc" class="creator-short-card" aria-label="Watch TOFU IN BLACK BEAN SAUCE 🥡">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/wr89Ot9V2Fc/oar2.jpg" alt="TOFU IN BLACK BEAN SAUCE 🥡" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/wr89Ot9V2Fc/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">TOFU IN BLACK BEAN SAUCE 🥡</span>
+                <span class="creator-short-creator">Vegan Punks</span>
+            </a>
+    </div>
+</section>
+<div class="creator-written-head"><h2>Written Recipes</h2></div>
 <main class="gallery">
         <article class="card">
             <a href="https://veganpunks.com/fried-enoki-mushrooms/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">

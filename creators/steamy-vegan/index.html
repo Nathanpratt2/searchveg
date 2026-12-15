@@ -57,6 +57,8 @@
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -76,9 +78,132 @@
     <p class="creator-meta-line">207 recipes indexed from <strong>steamyvegan.com</strong> · Updated 2026-12-11</p>
     <div class="creators-hero-actions">
         <a href="/?creator=Steamy%20Vegan" class="btn active-filter">Search &amp; Filter All 207 Recipes →</a>
+        <a href="/watch/?v=ljnfJXmY95A" class="btn">▶ Watch Shorts (14)</a>
         <a href="/creators/" class="btn">← All Creators</a>
     </div>
 </header>
+<section class="creator-shorts-strip" aria-label="Recent Recipe Shorts">
+    <style>
+        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
+        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
+        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
+        .creator-shorts-head a:hover{text-decoration:underline;}
+        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
+        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
+        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
+        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
+        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
+        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
+        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
+        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
+    </style>
+    <div class="creator-shorts-head">
+        <h2>▶ Recent Recipe Shorts</h2>
+        <a href="/watch/?v=ljnfJXmY95A">Open in Watch →</a>
+    </div>
+    <div class="creator-shorts-row">
+            <a href="/watch/?v=ljnfJXmY95A" class="creator-short-card" aria-label="Watch This cornbread is made from chickpeas!">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/ljnfJXmY95A/oar2.jpg" alt="This cornbread is made from chickpeas!" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/ljnfJXmY95A/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">This cornbread is made from chickpeas!</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=yZVpdHkEYhU" class="creator-short-card" aria-label="Watch Creamy Miso Butter Beans">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/yZVpdHkEYhU/oar2.jpg" alt="Creamy Miso Butter Beans" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/yZVpdHkEYhU/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Creamy Miso Butter Beans</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=XiNeqRwUvb4" class="creator-short-card" aria-label="Watch Homemade KD cheese powder makes the best Mac and Cheese">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/XiNeqRwUvb4/oar2.jpg" alt="Homemade KD cheese powder makes the best Mac and Cheese" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/XiNeqRwUvb4/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Homemade KD cheese powder makes the best Mac and Cheese</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=7jzZCpS2DdA" class="creator-short-card" aria-label="Watch 1 can of black beans = the BEST brownies of your life 🤤">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/7jzZCpS2DdA/oar2.jpg" alt="1 can of black beans = the BEST brownies of your life 🤤" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/7jzZCpS2DdA/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">1 can of black beans = the BEST brownies of your life 🤤</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=JbXmmLmCiDQ" class="creator-short-card" aria-label="Watch The BEST Coconut Rice Recipe 🥥 🍚">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/JbXmmLmCiDQ/oar2.jpg" alt="The BEST Coconut Rice Recipe 🥥 🍚" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/JbXmmLmCiDQ/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">The BEST Coconut Rice Recipe 🥥 🍚</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=8LmPWS5rgAc" class="creator-short-card" aria-label="Watch A Michelin-star meal... for your feet">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/8LmPWS5rgAc/oar2.jpg" alt="A Michelin-star meal... for your feet" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8LmPWS5rgAc/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">A Michelin-star meal... for your feet</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=kdPwp_ku7yQ" class="creator-short-card" aria-label="Watch No Bake Strawberry Cheesecake 🍓Vegan, Gluten-Free, and High-Protein!">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/kdPwp_ku7yQ/oar2.jpg" alt="No Bake Strawberry Cheesecake 🍓Vegan, Gluten-Free, and High-Protein!" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/kdPwp_ku7yQ/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">No Bake Strawberry Cheesecake 🍓Vegan, Gluten-Free, and High-Protein!</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=NNiCOllwEPg" class="creator-short-card" aria-label="Watch The only matcha I’m drinking lately 🍓 ☁️ 🍵">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/NNiCOllwEPg/oar2.jpg" alt="The only matcha I’m drinking lately 🍓 ☁️ 🍵" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/NNiCOllwEPg/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">The only matcha I’m drinking lately 🍓 ☁️ 🍵</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=k8wFnZZCqnA" class="creator-short-card" aria-label="Watch What I meal prepped this week 🤤">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/k8wFnZZCqnA/oar2.jpg" alt="What I meal prepped this week 🤤" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/k8wFnZZCqnA/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">What I meal prepped this week 🤤</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=BrqgfwxvUjg" class="creator-short-card" aria-label="Watch What I eat in a day 80g of vegan protein 💪">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/BrqgfwxvUjg/oar2.jpg" alt="What I eat in a day 80g of vegan protein 💪" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/BrqgfwxvUjg/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">What I eat in a day 80g of vegan protein 💪</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=4jC6PfN2N-A" class="creator-short-card" aria-label="Watch Hot day healthy vegan meal prep for the week ☀️">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/4jC6PfN2N-A/oar2.jpg" alt="Hot day healthy vegan meal prep for the week ☀️" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/4jC6PfN2N-A/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">Hot day healthy vegan meal prep for the week ☀️</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+            <a href="/watch/?v=0p1O8ONzVAY" class="creator-short-card" aria-label="Watch What I Meal Prepped this Week 🍽️ high protein vegan recipes">
+                <div class="creator-short-thumb">
+                    <img src="https://i.ytimg.com/vi/0p1O8ONzVAY/oar2.jpg" alt="What I Meal Prepped this Week 🍽️ high protein vegan recipes" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/0p1O8ONzVAY/hqdefault.jpg';this.style.transform='scale(1.36)';">
+                    <span class="creator-short-play" aria-hidden="true">▶</span>
+                </div>
+                <span class="creator-short-title">What I Meal Prepped this Week 🍽️ high protein vegan recipes</span>
+                <span class="creator-short-creator">Steamy Vegan</span>
+            </a>
+    </div>
+</section>
+<div class="creator-written-head"><h2>Written Recipes</h2></div>
 <main class="gallery">
         <article class="card">
             <a href="https://steamyvegan.com/vegan-butter-chicken-soup/" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;height:100%;">
