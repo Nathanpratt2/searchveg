@@ -60,7 +60,7 @@
         tags: new Set(),
         diets: new Set(),
         moods: new Set(),
-        includeVideos: false,
+        includeVideos: true,
     };
 
     // Active game session state
@@ -684,7 +684,7 @@
             setupState.tags.size > 0 ||
             setupState.diets.size > 0 ||
             setupState.moods.size > 0 ||
-            setupState.includeVideos;
+            !setupState.includeVideos;
         if (resetBtn) resetBtn.hidden = !hasCustom;
 
         if (!isLoaded) {
@@ -836,10 +836,10 @@
             setupState.tags.clear();
             setupState.diets.clear();
             setupState.moods.clear();
-            setupState.includeVideos = false;
+            setupState.includeVideos = true;
             if (videosToggle) {
-                videosToggle.checked = false;
-                videosToggle.setAttribute('aria-checked', 'false');
+                videosToggle.checked = true;
+                videosToggle.setAttribute('aria-checked', 'true');
             }
             document.querySelectorAll('#dmCourseGroup .dm-chip').forEach((b) => {
                 const sel = b.dataset.course === 'meal';

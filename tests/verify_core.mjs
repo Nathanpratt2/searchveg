@@ -709,9 +709,9 @@ assert.ok(
     matchHtml.includes('id="dmCountSlider"') &&
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
-    matchHtml.includes('id="dmIncludeVideosToggle"') &&
+    matchHtml.includes('id="dmIncludeVideosToggle" role="switch" aria-checked="true" checked') &&
     matchHtml.includes('/match/match.css?v=1.6') &&
-    matchHtml.includes('/match/match.js?v=1.8') &&
+    matchHtml.includes('/match/match.js?v=1.9') &&
     matchHtml.includes('Meal Match') &&
     !matchHtml.includes('Dinner Match') &&
     !matchHtml.includes('dm-slider-ticks') &&
