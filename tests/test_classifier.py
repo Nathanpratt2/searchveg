@@ -472,14 +472,14 @@ class TestRecipeClassifier(unittest.TestCase):
         valid = {r["link"] for r in rows}
         hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0)
         self.assertAlmostEqual(scores["https://example.com/xs/"], 1.5, places=2)
-        self.assertAlmostEqual(scores["https://example.com/s/"], 2.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/s/"], 2.0, places=2)
         self.assertAlmostEqual(scores["https://example.com/click/"], 3.5, places=2)
-        self.assertAlmostEqual(scores["https://example.com/legacy/"], 3.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/legacy/"], 3.0, places=2)
         self.assertAlmostEqual(scores["https://example.com/similar/"], 4.0, places=2)
-        self.assertAlmostEqual(scores["https://example.com/m/"], 4.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/m/"], 3.0, places=2)
         self.assertAlmostEqual(scores["https://example.com/wrc/"], 4.5, places=2)
         self.assertAlmostEqual(scores["https://example.com/cs/"], 5.0, places=2)
-        self.assertAlmostEqual(scores["https://example.com/l/"], 5.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/l/"], 4.0, places=2)
         self.assertAlmostEqual(scores["https://example.com/save/"], 6.0, places=2)
         self.assertAlmostEqual(scores["https://example.com/wsave/"], 6.0, places=2)
         self.assertAlmostEqual(scores["https://example.com/plan/"], 7.0, places=2)
@@ -487,17 +487,20 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertAlmostEqual(scores["https://example.com/share/"], 7.5, places=2)
         self.assertAlmostEqual(scores["https://example.com/wshare/"], 7.5, places=2)
         self.assertAlmostEqual(scores["https://example.com/shares/"], 8.5, places=2)
-        self.assertAlmostEqual(scores["https://example.com/60/"], 8.5, places=2)
-        self.assertAlmostEqual(scores["https://example.com/90/"], 10.5, places=2)
-        self.assertAlmostEqual(scores["https://www.youtube.com/shorts/abc123"], 4.25, places=2)
+        self.assertAlmostEqual(scores["https://example.com/60/"], 5.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/90/"], 5.5, places=2)
+        self.assertAlmostEqual(scores["https://www.youtube.com/shorts/abc123"], 2.5, places=2)
         self.assertIn("https://www.youtube.com/shorts/abc123", hot)
-        # Single <15s clip completion is strictly positive yet lowest of all events AND cannot clear hot floor alone
+        # Short clip completions (<30s) stay positive yet lowest of all events AND cannot clear 2.5 hot floor alone
         self.assertGreater(scores["https://example.com/xs/"], 0)
         self.assertLess(scores["https://example.com/xs/"], scores["https://example.com/click/"])
         self.assertNotIn("https://example.com/xs/", hot)
-        # Minute+ completion outweighs single-tap click/save/share
-        self.assertGreater(scores["https://example.com/60/"], scores["https://example.com/wshare/"])
+        self.assertNotIn("https://example.com/s/", hot)
+        # Watch completion is capped at 5.5 so passive watching never outweighs Save / Meal Plan / Share
+        self.assertLessEqual(scores["https://example.com/90/"], 5.5)
+        self.assertLess(scores["https://example.com/90/"], scores["https://example.com/wsave/"])
         self.assertGreater(scores["https://example.com/90/"], scores["https://example.com/60/"])
+        self.assertGreater(scores["https://example.com/60/"], scores["https://example.com/l/"])
 
     def test_trending_burst_and_viral_safeguards(self):
         from datetime import datetime, timedelta, timezone
@@ -505,7 +508,8 @@ class TestRecipeClassifier(unittest.TestCase):
 
         now = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
         rows = [
-            # 1 super-fan stacking 5 different actions in 45 seconds -> capped at 13.0
+            # 1 super-fan stacking 5 different actions in 45 seconds -> diminishing returns & capped at 13.0
+            # Sorted pts: [7.5, 7.0, 6.0, 5.5, 4.5] -> 7.5 + 0.45*7.0 + 0.20*(6.0+5.5+4.5) = 13.85 -> capped at 13.0
             {"link": "https://example.com/superfan/", "action": "watch_complete_90", "created_at_dt": now - timedelta(seconds=45)},
             {"link": "https://example.com/superfan/", "action": "watch_recipe_click", "created_at_dt": now - timedelta(seconds=35)},
             {"link": "https://example.com/superfan/", "action": "watch_save", "created_at_dt": now - timedelta(seconds=25)},

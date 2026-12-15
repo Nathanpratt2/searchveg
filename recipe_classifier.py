@@ -540,14 +540,16 @@ def filter_recipes_by_category(recipes, cat, taxonomy):
 
 TRENDING_ACTION_POINTS = {
     "watch_complete_xs": 1.5,   # < 15s clip (lowest of any real event; cannot clear hot floor alone)
-    "watch_complete_s": 2.5,    # 15-29s clip
+    "watch_complete_s": 2.0,    # 15-29s clip (cannot clear hot floor alone)
+    "watch_complete": 3.0,      # Legacy / unknown-duration watch completion
+    "watch_complete_m": 3.0,    # 30-44s clip
     "click": 3.5,               # Homepage / browse click
-    "watch_complete": 3.5,      # Legacy / unknown-duration watch completion
     "click_similar": 4.0,       # Deliberate click from Similar Recipes
-    "watch_complete_m": 4.0,    # 30-44s clip
+    "watch_complete_l": 4.0,    # 45-59s clip
     "watch_recipe_click": 4.5,  # Watch Short -> Full Recipe conversion
     "click_search": 5.0,        # Explicit search result click
-    "watch_complete_l": 5.5,    # 45-59s clip
+    "watch_complete_60": 5.0,   # 60-89s (1 min+ full watch)
+    "watch_complete_90": 5.5,   # 90s+ (capped at 5.5; stays below explicit Save/Meal Plan/Share)
     "save": 6.0,                # Bookmark recipe
     "watch_save": 6.0,          # Bookmark from Watch
     "meal_plan": 7.0,           # Manually added to Weekly Meal Plan
@@ -555,8 +557,6 @@ TRENDING_ACTION_POINTS = {
     "share": 7.5,               # Shared recipe
     "watch_share": 7.5,         # Shared from Watch
     "share_search": 8.5,        # Searched + shared
-    "watch_complete_60": 8.5,   # 60-89s (1 min+ full watch)
-    "watch_complete_90": 10.5,  # 90s+ (extended full watch)
 }
 
 TRENDING_IGNORED_ACTIONS = frozenset({

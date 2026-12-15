@@ -747,17 +747,52 @@
     const WATCH_LOCAL_TRENDS_KEY = 'sv_video_trending_local_v1';
     const WATCH_TRENDING_POINTS = {
         watch_complete_xs: 1.5, // < 15s (lowest points of any real event)
-        watch_complete_s: 2.5,  // 15s - 29s
-        watch_complete: 3.5,    // legacy / unknown duration fallback
-        watch_complete_m: 4,    // 30s - 44s
+        watch_complete_s: 2,    // 15s - 29s
+        watch_complete: 3,      // legacy / unknown duration fallback
+        watch_complete_m: 3,    // 30s - 44s
+        watch_complete_l: 4,    // 45s - 59s
         watch_recipe_click: 4.5,// Watch -> Full Recipe conversion
-        watch_complete_l: 5.5,  // 45s - 59s
+        watch_complete_60: 5,   // 60s - 89s (1 min+ full watch)
+        watch_complete_90: 5.5, // 90s+ (capped at 5.5; stays below Save/Meal Plan/Share)
         watch_save: 6,          // Bookmark from Watch
         meal_plan: 7,           // Manual Meal Plan add
         watch_share: 7.5,       // Share from Watch
-        watch_complete_60: 8.5, // 60s - 89s (1 min+ full watch)
-        watch_complete_90: 10.5,// 90s+ (extended Short)
     };
+
+    // Unattended / walked-away phone safeguards:
+    // - Pause playback automatically after 2 unattended loops or 3 minutes with no interaction
+    // - Refuse watch completion credit when idle or on an untouched muted cold-start autoplay
+    const IDLE_WATCH_CREDIT_MS = 180000;
+    const IDLE_AUTO_PAUSE_MS = 180000;
+    const MAX_UNATTENDED_LOOPS = 2;
+    let lastUserActivityAt = Date.now();
+    let hasUserInteracted = false;
+
+    function markUserActivity() {
+        lastUserActivityAt = Date.now();
+        hasUserInteracted = true;
+        if (activeViewState) {
+            activeViewState.unattendedLoops = 0;
+        }
+    }
+
+    function isUserActiveForWatchCredit() {
+        if (document.hidden) return false;
+        if (Date.now() - lastUserActivityAt > IDLE_WATCH_CREDIT_MS) return false;
+        if (!hasUserInteracted && !effectiveShouldUnmute()) return false;
+        if (activeViewState && (activeViewState.unattendedLoops || 0) >= 1) return false;
+        return true;
+    }
+
+    function pauseForInactivity(slide) {
+        pauseActivePlayer();
+        if (slide) {
+            slide.classList.add('is-paused');
+            const indicator = slide.querySelector('.watch-play-indicator');
+            if (indicator) indicator.innerHTML = ICON_PLAY;
+        }
+        showToast('Paused while away — tap to resume');
+    }
 
     function normalizeTrendingTrackUrl(rawUrl) {
         try {
@@ -1268,6 +1303,7 @@
                             slide.classList.add('is-paused');
                             stopProgressTicker();
                         } else if (ev.data === window.YT.PlayerState.ENDED) {
+                            let shouldPauseForIdle = document.hidden || (Date.now() - lastUserActivityAt > IDLE_AUTO_PAUSE_MS);
                             if (activeViewState && activeViewState.index === index) {
                                 let endedDur = activeViewState.durationSec || 0;
                                 if (!(endedDur > 0)) {
@@ -1276,22 +1312,31 @@
                                     } catch {}
                                 }
                                 if (endedDur > 0) activeViewState.durationSec = endedDur;
-                                if (!activeViewState.completed) {
+                                const userActive = isUserActiveForWatchCredit();
+                                if (!activeViewState.completed && userActive) {
                                     activeViewState.completed = true;
                                     consecutiveFastSkips = 0;
                                     const [cDelta, catDelta] = getCompletionTasteDeltas(endedDur);
                                     recordTasteSignal(activeViewState.video, cDelta, catDelta, { rerankNow: true });
                                 }
                                 const minRealWatchMs = getMinRealWatchMs(endedDur);
-                                if (!document.hidden && !activeViewState.trendingCompleted && (activeViewState.watchedMs || 0) >= minRealWatchMs) {
+                                if (userActive && !activeViewState.trendingCompleted && (activeViewState.watchedMs || 0) >= minRealWatchMs) {
                                     activeViewState.trendingCompleted = true;
                                     trackWatchTrendingInteraction(activeViewState.video, getWatchCompleteAction(endedDur));
                                 }
+                                activeViewState.unattendedLoops = (activeViewState.unattendedLoops || 0) + 1;
+                                if (activeViewState.unattendedLoops >= MAX_UNATTENDED_LOOPS) {
+                                    shouldPauseForIdle = true;
+                                }
                             }
-                            try {
-                                ev.target.seekTo(0, true);
-                                ev.target.playVideo();
-                            } catch {}
+                            if (shouldPauseForIdle) {
+                                pauseForInactivity(slide);
+                            } else {
+                                try {
+                                    ev.target.seekTo(0, true);
+                                    ev.target.playVideo();
+                                } catch {}
+                            }
                         }
                     },
                     onError: () => {
@@ -1361,6 +1406,7 @@
                 watchedMs: 0,
                 durationSec: 0,
                 lastTickAt: 0,
+                unattendedLoops: 0,
                 engaged: false,
                 completed: false,
                 trendingCompleted: false,
@@ -1416,14 +1462,18 @@
                 }
                 return;
             }
+            const now = Date.now();
+            if (now - lastUserActivityAt > IDLE_AUTO_PAUSE_MS) {
+                pauseForInactivity(slideElements.get(activeIndex));
+                return;
+            }
             const entry = mountedPlayers.get(activeIndex);
             if (!entry || !entry.ready || !entry.player) return;
             try {
                 const dur = entry.player.getDuration();
                 const cur = entry.player.getCurrentTime();
-                const now = Date.now();
                 if (activeViewState && activeViewState.index === activeIndex) {
-                    if (activeViewState.lastTickAt > 0) {
+                    if (activeViewState.lastTickAt > 0 && now - lastUserActivityAt <= IDLE_WATCH_CREDIT_MS) {
                         const dt = now - activeViewState.lastTickAt;
                         if (dt > 0 && dt <= 1000) {
                             activeViewState.watchedMs = (activeViewState.watchedMs || 0) + dt;
@@ -1439,16 +1489,18 @@
                     const slide = slideElements.get(activeIndex);
                     const bar = slide && slide.querySelector('.watch-progress-fill');
                     if (bar) bar.style.width = `${pct.toFixed(1)}%`;
-                    if (pct >= 75 && activeViewState && activeViewState.index === activeIndex && !activeViewState.completed) {
+                    const userActive = isUserActiveForWatchCredit();
+                    if (pct >= 75 && userActive && activeViewState && activeViewState.index === activeIndex && !activeViewState.completed) {
                         activeViewState.completed = true;
                         consecutiveFastSkips = 0;
                         const [cDelta, catDelta] = getCompletionTasteDeltas(dur);
                         recordTasteSignal(activeViewState.video, cDelta, catDelta, { rerankNow: true });
                     }
-                    // Length-weighted 85% completion + anti-scrub real playback guard for Trending score
+                    // Length-weighted 85% completion + anti-scrub real playback + active presence guard for Trending score
                     const minRealWatchMs = getMinRealWatchMs(dur);
                     if (
                         pct >= 85 &&
+                        userActive &&
                         activeViewState &&
                         activeViewState.index === activeIndex &&
                         !activeViewState.trendingCompleted &&
@@ -3060,6 +3112,11 @@
             `;
         }
     }
+
+    // Track genuine user presence so unattended/left-down phones pause and never inflate Watch credits
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((evtName) => {
+        document.addEventListener(evtName, markUserActivity, { passive: true });
+    });
 
     // Pause YouTube playback cleanly whenever Android backgrounds the app or switches tabs
     window.addEventListener('sv:app-background', () => {

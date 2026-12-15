@@ -405,11 +405,14 @@ assert.ok(
     watchJsSrc.includes('getTrendingActionFamily') &&
     watchJsSrc.includes('watch_complete_xs') &&
     watchJsSrc.includes('watch_complete_60') &&
-    watchJsSrc.includes('watch_complete_90') &&
+    watchJsSrc.includes('watch_complete_90: 5.5') &&
+    watchJsSrc.includes('MAX_UNATTENDED_LOOPS') &&
+    watchJsSrc.includes('isUserActiveForWatchCredit') &&
+    watchJsSrc.includes('pauseForInactivity') &&
     watchJsSrc.includes("meal_plan") &&
     watchJsSrc.includes('isScrubbing || document.hidden') &&
     watchJsSrc.includes('sv_video_trending_local_v1'),
-  'watch.js must track duration-weighted 85%+ video completions, meal_plan adds, action-family dedup, and block background-tab watch inflation'
+  'watch.js must cap watch completions at 5.5, track meal_plan adds, dedup by action family, and guard against background tabs and unattended/walked-away playback'
 );
 assert.ok(
   appJs.includes('getTrendingActionFamily') &&
