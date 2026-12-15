@@ -1027,21 +1027,69 @@ app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
     const decoded = token ? decodeDinnerMatchToken(token) : null;
     if (decoded) {
       const total = decoded.d.length;
-      const filterPart = decoded.f ? ` (${decoded.f})` : '';
-      let title = 'Meal Match Invite | SearchVeg';
-      let desc = `Swipe right or left on ${total} vegan recipes to see what you match on!`;
+      const rawFilterParts = String(decoded.f || '')
+        .split('·')
+        .map((s) => s.trim())
+        .filter((s) => s && s.toLowerCase() !== 'videos' && !/^\+\d+$/.test(s));
+      let courseNoun = total === 1 ? 'vegan recipe' : 'vegan recipes';
+      let restParts = rawFilterParts;
+      if (rawFilterParts.length > 0) {
+        const first = rawFilterParts[0].toLowerCase();
+        if (first === 'dinners' || first === 'dinner') {
+          courseNoun = total === 1 ? 'vegan dinner' : 'vegan dinners';
+          restParts = rawFilterParts.slice(1);
+        } else if (first === 'sweets' || first === 'sweet') {
+          courseNoun = total === 1 ? 'vegan sweet' : 'vegan sweets';
+          restParts = rawFilterParts.slice(1);
+        } else if (first === 'snacks' || first === 'snack') {
+          courseNoun = total === 1 ? 'vegan snack' : 'vegan snacks';
+          restParts = rawFilterParts.slice(1);
+        } else if (first === 'all vegan' || first === 'vegan recipes' || first === 'everything') {
+          courseNoun = total === 1 ? 'vegan recipe' : 'vegan recipes';
+          restParts = rawFilterParts.slice(1);
+        }
+      }
+      const cuisineSet = new Set(['italian', 'mexican', 'asian', 'indian', 'mediterranean', 'middle eastern', 'american']);
+      const modMap = {
+        easy: 'easy',
+        'high protein': 'high-protein',
+        protein: 'high-protein',
+        budget: 'budget',
+        gf: 'gluten-free',
+        wfpb: 'WFPB',
+        'nut free': 'nut-free',
+        'soy free': 'soy-free',
+        comfort: 'comfort',
+        cozy: 'cozy',
+        fresh: 'fresh',
+      };
+      const adjs = [];
+      const cuis = [];
+      for (const item of restParts) {
+        const cleaned = item.replace(/\s*\+\d+$/, '').trim();
+        if (!cleaned) continue;
+        const low = cleaned.toLowerCase();
+        if (cuisineSet.has(low)) cuis.push(cleaned);
+        else if (modMap[low]) adjs.push(modMap[low]);
+        else adjs.push(cleaned.toLowerCase());
+      }
+      const mods = [...adjs, ...cuis].slice(0, 2);
+      const deckPhrase = `${total} ${mods.length ? `${mods.join(' ')} ` : ''}${courseNoun}`;
+
+      let title = 'Play Meal Match | SearchVeg';
+      let desc = `Swipe left or right on ${deckPhrase} to see what you match on!`;
       if (decoded.p.length === 1) {
         const host = decoded.n[0] || 'Someone';
         const yesCount = countMatchBits(decoded.p[0], total);
-        title = `${host} invited you to Meal Match (${yesCount}/${total} YES) | SearchVeg`;
-        desc = `Meal Match is a quick recipe swipe game! ${host} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. Swipe the same deck to see what you match on.`;
+        title = `${host} invited you to Play Meal Match (${yesCount}/${total} YES) | SearchVeg`;
+        desc = `Play Meal Match on SearchVeg! ${host} swiped ${deckPhrase} and said YES to ${yesCount}. Swipe left or right to see what you match on.`;
       } else {
         const names = decoded.p.map((_, idx) => decoded.n[idx] || `Player ${idx + 1}`).join(' & ');
         const fullMask = (1n << BigInt(total)) - 1n;
         const sharedMask = decoded.p.reduce((acc, m) => acc & m, fullMask);
         const sharedCount = countMatchBits(sharedMask, total);
         title = `Meal Match: ${names} (${sharedCount} ${sharedCount === 1 ? 'Match' : 'Matches'}) | SearchVeg`;
-        desc = `${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! Open to view results, add to your Meal Plan, or swipe to add your vote.`;
+        desc = `${names} swiped ${deckPhrase} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! Open to view results, add to your Meal Plan, or swipe to add your vote.`;
       }
       let previewImg = 'https://searchveg.com/default.png';
       const firstHash = decoded.d[0];

@@ -711,7 +711,7 @@ assert.ok(
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
     matchHtml.includes('id="dmIncludeVideosToggle" role="switch" aria-checked="true" checked') &&
     matchHtml.includes('/match/match.css?v=1.7') &&
-    matchHtml.includes('/match/match.js?v=2.0') &&
+    matchHtml.includes('/match/match.js?v=2.1') &&
     matchHtml.includes('Meal Match') &&
     !matchHtml.includes('Dinner Match') &&
     !matchHtml.includes('dm-slider-ticks') &&
@@ -735,10 +735,10 @@ const matchShareRes = await fetch(`${BASE}/match/?g=${sampleMatchToken}`);
 assert.equal(matchShareRes.status, 200, 'Expected 200 for /match/?g=<token>');
 const matchShareHtml = await matchShareRes.text();
 assert.ok(
-  matchShareHtml.includes('Alex invited you to Meal Match (4/40 YES)') &&
-    matchShareHtml.includes('Alex swiped 40 vegan recipes (Dinners · Easy) and said YES to 4') &&
-    matchShareHtml.includes('see what you match on'),
-  '/match/?g=<token> must decode 40-card BigInt base-36 masks accurately and use Meal Match + "you match on" wording'
+  matchShareHtml.includes('Alex invited you to Play Meal Match (4/40 YES)') &&
+    matchShareHtml.includes('Play Meal Match on SearchVeg! Alex swiped 40 easy vegan dinners and said YES to 4') &&
+    matchShareHtml.includes('Swipe left or right to see what you match on'),
+  '/match/?g=<token> must decode 40-card BigInt base-36 masks accurately and use Play Meal Match + seamless deck phrasing'
 );
 
 // 2-player returned/consolidated link OG preview check

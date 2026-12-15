@@ -626,11 +626,66 @@
         else if (cuisines.length > 1) parts.push(`${cuisines[0]} +${cuisines.length - 1}`);
 
         const extras = [...setupState.tags, ...setupState.diets, ...setupState.moods];
-        if (setupState.includeVideos) extras.push('Videos');
         extras.slice(0, 2).forEach((x) => parts.push(x === 'Protein' ? 'High Protein' : x));
         if (extras.length > 2) parts.push(`+${extras.length - 2}`);
 
         return parts.join(' · ').slice(0, 58);
+    }
+
+    function formatDeckPhrase(total, filterLabel) {
+        const rawParts = String(filterLabel || '')
+            .split('·')
+            .map((s) => s.trim())
+            .filter((s) => s && s.toLowerCase() !== 'videos' && !/^\+\d+$/.test(s));
+
+        let courseNoun = total === 1 ? 'vegan recipe' : 'vegan recipes';
+        let rest = rawParts;
+        if (rawParts.length > 0) {
+            const first = rawParts[0].toLowerCase();
+            if (first === 'dinners' || first === 'dinner') {
+                courseNoun = total === 1 ? 'vegan dinner' : 'vegan dinners';
+                rest = rawParts.slice(1);
+            } else if (first === 'sweets' || first === 'sweet') {
+                courseNoun = total === 1 ? 'vegan sweet' : 'vegan sweets';
+                rest = rawParts.slice(1);
+            } else if (first === 'snacks' || first === 'snack') {
+                courseNoun = total === 1 ? 'vegan snack' : 'vegan snacks';
+                rest = rawParts.slice(1);
+            } else if (first === 'all vegan' || first === 'vegan recipes' || first === 'everything') {
+                courseNoun = total === 1 ? 'vegan recipe' : 'vegan recipes';
+                rest = rawParts.slice(1);
+            }
+        }
+
+        const cuisineSet = new Set(['italian', 'mexican', 'asian', 'indian', 'mediterranean', 'middle eastern', 'american']);
+        const modMap = {
+            easy: 'easy',
+            'high protein': 'high-protein',
+            protein: 'high-protein',
+            budget: 'budget',
+            gf: 'gluten-free',
+            wfpb: 'WFPB',
+            'nut free': 'nut-free',
+            'soy free': 'soy-free',
+            comfort: 'comfort',
+            cozy: 'cozy',
+            fresh: 'fresh',
+        };
+
+        const adjectives = [];
+        const cuisines = [];
+        for (const item of rest) {
+            const cleaned = item.replace(/\s*\+\d+$/, '').trim();
+            if (!cleaned) continue;
+            const low = cleaned.toLowerCase();
+            if (cuisineSet.has(low)) cuisines.push(cleaned);
+            else if (modMap[low]) adjectives.push(modMap[low]);
+            else adjectives.push(cleaned.toLowerCase());
+        }
+
+        const mods = [...adjectives, ...cuisines].slice(0, 2);
+        const modPrefix = mods.length ? `${mods.join(' ')} ` : '';
+        return `${total} ${modPrefix}${courseNoun}`;
     }
 
     function shuffleArray(arr) {
@@ -1597,22 +1652,22 @@
         });
         const shareUrl = `${window.location.origin}/match/?g=${token}`;
         const total = game.deck.length;
-        const filterPart = game.filterLabel ? ` (${game.filterLabel})` : '';
+        const deckPhrase = formatDeckPhrase(total, game.filterLabel);
 
         let message = '';
         if (game.players.length === 1) {
             const p1 = game.players[0];
             const yesCount = countBits(p1.mask, total);
             message =
-                `🥗 Meal Match on SearchVeg! ${p1.name} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. ` +
-                `Swipe right or left on the same ${total} recipes to see what you match on:`;
+                `🥗 Play Meal Match on SearchVeg! ${p1.name} swiped ${deckPhrase} and said YES to ${yesCount}. ` +
+                `Swipe left or right to see what you match on:`;
         } else {
             const names = game.players.map((p) => p.name).join(' & ');
             const fullMask = (1n << BigInt(total)) - 1n;
             const sharedMask = game.players.reduce((acc, p) => acc & p.mask, fullMask);
             const sharedCount = countBits(sharedMask, total);
             message =
-                `🥗 Meal Match Results! ${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! ` +
+                `🥗 Play Meal Match on SearchVeg! ${names} swiped ${deckPhrase} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! ` +
                 `Open to view the matches, add to your Meal Plan, or swipe to add your vote:`;
         }
 
@@ -1981,16 +2036,17 @@
 
         // Bind result buttons
         const handleShareLink = async () => {
-            const fullShareText = `${message}\n${shareUrl}`;
+            const fullShareText = `${message}\n\n${shareUrl}`;
             if (navigator.share) {
                 try {
                     await navigator.share({
-                        title: 'Meal Match on SearchVeg',
-                        text: message,
-                        url: shareUrl,
+                        title: 'Play Meal Match on SearchVeg',
+                        text: fullShareText,
                     });
                     return;
-                } catch {}
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
             }
             try {
                 await navigator.clipboard.writeText(fullShareText);
