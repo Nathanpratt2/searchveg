@@ -1722,14 +1722,7 @@ try {
 
     if (visitData.count > 1) {
         const shuffleBtn = document.getElementById('shuffleIconBtn');
-        const luckyBtn = document.getElementById('luckyBtn');
         if (shuffleBtn) shuffleBtn.classList.add('jiggle');
-        if (luckyBtn) {
-            setTimeout(() => {
-                luckyBtn.classList.add('spin-catch');
-                setTimeout(() => luckyBtn.classList.remove('spin-catch'), 600);
-            }, 1000);
-        }
     }
 } catch (e) {
     console.error('Storage logic skipped', e);
@@ -3627,27 +3620,6 @@ function shuffleRecipes() {
     renderedCount = 0;
     document.getElementById('gallery').innerHTML = '';
     renderNextBatch();
-}
-
-function feelingLucky() {
-    ensureFullDataLoaded();
-    const btn = document.getElementById('luckyBtn');
-    const pool = (currentContext && currentContext.length > 0) ? currentContext : allRecipes;
-    if (pool.length === 0) return;
-
-    const randomRecipe = pool[Math.floor(Math.random() * pool.length)];
-    recordRecipeView(randomRecipe);
-
-    if (btn) {
-        if (btn.classList.contains('spin-catch')) return;
-        btn.classList.add('spin-catch');
-        setTimeout(() => {
-            btn.classList.remove('spin-catch');
-            svOpenExternal(randomRecipe.link);
-        }, 1000);
-    } else {
-        svOpenExternal(randomRecipe.link);
-    }
 }
 
 function toggleType(e, type) {
