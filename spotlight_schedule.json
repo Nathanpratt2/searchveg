@@ -2,6 +2,11 @@
   "_how_to_use": "Add entries to 'schedule' to hand-pick Creator of the Week. Use 'start_date' (any YYYY-MM-DD in that Mon-Sun week, e.g. the Monday) OR 'week' (e.g. '2026-W52'). Optional: 'end_date' for a custom date range, 'featured_recipe' (recipe URL to highlight + use as card image), and 'note' (short custom blurb). Any week not listed here picks a creator automatically.",
   "schedule": [
     {
+      "week": "2026-W51",
+      "start_date": "2026-12-14",
+      "creator": "Rhian's Recipes"
+    },
+    {
       "week": "2026-W52",
       "start_date": "2026-12-21",
       "creator": "Yup It's Vegan",
