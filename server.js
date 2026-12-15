@@ -1040,8 +1040,8 @@ app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
         const fullMask = (1n << BigInt(total)) - 1n;
         const sharedMask = decoded.p.reduce((acc, m) => acc & m, fullMask);
         const sharedCount = countMatchBits(sharedMask, total);
-        title = `Join ${names}’s Dinner Match (${total} recipes) | SearchVeg`;
-        desc = `${names} already swiped ${total} vegan recipes${filterPart} (${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'} so far). Swipe the same deck on SearchVeg to add your vote!`;
+        title = `Dinner Match: ${names} (${sharedCount} ${sharedCount === 1 ? 'Match' : 'Matches'}) | SearchVeg`;
+        desc = `${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! Open to view results, add to your Meal Plan, or swipe to add your vote.`;
       }
       let previewImg = 'https://searchveg.com/default.png';
       const firstHash = decoded.d[0];

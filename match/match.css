@@ -953,10 +953,34 @@ body.dark-mode .dm-action-circle--pass {
     margin-top: 26px;
 }
 
+.dm-section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
 .dm-section-heading {
     font-family: var(--font-display, 'Fraunces', Georgia, serif);
     font-size: 1.32rem;
-    margin: 0 0 4px;
+    margin: 0;
+}
+
+.dm-planner-jump-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft, rgba(77, 115, 32, 0.11));
+    transition: opacity 0.15s ease;
+}
+
+.dm-planner-jump-link:hover {
+    text-decoration: underline;
 }
 
 .dm-section-desc {
@@ -1146,6 +1170,28 @@ body.dark-mode .dm-action-circle--pass {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+}
+
+.dm-merge-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dm-merge-input-row .dm-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.dm-merge-error {
+    margin: 4px 0 0;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+body.dark-mode .dm-merge-error {
+    color: #fca5a5;
 }
 
 /* Toast notification */

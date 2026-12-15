@@ -66,8 +66,11 @@ const matchCssSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.css'), 'utf-
 assert.ok(!matchCssSrc.includes('--accent-green') && matchCssSrc.includes('--accent-color') && matchCssSrc.includes('.dm-slider-fill'), 'match.css must use defined --accent-color tokens (never undefined --accent-green) and style .dm-slider-fill');
 assert.ok(
   matchJsSrc.includes('sv_meal_plan') &&
+    matchJsSrc.includes('sv_match_my_decks') &&
     matchJsSrc.includes('encodeGameToken') &&
     matchJsSrc.includes('parseMaskBigInt') &&
+    matchJsSrc.includes('renderResultsScreen') &&
+    matchJsSrc.includes('mergeLinkIntoCurrentGame') &&
     matchJsSrc.includes('dmPassModal') &&
     matchJsSrc.includes('see what you match on') &&
     !matchJsSrc.includes('see what we match on') &&
@@ -75,7 +78,7 @@ assert.ok(
     !matchJsSrc.includes('dm-share-preview') &&
     !/partner/i.test(matchJsSrc) &&
     !/tonight/i.test(matchJsSrc),
-  'match.js must include BigInt 50-card tokens, pass-the-phone, meal plan sync, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
+  'match.js must include BigInt 50-card tokens, local deck tracking, results rendering, link merging, pass-the-phone, meal plan sync, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
 );
 assert.ok(
   mobileNavJsSrc.includes('data-sv-tab="plan"') &&
@@ -694,17 +697,19 @@ assert.ok(
   matchHtml.includes('id="dmSetupScreen"') &&
     matchHtml.includes('id="dmPlayScreen"') &&
     matchHtml.includes('id="dmInviteScreen"') &&
+    matchHtml.includes('id="dmViewResultsBtn"') &&
+    matchHtml.includes('id="dmMergeModal"') &&
     matchHtml.includes('id="dmCountSlider"') &&
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
-    matchHtml.includes('/match/match.css?v=1.2') &&
-    matchHtml.includes('/match/match.js?v=1.2') &&
+    matchHtml.includes('/match/match.css?v=1.3') &&
+    matchHtml.includes('/match/match.js?v=1.3') &&
     !matchHtml.includes('dm-slider-ticks') &&
     !matchHtml.includes('id="dmSourceGroup"') &&
     !matchHtml.includes('id="dmSoundBtn"') &&
     !/partner/i.test(matchHtml) &&
     !/tonight/i.test(matchHtml),
-  '/match/ must render 5–50 slider (default 20) with single live readout, no ticks, family wording, no "tonight", v1.2 assets, and omit Deck Source & sound toggle'
+  '/match/ must render 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v1.3 assets, and omit Deck Source & sound toggle'
 );
 
 // Dynamic OG preview for shared Dinner Match link (?g=<token>) — including 40-card BigInt/base36 mask (>32 bits!)
@@ -724,6 +729,29 @@ assert.ok(
     matchShareHtml.includes('Alex swiped 40 vegan recipes (Dinners · Easy) and said YES to 4') &&
     matchShareHtml.includes('see what you match on for dinner'),
   '/match/?g=<token> must decode 40-card BigInt base-36 masks accurately and use "you match on" wording'
+);
+
+// 2-player returned/consolidated link OG preview check
+const mask40P2 = (1n << 0n) | (1n << 35n) | (1n << 12n); // 2 shared matches with mask40 (bits 0 and 35)
+const sampleTwoPlayerPayload = {
+  v: 1,
+  n: ['Alex', 'Sam'],
+  f: 'Dinners · Easy',
+  d: fortyHashes,
+  p: [mask40.toString(36), mask40P2.toString(36)],
+};
+const sampleTwoPlayerToken = Buffer.from(JSON.stringify(sampleTwoPlayerPayload), 'utf-8')
+  .toString('base64')
+  .replace(/\+/g, '-')
+  .replace(/\//g, '_')
+  .replace(/=+$/, '');
+const matchTwoShareRes = await fetch(`${BASE}/match/?g=${sampleTwoPlayerToken}`);
+assert.equal(matchTwoShareRes.status, 200, 'Expected 200 for 2-player /match/?g=<token>');
+const matchTwoShareHtml = await matchTwoShareRes.text();
+assert.ok(
+  matchTwoShareHtml.includes('Dinner Match: Alex &amp; Sam (2 Matches) | SearchVeg') &&
+    matchTwoShareHtml.includes('Open to view results, add to your Meal Plan, or swipe to add your vote.'),
+  '2-player /match/?g=<token> must render consolidated results OG title and Meal Plan description'
 );
 
 for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/_layouts/blog_layout.html']) {

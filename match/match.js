@@ -4,6 +4,7 @@
     const SAVED_KEY = 'saved_recipes';
     const MEAL_PLAN_KEY = 'sv_meal_plan';
     const NAME_KEY = 'sv_match_name';
+    const MY_DECKS_KEY = 'sv_match_my_decks';
     const PLAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const MIN_CARDS = 5;
     const MAX_CARDS = 50;
@@ -194,6 +195,35 @@
             };
         } catch {
             return null;
+        }
+    }
+
+    function getDeckSignature(hashes) {
+        if (!Array.isArray(hashes) || !hashes.length) return '';
+        return `${hashes.slice(0, 6).join(',')}:${hashes.length}`;
+    }
+
+    function markDeckSwipedLocally(hashes) {
+        const sig = getDeckSignature(hashes);
+        if (!sig) return;
+        try {
+            const raw = localStorage.getItem(MY_DECKS_KEY);
+            const list = raw ? JSON.parse(raw) : [];
+            const next = Array.isArray(list) ? list.filter((x) => x !== sig) : [];
+            next.unshift(sig);
+            localStorage.setItem(MY_DECKS_KEY, JSON.stringify(next.slice(0, 25)));
+        } catch {}
+    }
+
+    function hasSwipedDeckLocally(hashes) {
+        const sig = getDeckSignature(hashes);
+        if (!sig) return false;
+        try {
+            const raw = localStorage.getItem(MY_DECKS_KEY);
+            const list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) && list.includes(sig);
+        } catch {
+            return false;
         }
     }
 
@@ -672,10 +702,18 @@
         game.filterLabel = decoded.f || 'Vegan Recipes';
         game.players = players;
 
+        // If this device already swiped this deck and 2+ players are in the link
+        // (e.g. Player 2 or 3 sent results back to Player 1), jump straight to Results!
+        if (players.length >= 2 && hasSwipedDeckLocally(resolvedHashes)) {
+            renderResultsScreen({ celebrate: true });
+            return;
+        }
+
         const titleEl = document.getElementById('dmInviteTitle');
         const leadEl = document.getElementById('dmInviteLead');
         const summaryEl = document.getElementById('dmInviteSummary');
         const joinNameInput = document.getElementById('dmJoinPlayerName');
+        const viewResultsBtn = document.getElementById('dmViewResultsBtn');
 
         try {
             const savedName = localStorage.getItem(NAME_KEY);
@@ -690,6 +728,7 @@
         const estMin = total <= 15 ? '~1 min' : (total <= 30 ? '~2 min' : '~3 min');
 
         if (players.length === 1) {
+            if (viewResultsBtn) viewResultsBtn.hidden = true;
             titleEl.textContent = `${host.name} invited you to Dinner Match!`;
             leadEl.textContent = `${host.name} swiped through ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''} and said YES to ${hostYes}.`;
             summaryEl.innerHTML =
@@ -701,8 +740,12 @@
             const fullMask = (1n << BigInt(total)) - 1n;
             const sharedMask = players.reduce((acc, p) => acc & p.mask, fullMask);
             const sharedCount = countBits(sharedMask, total);
+            if (viewResultsBtn) {
+                viewResultsBtn.hidden = false;
+                viewResultsBtn.textContent = `View Matches & Results (${sharedCount}) →`;
+            }
             titleEl.textContent = `Join ${namesJoined}’s Dinner Match!`;
-            leadEl.textContent = `${players.length} people already swiped these ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''}. Add your votes to see what everyone agrees on!`;
+            leadEl.textContent = `${players.length} people already swiped these ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''}. Add your votes, or view the matches so far!`;
             summaryEl.innerHTML =
                 `<div class="dm-stat-box"><span class="dm-stat-val">${total}</span><span class="dm-stat-lbl">Recipes in Deck</span></div>` +
                 `<div class="dm-stat-box"><span class="dm-stat-val">${players.length}</span><span class="dm-stat-lbl">Players So Far</span></div>` +
@@ -1068,8 +1111,8 @@
             const sharedMask = game.players.reduce((acc, p) => acc & p.mask, fullMask);
             const sharedCount = countBits(sharedMask, total);
             message =
-                `🥗 Dinner Match on SearchVeg! ${names} already swiped ${total} vegan recipes${filterPart} (${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'} so far). ` +
-                `Swipe the same deck to add your vote for dinner:`;
+                `🥗 Dinner Match Results! ${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! ` +
+                `Open to view the matches, add to your Meal Plan, or swipe to add your vote:`;
         }
 
         return { token, shareUrl, message };
@@ -1123,16 +1166,85 @@
         );
     }
 
-    function finishCurrentPlayerTurn() {
-        let mask = 0n;
-        game.currentVotes.forEach((yes, i) => {
-            if (yes) mask |= (1n << BigInt(i));
-        });
-        game.players.push({
-            name: game.currentPlayer || `Player ${game.players.length + 1}`,
-            mask,
+    function mergeLinkIntoCurrentGame(rawInput) {
+        const text = String(rawInput || '').trim();
+        if (!text) return { ok: false, error: 'Paste a returned Dinner Match link first.' };
+
+        let token = '';
+        const queryMatch = text.match(/[?&]g=([A-Za-z0-9_-]+)/);
+        if (queryMatch) {
+            token = queryMatch[1];
+        } else if (/^[A-Za-z0-9_-]{12,}$/.test(text)) {
+            token = text;
+        }
+        if (!token) {
+            return { ok: false, error: 'Couldn’t find a Dinner Match link in what you pasted.' };
+        }
+
+        const decoded = decodeGameToken(token);
+        if (!decoded) {
+            return { ok: false, error: 'That link looks incomplete or invalid.' };
+        }
+
+        // Build lookup from incoming deck hash -> incoming bit index
+        const incomingIndexByHash = new Map();
+        decoded.d.forEach((h, i) => {
+            if (!incomingIndexByHash.has(h)) incomingIndexByHash.set(h, i);
         });
 
+        let overlapCount = 0;
+        game.hashes.forEach((h) => {
+            if (incomingIndexByHash.has(h)) overlapCount++;
+        });
+        if (overlapCount === 0 || overlapCount < Math.ceil(game.hashes.length * 0.5)) {
+            return { ok: false, error: 'That link is from a different deck of recipes.' };
+        }
+
+        const addedNames = [];
+        decoded.p.forEach((origMask, pIdx) => {
+            const name = decoded.n[pIdx] || `Player ${game.players.length + 1}`;
+            let remappedMask = 0n;
+            game.hashes.forEach((h, localIdx) => {
+                const incomingBit = incomingIndexByHash.get(h);
+                if (incomingBit !== undefined && hasVoteBit(origMask, incomingBit)) {
+                    remappedMask |= (1n << BigInt(localIdx));
+                }
+            });
+
+            // Deduplicate identical players (e.g. Player 1 appears in both returned links)
+            const alreadyPresent = game.players.some(
+                (existing) => existing.name.toLowerCase() === name.toLowerCase() && existing.mask === remappedMask
+            );
+            if (!alreadyPresent) {
+                game.players.push({ name, mask: remappedMask });
+                addedNames.push(name);
+            }
+        });
+
+        if (addedNames.length === 0) {
+            return { ok: false, error: 'Those votes are already included in these results.' };
+        }
+
+        return { ok: true, addedNames };
+    }
+
+    function openMergeModal() {
+        const modal = document.getElementById('dmMergeModal');
+        const input = document.getElementById('dmMergeInput');
+        const err = document.getElementById('dmMergeError');
+        if (input) input.value = '';
+        if (err) {
+            err.textContent = '';
+            err.hidden = true;
+        }
+        if (modal) {
+            modal.hidden = false;
+            setTimeout(() => input && input.focus(), 40);
+        }
+    }
+
+    function renderResultsScreen(opts) {
+        const celebrate = !opts || opts.celebrate !== false;
         const { token, shareUrl, message } = buildSharePayloadAndCopy();
         window.history.replaceState({}, '', `/match/?g=${token}`);
 
@@ -1153,12 +1265,15 @@
                     : `Tough crowd, ${escapeHtml(p1.name)}!`;
             const heroSub =
                 yesIndices.length > 0
-                    ? `You said YES to <strong>${yesIndices.length} of ${total}</strong> vegan recipes. Send your Dinner Match link to see which ones you match on—or pass the phone right now!`
+                    ? `You said YES to <strong>${yesIndices.length} of ${total}</strong> vegan recipes. Send your link to family or friends—when they text theirs back, you’ll see all your matches right here.`
                     : `You passed on all ${total} recipes! Try tweaking your filters or deal a fresh deck.`;
 
             const picksGridHtml = yesIndices.length
                 ? `<div class="dm-section-block">` +
-                  `  <h2 class="dm-section-heading">Your YES Picks (${yesIndices.length})</h2>` +
+                  `  <div class="dm-section-header-row">` +
+                  `    <h2 class="dm-section-heading">Your YES Picks (${yesIndices.length})</h2>` +
+                  `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>` +
+                  `  </div>` +
                   `  <p class="dm-section-desc">Your family or friends won’t see these until after they finish swiping.</p>` +
                   `  <div class="dm-matches-grid">` +
                   yesIndices.map((i) => renderRecipeResultCardHtml(game.deck[i], i, 'Your YES ♥', false)).join('') +
@@ -1174,7 +1289,8 @@
                 (yesIndices.length > 0
                     ? `<div class="dm-results-cta-row">` +
                       `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmShareLinkBtn">Share Match Link</button>` +
-                      `  <button type="button" class="dm-btn dm-btn--lg" id="dmPassPhoneBtn">Pass the Phone</button>` +
+                      `  <button type="button" class="dm-btn" id="dmPassPhoneBtn">Pass the Phone</button>` +
+                      `  <button type="button" class="dm-btn" id="dmMergeLinkBtn">Combine Returned Link</button>` +
                       `  <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                       `</div>`
                     : `<div class="dm-results-cta-row">` +
@@ -1198,7 +1314,7 @@
             partialIndices.sort((a, b) => voteCounts[b].length - voteCounts[a].length);
 
             const hasMatch = unanimousIndices.length > 0;
-            if (hasMatch) {
+            if (hasMatch && celebrate) {
                 launchConfetti();
             }
 
@@ -1215,12 +1331,15 @@
                 ? (unanimousIndices.length === 1 ? 'It’s a Dinner Match!' : `${unanimousIndices.length} Dinner Matches!`)
                 : 'No Unanimous Match Yet!';
             const heroSub = hasMatch
-                ? `${escapeHtml(namesList)} all said YES to ${unanimousIndices.length === 1 ? 'this vegan recipe' : `these ${unanimousIndices.length} vegan recipes`}. Pick one to cook or add it straight to your Meal Plan!`
-                : `You didn’t overlap on any of the ${total} recipes this round—check out everyone’s favorites below or deal a quick tiebreaker!`;
+                ? `${escapeHtml(namesList)} all said YES to ${unanimousIndices.length === 1 ? 'this vegan recipe' : `these ${unanimousIndices.length} vegan recipes`}. Pick one to cook, add to your Meal Plan, or send results back to the group!`
+                : `You didn’t overlap on any of the ${total} recipes this round—check out everyone’s favorites below, combine another link, or deal a fresh deck!`;
 
             const unanimousSection = hasMatch
                 ? `<div class="dm-section-block">` +
-                  `  <h2 class="dm-section-heading">Everyone Said YES (${unanimousIndices.length})</h2>` +
+                  `  <div class="dm-section-header-row">` +
+                  `    <h2 class="dm-section-heading">Everyone Said YES (${unanimousIndices.length})</h2>` +
+                  `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>` +
+                  `  </div>` +
                   `  <p class="dm-section-desc">Your winning dinner options—save them or drop one right into your weekly Meal Plan.</p>` +
                   `  <div class="dm-matches-grid">` +
                   unanimousIndices
@@ -1233,7 +1352,10 @@
             const runnerUpTitle = numPlayers > 2 ? 'Close Calls & Other YES Picks' : (hasMatch ? 'Other Individual Picks' : 'Everyone’s YES Picks');
             const runnerUpSection = partialIndices.length
                 ? `<div class="dm-section-block">` +
-                  `  <h2 class="dm-section-heading">${runnerUpTitle} (${partialIndices.length})</h2>` +
+                  `  <div class="dm-section-header-row">` +
+                  `    <h2 class="dm-section-heading">${runnerUpTitle} (${partialIndices.length})</h2>` +
+                  (!hasMatch ? `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>` : '') +
+                  `  </div>` +
                   `  <p class="dm-section-desc">Great backup ideas if you want a second choice.</p>` +
                   `  <div class="dm-matches-grid">` +
                   partialIndices
@@ -1254,9 +1376,10 @@
                 `  <p class="dm-results-sub">${heroSub}</p>` +
                 playersStripHtml +
                 `  <div class="dm-results-cta-row">` +
-                `    <button type="button" class="dm-btn dm-btn--primary" id="dmShareLinkBtn">Invite Another Person</button>` +
+                `    <button type="button" class="dm-btn dm-btn--primary" id="dmShareLinkBtn">Share Results / Invite Next</button>` +
+                `    <button type="button" class="dm-btn" id="dmMergeLinkBtn">Combine Another Link</button>` +
                 `    <button type="button" class="dm-btn" id="dmPassPhoneBtn">Pass the Phone</button>` +
-                `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">Play Again</button>` +
+                `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                 `  </div>` +
                 `</div>` +
                 unanimousSection +
@@ -1278,11 +1401,13 @@
             }
             try {
                 await navigator.clipboard.writeText(fullShareText);
-                showToast('Match link & invite copied! Paste it in a text.');
+                showToast('Results link copied! Paste it in your group chat or text.');
             } catch {
                 showToast('Share link ready in your address bar!');
             }
         });
+
+        document.getElementById('dmMergeLinkBtn')?.addEventListener('click', openMergeModal);
 
         document.getElementById('dmPassPhoneBtn')?.addEventListener('click', () => {
             const modal = document.getElementById('dmPassModal');
@@ -1330,6 +1455,19 @@
         showScreen('RESULTS');
     }
 
+    function finishCurrentPlayerTurn() {
+        let mask = 0n;
+        game.currentVotes.forEach((yes, i) => {
+            if (yes) mask |= (1n << BigInt(i));
+        });
+        game.players.push({
+            name: game.currentPlayer || `Player ${game.players.length + 1}`,
+            mask,
+        });
+        markDeckSwipedLocally(game.hashes);
+        renderResultsScreen({ celebrate: true });
+    }
+
     function wireModalsAndInvite() {
         const joinBtn = document.getElementById('dmJoinStartBtn');
         const joinInput = document.getElementById('dmJoinPlayerName');
@@ -1349,36 +1487,87 @@
             }
         });
 
+        document.getElementById('dmViewResultsBtn')?.addEventListener('click', () => {
+            if (game.players.length >= 2) {
+                renderResultsScreen({ celebrate: true });
+            }
+        });
+
         document.getElementById('dmStartFreshFromInviteBtn')?.addEventListener('click', () => {
             window.history.replaceState({}, '', '/match/');
             showScreen('SETUP');
             updateSetupPoolUi();
         });
 
-        const modal = document.getElementById('dmPassModal');
+        const passModal = document.getElementById('dmPassModal');
         const passInput = document.getElementById('dmPassNextName');
         const confirmPass = () => {
             const rawName = (passInput?.value || '').trim().slice(0, 24);
             game.currentPlayer = rawName || `Player ${game.players.length + 1}`;
-            if (modal) modal.hidden = true;
+            if (passModal) passModal.hidden = true;
             startSwipeSession();
         };
         document.getElementById('dmPassCancelBtn')?.addEventListener('click', () => {
-            if (modal) modal.hidden = true;
+            if (passModal) passModal.hidden = true;
         });
-        modal?.addEventListener('click', (ev) => {
-            if (ev.target === modal) modal.hidden = true;
-        });
-        document.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Escape' && modal && !modal.hidden) {
-                modal.hidden = true;
-            }
+        passModal?.addEventListener('click', (ev) => {
+            if (ev.target === passModal) passModal.hidden = true;
         });
         document.getElementById('dmPassConfirmBtn')?.addEventListener('click', confirmPass);
         passInput?.addEventListener('keydown', (ev) => {
             if (ev.key === 'Enter') {
                 ev.preventDefault();
                 confirmPass();
+            }
+        });
+
+        // Combine Another Link modal
+        const mergeModal = document.getElementById('dmMergeModal');
+        const mergeInput = document.getElementById('dmMergeInput');
+        const mergeErr = document.getElementById('dmMergeError');
+        const confirmMerge = () => {
+            const res = mergeLinkIntoCurrentGame(mergeInput?.value || '');
+            if (!res.ok) {
+                if (mergeErr) {
+                    mergeErr.textContent = res.error;
+                    mergeErr.hidden = false;
+                }
+                return;
+            }
+            if (mergeModal) mergeModal.hidden = true;
+            renderResultsScreen({ celebrate: true });
+            showToast(`Added ${res.addedNames.join(' & ')} — ${game.players.length} players combined!`);
+        };
+        document.getElementById('dmMergeCancelBtn')?.addEventListener('click', () => {
+            if (mergeModal) mergeModal.hidden = true;
+        });
+        mergeModal?.addEventListener('click', (ev) => {
+            if (ev.target === mergeModal) mergeModal.hidden = true;
+        });
+        document.getElementById('dmMergeConfirmBtn')?.addEventListener('click', confirmMerge);
+        mergeInput?.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                confirmMerge();
+            }
+        });
+        document.getElementById('dmMergePasteBtn')?.addEventListener('click', async () => {
+            try {
+                const clip = await navigator.clipboard.readText();
+                if (clip && mergeInput) {
+                    mergeInput.value = clip.trim();
+                    if (mergeErr) mergeErr.hidden = true;
+                }
+            } catch {
+                showToast('Long-press or Ctrl+V to paste the link');
+                mergeInput?.focus();
+            }
+        });
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+                if (passModal && !passModal.hidden) passModal.hidden = true;
+                if (mergeModal && !mergeModal.hidden) mergeModal.hidden = true;
             }
         });
     }
