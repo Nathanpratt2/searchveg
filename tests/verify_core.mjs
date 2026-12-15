@@ -400,9 +400,24 @@ assert.ok(
 );
 assert.ok(
   watchJsSrc.includes('trackWatchTrendingInteraction') &&
-    watchJsSrc.includes('watch_complete') &&
+    watchJsSrc.includes('getWatchCompleteAction') &&
+    watchJsSrc.includes('getMinRealWatchMs') &&
+    watchJsSrc.includes('getTrendingActionFamily') &&
+    watchJsSrc.includes('watch_complete_xs') &&
+    watchJsSrc.includes('watch_complete_60') &&
+    watchJsSrc.includes('watch_complete_90') &&
+    watchJsSrc.includes("meal_plan") &&
+    watchJsSrc.includes('isScrubbing || document.hidden') &&
     watchJsSrc.includes('sv_video_trending_local_v1'),
-  'watch.js must track 85%+ video completions and write local Trending signals'
+  'watch.js must track duration-weighted 85%+ video completions, meal_plan adds, action-family dedup, and block background-tab watch inflation'
+);
+assert.ok(
+  appJs.includes('getTrendingActionFamily') &&
+    appJs.includes('aggregateSingleUserDecayedPoints') &&
+    appJs.includes('WATCH_TREND_MIN_HOT_SCORE = 2.5') &&
+    appJs.includes('WATCH_TREND_BURST_CAP = 13.0') &&
+    appJs.includes("'meal_plan'"),
+  'app.js must normalize action-family dedup, track manual meal_plan adds, raise hot floor to 2.5, and cap single-user local boosts'
 );
 assert.ok(appJs.includes('activeSimilarVideoId') && appJs.includes('loadSimilarForVideo'), 'app.js must support /?similar=<videoId> similar recipes view');
 

@@ -215,10 +215,40 @@ function initTrackedEvents() {
 }
 initTrackedEvents();
 
+function normalizeTrendingTrackUrl(rawUrl) {
+    try {
+        const u = new URL(String(rawUrl || '').trim());
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        const pathname = u.pathname.replace(/\/+$/, '').toLowerCase();
+        return `${host}${pathname}`;
+    } catch {
+        return String(rawUrl || '').trim().toLowerCase();
+    }
+}
+
+function getTrendingActionFamily(action) {
+    const a = String(action || '');
+    if (a === 'click' || a === 'click_search' || a === 'click_similar') return 'click';
+    if (a === 'save' || a === 'save_search' || a === 'watch_save') return 'save';
+    if (a === 'share' || a === 'share_search' || a === 'watch_share') return 'share';
+    if (a.startsWith('watch_complete')) return 'watch_complete';
+    return a;
+}
+
 function trackInteraction(link, action) {
     if (!link || !action) return;
-    const eventKey = `${action}|${link}`;
-    if (trackedEventsSet.has(eventKey)) return;
+    const family = getTrendingActionFamily(action);
+    const normUrl = normalizeTrendingTrackUrl(link);
+    const eventKey = `${family}|${normUrl}`;
+    const legacyKey = `${action}|${link}`;
+    const legacyFamilyRawKey = `${family}|${link}`;
+    if (
+        trackedEventsSet.has(eventKey) ||
+        trackedEventsSet.has(legacyKey) ||
+        trackedEventsSet.has(legacyFamilyRawKey)
+    ) {
+        return;
+    }
     try {
         fetch(`${SUPABASE_URL}/rest/v1/recipe_interactions`, {
             method: 'POST',
@@ -846,7 +876,7 @@ function updatePlanButtonBadge() {
     btn.classList.toggle('active-filter', isMealPlanView);
 }
 
-function addRecipeToPlan(day, recipe) {
+function addRecipeToPlan(day, recipe, isAutomated = false) {
     if (!PLAN_DAYS.includes(day) || !recipe || !recipe.link) return;
     const list = mealPlan[day] || [];
     if (list.some(item => item.link === recipe.link)) {
@@ -861,6 +891,9 @@ function addRecipeToPlan(day, recipe) {
     });
     mealPlan[day] = list.slice(0, 4);
     persistMealPlan();
+    if (!isAutomated) {
+        trackInteraction(recipe._trackLink || recipe.link, 'meal_plan');
+    }
     if (isMealPlanView) renderMealPlanPanel();
     showToast(`Added to ${day}!`);
 }
@@ -880,7 +913,7 @@ function surpriseForDay(day) {
     const fresh = source.filter(r => !usedLinks.has(r.link));
     const pickPool = fresh.length > 0 ? fresh : source;
     const pick = pickPool[Math.floor(Math.random() * Math.min(pickPool.length, 400))];
-    if (pick) addRecipeToPlan(day, pick);
+    if (pick) addRecipeToPlan(day, pick, true);
 }
 
 function autoFillMealPlan() {
@@ -2326,7 +2359,8 @@ let isWatchVideosLoading = false;
 let isWatchVideosLoaded = false;
 const WATCH_LOCAL_TRENDS_KEY = 'sv_video_trending_local_v1';
 const WATCH_TREND_HALF_LIFE_DAYS = 3.0;
-const WATCH_TREND_MIN_HOT_SCORE = 1.5;
+const WATCH_TREND_MIN_HOT_SCORE = 2.5;
+const WATCH_TREND_BURST_CAP = 13.0;
 
 function normalizeRecipeUrlForVideo(rawUrl) {
     try {
@@ -2339,6 +2373,18 @@ function normalizeRecipeUrlForVideo(rawUrl) {
     }
 }
 
+function aggregateSingleUserDecayedPoints(decayedList) {
+    if (!Array.isArray(decayedList) || decayedList.length === 0) return 0;
+    const sorted = decayedList.slice().sort((a, b) => b - a);
+    let total = 0;
+    for (let i = 0; i < sorted.length; i++) {
+        if (i === 0) total += sorted[i];
+        else if (i === 1) total += sorted[i] * 0.45;
+        else total += sorted[i] * 0.20;
+    }
+    return Math.min(total, WATCH_TREND_BURST_CAP);
+}
+
 function getLocalVideoTrendingBoosts() {
     const byVideoId = new Map();
     const byRecipeNorm = new Map();
@@ -2348,6 +2394,8 @@ function getLocalVideoTrendingBoosts() {
         const entries = JSON.parse(raw);
         if (!Array.isArray(entries)) return { byVideoId, byRecipeNorm };
         const now = Date.now();
+        const videoBuckets = new Map();
+        const recipeBuckets = new Map();
         entries.forEach(ev => {
             if (!ev || typeof ev !== 'object') return;
             const pts = Number(ev.pts || 0);
@@ -2358,15 +2406,23 @@ function getLocalVideoTrendingBoosts() {
             const decayed = pts * Math.pow(0.5, ageDays / WATCH_TREND_HALF_LIFE_DAYS);
             if (ev.id) {
                 const vid = String(ev.id);
-                byVideoId.set(vid, (byVideoId.get(vid) || 0) + decayed);
+                if (!videoBuckets.has(vid)) videoBuckets.set(vid, []);
+                videoBuckets.get(vid).push(decayed);
             }
             const recipeTarget = ev.recipe_url || (ev.link && !/youtube\.com\/shorts\//i.test(ev.link) ? ev.link : '');
             if (recipeTarget) {
                 const norm = normalizeRecipeUrlForVideo(recipeTarget);
                 if (norm) {
-                    byRecipeNorm.set(norm, (byRecipeNorm.get(norm) || 0) + decayed);
+                    if (!recipeBuckets.has(norm)) recipeBuckets.set(norm, []);
+                    recipeBuckets.get(norm).push(decayed);
                 }
             }
+        });
+        videoBuckets.forEach((vals, vid) => {
+            byVideoId.set(vid, aggregateSingleUserDecayedPoints(vals));
+        });
+        recipeBuckets.forEach((vals, norm) => {
+            byRecipeNorm.set(norm, aggregateSingleUserDecayedPoints(vals));
         });
     } catch {}
     return { byVideoId, byRecipeNorm };
@@ -4369,7 +4425,15 @@ function computeFilteredRecipes(overrides = null) {
             }
         }
 
-        const topVideoCards = scoredVideoCards.slice(0, 6);
+        const topVideoCards = [];
+        const videoCreatorCounts = new Map();
+        for (let i = 0; i < scoredVideoCards.length && topVideoCards.length < 6; i++) {
+            const card = scoredVideoCards[i];
+            const creatorKey = String(card.blog_name || '').trim().toLowerCase();
+            if (creatorKey && (videoCreatorCounts.get(creatorKey) || 0) >= 2) continue;
+            topVideoCards.push(card);
+            if (creatorKey) videoCreatorCounts.set(creatorKey, (videoCreatorCounts.get(creatorKey) || 0) + 1);
+        }
         for (let i = 0; i < topVideoCards.length; i++) {
             filtered.push(topVideoCards[i]);
         }

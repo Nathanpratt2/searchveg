@@ -4069,7 +4069,8 @@ print(
 TRENDING_HALF_LIFE_DAYS = 3.0
 MIN_TRENDING = 7
 MAX_TRENDING = 8
-MIN_HOT_SCORE = 1.5
+MIN_HOT_SCORE = 2.5
+MAX_PER_CREATOR_TRENDING = 2
 
 trending_map = {}
 trending_events_count = 0
@@ -4116,6 +4117,7 @@ try:
                         return ""
 
                 recipe_title_map = {r['link']: r['title'] for r in final_pruned_list}
+                recipe_blog_map = {r['link']: (r.get('blog_name') or '').strip().lower() for r in final_pruned_list}
                 norm_to_recipe_link = {}
                 for r in final_pruned_list:
                     nk = _norm_trend_url(r.get('link'))
@@ -4165,12 +4167,14 @@ try:
                         if isinstance(v_list, list) and v_list:
                             valid_vid_links = set()
                             norm_to_vid_links = {}
+                            vid_creator_by_link = {}
                             for v in v_list:
                                 vid_id = str(v.get("id") or "").strip()
                                 if not vid_id:
                                     continue
                                 yt_link = f"https://www.youtube.com/shorts/{vid_id}"
                                 valid_vid_links.add(yt_link)
+                                vid_creator_by_link[yt_link] = str(v.get("creator") or "").strip().lower()
                                 norm_to_vid_links.setdefault(_norm_trend_url(yt_link), []).append(yt_link)
                                 if v.get("recipe_url"):
                                     norm_to_vid_links.setdefault(_norm_trend_url(v["recipe_url"]), []).append(yt_link)
@@ -4190,10 +4194,19 @@ try:
                                 half_life_days=TRENDING_HALF_LIFE_DAYS,
                                 min_hot_score=MIN_HOT_SCORE,
                             )
-                            top_vid_links = {
-                                l for l, s in sorted(vid_scores.items(), key=lambda kv: kv[1], reverse=True)[:12]
-                                if s >= MIN_HOT_SCORE
-                            }
+                            top_vid_links = set()
+                            vid_creator_counts = {}
+                            for l, s in sorted(vid_scores.items(), key=lambda kv: kv[1], reverse=True):
+                                if s < MIN_HOT_SCORE:
+                                    break
+                                c_key = vid_creator_by_link.get(l, "")
+                                if c_key and vid_creator_counts.get(c_key, 0) >= MAX_PER_CREATOR_TRENDING:
+                                    continue
+                                top_vid_links.add(l)
+                                if c_key:
+                                    vid_creator_counts[c_key] = vid_creator_counts.get(c_key, 0) + 1
+                                if len(top_vid_links) >= 12:
+                                    break
                             vid_score_by_id = {}
                             for v in v_list:
                                 vid_id = str(v.get("id") or "").strip()
@@ -4258,14 +4271,20 @@ try:
                     reverse=True
                 )
 
-                # Pass 1: Select top recipes while deduplicating same-search topic collisions.
+                # Pass 1: Select top recipes while deduplicating same-search topic collisions
+                # and capping any single blog/creator to MAX_PER_CREATOR_TRENDING slots.
                 # Always keep picking until we have at least MIN_TRENDING (7) despite the score floor.
                 top_scored = []
                 accepted_links = set()
+                accepted_creator_counts = {}
 
                 for link in sorted_candidates:
                     if len(top_scored) >= MIN_TRENDING and scores[link] < MIN_HOT_SCORE:
                         break
+
+                    curr_blog = recipe_blog_map.get(link, "")
+                    if curr_blog and accepted_creator_counts.get(curr_blog, 0) >= MAX_PER_CREATOR_TRENDING:
+                        continue
 
                     curr_time = latest_interaction_time.get(link)
                     curr_words = get_title_keywords(recipe_title_map.get(link, ""))
@@ -4294,6 +4313,8 @@ try:
 
                     top_scored.append((link, scores[link]))
                     accepted_links.add(link)
+                    if curr_blog:
+                        accepted_creator_counts[curr_blog] = accepted_creator_counts.get(curr_blog, 0) + 1
 
                     if len(top_scored) == MAX_TRENDING:
                         break

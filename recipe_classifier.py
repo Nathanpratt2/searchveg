@@ -538,9 +538,73 @@ def filter_recipes_by_category(recipes, cat, taxonomy):
     return out
 
 
-def calculate_trending_map(interactions, valid_links_set, now_utc, half_life_days=3.0, min_hot_score=1.5):
-    """Computes exponentially decayed trending scores from interaction events."""
-    scores = {}
+TRENDING_ACTION_POINTS = {
+    "watch_complete_xs": 1.5,   # < 15s clip (lowest of any real event; cannot clear hot floor alone)
+    "watch_complete_s": 2.5,    # 15-29s clip
+    "click": 3.5,               # Homepage / browse click
+    "watch_complete": 3.5,      # Legacy / unknown-duration watch completion
+    "click_similar": 4.0,       # Deliberate click from Similar Recipes
+    "watch_complete_m": 4.0,    # 30-44s clip
+    "watch_recipe_click": 4.5,  # Watch Short -> Full Recipe conversion
+    "click_search": 5.0,        # Explicit search result click
+    "watch_complete_l": 5.5,    # 45-59s clip
+    "save": 6.0,                # Bookmark recipe
+    "watch_save": 6.0,          # Bookmark from Watch
+    "meal_plan": 7.0,           # Manually added to Weekly Meal Plan
+    "save_search": 7.0,         # Searched + bookmarked
+    "share": 7.5,               # Shared recipe
+    "watch_share": 7.5,         # Shared from Watch
+    "share_search": 8.5,        # Searched + shared
+    "watch_complete_60": 8.5,   # 60-89s (1 min+ full watch)
+    "watch_complete_90": 10.5,  # 90s+ (extended full watch)
+}
+
+TRENDING_IGNORED_ACTIONS = frozenset({
+    "search_appear",
+    "search_query",
+    "filter_click",
+    "mood_click",
+    "feeling_lucky",
+})
+
+TRENDING_BURST_WINDOW_SEC = 120.0
+TRENDING_BURST_CAP = 13.0
+
+
+def get_trending_action_family(action):
+    """Maps related action variants into canonical families for single-user session grouping."""
+    if not action:
+        return "other"
+    if action in ("click", "click_search", "click_similar"):
+        return "click"
+    if action in ("save", "save_search", "watch_save"):
+        return "save"
+    if action in ("share", "share_search", "watch_share"):
+        return "share"
+    if action.startswith("watch_complete"):
+        return "watch_complete"
+    if action in ("meal_plan", "watch_recipe_click"):
+        return action
+    return action
+
+
+def calculate_trending_map(
+    interactions,
+    valid_links_set,
+    now_utc,
+    half_life_days=3.0,
+    min_hot_score=2.5,
+    burst_window_sec=TRENDING_BURST_WINDOW_SEC,
+    burst_cap=TRENDING_BURST_CAP,
+):
+    """Computes exponentially decayed trending scores with single-session burst diminishing returns.
+
+    Events for the same link are grouped into virtual user sessions within `burst_window_sec`
+    whenever their action families are distinct (e.g., 1 user watching + saving + sharing within
+    2 minutes). Multiple distinct users firing the same action family (e.g., 5 users clicking a
+    viral recipe simultaneously) open separate sessions and are never penalized.
+    """
+    events_by_link = {}
     latest_time = {}
     for row in interactions:
         link = row.get("link")
@@ -548,28 +612,53 @@ def calculate_trending_map(interactions, valid_links_set, now_utc, half_life_day
         ts = row.get("created_at_dt")
         if not link or link not in valid_links_set or not ts:
             continue
-        if action in ("search_appear", "search_query", "filter_click", "mood_click", "feeling_lucky"):
+        if action in TRENDING_IGNORED_ACTIONS:
             continue
-        age_days = max(0.0, (now_utc - ts).total_seconds() / 86400.0)
-        weight = 0.5 ** (age_days / half_life_days)
-        if action in ("share_search", "save_search"):
-            pts = 8
-        elif action in ("share", "watch_share"):
-            pts = 7
-        elif action in ("save", "click_search", "watch_save"):
-            pts = 6
-        elif action in ("watch_complete", "watch_recipe_click"):
-            pts = 5
-        elif action == "click":
-            pts = 4
-        else:
-            pts = 1
-        scores[link] = scores.get(link, 0.0) + pts * weight
+        pts = TRENDING_ACTION_POINTS.get(action, 1.0)
+        family = get_trending_action_family(action)
+        events_by_link.setdefault(link, []).append((ts, pts, family))
         if link not in latest_time or ts > latest_time[link]:
             latest_time[link] = ts
 
+    scores = {}
+    for link, evs in events_by_link.items():
+        evs.sort(key=lambda item: item[0])
+        sessions = []  # each: {"last_ts": dt, "families": set(), "pts": []}
+        for ts, pts, family in evs:
+            placed = False
+            for sess in reversed(sessions):
+                gap_sec = (ts - sess["last_ts"]).total_seconds()
+                if gap_sec <= burst_window_sec and family not in sess["families"]:
+                    sess["families"].add(family)
+                    sess["pts"].append(pts)
+                    if ts > sess["last_ts"]:
+                        sess["last_ts"] = ts
+                    placed = True
+                    break
+            if not placed:
+                sessions.append({"last_ts": ts, "families": {family}, "pts": [pts]})
+
+        total_score = 0.0
+        for sess in sessions:
+            ordered_pts = sorted(sess["pts"], reverse=True)
+            session_raw = 0.0
+            for idx, p in enumerate(ordered_pts):
+                if idx == 0:
+                    session_raw += p
+                elif idx == 1:
+                    session_raw += p * 0.45
+                else:
+                    session_raw += p * 0.20
+            session_raw = min(session_raw, burst_cap)
+            age_days = max(0.0, (now_utc - sess["last_ts"]).total_seconds() / 86400.0)
+            weight = 0.5 ** (age_days / half_life_days)
+            total_score += session_raw * weight
+
+        scores[link] = total_score
+
     hot = {l: s for l, s in scores.items() if s >= min_hot_score}
     return hot, scores, latest_time
+
 
 
 def optimize_image_url(url, width=600):

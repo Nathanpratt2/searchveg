@@ -746,24 +746,88 @@
     const WATCH_TRACKED_KEY = 'sv_tracked_events';
     const WATCH_LOCAL_TRENDS_KEY = 'sv_video_trending_local_v1';
     const WATCH_TRENDING_POINTS = {
-        watch_complete: 5,
-        watch_recipe_click: 5,
-        watch_save: 6,
-        watch_share: 7,
+        watch_complete_xs: 1.5, // < 15s (lowest points of any real event)
+        watch_complete_s: 2.5,  // 15s - 29s
+        watch_complete: 3.5,    // legacy / unknown duration fallback
+        watch_complete_m: 4,    // 30s - 44s
+        watch_recipe_click: 4.5,// Watch -> Full Recipe conversion
+        watch_complete_l: 5.5,  // 45s - 59s
+        watch_save: 6,          // Bookmark from Watch
+        meal_plan: 7,           // Manual Meal Plan add
+        watch_share: 7.5,       // Share from Watch
+        watch_complete_60: 8.5, // 60s - 89s (1 min+ full watch)
+        watch_complete_90: 10.5,// 90s+ (extended Short)
     };
+
+    function normalizeTrendingTrackUrl(rawUrl) {
+        try {
+            const u = new URL(String(rawUrl || '').trim());
+            const host = u.hostname.toLowerCase().replace(/^www\./, '');
+            const pathname = u.pathname.replace(/\/+$/, '').toLowerCase();
+            return `${host}${pathname}`;
+        } catch {
+            return String(rawUrl || '').trim().toLowerCase();
+        }
+    }
+
+    function getTrendingActionFamily(action) {
+        const a = String(action || '');
+        if (a === 'click' || a === 'click_search' || a === 'click_similar') return 'click';
+        if (a === 'save' || a === 'save_search' || a === 'watch_save') return 'save';
+        if (a === 'share' || a === 'share_search' || a === 'watch_share') return 'share';
+        if (a.startsWith('watch_complete')) return 'watch_complete';
+        return a;
+    }
+
+    function getWatchCompleteAction(durationSec) {
+        const d = Number(durationSec) || 0;
+        if (d <= 0) return 'watch_complete';
+        if (d < 15) return 'watch_complete_xs';
+        if (d < 30) return 'watch_complete_s';
+        if (d < 45) return 'watch_complete_m';
+        if (d < 60) return 'watch_complete_l';
+        if (d < 90) return 'watch_complete_60';
+        return 'watch_complete_90';
+    }
+
+    function getMinRealWatchMs(durationSec) {
+        const d = Number(durationSec) || 0;
+        if (d <= 0) return 4000;
+        // Require >=60% real playback time (with a proportional floor for very short clips, capped at 90s)
+        return Math.min(Math.max(Math.min(3000, d * 700), d * 600), 90000);
+    }
+
+    function getCompletionTasteDeltas(durationSec) {
+        const d = Number(durationSec) || 0;
+        if (d > 0 && d < 15) return [0.08, 0.05];
+        if (d > 0 && d < 30) return [0.12, 0.08];
+        if (d >= 60) return [0.22, 0.14];
+        if (d >= 45) return [0.18, 0.11];
+        return [0.15, 0.09];
+    }
 
     function trackWatchTrendingInteraction(video, action) {
         if (!video || !video.id || !action) return;
         const pts = WATCH_TRENDING_POINTS[action];
         if (!pts) return;
         const link = getVideoSaveLink(video);
-        const eventKey = `${action}|${link}`;
+        const family = getTrendingActionFamily(action);
+        const normLink = normalizeTrendingTrackUrl(link);
+        const eventKey = `${family}|${normLink}`;
+        const legacyKey = `${action}|${link}`;
+        const legacyFamilyRawKey = `${family}|${link}`;
 
         try {
             const rawTracked = localStorage.getItem(WATCH_TRACKED_KEY);
             const trackedList = rawTracked ? JSON.parse(rawTracked) : [];
             const safeList = Array.isArray(trackedList) ? trackedList : [];
-            if (safeList.includes(eventKey)) return;
+            if (
+                safeList.includes(eventKey) ||
+                safeList.includes(legacyKey) ||
+                safeList.includes(legacyFamilyRawKey)
+            ) {
+                return;
+            }
 
             const nativeCfg = window.SearchVegNative || {};
             const sbUrl = nativeCfg.SUPABASE_URL || 'https://nwxnbqtipgygryqinexu.supabase.co';
@@ -881,6 +945,7 @@
         mealPlan[day] = [...list, entry].slice(0, 4);
         persistMealPlan();
         markActiveEngaged(video, 0.30, 0.18);
+        trackWatchTrendingInteraction(video, 'meal_plan');
         showToast(`Added to ${day}'s Meal Plan!`);
         return true;
     }
@@ -1204,14 +1269,23 @@
                             stopProgressTicker();
                         } else if (ev.data === window.YT.PlayerState.ENDED) {
                             if (activeViewState && activeViewState.index === index) {
+                                let endedDur = activeViewState.durationSec || 0;
+                                if (!(endedDur > 0)) {
+                                    try {
+                                        endedDur = ev.target.getDuration() || 0;
+                                    } catch {}
+                                }
+                                if (endedDur > 0) activeViewState.durationSec = endedDur;
                                 if (!activeViewState.completed) {
                                     activeViewState.completed = true;
                                     consecutiveFastSkips = 0;
-                                    recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
+                                    const [cDelta, catDelta] = getCompletionTasteDeltas(endedDur);
+                                    recordTasteSignal(activeViewState.video, cDelta, catDelta, { rerankNow: true });
                                 }
-                                if (!activeViewState.trendingCompleted && (activeViewState.watchedMs || 0) >= 4000) {
+                                const minRealWatchMs = getMinRealWatchMs(endedDur);
+                                if (!document.hidden && !activeViewState.trendingCompleted && (activeViewState.watchedMs || 0) >= minRealWatchMs) {
                                     activeViewState.trendingCompleted = true;
-                                    trackWatchTrendingInteraction(activeViewState.video, 'watch_complete');
+                                    trackWatchTrendingInteraction(activeViewState.video, getWatchCompleteAction(endedDur));
                                 }
                             }
                             try {
@@ -1285,6 +1359,7 @@
                 index,
                 playStartedAt: 0,
                 watchedMs: 0,
+                durationSec: 0,
                 lastTickAt: 0,
                 engaged: false,
                 completed: false,
@@ -1335,7 +1410,12 @@
             activeViewState.lastTickAt = Date.now();
         }
         progressTimer = setInterval(() => {
-            if (isScrubbing) return;
+            if (isScrubbing || document.hidden) {
+                if (document.hidden && activeViewState && activeViewState.index === activeIndex) {
+                    activeViewState.lastTickAt = 0;
+                }
+                return;
+            }
             const entry = mountedPlayers.get(activeIndex);
             if (!entry || !entry.ready || !entry.player) return;
             try {
@@ -1352,6 +1432,9 @@
                     activeViewState.lastTickAt = now;
                 }
                 if (dur > 0) {
+                    if (activeViewState && activeViewState.index === activeIndex) {
+                        activeViewState.durationSec = dur;
+                    }
                     const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
                     const slide = slideElements.get(activeIndex);
                     const bar = slide && slide.querySelector('.watch-progress-fill');
@@ -1359,10 +1442,11 @@
                     if (pct >= 75 && activeViewState && activeViewState.index === activeIndex && !activeViewState.completed) {
                         activeViewState.completed = true;
                         consecutiveFastSkips = 0;
-                        recordTasteSignal(activeViewState.video, 0.16, 0.10, { rerankNow: true });
+                        const [cDelta, catDelta] = getCompletionTasteDeltas(dur);
+                        recordTasteSignal(activeViewState.video, cDelta, catDelta, { rerankNow: true });
                     }
-                    // Best-practice 85% completion + anti-scrub real playback guard for Trending score (+5 pts)
-                    const minRealWatchMs = Math.min(Math.max(4500, dur * 450), 22000);
+                    // Length-weighted 85% completion + anti-scrub real playback guard for Trending score
+                    const minRealWatchMs = getMinRealWatchMs(dur);
                     if (
                         pct >= 85 &&
                         activeViewState &&
@@ -1371,7 +1455,7 @@
                         (activeViewState.watchedMs || 0) >= minRealWatchMs
                     ) {
                         activeViewState.trendingCompleted = true;
-                        trackWatchTrendingInteraction(activeViewState.video, 'watch_complete');
+                        trackWatchTrendingInteraction(activeViewState.video, getWatchCompleteAction(dur));
                     }
                 }
             } catch {}
@@ -2983,6 +3067,7 @@
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
+            stopProgressTicker();
             pauseActivePlayer();
         }
     });

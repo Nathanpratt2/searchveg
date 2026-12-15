@@ -149,8 +149,8 @@ class TestRecipeClassifier(unittest.TestCase):
             {"link": "https://unknown.com/x", "action": "share", "created_at_dt": now},
         ]
         hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0, min_hot_score=1.5)
-        self.assertAlmostEqual(scores["https://a.com/1"], 8.0, places=4)
-        self.assertAlmostEqual(scores["https://a.com/2"], 2.0, places=4)
+        self.assertAlmostEqual(scores["https://a.com/1"], 8.5, places=4)
+        self.assertAlmostEqual(scores["https://a.com/2"], 1.75, places=4)
         self.assertIn("https://a.com/1", hot)
         self.assertIn("https://a.com/2", hot)
         self.assertNotIn("https://unknown.com/x", scores)
@@ -449,18 +449,89 @@ class TestRecipeClassifier(unittest.TestCase):
 
         now = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
         rows = [
-            {"link": "https://example.com/r1/", "action": "watch_complete", "created_at_dt": now},
-            {"link": "https://example.com/r2/", "action": "watch_save", "created_at_dt": now},
-            {"link": "https://example.com/r3/", "action": "watch_share", "created_at_dt": now},
-            {"link": "https://www.youtube.com/shorts/abc123", "action": "watch_complete", "created_at_dt": now - timedelta(days=3)},
+            {"link": "https://example.com/xs/", "action": "watch_complete_xs", "created_at_dt": now},
+            {"link": "https://example.com/s/", "action": "watch_complete_s", "created_at_dt": now},
+            {"link": "https://example.com/click/", "action": "click", "created_at_dt": now},
+            {"link": "https://example.com/legacy/", "action": "watch_complete", "created_at_dt": now},
+            {"link": "https://example.com/similar/", "action": "click_similar", "created_at_dt": now},
+            {"link": "https://example.com/m/", "action": "watch_complete_m", "created_at_dt": now},
+            {"link": "https://example.com/wrc/", "action": "watch_recipe_click", "created_at_dt": now},
+            {"link": "https://example.com/cs/", "action": "click_search", "created_at_dt": now},
+            {"link": "https://example.com/l/", "action": "watch_complete_l", "created_at_dt": now},
+            {"link": "https://example.com/save/", "action": "save", "created_at_dt": now},
+            {"link": "https://example.com/wsave/", "action": "watch_save", "created_at_dt": now},
+            {"link": "https://example.com/plan/", "action": "meal_plan", "created_at_dt": now},
+            {"link": "https://example.com/saves/", "action": "save_search", "created_at_dt": now},
+            {"link": "https://example.com/share/", "action": "share", "created_at_dt": now},
+            {"link": "https://example.com/wshare/", "action": "watch_share", "created_at_dt": now},
+            {"link": "https://example.com/shares/", "action": "share_search", "created_at_dt": now},
+            {"link": "https://example.com/60/", "action": "watch_complete_60", "created_at_dt": now},
+            {"link": "https://example.com/90/", "action": "watch_complete_90", "created_at_dt": now},
+            {"link": "https://www.youtube.com/shorts/abc123", "action": "watch_complete_60", "created_at_dt": now - timedelta(days=3)},
         ]
         valid = {r["link"] for r in rows}
-        hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0, min_hot_score=1.5)
-        self.assertAlmostEqual(scores["https://example.com/r1/"], 5.0, places=2)
-        self.assertAlmostEqual(scores["https://example.com/r2/"], 6.0, places=2)
-        self.assertAlmostEqual(scores["https://example.com/r3/"], 7.0, places=2)
-        self.assertAlmostEqual(scores["https://www.youtube.com/shorts/abc123"], 2.5, places=2)
+        hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0)
+        self.assertAlmostEqual(scores["https://example.com/xs/"], 1.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/s/"], 2.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/click/"], 3.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/legacy/"], 3.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/similar/"], 4.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/m/"], 4.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/wrc/"], 4.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/cs/"], 5.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/l/"], 5.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/save/"], 6.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/wsave/"], 6.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/plan/"], 7.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/saves/"], 7.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/share/"], 7.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/wshare/"], 7.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/shares/"], 8.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/60/"], 8.5, places=2)
+        self.assertAlmostEqual(scores["https://example.com/90/"], 10.5, places=2)
+        self.assertAlmostEqual(scores["https://www.youtube.com/shorts/abc123"], 4.25, places=2)
         self.assertIn("https://www.youtube.com/shorts/abc123", hot)
+        # Single <15s clip completion is strictly positive yet lowest of all events AND cannot clear hot floor alone
+        self.assertGreater(scores["https://example.com/xs/"], 0)
+        self.assertLess(scores["https://example.com/xs/"], scores["https://example.com/click/"])
+        self.assertNotIn("https://example.com/xs/", hot)
+        # Minute+ completion outweighs single-tap click/save/share
+        self.assertGreater(scores["https://example.com/60/"], scores["https://example.com/wshare/"])
+        self.assertGreater(scores["https://example.com/90/"], scores["https://example.com/60/"])
+
+    def test_trending_burst_and_viral_safeguards(self):
+        from datetime import datetime, timedelta, timezone
+        from recipe_classifier import calculate_trending_map
+
+        now = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
+        rows = [
+            # 1 super-fan stacking 5 different actions in 45 seconds -> capped at 13.0
+            {"link": "https://example.com/superfan/", "action": "watch_complete_90", "created_at_dt": now - timedelta(seconds=45)},
+            {"link": "https://example.com/superfan/", "action": "watch_recipe_click", "created_at_dt": now - timedelta(seconds=35)},
+            {"link": "https://example.com/superfan/", "action": "watch_save", "created_at_dt": now - timedelta(seconds=25)},
+            {"link": "https://example.com/superfan/", "action": "meal_plan", "created_at_dt": now - timedelta(seconds=15)},
+            {"link": "https://example.com/superfan/", "action": "watch_share", "created_at_dt": now},
+            # 5 distinct users clicking a viral recipe within 10 seconds -> NOT penalized (5 * 3.5 = 17.5)
+            {"link": "https://example.com/viral/", "action": "click", "created_at_dt": now - timedelta(seconds=10)},
+            {"link": "https://example.com/viral/", "action": "click", "created_at_dt": now - timedelta(seconds=8)},
+            {"link": "https://example.com/viral/", "action": "click", "created_at_dt": now - timedelta(seconds=5)},
+            {"link": "https://example.com/viral/", "action": "click", "created_at_dt": now - timedelta(seconds=2)},
+            {"link": "https://example.com/viral/", "action": "click", "created_at_dt": now},
+            # 2 distinct users watching a <15s Short -> clears 2.5 hot floor (3.0)
+            {"link": "https://example.com/two-xs/", "action": "watch_complete_xs", "created_at_dt": now - timedelta(seconds=20)},
+            {"link": "https://example.com/two-xs/", "action": "watch_complete_xs", "created_at_dt": now},
+            # 1 user doing click_search (5.0) + save_search (7.0) within 30s -> 7.0 + 0.45*5.0 = 9.25
+            {"link": "https://example.com/search-save/", "action": "click_search", "created_at_dt": now - timedelta(seconds=30)},
+            {"link": "https://example.com/search-save/", "action": "save_search", "created_at_dt": now},
+        ]
+        valid = {r["link"] for r in rows}
+        hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0)
+        self.assertAlmostEqual(scores["https://example.com/superfan/"], 13.0, places=2)
+        self.assertAlmostEqual(scores["https://example.com/viral/"], 17.5, places=2)
+        self.assertGreater(scores["https://example.com/viral/"], scores["https://example.com/superfan/"])
+        self.assertAlmostEqual(scores["https://example.com/two-xs/"], 3.0, places=2)
+        self.assertIn("https://example.com/two-xs/", hot)
+        self.assertAlmostEqual(scores["https://example.com/search-save/"], 9.25, places=2)
 
 
 if __name__ == "__main__":
