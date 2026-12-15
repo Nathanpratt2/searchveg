@@ -246,19 +246,6 @@
             }
         }
 
-        @keyframes jiggle {
-            0%, 100% { transform: rotate(0deg); }
-            15% { transform: rotate(-12deg); }
-            30% { transform: rotate(12deg); }
-            45% { transform: rotate(-9deg); }
-            60% { transform: rotate(9deg); }
-            75% { transform: rotate(-5deg); }
-            90% { transform: rotate(5deg); }
-        }
-        .jiggle {
-            animation: jiggle 1s ease-in-out;
-        }
-
         /* --- DICE SPIN ANIMATION --- */
         @keyframes diceSpin {
             0% { transform: rotate(0deg); }
@@ -2965,12 +2952,20 @@ body.theme-veganuary .seasonal-mote {
 }
 
 .about-feature-title {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-sans);
     font-size: 0.96rem;
     font-weight: 700;
     color: var(--text-color);
     margin-bottom: 4px;
+}
+
+.about-feature-icon {
+    font-size: 1.08rem;
+    line-height: 1;
+    flex-shrink: 0;
 }
 
 .about-feature-desc {

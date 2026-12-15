@@ -1715,7 +1715,7 @@ function isFuzzyMatch(query, text) {
     );
 }
 
-// --- VISIT TRACKING FOR SHUFFLE/LUCKY INTRO ANIMATION ---
+// --- VISIT TRACKING ---
 try {
     const visitKey = 'shuffle_visit_data';
     const now = Date.now();
@@ -1724,11 +1724,6 @@ try {
     visitData.count = (now - visitData.lastVisit > oneHour) ? 1 : (visitData.count + 1);
     visitData.lastVisit = now;
     safeSetStorage(visitKey, visitData);
-
-    if (visitData.count > 1) {
-        const shuffleBtn = document.getElementById('shuffleIconBtn');
-        if (shuffleBtn) shuffleBtn.classList.add('jiggle');
-    }
 } catch (e) {
     console.error('Storage logic skipped', e);
 }
@@ -3622,12 +3617,6 @@ function resetView(newContext) {
 
 function shuffleRecipes() {
     ensureFullDataLoaded();
-    const btn = document.getElementById('shuffleIconBtn');
-    if (btn) {
-        btn.classList.remove('jiggle');
-        void btn.offsetWidth;
-        btn.classList.add('jiggle');
-    }
     blurActiveElement();
     isShuffled = true;
     for (let i = currentContext.length - 1; i > 0; i--) {

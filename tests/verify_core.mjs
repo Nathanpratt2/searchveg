@@ -13,7 +13,7 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.9"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.9');
+assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=4.0"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=4.0');
 assert.ok(indexHtml.includes('/style.css?v=4.2'), 'index.html must load /style.css?v=4.2');
 assert.ok(indexHtml.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover for Android safe areas');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
@@ -41,8 +41,9 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.watch-subtle-cue:visited') && !styleCssSrc.includes('.mobile-watch-link'), 'style.css must style visited Watch cue and omit dead mobile-watch-link rules');
 assert.ok(styleCssSrc.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'style.css mobile bottom nav must use 5 columns');
+assert.ok(!styleCssSrc.includes('jiggle') && !appJs.includes('jiggle'), 'Shuffle button wiggle/jiggle animation must be removed');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=3.9'"), 'sw.js must precache /app.js?v=3.9');
+assert.ok(swJs.includes("'/app.js?v=4.0'"), 'sw.js must precache /app.js?v=4.0');
 assert.ok(swJs.includes("'/style.css?v=4.2'"), 'sw.js must precache /style.css?v=4.2');
 assert.ok(swJs.includes("'/capacitor-bridge.js?v=1.0'"), 'sw.js must precache /capacitor-bridge.js?v=1.0');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
@@ -244,6 +245,9 @@ for (const route of pagesToCheck) {
   }
   if (route === '/vegan/in-season/') {
     assert.ok(html.includes('12-Month Seasonal Vegan Produce Guide'), 'Seasonal hub must render 12-month guide');
+  }
+  if (route === '/about/') {
+    assert.equal((html.match(/class="about-feature-icon"/g) || []).length, 6, '/about/ must render an emoji icon before all 6 Why use SearchVeg items');
   }
 }
 console.log(`✓ Unified nav, CSS v4.2, Fraunces + seasonal hooks, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
