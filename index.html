@@ -60,7 +60,9 @@
                 desc = "Fresh peak-season " + mLabel + " plant-based recipes indexed from 100+ vegan creators.";
                 canonicalPath = "?season=" + encodeURIComponent(params.get('season')) + (prod ? "&produce=" + encodeURIComponent(prod) : "");
             } else if (params.has('plan') || params.get('view') === 'plan') {
-                title = "Weekly Vegan Meal Plan | SearchVeg"; desc = "Plan and share your Monday-Sunday plant-based meals on SearchVeg.";
+                var planToken = params.get('plan');
+                window.location.replace('/meal-plan/' + (planToken ? ('?plan=' + encodeURIComponent(planToken)) : ''));
+                return;
             } else if (params.has('q')) {
                 var q = params.get('q');
                 title = q + " - Search | SearchVeg"; desc = "Best vegan recipes matching " + q + ".";
@@ -175,6 +177,8 @@
     <div class="nav-links" id="navLinks">
         <a href="/index.html" class="active-nav">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -284,7 +288,6 @@
     <div class="tools-bar" aria-label="Kitchen Tools">
         <button id="fridgeBtn" class="btn tool-btn" aria-expanded="false" aria-controls="fridgePanel" onclick="toggleFridgePanel(event)">🥕 Fridge</button>
         <button id="seasonalBtn" class="btn tool-btn" aria-expanded="false" aria-controls="seasonalPanel" onclick="toggleSeasonalPanel(event)">🌿 In Season</button>
-        <button id="planBtn" class="btn tool-btn" aria-expanded="false" aria-controls="mealPlanPanel" onclick="toggleMealPlanView(event)">📅 Meal Plan</button>
         <a href="?view=saved" class="btn tool-btn" id="savedBtn" aria-pressed="false" onclick="toggleSavedView(event)">💚 Saved (0)</a>
         <button id="shareSavedBtn" class="btn" onclick="shareSavedList()" title="Share Collection" aria-label="Share Saved Collection" style="display:none;">
             <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
@@ -365,8 +368,6 @@
 <div id="seasonalPanel" class="fridge-panel seasonal-panel" style="display:none;" aria-label="In Season Monthly Produce Filter"></div>
 
 <div id="savedCollectionsBar" class="saved-collections-bar" style="display:none;" aria-label="Saved Recipe Collections"></div>
-
-<div id="mealPlanPanel" class="meal-plan-panel" style="display:none;" aria-label="Weekly Meal Planner"></div>
 
 <div id="resultsBar" class="results-bar" style="display:none;" aria-live="polite"></div>
 
@@ -540,6 +541,8 @@
                 <h3 class="footer-heading">Explore SearchVeg</h3>
                 <ul>
                     <li><a href="/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="/match/">Dinner Match Game</a></li>
+                    <li><a href="/meal-plan/">Weekly Meal Planner</a></li>
                     <li><a href="/watch/?cat=meal">Watch Dinner Shorts</a></li>
                     <li><a href="/watch/?cat=sweet">Watch Dessert Shorts</a></li>
                     <li><a href="/watch/?cat=protein">Watch High-Protein Shorts</a></li>
@@ -564,7 +567,7 @@
 
 <script src="/capacitor-bridge.js?v=1.0"></script>
 <script src="/app.js?v=3.5"></script>
-<script src="/mobile-nav.js?v=1.2" defer></script>
+<script src="/mobile-nav.js?v=1.3" defer></script>
 
 </body>
 </html>

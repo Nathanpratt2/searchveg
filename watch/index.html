@@ -79,6 +79,8 @@
     <div class="watch-nav-links" id="watchNavLinks">
         <a href="/index.html">Find a Recipe</a>
         <a href="/watch/" class="active-nav" aria-current="page">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -221,6 +223,13 @@
         </span>
         <span class="sv-bottom-label">Saved</span>
     </a>
+    <a href="/meal-plan/" class="sv-bottom-tab" data-sv-tab="plan">
+        <span class="sv-bottom-icon-wrap">
+            <span class="sv-bottom-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect><line x1="16" y1="2.5" x2="16" y2="6.5"></line><line x1="8" y1="2.5" x2="8" y2="6.5"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+            <span class="sv-bottom-badge" id="svBottomPlanCount" hidden>0</span>
+        </span>
+        <span class="sv-bottom-label">Plan</span>
+    </a>
     <button type="button" class="sv-bottom-tab" data-sv-tab="more" id="svMoreTabBtn" aria-expanded="false" aria-controls="svMoreSheet">
         <span class="sv-bottom-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg></span>
         <span class="sv-bottom-label">More</span>
@@ -229,6 +238,6 @@
 
 <script src="/capacitor-bridge.js?v=1.0"></script>
 <script src="/watch/watch.js?v=3.3"></script>
-<script src="/mobile-nav.js?v=1.2" defer></script>
+<script src="/mobile-nav.js?v=1.3" defer></script>
 </body>
 </html>

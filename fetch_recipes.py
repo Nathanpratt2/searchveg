@@ -1509,6 +1509,8 @@ def generate_category_pages(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -1837,6 +1839,8 @@ def generate_creator_directory(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/" class="active-nav">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2297,6 +2301,8 @@ def generate_ingredient_pages(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2410,6 +2416,8 @@ if(tb)tb.addEventListener('click',()=>{{document.body.classList.toggle('dark-mod
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2620,6 +2628,8 @@ def generate_seasonal_page(recipes, month=None):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>
@@ -2860,6 +2870,8 @@ def generate_weekly_digest_page(recipes):
     <div class="nav-links" id="navLinks">
         <a href="/">Find a Recipe</a>
         <a href="/watch/">Watch</a>
+        <a href="/match/">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
         <a href="/creators/">Creators</a>
         <a href="/blog/">Blog</a>
         <a href="/about/">About</a>

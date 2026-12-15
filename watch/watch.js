@@ -951,6 +951,8 @@
     function persistMealPlan() {
         try {
             localStorage.setItem(MEAL_PLAN_KEY, JSON.stringify(mealPlan));
+            window.dispatchEvent(new CustomEvent('sv:plan-changed'));
+            if (window.svSyncBottomNav) window.svSyncBottomNav();
         } catch {
             showToast('Storage full — could not update meal plan.');
         }

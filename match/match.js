@@ -1,0 +1,1412 @@
+(function () {
+    'use strict';
+
+    const SAVED_KEY = 'saved_recipes';
+    const MEAL_PLAN_KEY = 'sv_meal_plan';
+    const NAME_KEY = 'sv_match_name';
+    const PLAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const MIN_CARDS = 5;
+    const MAX_CARDS = 50;
+    const DEFAULT_CARDS = 20;
+
+    const SUPABASE_URL = 'https://nwxnbqtipgygryqinexu.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53eG5icXRpcGd5Z3J5cWluZXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1NDYxNzgsImV4cCI6MjA5MDEyMjE3OH0.13-m2G65h8_o2t1J64e-83q832_W8Q39V8093xN2h3Y';
+
+    const MASK_MEAL = 1;
+    const MASK_SWEET = 2;
+    const MASK_PROTEIN = 4;
+    const MASK_HAS_NUT = 8;
+    const MASK_HAS_SOY = 16;
+    const MASK_FRESH = 32;
+    const MASK_COMFORT = 64;
+    const MASK_COZY = 256;
+    const MASK_SNACK = 512;
+
+    const CUISINE_BITS = {
+        Italian: 1,
+        Mexican: 2,
+        Asian: 4,
+        Indian: 8,
+        Mediterranean: 16,
+        'Middle Eastern': 32,
+        American: 64,
+    };
+
+    const BLOG_DISPLAY_MAP = {
+        'Vegan Richa GF': 'Vegan Richa',
+        'Minimalist Baker GF': 'Minimalist Baker',
+        'Elavegan GF': 'Elavegan',
+        'Power Hungry GF': 'Power Hungry',
+        'Strength and Sunshine GF': 'Strength and Sunshine',
+        'Rhian Recipes GF': 'Rhian Recipes',
+        'Delightful Adventures GF': 'Delightful Adventures',
+        'Healthy Little Vittles GF': 'Healthy Little Vittles',
+        'The Pretty Bee GF': 'The Pretty Bee',
+        'The Loopy Whisk GF': 'The Loopy Whisk',
+    };
+
+    let allRecipes = [];
+    let recipeByHash = new Map();
+    let isLoaded = false;
+    const preloadedImages = new Set();
+
+    // Setup state (always draws from all recipes)
+    const setupState = {
+        count: DEFAULT_CARDS,
+        course: 'meal',
+        cuisines: new Set(),
+        tags: new Set(),
+        diets: new Set(),
+        moods: new Set(),
+    };
+
+    // Active game session state
+    const game = {
+        deck: [],          // Array of full recipe objects (length 1..50)
+        hashes: [],        // Parallel array of 8-char deterministic URL hashes
+        filterLabel: '',   // Short human summary like "Dinners · Easy · Asian"
+        players: [],       // Completed players: [{ name: string, mask: BigInt }]
+        currentPlayer: '', // Name of whoever is swiping now
+        currentIdx: 0,
+        currentVotes: [],  // Array of boolean (true=YES, false=PASS) for currentIdx
+    };
+
+    // Live Tinder-style DOM stack references (zero innerHTML swaps on swipe)
+    const deckUi = {
+        topEl: null,
+        nextEl: null,
+        finishTimer: null,
+    };
+
+    function getDisplayBlog(name) {
+        return BLOG_DISPLAY_MAP[name] || String(name || '').replace(/ GF$/, '');
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function safeExternalUrl(url) {
+        try {
+            const u = new URL(String(url || ''));
+            if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+        } catch {}
+        return '#';
+    }
+
+    // Shared deterministic 8-char recipe hash (MUST match server.js identically)
+    function normalizeLinkForHash(link) {
+        try {
+            const u = new URL(String(link || ''));
+            const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+            const p = u.pathname.replace(/\/+$/, '').toLowerCase();
+            return host + p;
+        } catch {
+            return String(link || '').trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+        }
+    }
+
+    function hashRecipeLink(link) {
+        const str = normalizeLinkForHash(link);
+        let h1 = 0x811c9dc5;
+        let h2 = 5381;
+        for (let i = 0; i < str.length; i++) {
+            const ch = str.charCodeAt(i);
+            h1 ^= ch;
+            h1 = Math.imul(h1, 0x01000193) >>> 0;
+            h2 = ((h2 << 5) + h2 + ch) >>> 0;
+        }
+        const p1 = h1.toString(36).padStart(7, '0').slice(-4);
+        const p2 = h2.toString(36).padStart(7, '0').slice(-4);
+        return p1 + p2;
+    }
+
+    // BigInt bitmask helpers (supports up to 50+ cards cleanly without 32-bit overflow)
+    function parseMaskBigInt(raw) {
+        if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
+        if (typeof raw === 'number' && Number.isFinite(raw)) {
+            return BigInt(raw >>> 0);
+        }
+        const str = String(raw || '').trim().toLowerCase();
+        if (!str || !/^[0-9a-z]+$/.test(str) || str.length > 16) return 0n;
+        let acc = 0n;
+        for (let i = 0; i < str.length; i++) {
+            acc = acc * 36n + BigInt(parseInt(str[i], 36));
+        }
+        return acc;
+    }
+
+    function encodeMaskBigInt(mask) {
+        const m = typeof mask === 'bigint' ? mask : parseMaskBigInt(mask);
+        return m.toString(36);
+    }
+
+    function hasVoteBit(mask, idx) {
+        return (mask & (1n << BigInt(idx))) !== 0n;
+    }
+
+    function countBits(mask, len) {
+        const m = typeof mask === 'bigint' ? mask : parseMaskBigInt(mask);
+        let c = 0;
+        for (let i = 0; i < len; i++) {
+            if ((m & (1n << BigInt(i))) !== 0n) c++;
+        }
+        return c;
+    }
+
+    // Compact UTF-8 safe base64url token helpers
+    function encodeGameToken(payload) {
+        try {
+            const json = JSON.stringify(payload);
+            const bytes = new TextEncoder().encode(json);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch {
+            return '';
+        }
+    }
+
+    function decodeGameToken(token) {
+        try {
+            if (!token || typeof token !== 'string' || token.length > 4000) return null;
+            const norm = token.replace(/-/g, '+').replace(/_/g, '/');
+            const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
+            const bin = atob(norm + pad);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const obj = JSON.parse(new TextDecoder().decode(bytes));
+            if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !obj.d.length || obj.d.length > MAX_CARDS) return null;
+            if (!Array.isArray(obj.p) || !obj.p.length) return null;
+            const names = Array.isArray(obj.n) ? obj.n.map((x) => String(x || '').trim().slice(0, 24)) : [];
+            const masks = obj.p.map((x) => parseMaskBigInt(x));
+            return {
+                v: 1,
+                n: names,
+                f: String(obj.f || '').trim().slice(0, 60),
+                d: obj.d.map((h) => String(h || '').trim().slice(0, 12)),
+                p: masks,
+            };
+        } catch {
+            return null;
+        }
+    }
+
+    // Toast feedback
+    let toastTimer = null;
+    function showToast(msg) {
+        let el = document.getElementById('dmToast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'dmToast';
+            el.className = 'dm-toast';
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2800);
+    }
+
+    // Saved & Meal Plan storage helpers (shared with homepage, watch, meal-plan)
+    function loadSavedRecipes() {
+        try {
+            const raw = localStorage.getItem(SAVED_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function isRecipeSaved(link) {
+        return loadSavedRecipes().some((r) => r && r.link === link);
+    }
+
+    function toggleSaveRecipe(recipe) {
+        if (!recipe || !recipe.link) return false;
+        const list = loadSavedRecipes();
+        const idx = list.findIndex((r) => r && r.link === recipe.link);
+        let nowSaved = false;
+        if (idx >= 0) {
+            list.splice(idx, 1);
+            nowSaved = false;
+        } else {
+            list.unshift({
+                title: recipe.title,
+                link: recipe.link,
+                image: recipe.image,
+                blog_name: recipe.blog_name,
+            });
+            nowSaved = true;
+            trackInteraction(recipe.link, 'save');
+        }
+        try {
+            localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+            window.dispatchEvent(new Event('sv:saved-changed'));
+            if (window.svSyncBottomNav) window.svSyncBottomNav();
+        } catch {}
+        return nowSaved;
+    }
+
+    function addRecipeToMealPlan(day, recipe) {
+        if (!PLAN_DAYS.includes(day) || !recipe || !recipe.link) return false;
+        let plan = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
+        try {
+            const raw = localStorage.getItem(MEAL_PLAN_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                PLAN_DAYS.forEach((d) => {
+                    if (Array.isArray(parsed[d])) plan[d] = parsed[d];
+                });
+            }
+        } catch {}
+        if (plan[day].some((r) => r.link === recipe.link)) {
+            showToast(`Already planned for ${day}`);
+            return true;
+        }
+        if (plan[day].length >= 4) {
+            showToast(`${day} already has 4 meals — try another day`);
+            return false;
+        }
+        plan[day].push({
+            title: recipe.title,
+            link: recipe.link,
+            image: recipe.image,
+            blog_name: recipe.blog_name,
+        });
+        try {
+            localStorage.setItem(MEAL_PLAN_KEY, JSON.stringify(plan));
+            window.dispatchEvent(new Event('sv:plan-changed'));
+            if (window.svSyncBottomNav) window.svSyncBottomNav();
+        } catch {}
+        trackInteraction(recipe.link, 'meal_plan');
+        showToast(`Added to ${day}’s Meal Plan!`);
+        return true;
+    }
+
+    function trackInteraction(link, action) {
+        try {
+            if (!link || !action) return;
+            const key = `${action}:${link}`;
+            const raw = localStorage.getItem('sv_tracked_events');
+            const tracked = raw ? JSON.parse(raw) : {};
+            if (tracked[key]) return;
+            tracked[key] = Date.now();
+            localStorage.setItem('sv_tracked_events', JSON.stringify(tracked));
+            fetch(`${SUPABASE_URL}/rest/v1/recipe_interactions`, {
+                method: 'POST',
+                headers: {
+                    apikey: SUPABASE_ANON_KEY,
+                    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+                    'Content-Type': 'application/json',
+                    Prefer: 'return=minimal',
+                },
+                body: JSON.stringify({ link, action }),
+                keepalive: true,
+            }).catch(() => {});
+        } catch {}
+    }
+
+    // Theme + Mobile Menu
+    function initThemeAndNav() {
+        const themeBtn = document.getElementById('themeToggleBtn');
+        const navLogo = document.getElementById('navLogoImg');
+        const syncThemeUi = () => {
+            const dark = document.body.classList.contains('dark-mode');
+            if (themeBtn) {
+                themeBtn.textContent = dark ? '☀️' : '🌙';
+                themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+                themeBtn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+            }
+            if (navLogo) navLogo.src = dark ? '/default_darkmode.png?v=2.1' : '/default.png?v=2.1';
+        };
+        syncThemeUi();
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const dark = document.body.classList.contains('dark-mode');
+                try {
+                    if (dark) localStorage.setItem('theme', 'dark');
+                    else localStorage.removeItem('theme');
+                } catch {}
+                syncThemeUi();
+            });
+        }
+        const ham = document.getElementById('hamburgerBtn');
+        const links = document.getElementById('navLinks');
+        if (ham && links) {
+            ham.addEventListener('click', () => links.classList.toggle('active'));
+        }
+    }
+
+    // Load recipe index
+    async function loadRecipes() {
+        try {
+            const resp = await fetch('/data.json');
+            if (!resp.ok) throw new Error('data.json unavailable');
+            const list = await resp.json();
+            if (Array.isArray(list) && list.length) {
+                allRecipes = list.filter((r) => r && r.link && r.title && r.image && r.image.startsWith('http'));
+            }
+        } catch {
+            try {
+                const resp2 = await fetch('/data-initial.json');
+                const list2 = await resp2.json();
+                if (Array.isArray(list2)) {
+                    allRecipes = list2.filter((r) => r && r.link && r.title && r.image && r.image.startsWith('http'));
+                }
+            } catch {}
+        }
+
+        recipeByHash = new Map();
+        for (let i = 0; i < allRecipes.length; i++) {
+            const h = hashRecipeLink(allRecipes[i].link);
+            if (!recipeByHash.has(h)) recipeByHash.set(h, allRecipes[i]);
+        }
+        isLoaded = true;
+    }
+
+    // Filter matching pool from setupState (always across all recipes)
+    function getFilteredPool() {
+        const cuisineMask = Array.from(setupState.cuisines).reduce((acc, c) => acc | (CUISINE_BITS[c] || 0), 0);
+
+        return allRecipes.filter((r) => {
+            const m = typeof r.m === 'number' ? r.m : 0;
+            const cz = typeof r.cz === 'number' ? r.cz : 0;
+            const rTags = Array.isArray(r.special_tags) ? r.special_tags : [];
+
+            if (setupState.course === 'meal' && !(m & MASK_MEAL)) return false;
+            if (setupState.course === 'sweet' && !(m & MASK_SWEET)) return false;
+            if (setupState.course === 'snack' && !(m & MASK_SNACK)) return false;
+
+            if (cuisineMask && !(cz & cuisineMask)) return false;
+
+            for (const t of setupState.tags) {
+                if (t === 'Protein') {
+                    if (!(m & MASK_PROTEIN)) return false;
+                } else if (!rTags.includes(t)) {
+                    return false;
+                }
+            }
+
+            for (const d of setupState.diets) {
+                if (d === 'Nut Free' && (m & MASK_HAS_NUT)) return false;
+                if (d === 'Soy Free' && (m & MASK_HAS_SOY)) return false;
+            }
+
+            if (setupState.moods.size > 0) {
+                let moodOk = false;
+                if (setupState.moods.has('Fresh') && (m & MASK_FRESH)) moodOk = true;
+                if (setupState.moods.has('Comfort') && (m & MASK_COMFORT)) moodOk = true;
+                if (setupState.moods.has('Cozy') && (m & MASK_COZY)) moodOk = true;
+                if (!moodOk) return false;
+            }
+            return true;
+        });
+    }
+
+    function buildFilterSummaryLabel() {
+        const parts = [];
+        if (setupState.course === 'meal') parts.push('Dinners');
+        else if (setupState.course === 'sweet') parts.push('Sweets');
+        else if (setupState.course === 'snack') parts.push('Snacks');
+        else parts.push('All Vegan');
+
+        const cuisines = Array.from(setupState.cuisines);
+        if (cuisines.length === 1) parts.push(cuisines[0]);
+        else if (cuisines.length > 1) parts.push(`${cuisines[0]} +${cuisines.length - 1}`);
+
+        const extras = [...setupState.tags, ...setupState.diets, ...setupState.moods];
+        extras.slice(0, 2).forEach((x) => parts.push(x === 'Protein' ? 'High Protein' : x));
+        if (extras.length > 2) parts.push(`+${extras.length - 2}`);
+
+        return parts.join(' · ').slice(0, 58);
+    }
+
+    function pickDiverseDeck(pool, count) {
+        const shuffled = pool.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = shuffled[i];
+            shuffled[i] = shuffled[j];
+            shuffled[j] = tmp;
+        }
+        // Prefer creator variety so the deck doesn't repeat the same blog back-to-back
+        const picked = [];
+        const creatorCounts = new Map();
+        const overflow = [];
+        const maxPerCreator = count > 24 ? 3 : 2;
+        for (const r of shuffled) {
+            if (picked.length >= count) break;
+            const c = getDisplayBlog(r.blog_name);
+            const seen = creatorCounts.get(c) || 0;
+            if (seen < maxPerCreator) {
+                picked.push(r);
+                creatorCounts.set(c, seen + 1);
+            } else {
+                overflow.push(r);
+            }
+        }
+        for (const r of overflow) {
+            if (picked.length >= count) break;
+            picked.push(r);
+        }
+        return picked;
+    }
+
+    // Screen switcher
+    function showScreen(name) {
+        document.getElementById('dmSetupScreen').hidden = name !== 'SETUP';
+        document.getElementById('dmInviteScreen').hidden = name !== 'INVITE';
+        document.getElementById('dmPlayScreen').hidden = name !== 'PLAYING';
+        document.getElementById('dmResultsScreen').hidden = name !== 'RESULTS';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncSliderFill(slider, val) {
+        if (!slider) return;
+        const pct = ((val - MIN_CARDS) / (MAX_CARDS - MIN_CARDS)) * 100;
+        const fill = document.getElementById('dmSliderFill');
+        if (fill) {
+            const thumbOffsetPx = 13 - (pct / 100) * 26;
+            fill.style.width = `calc(${pct.toFixed(2)}% + ${thumbOffsetPx.toFixed(2)}px)`;
+        }
+        const readout = document.getElementById('dmCountValue');
+        if (readout) readout.textContent = String(val);
+    }
+
+    function updateSetupPoolUi() {
+        const statusEl = document.getElementById('dmPoolStatus');
+        const startBtn = document.getElementById('dmStartBtn');
+        const resetBtn = document.getElementById('dmResetFiltersBtn');
+        if (!statusEl || !startBtn) return;
+
+        const hasCustom =
+            setupState.course !== 'meal' ||
+            setupState.cuisines.size > 0 ||
+            setupState.tags.size > 0 ||
+            setupState.diets.size > 0 ||
+            setupState.moods.size > 0;
+        if (resetBtn) resetBtn.hidden = !hasCustom;
+
+        if (!isLoaded) {
+            statusEl.textContent = 'Loading vegan recipes…';
+            startBtn.disabled = true;
+            return;
+        }
+
+        const pool = getFilteredPool();
+        const actualCount = Math.min(setupState.count, pool.length);
+        if (pool.length === 0) {
+            statusEl.textContent = 'No recipes match that combo — try removing a filter.';
+            statusEl.classList.add('is-warn');
+            startBtn.disabled = true;
+            startBtn.textContent = 'Deal the Cards →';
+        } else if (pool.length < setupState.count) {
+            statusEl.textContent = `${pool.length} matching recipes — we’ll deal all ${actualCount}!`;
+            statusEl.classList.remove('is-warn');
+            startBtn.disabled = false;
+            startBtn.textContent = `Deal ${actualCount} Cards →`;
+        } else {
+            statusEl.textContent = `${pool.length.toLocaleString()} matching recipes ready · dealing ${actualCount}`;
+            statusEl.classList.remove('is-warn');
+            startBtn.disabled = false;
+            startBtn.textContent = `Deal ${actualCount} Cards →`;
+        }
+    }
+
+    function wireSetupControls() {
+        const nameInput = document.getElementById('dmPlayerName');
+        try {
+            const savedName = localStorage.getItem(NAME_KEY);
+            if (savedName && nameInput) nameInput.value = savedName;
+        } catch {}
+
+        // Count slider (5–50, default 20)
+        const slider = document.getElementById('dmCountSlider');
+        if (slider) {
+            slider.value = String(setupState.count);
+            syncSliderFill(slider, setupState.count);
+            const handleSliderUpdate = () => {
+                const raw = parseInt(slider.value, 10);
+                setupState.count = Math.max(MIN_CARDS, Math.min(MAX_CARDS, Number.isFinite(raw) ? raw : DEFAULT_CARDS));
+                syncSliderFill(slider, setupState.count);
+                updateSetupPoolUi();
+            };
+            slider.addEventListener('input', handleSliderUpdate);
+            slider.addEventListener('change', handleSliderUpdate);
+        }
+
+        // Course buttons (single-select)
+        document.querySelectorAll('#dmCourseGroup .dm-chip').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+                setupState.course = btn.dataset.course || 'meal';
+                document.querySelectorAll('#dmCourseGroup .dm-chip').forEach((b) => {
+                    const sel = b === btn;
+                    b.classList.toggle('is-selected', sel);
+                    b.setAttribute('aria-pressed', String(sel));
+                });
+                if (ev.detail > 0) btn.blur();
+                updateSetupPoolUi();
+            });
+        });
+
+        // Cuisine buttons (multi-select)
+        document.querySelectorAll('#dmCuisineGroup .dm-chip').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+                const c = btn.dataset.cuisine;
+                if (setupState.cuisines.has(c)) setupState.cuisines.delete(c);
+                else setupState.cuisines.add(c);
+                const sel = setupState.cuisines.has(c);
+                btn.classList.toggle('is-selected', sel);
+                btn.setAttribute('aria-pressed', String(sel));
+                if (ev.detail > 0) btn.blur();
+                updateSetupPoolUi();
+            });
+        });
+
+        // Tag / Diet / Mood buttons (multi-select)
+        document.querySelectorAll('#dmTagGroup .dm-chip').forEach((btn) => {
+            btn.addEventListener('click', (ev) => {
+                const kind = btn.dataset.filterType;
+                const val = btn.dataset.val;
+                const targetSet = kind === 'diet' ? setupState.diets : (kind === 'mood' ? setupState.moods : setupState.tags);
+                if (targetSet.has(val)) targetSet.delete(val);
+                else targetSet.add(val);
+                const sel = targetSet.has(val);
+                btn.classList.toggle('is-selected', sel);
+                btn.setAttribute('aria-pressed', String(sel));
+                if (ev.detail > 0) btn.blur();
+                updateSetupPoolUi();
+            });
+        });
+
+        // Reset filters
+        document.getElementById('dmResetFiltersBtn')?.addEventListener('click', () => {
+            setupState.course = 'meal';
+            setupState.cuisines.clear();
+            setupState.tags.clear();
+            setupState.diets.clear();
+            setupState.moods.clear();
+            document.querySelectorAll('#dmCourseGroup .dm-chip').forEach((b) => {
+                const sel = b.dataset.course === 'meal';
+                b.classList.toggle('is-selected', sel);
+                b.setAttribute('aria-pressed', String(sel));
+            });
+            document.querySelectorAll('#dmCuisineGroup .dm-chip, #dmTagGroup .dm-chip').forEach((b) => {
+                b.classList.remove('is-selected');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            updateSetupPoolUi();
+        });
+
+        // Start game
+        document.getElementById('dmStartBtn')?.addEventListener('click', () => {
+            const pool = getFilteredPool();
+            if (!pool.length) return;
+            const picked = pickDiverseDeck(pool, Math.min(setupState.count, pool.length));
+            const rawName = (document.getElementById('dmPlayerName')?.value || '').trim().slice(0, 24);
+            if (rawName) {
+                try { localStorage.setItem(NAME_KEY, rawName); } catch {}
+            }
+            game.deck = picked;
+            game.hashes = picked.map((r) => hashRecipeLink(r.link));
+            game.filterLabel = buildFilterSummaryLabel();
+            game.players = [];
+            game.currentPlayer = rawName || 'Player 1';
+            game.currentIdx = 0;
+            game.currentVotes = [];
+
+            if (window.location.search) {
+                window.history.replaceState({}, '', '/match/');
+            }
+            startSwipeSession();
+        });
+    }
+
+    // ==========================================================================
+    // Invitation Landing (when ?g=<token> is opened)
+    // ==========================================================================
+    function openInviteScreen(decoded) {
+        const resolvedDeck = [];
+        const resolvedHashes = [];
+        const validBitIndices = [];
+
+        decoded.d.forEach((h, idx) => {
+            const rec = recipeByHash.get(h);
+            if (rec) {
+                resolvedDeck.push(rec);
+                resolvedHashes.push(h);
+                validBitIndices.push(idx);
+            }
+        });
+
+        if (resolvedDeck.length === 0) {
+            showToast('That Dinner Match link expired — deal a fresh round!');
+            showScreen('SETUP');
+            return;
+        }
+
+        // Remap BigInt bitmasks in case any recipe was dropped from index
+        const players = decoded.p.map((origMask, pIdx) => {
+            let newMask = 0n;
+            validBitIndices.forEach((oldBit, newBit) => {
+                if (hasVoteBit(origMask, oldBit)) newMask |= (1n << BigInt(newBit));
+            });
+            return {
+                name: decoded.n[pIdx] || `Player ${pIdx + 1}`,
+                mask: newMask,
+            };
+        });
+
+        game.deck = resolvedDeck;
+        game.hashes = resolvedHashes;
+        game.filterLabel = decoded.f || 'Vegan Recipes';
+        game.players = players;
+
+        const titleEl = document.getElementById('dmInviteTitle');
+        const leadEl = document.getElementById('dmInviteLead');
+        const summaryEl = document.getElementById('dmInviteSummary');
+        const joinNameInput = document.getElementById('dmJoinPlayerName');
+
+        try {
+            const savedName = localStorage.getItem(NAME_KEY);
+            if (savedName && joinNameInput && !players.some((p) => p.name.toLowerCase() === savedName.toLowerCase())) {
+                joinNameInput.value = savedName;
+            }
+        } catch {}
+
+        const host = players[0];
+        const hostYes = countBits(host.mask, resolvedDeck.length);
+        const total = resolvedDeck.length;
+        const estMin = total <= 15 ? '~1 min' : (total <= 30 ? '~2 min' : '~3 min');
+
+        if (players.length === 1) {
+            titleEl.textContent = `${host.name} invited you to Dinner Match!`;
+            leadEl.textContent = `${host.name} swiped through ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''} and said YES to ${hostYes}.`;
+            summaryEl.innerHTML =
+                `<div class="dm-stat-box"><span class="dm-stat-val">${total}</span><span class="dm-stat-lbl">Recipes to Swipe</span></div>` +
+                `<div class="dm-stat-box"><span class="dm-stat-val">${hostYes}</span><span class="dm-stat-lbl">${escapeHtml(host.name)}’s YES Picks</span></div>` +
+                `<div class="dm-stat-box"><span class="dm-stat-val">${estMin}</span><span class="dm-stat-lbl">Quick Round</span></div>`;
+        } else {
+            const namesJoined = players.map((p) => p.name).join(' & ');
+            const fullMask = (1n << BigInt(total)) - 1n;
+            const sharedMask = players.reduce((acc, p) => acc & p.mask, fullMask);
+            const sharedCount = countBits(sharedMask, total);
+            titleEl.textContent = `Join ${namesJoined}’s Dinner Match!`;
+            leadEl.textContent = `${players.length} people already swiped these ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''}. Add your votes to see what everyone agrees on!`;
+            summaryEl.innerHTML =
+                `<div class="dm-stat-box"><span class="dm-stat-val">${total}</span><span class="dm-stat-lbl">Recipes in Deck</span></div>` +
+                `<div class="dm-stat-box"><span class="dm-stat-val">${players.length}</span><span class="dm-stat-lbl">Players So Far</span></div>` +
+                `<div class="dm-stat-box"><span class="dm-stat-val">${sharedCount}</span><span class="dm-stat-lbl">Current Matches</span></div>`;
+        }
+
+        showScreen('INVITE');
+    }
+
+    // ==========================================================================
+    // Tinder-Grade Swipe Arena (Real DOM Card Promotion, Drag-Linked Lift)
+    // ==========================================================================
+    function preloadUpcomingImages(fromIdx) {
+        for (let offset = 1; offset <= 4; offset++) {
+            const rec = game.deck[fromIdx + offset];
+            if (rec && rec.image && !preloadedImages.has(rec.image)) {
+                preloadedImages.add(rec.image);
+                const img = new Image();
+                img.decoding = 'async';
+                img.src = rec.image;
+            }
+        }
+    }
+
+    function createCardNode(recipe, role) {
+        const card = document.createElement('article');
+        card.className = role === 'active' ? 'dm-card dm-card--active' : 'dm-card dm-card--next';
+        card.setAttribute('aria-hidden', role === 'active' ? 'false' : 'true');
+
+        const creator = getDisplayBlog(recipe.blog_name);
+        const ings = Array.isArray(recipe.ing) && recipe.ing.length
+            ? recipe.ing.slice(0, 5).join(' · ')
+            : (Array.isArray(recipe.special_tags) && recipe.special_tags.length ? recipe.special_tags.join(' · ') : '100% plant-based recipe');
+
+        card.innerHTML =
+            `<img class="dm-card-photo" src="${escapeHtml(recipe.image)}" alt="${escapeHtml(recipe.title)}" decoding="async"${role === 'active' ? ' fetchpriority="high"' : ''} onerror="this.onerror=null;this.src='/default.png';">` +
+            `<div class="dm-card-scrim"></div>` +
+            `<div class="dm-stamp dm-stamp--yum">YUM!</div>` +
+            `<div class="dm-stamp dm-stamp--pass">PASS</div>` +
+            `<div class="dm-card-top-bar">` +
+            `  <span class="dm-card-creator-tag">${escapeHtml(creator)}</span>` +
+            `  <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer" class="dm-card-peek-link" aria-label="Peek full recipe in new tab" title="Peek recipe">` +
+            `    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>` +
+            `  </a>` +
+            `</div>` +
+            `<div class="dm-card-info">` +
+            `  <h2 class="dm-card-title">${escapeHtml(recipe.title)}</h2>` +
+            `  <p class="dm-card-meta">${escapeHtml(ings)}</p>` +
+            `</div>`;
+
+        return card;
+    }
+
+    function updateSwipeHud() {
+        const total = game.deck.length;
+        const idx = game.currentIdx;
+        const yesCount = game.currentVotes.filter(Boolean).length;
+        document.getElementById('dmHudPlayer').textContent = `${game.currentPlayer}’s turn`;
+        document.getElementById('dmHudCounter').textContent = `${Math.min(idx + 1, total)} / ${total}`;
+        document.getElementById('dmHudYesCount').textContent = `♥ ${yesCount}`;
+        const pct = total > 0 ? Math.round((idx / total) * 100) : 0;
+        document.getElementById('dmProgressFill').style.width = `${pct}%`;
+        document.getElementById('dmUndoBtn').disabled = idx === 0;
+    }
+
+    function attachDragToCard(cardEl) {
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let dy = 0;
+        let lastX = 0;
+        let lastTime = 0;
+        let vx = 0;
+        let dragging = false;
+        let pointerId = null;
+
+        const yumStamp = cardEl.querySelector('.dm-stamp--yum');
+        const passStamp = cardEl.querySelector('.dm-stamp--pass');
+
+        const applyCardFeedback = (curDx) => {
+            const stampRatio = Math.min(1, Math.max(0, (Math.abs(curDx) - 14) / 80));
+            if (yumStamp) yumStamp.style.opacity = curDx > 14 ? stampRatio.toFixed(3) : '0';
+            if (passStamp) passStamp.style.opacity = curDx < -14 ? stampRatio.toFixed(3) : '0';
+
+            if (curDx > 18) {
+                cardEl.style.borderColor = `rgba(134, 239, 172, ${(0.28 + 0.62 * stampRatio).toFixed(2)})`;
+                cardEl.style.boxShadow = `0 18px 40px rgba(77, 115, 32, ${(0.18 + 0.24 * stampRatio).toFixed(2)})`;
+            } else if (curDx < -18) {
+                cardEl.style.borderColor = `rgba(251, 113, 133, ${(0.28 + 0.62 * stampRatio).toFixed(2)})`;
+                cardEl.style.boxShadow = `0 18px 40px rgba(225, 29, 72, ${(0.16 + 0.22 * stampRatio).toFixed(2)})`;
+            } else {
+                cardEl.style.borderColor = '';
+                cardEl.style.boxShadow = '';
+            }
+
+            // Drag-linked smooth lift on the card waiting underneath (classic Tinder feel)
+            if (deckUi.nextEl) {
+                const lift = Math.min(1, Math.abs(curDx) / 145);
+                const nextScale = 0.96 + 0.04 * lift;
+                const nextTy = 10 * (1 - lift);
+                const nextOp = 0.92 + 0.08 * lift;
+                deckUi.nextEl.classList.remove('is-springing', 'is-settling');
+                deckUi.nextEl.style.transform = `translate3d(0, ${nextTy.toFixed(2)}px, 0) scale(${nextScale.toFixed(4)})`;
+                deckUi.nextEl.style.opacity = nextOp.toFixed(3);
+            }
+        };
+
+        cardEl.addEventListener('pointerdown', (ev) => {
+            if (cardEl !== deckUi.topEl) return;
+            if (ev.target.closest('a, button')) return;
+            dragging = true;
+            pointerId = ev.pointerId;
+            startX = ev.clientX;
+            startY = ev.clientY;
+            lastX = ev.clientX;
+            lastTime = performance.now();
+            dx = 0;
+            dy = 0;
+            vx = 0;
+            cardEl.classList.remove('is-springing', 'is-settling');
+            cardEl.classList.add('is-dragging');
+            try { cardEl.setPointerCapture(pointerId); } catch {}
+        });
+
+        cardEl.addEventListener('pointermove', (ev) => {
+            if (!dragging || ev.pointerId !== pointerId || cardEl !== deckUi.topEl) return;
+            const now = performance.now();
+            const dt = Math.max(1, now - lastTime);
+            const instantVx = (ev.clientX - lastX) / dt;
+            vx = vx * 0.45 + instantVx * 0.55;
+            lastX = ev.clientX;
+            lastTime = now;
+
+            dx = ev.clientX - startX;
+            dy = ev.clientY - startY;
+            const rot = Math.max(-20, Math.min(20, dx * 0.055));
+            cardEl.style.transform = `translate3d(${dx}px, ${dy * 0.24}px, 0) rotate(${rot}deg)`;
+            applyCardFeedback(dx);
+        });
+
+        const endDrag = (ev) => {
+            if (!dragging || (pointerId !== null && ev.pointerId !== pointerId)) return;
+            dragging = false;
+            try { cardEl.releasePointerCapture(pointerId); } catch {}
+            pointerId = null;
+            cardEl.classList.remove('is-dragging');
+
+            if (cardEl !== deckUi.topEl) return;
+
+            const committedRight = dx > 88 || (vx > 0.55 && dx > 28);
+            const committedLeft = dx < -88 || (vx < -0.55 && dx < -28);
+
+            if (committedRight) {
+                commitSwipe(true, { dx, dy, vx });
+            } else if (committedLeft) {
+                commitSwipe(false, { dx, dy, vx });
+            } else {
+                // Smooth rubber-band springback
+                cardEl.classList.add('is-springing');
+                cardEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                cardEl.style.borderColor = '';
+                cardEl.style.boxShadow = '';
+                if (yumStamp) yumStamp.style.opacity = '0';
+                if (passStamp) passStamp.style.opacity = '0';
+
+                if (deckUi.nextEl) {
+                    deckUi.nextEl.classList.add('is-settling');
+                    deckUi.nextEl.style.transform = 'translate3d(0, 10px, 0) scale(0.96)';
+                    deckUi.nextEl.style.opacity = '0.92';
+                }
+            }
+        };
+
+        cardEl.addEventListener('pointerup', endDrag);
+        cardEl.addEventListener('pointercancel', endDrag);
+    }
+
+    function mountCardStack(undoFromDir) {
+        const stage = document.getElementById('dmDeckStage');
+        if (!stage) return;
+        clearTimeout(deckUi.finishTimer);
+        deckUi.finishTimer = null;
+        stage.innerHTML = '';
+        deckUi.topEl = null;
+        deckUi.nextEl = null;
+
+        const current = game.deck[game.currentIdx];
+        const next = game.deck[game.currentIdx + 1];
+
+        if (next) {
+            const nextEl = createCardNode(next, 'next');
+            stage.appendChild(nextEl);
+            deckUi.nextEl = nextEl;
+        }
+
+        if (current) {
+            const topEl = createCardNode(current, 'active');
+            if (undoFromDir) {
+                const dir = undoFromDir === 'right' ? 1 : -1;
+                topEl.style.transform = `translate3d(${dir * 65}%, -14px, 0) rotate(${dir * 12}deg)`;
+                topEl.style.opacity = '0.35';
+            }
+            stage.appendChild(topEl);
+            deckUi.topEl = topEl;
+            attachDragToCard(topEl);
+
+            if (undoFromDir) {
+                requestAnimationFrame(() => {
+                    if (deckUi.topEl !== topEl) return;
+                    topEl.classList.add('is-settling');
+                    topEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                    topEl.style.opacity = '1';
+                });
+            }
+        }
+
+        preloadUpcomingImages(game.currentIdx);
+        updateSwipeHud();
+    }
+
+    function startSwipeSession() {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            try { document.activeElement.blur(); } catch {}
+        }
+        game.currentIdx = 0;
+        game.currentVotes = [];
+        showScreen('PLAYING');
+        mountCardStack(null);
+    }
+
+    function commitSwipe(isYes, dragSnapshot) {
+        if (game.currentIdx >= game.deck.length || !deckUi.topEl) return;
+
+        const stage = document.getElementById('dmDeckStage');
+        const outgoing = deckUi.topEl;
+        const promoted = deckUi.nextEl;
+
+        game.currentVotes.push(Boolean(isYes));
+        game.currentIdx += 1;
+
+        // Subtle silent haptic tap on mobile devices
+        if (navigator.vibrate) {
+            try { navigator.vibrate(10); } catch {}
+        }
+
+        // Fly outgoing card cleanly off-screen from its current position
+        const yumStamp = outgoing.querySelector('.dm-stamp--yum');
+        const passStamp = outgoing.querySelector('.dm-stamp--pass');
+        if (yumStamp) yumStamp.style.opacity = isYes ? '1' : '0';
+        if (passStamp) passStamp.style.opacity = isYes ? '0' : '1';
+
+        outgoing.classList.remove('is-dragging', 'is-springing', 'is-settling');
+        outgoing.classList.add('is-exiting');
+        outgoing.setAttribute('aria-hidden', 'true');
+        if (!dragSnapshot) {
+            // Ensure button/keyboard swipes always interpolate smoothly from resting transform
+            void outgoing.offsetWidth;
+        }
+        const dir = isYes ? 1 : -1;
+        const exitY = dragSnapshot ? Math.max(-90, Math.min(90, dragSnapshot.dy * 0.45 - 16)) : -22;
+        outgoing.style.transform = `translate3d(${dir * 138}%, ${exitY}px, 0) rotate(${dir * 22}deg)`;
+        outgoing.style.opacity = '0';
+
+        setTimeout(() => {
+            if (outgoing.parentNode) outgoing.parentNode.removeChild(outgoing);
+        }, 310);
+
+        // Immediately promote the already-rendered card underneath in-place (zero flash, zero shuffle!)
+        if (promoted) {
+            promoted.classList.remove('dm-card--next', 'is-springing');
+            promoted.classList.add('dm-card--active', 'is-settling');
+            promoted.setAttribute('aria-hidden', 'false');
+            promoted.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            promoted.style.opacity = '1';
+            deckUi.topEl = promoted;
+            attachDragToCard(promoted);
+
+            // Quietly slide the new underlying card behind the promoted card
+            const upcoming = game.deck[game.currentIdx + 1];
+            if (upcoming && stage) {
+                const newNext = createCardNode(upcoming, 'next');
+                stage.insertBefore(newNext, promoted);
+                deckUi.nextEl = newNext;
+            } else {
+                deckUi.nextEl = null;
+            }
+
+            preloadUpcomingImages(game.currentIdx);
+            updateSwipeHud();
+        } else {
+            deckUi.topEl = null;
+            deckUi.nextEl = null;
+            updateSwipeHud();
+            deckUi.finishTimer = setTimeout(() => {
+                finishCurrentPlayerTurn();
+            }, 260);
+        }
+    }
+
+    function undoLastSwipe() {
+        if (game.currentIdx <= 0) return;
+        const lastVote = game.currentVotes.pop();
+        game.currentIdx -= 1;
+        mountCardStack(lastVote ? 'right' : 'left');
+    }
+
+    function wireSwipeControls() {
+        document.getElementById('dmPassBtn')?.addEventListener('click', () => commitSwipe(false, null));
+        document.getElementById('dmYumBtn')?.addEventListener('click', () => commitSwipe(true, null));
+        document.getElementById('dmUndoBtn')?.addEventListener('click', undoLastSwipe);
+
+        // Restart button
+        document.getElementById('dmExitPlayBtn')?.addEventListener('click', () => {
+            clearTimeout(deckUi.finishTimer);
+            if (window.location.search) window.history.replaceState({}, '', '/match/');
+            showScreen('SETUP');
+            updateSetupPoolUi();
+        });
+
+        // Keyboard controls during play
+        document.addEventListener('keydown', (ev) => {
+            const playScreen = document.getElementById('dmPlayScreen');
+            if (!playScreen || playScreen.hidden) return;
+            if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+            if (ev.key === 'ArrowRight') {
+                ev.preventDefault();
+                commitSwipe(true, null);
+            } else if (ev.key === 'ArrowLeft') {
+                ev.preventDefault();
+                commitSwipe(false, null);
+            } else if (ev.key === 'z' || ev.key === 'Z' || ev.key === 'Backspace') {
+                ev.preventDefault();
+                undoLastSwipe();
+            }
+        });
+    }
+
+    // ==========================================================================
+    // Results, Share Text & Multi-Person Match Reveal
+    // ==========================================================================
+    function buildSharePayloadAndCopy() {
+        const token = encodeGameToken({
+            v: 1,
+            n: game.players.map((p) => p.name),
+            f: game.filterLabel,
+            d: game.hashes,
+            p: game.players.map((p) => encodeMaskBigInt(p.mask)),
+        });
+        const shareUrl = `${window.location.origin}/match/?g=${token}`;
+        const total = game.deck.length;
+        const filterPart = game.filterLabel ? ` (${game.filterLabel})` : '';
+
+        let message = '';
+        if (game.players.length === 1) {
+            const p1 = game.players[0];
+            const yesCount = countBits(p1.mask, total);
+            message =
+                `🥗 Dinner Match on SearchVeg! ${p1.name} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. ` +
+                `Swipe right or left on the same ${total} recipes to see what you match on for dinner:`;
+        } else {
+            const names = game.players.map((p) => p.name).join(' & ');
+            const fullMask = (1n << BigInt(total)) - 1n;
+            const sharedMask = game.players.reduce((acc, p) => acc & p.mask, fullMask);
+            const sharedCount = countBits(sharedMask, total);
+            message =
+                `🥗 Dinner Match on SearchVeg! ${names} already swiped ${total} vegan recipes${filterPart} (${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'} so far). ` +
+                `Swipe the same deck to add your vote for dinner:`;
+        }
+
+        return { token, shareUrl, message };
+    }
+
+    function launchConfetti() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const layer = document.getElementById('dmConfettiLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        const colors = ['#4D7320', '#84cc16', '#f59e0b', '#fb7185', '#34d399', '#fbbf24'];
+        for (let i = 0; i < 42; i++) {
+            const piece = document.createElement('span');
+            piece.className = 'dm-confetti-piece';
+            piece.style.left = `${Math.random() * 100}%`;
+            piece.style.backgroundColor = colors[i % colors.length];
+            piece.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+            piece.style.setProperty('--drift-x', `${Math.round((Math.random() - 0.5) * 160)}px`);
+            piece.style.setProperty('--spin-deg', `${Math.round((Math.random() - 0.5) * 900)}deg`);
+            layer.appendChild(piece);
+        }
+        setTimeout(() => {
+            layer.innerHTML = '';
+        }, 3000);
+    }
+
+    function renderRecipeResultCardHtml(recipe, idx, voteBadge, isWinner) {
+        const saved = isRecipeSaved(recipe.link);
+        const creator = getDisplayBlog(recipe.blog_name);
+        const dayOptions = PLAN_DAYS.map((d) => `<option value="${d}">${d}</option>`).join('');
+        return (
+            `<article class="dm-result-card${isWinner ? ' dm-result-card--winner' : ''}">` +
+            `  <div class="dm-result-img-wrap">` +
+            `    <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer">` +
+            `      <img src="${escapeHtml(recipe.image)}" alt="${escapeHtml(recipe.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/default.png';">` +
+            `    </a>` +
+            (voteBadge ? `<span class="dm-result-votes-tag">${escapeHtml(voteBadge)}</span>` : '') +
+            `  </div>` +
+            `  <div class="dm-result-body">` +
+            `    <span class="dm-result-creator">${escapeHtml(creator)}</span>` +
+            `    <h3 class="dm-result-title"><a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer">${escapeHtml(recipe.title)}</a></h3>` +
+            `    <div class="dm-result-actions">` +
+            `      <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer" class="dm-mini-btn dm-mini-btn--primary">Cook ↗</a>` +
+            `      <button type="button" class="dm-mini-btn dm-save-btn${saved ? ' is-saved' : ''}" data-deck-idx="${idx}">${saved ? '💚 Saved' : '🤍 Save'}</button>` +
+            `      <select class="dm-plan-select" data-deck-idx="${idx}" aria-label="Add ${escapeHtml(recipe.title)} to meal plan">` +
+            `        <option value="">📅 + Plan</option>${dayOptions}` +
+            `      </select>` +
+            `    </div>` +
+            `  </div>` +
+            `</article>`
+        );
+    }
+
+    function finishCurrentPlayerTurn() {
+        let mask = 0n;
+        game.currentVotes.forEach((yes, i) => {
+            if (yes) mask |= (1n << BigInt(i));
+        });
+        game.players.push({
+            name: game.currentPlayer || `Player ${game.players.length + 1}`,
+            mask,
+        });
+
+        const { token, shareUrl, message } = buildSharePayloadAndCopy();
+        window.history.replaceState({}, '', `/match/?g=${token}`);
+
+        const total = game.deck.length;
+        const body = document.getElementById('dmResultsBody');
+
+        if (game.players.length === 1) {
+            const p1 = game.players[0];
+            const yesIndices = [];
+            for (let i = 0; i < total; i++) {
+                if (hasVoteBit(p1.mask, i)) yesIndices.push(i);
+            }
+
+            const heroEmoji = yesIndices.length > 0 ? '💌' : '😅';
+            const heroTitle =
+                yesIndices.length > 0
+                    ? `Nice picks, ${escapeHtml(p1.name)}!`
+                    : `Tough crowd, ${escapeHtml(p1.name)}!`;
+            const heroSub =
+                yesIndices.length > 0
+                    ? `You said YES to <strong>${yesIndices.length} of ${total}</strong> vegan recipes. Send your Dinner Match link to see which ones you match on—or pass the phone right now!`
+                    : `You passed on all ${total} recipes! Try tweaking your filters or deal a fresh deck.`;
+
+            const picksGridHtml = yesIndices.length
+                ? `<div class="dm-section-block">` +
+                  `  <h2 class="dm-section-heading">Your YES Picks (${yesIndices.length})</h2>` +
+                  `  <p class="dm-section-desc">Your family or friends won’t see these until after they finish swiping.</p>` +
+                  `  <div class="dm-matches-grid">` +
+                  yesIndices.map((i) => renderRecipeResultCardHtml(game.deck[i], i, 'Your YES ♥', false)).join('') +
+                  `  </div>` +
+                  `</div>`
+                : '';
+
+            body.innerHTML =
+                `<div class="dm-results-hero">` +
+                `  <div class="dm-results-emoji" aria-hidden="true">${heroEmoji}</div>` +
+                `  <h1 class="dm-results-title">${heroTitle}</h1>` +
+                `  <p class="dm-results-sub">${heroSub}</p>` +
+                (yesIndices.length > 0
+                    ? `<div class="dm-results-cta-row">` +
+                      `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmShareLinkBtn">Share Match Link</button>` +
+                      `  <button type="button" class="dm-btn dm-btn--lg" id="dmPassPhoneBtn">Pass the Phone</button>` +
+                      `  <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
+                      `</div>`
+                    : `<div class="dm-results-cta-row">` +
+                      `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmPlayAgainBtn">Deal a Fresh Deck →</button>` +
+                      `</div>`) +
+                `</div>` +
+                picksGridHtml;
+        } else {
+            // 2+ Players Match Reveal!
+            const numPlayers = game.players.length;
+            const unanimousIndices = [];
+            const partialIndices = [];
+            const voteCounts = [];
+
+            for (let i = 0; i < total; i++) {
+                const voters = game.players.filter((p) => hasVoteBit(p.mask, i)).map((p) => p.name);
+                voteCounts[i] = voters;
+                if (voters.length === numPlayers) unanimousIndices.push(i);
+                else if (voters.length > 0) partialIndices.push(i);
+            }
+            partialIndices.sort((a, b) => voteCounts[b].length - voteCounts[a].length);
+
+            const hasMatch = unanimousIndices.length > 0;
+            if (hasMatch) {
+                launchConfetti();
+            }
+
+            const playersStripHtml =
+                `<div class="dm-players-strip">` +
+                game.players
+                    .map((p) => `<span class="dm-player-stat">${escapeHtml(p.name)}: ${countBits(p.mask, total)}/${total} YES</span>`)
+                    .join('') +
+                `</div>`;
+
+            const namesList = game.players.map((p) => p.name).join(' & ');
+            const heroEmoji = hasMatch ? '🎉' : '🤔';
+            const heroTitle = hasMatch
+                ? (unanimousIndices.length === 1 ? 'It’s a Dinner Match!' : `${unanimousIndices.length} Dinner Matches!`)
+                : 'No Unanimous Match Yet!';
+            const heroSub = hasMatch
+                ? `${escapeHtml(namesList)} all said YES to ${unanimousIndices.length === 1 ? 'this vegan recipe' : `these ${unanimousIndices.length} vegan recipes`}. Pick one to cook or add it straight to your Meal Plan!`
+                : `You didn’t overlap on any of the ${total} recipes this round—check out everyone’s favorites below or deal a quick tiebreaker!`;
+
+            const unanimousSection = hasMatch
+                ? `<div class="dm-section-block">` +
+                  `  <h2 class="dm-section-heading">Everyone Said YES (${unanimousIndices.length})</h2>` +
+                  `  <p class="dm-section-desc">Your winning dinner options—save them or drop one right into your weekly Meal Plan.</p>` +
+                  `  <div class="dm-matches-grid">` +
+                  unanimousIndices
+                      .map((i) => renderRecipeResultCardHtml(game.deck[i], i, `♥ ${numPlayers}/${numPlayers} Match!`, true))
+                      .join('') +
+                  `  </div>` +
+                  `</div>`
+                : '';
+
+            const runnerUpTitle = numPlayers > 2 ? 'Close Calls & Other YES Picks' : (hasMatch ? 'Other Individual Picks' : 'Everyone’s YES Picks');
+            const runnerUpSection = partialIndices.length
+                ? `<div class="dm-section-block">` +
+                  `  <h2 class="dm-section-heading">${runnerUpTitle} (${partialIndices.length})</h2>` +
+                  `  <p class="dm-section-desc">Great backup ideas if you want a second choice.</p>` +
+                  `  <div class="dm-matches-grid">` +
+                  partialIndices
+                      .map((i) => {
+                          const voters = voteCounts[i];
+                          const badge = voters.length === 1 ? `${voters[0]} liked` : `${voters.length}/${numPlayers}: ${voters.join(', ')}`;
+                          return renderRecipeResultCardHtml(game.deck[i], i, badge, false);
+                      })
+                      .join('') +
+                  `  </div>` +
+                  `</div>`
+                : '';
+
+            body.innerHTML =
+                `<div class="dm-results-hero${hasMatch ? ' dm-results-hero--match' : ''}">` +
+                `  <div class="dm-results-emoji" aria-hidden="true">${heroEmoji}</div>` +
+                `  <h1 class="dm-results-title">${heroTitle}</h1>` +
+                `  <p class="dm-results-sub">${heroSub}</p>` +
+                playersStripHtml +
+                `  <div class="dm-results-cta-row">` +
+                `    <button type="button" class="dm-btn dm-btn--primary" id="dmShareLinkBtn">Invite Another Person</button>` +
+                `    <button type="button" class="dm-btn" id="dmPassPhoneBtn">Pass the Phone</button>` +
+                `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">Play Again</button>` +
+                `  </div>` +
+                `</div>` +
+                unanimousSection +
+                runnerUpSection;
+        }
+
+        // Bind result buttons
+        document.getElementById('dmShareLinkBtn')?.addEventListener('click', async () => {
+            const fullShareText = `${message}\n${shareUrl}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Dinner Match on SearchVeg',
+                        text: message,
+                        url: shareUrl,
+                    });
+                    return;
+                } catch {}
+            }
+            try {
+                await navigator.clipboard.writeText(fullShareText);
+                showToast('Match link & invite copied! Paste it in a text.');
+            } catch {
+                showToast('Share link ready in your address bar!');
+            }
+        });
+
+        document.getElementById('dmPassPhoneBtn')?.addEventListener('click', () => {
+            const modal = document.getElementById('dmPassModal');
+            const input = document.getElementById('dmPassNextName');
+            const desc = document.getElementById('dmPassModalDesc');
+            if (input) input.value = '';
+            if (desc) {
+                desc.textContent = `Hand your device to Player ${game.players.length + 1} so they can swipe the exact same ${game.deck.length} vegan recipes without peeking!`;
+            }
+            if (modal) {
+                modal.hidden = false;
+                setTimeout(() => input && input.focus(), 40);
+            }
+        });
+
+        document.getElementById('dmPlayAgainBtn')?.addEventListener('click', () => {
+            window.history.replaceState({}, '', '/match/');
+            showScreen('SETUP');
+            updateSetupPoolUi();
+        });
+
+        body.querySelectorAll('.dm-save-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.deckIdx);
+                const rec = game.deck[idx];
+                if (!rec) return;
+                const nowSaved = toggleSaveRecipe(rec);
+                btn.classList.toggle('is-saved', nowSaved);
+                btn.textContent = nowSaved ? '💚 Saved' : '🤍 Save';
+                showToast(nowSaved ? 'Saved to your favorites!' : 'Removed from Saved');
+            });
+        });
+
+        body.querySelectorAll('.dm-plan-select').forEach((sel) => {
+            sel.addEventListener('change', () => {
+                const day = sel.value;
+                if (!day) return;
+                const idx = Number(sel.dataset.deckIdx);
+                const rec = game.deck[idx];
+                if (rec) addRecipeToMealPlan(day, rec);
+                sel.value = '';
+            });
+        });
+
+        showScreen('RESULTS');
+    }
+
+    function wireModalsAndInvite() {
+        const joinBtn = document.getElementById('dmJoinStartBtn');
+        const joinInput = document.getElementById('dmJoinPlayerName');
+        const startJoinedTurn = () => {
+            const rawName = (joinInput?.value || '').trim().slice(0, 24);
+            if (rawName) {
+                try { localStorage.setItem(NAME_KEY, rawName); } catch {}
+            }
+            game.currentPlayer = rawName || `Player ${game.players.length + 1}`;
+            startSwipeSession();
+        };
+        joinBtn?.addEventListener('click', startJoinedTurn);
+        joinInput?.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                startJoinedTurn();
+            }
+        });
+
+        document.getElementById('dmStartFreshFromInviteBtn')?.addEventListener('click', () => {
+            window.history.replaceState({}, '', '/match/');
+            showScreen('SETUP');
+            updateSetupPoolUi();
+        });
+
+        const modal = document.getElementById('dmPassModal');
+        const passInput = document.getElementById('dmPassNextName');
+        const confirmPass = () => {
+            const rawName = (passInput?.value || '').trim().slice(0, 24);
+            game.currentPlayer = rawName || `Player ${game.players.length + 1}`;
+            if (modal) modal.hidden = true;
+            startSwipeSession();
+        };
+        document.getElementById('dmPassCancelBtn')?.addEventListener('click', () => {
+            if (modal) modal.hidden = true;
+        });
+        modal?.addEventListener('click', (ev) => {
+            if (ev.target === modal) modal.hidden = true;
+        });
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape' && modal && !modal.hidden) {
+                modal.hidden = true;
+            }
+        });
+        document.getElementById('dmPassConfirmBtn')?.addEventListener('click', confirmPass);
+        passInput?.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+                ev.preventDefault();
+                confirmPass();
+            }
+        });
+    }
+
+    async function init() {
+        initThemeAndNav();
+        wireSetupControls();
+        wireSwipeControls();
+        wireModalsAndInvite();
+
+        await loadRecipes();
+        updateSetupPoolUi();
+
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get('g');
+        if (token) {
+            const decoded = decodeGameToken(token);
+            if (decoded) {
+                openInviteScreen(decoded);
+                return;
+            }
+        }
+        showScreen('SETUP');
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+})();

@@ -760,9 +760,13 @@ function pickPreviewRecipe(query) {
 // Serve homepage with dynamic OpenGraph / Twitter preview tags when filtered or shared
 app.get(['/', '/index.html'], (req, res, next) => {
   try {
-    let html = getIndexHtmlTemplate();
     const { type, tag, cuisine, mood, diet, creator, q, collection, fridge, plan, view, season, produce, similar } = req.query;
-    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || plan || view === 'plan' || season || similar);
+    if (plan || view === 'plan') {
+      const target = plan ? `/meal-plan/?plan=${encodeURIComponent(String(plan))}` : '/meal-plan/';
+      return res.redirect(302, target);
+    }
+    let html = getIndexHtmlTemplate();
+    const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || season || similar);
 
     if (hasFilter) {
       let title = 'SearchVeg: Find the Best Vegan Recipes';
@@ -917,6 +921,183 @@ app.get(['/', '/index.html'], (req, res, next) => {
         );
     }
 
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Deterministic 8-char recipe URL hash (matches /match/match.js identically)
+function normalizeLinkForMatchHash(link) {
+  try {
+    const u = new URL(String(link || ''));
+    const host = u.hostname.replace(/^www\./i, '').toLowerCase();
+    const p = u.pathname.replace(/\/+$/, '').toLowerCase();
+    return host + p;
+  } catch {
+    return String(link || '').trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+  }
+}
+
+function hashRecipeLinkForMatch(link) {
+  const str = normalizeLinkForMatchHash(link);
+  let h1 = 0x811c9dc5;
+  let h2 = 5381;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 = ((h2 << 5) + h2 + ch) >>> 0;
+  }
+  const p1 = h1.toString(36).padStart(7, '0').slice(-4);
+  const p2 = h2.toString(36).padStart(7, '0').slice(-4);
+  return p1 + p2;
+}
+
+function parseMatchMaskBigInt(raw) {
+  if (typeof raw === 'bigint') return raw >= 0n ? raw : 0n;
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return BigInt(raw >>> 0);
+  }
+  const str = String(raw || '').trim().toLowerCase();
+  if (!str || !/^[0-9a-z]+$/.test(str) || str.length > 16) return 0n;
+  let acc = 0n;
+  for (let i = 0; i < str.length; i++) {
+    acc = acc * 36n + BigInt(parseInt(str[i], 36));
+  }
+  return acc;
+}
+
+function decodeDinnerMatchToken(token) {
+  try {
+    if (!token || typeof token !== 'string' || token.length > 4000) return null;
+    const norm = token.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
+    const json = Buffer.from(norm + pad, 'base64').toString('utf-8');
+    const obj = JSON.parse(json);
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !obj.d.length || obj.d.length > 50) return null;
+    if (!Array.isArray(obj.p) || !obj.p.length) return null;
+    const names = Array.isArray(obj.n) ? obj.n.map((x) => String(x || '').trim().slice(0, 24)) : [];
+    const masks = obj.p.map((x) => parseMatchMaskBigInt(x));
+    return {
+      v: 1,
+      n: names,
+      f: String(obj.f || '').trim().slice(0, 60),
+      d: obj.d.map((h) => String(h || '').trim().slice(0, 12)),
+      p: masks,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function countMatchBits(mask, len) {
+  const m = typeof mask === 'bigint' ? mask : parseMatchMaskBigInt(mask);
+  let c = 0;
+  for (let i = 0; i < len; i++) {
+    if ((m & (1n << BigInt(i))) !== 0n) c++;
+  }
+  return c;
+}
+
+function replacePageOgTags(html, { title, desc, image, url, robots }) {
+  let out = html
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escHtmlAttr(title)}</title>`)
+    .replace(/(<meta[^>]*id="metaDesc"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`)
+    .replace(/(<meta[^>]*property="og:title"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(title)}${post}`)
+    .replace(/(<meta[^>]*property="og:description"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`)
+    .replace(/(<meta[^>]*property="og:image"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(image)}${post}`)
+    .replace(/(<meta[^>]*property="og:url"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(url)}${post}`)
+    .replace(/(<meta[^>]*name="twitter:title"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(title)}${post}`)
+    .replace(/(<meta[^>]*name="twitter:description"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(desc)}${post}`)
+    .replace(/(<meta[^>]*name="twitter:image"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(image)}${post}`);
+  if (robots) {
+    out = out.replace(/(<meta[^>]*id="metaRobots"[^>]*content=")[^"]*("[^>]*>)/, (_, pre, post) => `${pre}${escHtmlAttr(robots)}${post}`);
+  }
+  return out;
+}
+
+// Serve Dinner Match with rich dynamic OpenGraph preview cards when ?g=<token> is shared
+app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
+  try {
+    const filePath = path.join(__dirname, 'match', 'index.html');
+    if (!fs.existsSync(filePath)) return next();
+    let html = fs.readFileSync(filePath, 'utf-8');
+    const token = req.query && req.query.g ? String(req.query.g) : '';
+    const decoded = token ? decodeDinnerMatchToken(token) : null;
+    if (decoded) {
+      const total = decoded.d.length;
+      const filterPart = decoded.f ? ` (${decoded.f})` : '';
+      let title = 'Dinner Match Invite | SearchVeg';
+      let desc = `Swipe right or left on ${total} vegan recipes to see what you match on for dinner!`;
+      if (decoded.p.length === 1) {
+        const host = decoded.n[0] || 'Someone';
+        const yesCount = countMatchBits(decoded.p[0], total);
+        title = `${host} invited you to Dinner Match (${yesCount}/${total} YES) | SearchVeg`;
+        desc = `Dinner Match is a quick recipe swipe game! ${host} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. Swipe the same deck to see what you match on for dinner.`;
+      } else {
+        const names = decoded.p.map((_, idx) => decoded.n[idx] || `Player ${idx + 1}`).join(' & ');
+        const fullMask = (1n << BigInt(total)) - 1n;
+        const sharedMask = decoded.p.reduce((acc, m) => acc & m, fullMask);
+        const sharedCount = countMatchBits(sharedMask, total);
+        title = `Join ${names}’s Dinner Match (${total} recipes) | SearchVeg`;
+        desc = `${names} already swiped ${total} vegan recipes${filterPart} (${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'} so far). Swipe the same deck on SearchVeg to add your vote!`;
+      }
+      let previewImg = 'https://searchveg.com/default.png';
+      const firstHash = decoded.d[0];
+      if (firstHash) {
+        const matchedRec = getRecipesForMeta().find(
+          (r) => r && r.link && r.image && r.image.startsWith('http') && hashRecipeLinkForMatch(r.link) === firstHash
+        );
+        if (matchedRec) previewImg = matchedRec.image;
+      }
+      html = replacePageOgTags(html, {
+        title,
+        desc,
+        image: previewImg,
+        url: `https://searchveg.com/match/?g=${encodeURIComponent(token)}`,
+        robots: 'noindex, follow',
+      });
+    }
+    res.type('html').send(html);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Serve dedicated Meal Planner with dynamic OpenGraph preview when ?plan=<token> is shared
+app.get(['/meal-plan', '/meal-plan/', '/meal-plan/index.html'], (req, res, next) => {
+  try {
+    const filePath = path.join(__dirname, 'meal-plan', 'index.html');
+    if (!fs.existsSync(filePath)) return next();
+    let html = fs.readFileSync(filePath, 'utf-8');
+    const token = req.query && req.query.plan ? String(req.query.plan) : '';
+    if (token) {
+      let title = 'Shared Weekly Vegan Meal Plan | SearchVeg';
+      let desc = 'Open this Monday–Sunday plant-based meal plan and auto-grouped grocery checklist on SearchVeg.';
+      let previewImg = 'https://searchveg.com/default.png';
+      try {
+        const norm = token.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
+        const parsed = JSON.parse(Buffer.from(norm + pad, 'base64').toString('utf-8'));
+        if (parsed && typeof parsed === 'object') {
+          const allLinks = Object.values(parsed).flat().filter((x) => typeof x === 'string');
+          if (allLinks.length > 0) {
+            title = `Shared Weekly Vegan Meal Plan (${allLinks.length} ${allLinks.length === 1 ? 'meal' : 'meals'}) | SearchVeg`;
+            desc = `View this ${allLinks.length}-meal Monday–Sunday vegan menu and aisle-grouped grocery list on SearchVeg.`;
+            const firstRec = getRecipesForMeta().find((r) => r && r.link === allLinks[0] && r.image && r.image.startsWith('http'));
+            if (firstRec) previewImg = firstRec.image;
+          }
+        }
+      } catch {}
+      html = replacePageOgTags(html, {
+        title,
+        desc,
+        image: previewImg,
+        url: `https://searchveg.com/meal-plan/?plan=${encodeURIComponent(token)}`,
+        robots: 'noindex, follow',
+      });
+    }
     res.type('html').send(html);
   } catch (err) {
     next(err);
@@ -2323,7 +2504,7 @@ app.get('/indexnow-key.txt', (req, res) => {
 });
 function injectMobileNavScript(html) {
   if (!html || html.includes('/mobile-nav.js')) return html;
-  return html.replace('</body>', () => '<script src="/mobile-nav.js?v=1.1" defer></script>\n</body>');
+  return html.replace('</body>', () => '<script src="/mobile-nav.js?v=1.3" defer></script>\n</body>');
 }
 
 app.get('/style.css', serveCompressedAsset('style.css', 'text/css; charset=utf-8'));
@@ -2332,6 +2513,10 @@ app.get('/capacitor-bridge.js', serveCompressedAsset('capacitor-bridge.js', 'app
 app.get('/mobile-nav.js', serveCompressedAsset('mobile-nav.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.js', serveCompressedAsset('watch/watch.js', 'application/javascript; charset=utf-8'));
 app.get('/watch/watch.css', serveCompressedAsset('watch/watch.css', 'text/css; charset=utf-8'));
+app.get('/meal-plan/meal-plan.js', serveCompressedAsset('meal-plan/meal-plan.js', 'application/javascript; charset=utf-8'));
+app.get('/meal-plan/meal-plan.css', serveCompressedAsset('meal-plan/meal-plan.css', 'text/css; charset=utf-8'));
+app.get('/match/match.js', serveCompressedAsset('match/match.js', 'application/javascript; charset=utf-8'));
+app.get('/match/match.css', serveCompressedAsset('match/match.css', 'text/css; charset=utf-8'));
 app.get('/.well-known/assetlinks.json', (req, res) => {
   const filePath = path.join(__dirname, '.well-known', 'assetlinks.json');
   if (!fs.existsSync(filePath)) return res.status(404).end();

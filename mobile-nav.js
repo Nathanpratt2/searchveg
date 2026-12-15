@@ -2,6 +2,7 @@
     'use strict';
 
     const SAVED_KEY = 'saved_recipes';
+    const MEAL_PLAN_KEY = 'sv_meal_plan';
 
     const ICON_RECIPES_OUTLINE =
         '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -32,6 +33,18 @@
         '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>' +
         '</svg>';
 
+    const ICON_PLAN_OUTLINE =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="4.5" width="18" height="16.5" rx="3"></rect>' +
+        '<line x1="16" y1="2.5" x2="16" y2="6.5"></line>' +
+        '<line x1="8" y1="2.5" x2="8" y2="6.5"></line>' +
+        '<line x1="3" y1="10" x2="21" y2="10"></line>' +
+        '</svg>';
+    const ICON_PLAN_SOLID =
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' +
+        '<path d="M7.5 2a1 1 0 0 1 1 1v1h7V3a1 1 0 1 1 2 0v1h.5A3.5 3.5 0 0 1 21.5 7.5v11A3.5 3.5 0 0 1 18 22H6a3.5 3.5 0 0 1-3.5-3.5v-11A3.5 3.5 0 0 1 6 4h.5V3a1 1 0 0 1 1-1zM4.5 10.5v8A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-8h-15z"></path>' +
+        '</svg>';
+
     const ICON_MORE =
         '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>' +
@@ -48,6 +61,12 @@
         '</svg>';
 
     const MORE_ITEMS = [
+        {
+            href: '/match/',
+            label: 'Dinner Match',
+            sub: 'Swipe vegan recipes & match with someone',
+            icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="2.5"></rect><path d="M16 7h2.5A2.5 2.5 0 0 1 21 9.5v9a2.5 2.5 0 0 1-2.5 2.5H9.5"></path><path d="M9.5 14.2l-2.1-2a1.7 1.7 0 0 1 2.4-2.4l.2.2.2-.2a1.7 1.7 0 0 1 2.4 2.4l-2.1 2a.7.7 0 0 1-1 0z"></path></svg>',
+        },
         {
             href: '/creators/',
             label: 'Creators Directory',
@@ -129,10 +148,28 @@
         }
     }
 
+    function getMealPlanCount() {
+        try {
+            const raw = localStorage.getItem(MEAL_PLAN_KEY);
+            if (!raw) return 0;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return 0;
+            return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].reduce(
+                (sum, d) => sum + (Array.isArray(parsed[d]) ? parsed[d].length : 0),
+                0
+            );
+        } catch {
+            return 0;
+        }
+    }
+
     function detectActiveTab() {
         const path = (window.location.pathname || '/').toLowerCase();
         if (path === '/watch' || path.startsWith('/watch/')) return 'watch';
+        if (path === '/meal-plan' || path.startsWith('/meal-plan/')) return 'plan';
         if (
+            path === '/match' ||
+            path.startsWith('/match/') ||
             path.startsWith('/creators') ||
             path.startsWith('/blog') ||
             path.startsWith('/about') ||
@@ -178,6 +215,13 @@
                 '    <span class="sv-bottom-badge" id="svBottomSavedCount" hidden>0</span>' +
                 '  </span>' +
                 '  <span class="sv-bottom-label">Saved</span>' +
+                '</a>' +
+                '<a href="/meal-plan/" class="sv-bottom-tab" data-sv-tab="plan">' +
+                '  <span class="sv-bottom-icon-wrap">' +
+                '    <span class="sv-bottom-icon"></span>' +
+                '    <span class="sv-bottom-badge" id="svBottomPlanCount" hidden>0</span>' +
+                '  </span>' +
+                '  <span class="sv-bottom-label">Plan</span>' +
                 '</a>' +
                 '<button type="button" class="sv-bottom-tab" data-sv-tab="more" id="svMoreTabBtn" aria-expanded="false" aria-controls="svMoreSheet">' +
                 '  <span class="sv-bottom-icon"></span>' +
@@ -278,6 +322,7 @@
         const isMoreOpen = Boolean(overlay && overlay.classList.contains('open'));
         const activeTab = isMoreOpen ? 'more' : detectActiveTab();
         const savedCount = getSavedCount();
+        const planCount = getMealPlanCount();
 
         const tabs = nav.querySelectorAll('.sv-bottom-tab[data-sv-tab]');
         tabs.forEach((tab) => {
@@ -293,6 +338,7 @@
                 if (key === 'recipes') iconSlot.innerHTML = isActive ? ICON_RECIPES_SOLID : ICON_RECIPES_OUTLINE;
                 else if (key === 'watch') iconSlot.innerHTML = isActive ? ICON_WATCH_SOLID : ICON_WATCH_OUTLINE;
                 else if (key === 'saved') iconSlot.innerHTML = isActive ? ICON_SAVED_SOLID : ICON_SAVED_OUTLINE;
+                else if (key === 'plan') iconSlot.innerHTML = isActive ? ICON_PLAN_SOLID : ICON_PLAN_OUTLINE;
                 else if (key === 'more') iconSlot.innerHTML = isActive ? ICON_MORE_SOLID : ICON_MORE;
             }
         });
@@ -305,6 +351,17 @@
             } else {
                 badge.textContent = '0';
                 badge.hidden = true;
+            }
+        }
+
+        const planBadge = document.getElementById('svBottomPlanCount');
+        if (planBadge) {
+            if (planCount > 0) {
+                planBadge.textContent = planCount > 99 ? '99+' : String(planCount);
+                planBadge.hidden = false;
+            } else {
+                planBadge.textContent = '0';
+                planBadge.hidden = true;
             }
         }
     }
@@ -405,16 +462,6 @@
             });
         }
 
-        if (window.SearchVegNative && typeof window.SearchVegNative.registerBackHandler === 'function') {
-            window.SearchVegNative.registerBackHandler(85, () => {
-                if (overlay.classList.contains('open')) {
-                    closeMoreSheet();
-                    return true;
-                }
-                return false;
-            });
-        }
-
         if (themeRowBtn) {
             themeRowBtn.addEventListener('click', toggleSiteTheme);
         }
@@ -446,8 +493,9 @@
         });
 
         window.addEventListener('sv:saved-changed', syncBottomNav);
+        window.addEventListener('sv:plan-changed', syncBottomNav);
         window.addEventListener('storage', (ev) => {
-            if (ev.key === SAVED_KEY) syncBottomNav();
+            if (ev.key === SAVED_KEY || ev.key === MEAL_PLAN_KEY) syncBottomNav();
         });
 
         syncThemeRow();

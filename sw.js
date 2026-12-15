@@ -1,10 +1,10 @@
-const CACHE_NAME = 'searchveg-shell-v44';
+const CACHE_NAME = 'searchveg-shell-v47';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/capacitor-bridge.js?v=1.0',
   '/app.js?v=3.5',
-  '/mobile-nav.js?v=1.2',
+  '/mobile-nav.js?v=1.3',
   '/taxonomy.json',
   '/spotlight.json',
   '/style.css?v=4.1',
@@ -15,6 +15,12 @@ const SHELL_ASSETS = [
   '/watch/',
   '/watch/watch.css?v=2.4',
   '/watch/watch.js?v=3.3',
+  '/meal-plan/',
+  '/meal-plan/meal-plan.css?v=1.0',
+  '/meal-plan/meal-plan.js?v=1.0',
+  '/match/',
+  '/match/match.css?v=1.2',
+  '/match/match.js?v=1.2',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
@@ -55,8 +61,12 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('app.js') ||
     url.pathname.endsWith('mobile-nav.js') ||
     url.pathname.endsWith('watch.js') ||
+    url.pathname.endsWith('meal-plan.js') ||
+    url.pathname.endsWith('match.js') ||
     url.pathname.endsWith('style.css') ||
     url.pathname.endsWith('watch.css') ||
+    url.pathname.endsWith('meal-plan.css') ||
+    url.pathname.endsWith('match.css') ||
     url.pathname.endsWith('data-initial.json') ||
     url.pathname.endsWith('videos-initial.json') ||
     url.pathname.endsWith('videos.json')

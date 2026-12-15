@@ -509,10 +509,8 @@ let isFridgePanelOpen = false;
 let activeSeasonMonth = null;
 let activeSeasonProduce = null;
 let isSeasonalPanelOpen = false;
-let isMealPlanView = false;
 let activeSavedFolder = 'ALL';
 let collectionTitle = '';
-let pendingSharedPlan = null;
 const brokenImageSet = new Set();
 
 const DEFAULT_SEASONAL_CALENDAR = {
@@ -578,12 +576,6 @@ function closeOtherDrawers(keep) {
         isSeasonalPanelOpen = false;
         syncSeasonalUI();
     }
-    if (keep !== 'plan' && isMealPlanView) {
-        isMealPlanView = false;
-        renderMealPlanPanel();
-        updateURL();
-        resetView(currentContext);
-    }
     if (keep !== 'submenu' && activeSubMenu) {
         const wrapper = document.getElementById('subControlsWrapper');
         if (wrapper) wrapper.classList.remove('open');
@@ -603,8 +595,7 @@ function syncFilterAriaStates() {
         ['cuisinesBtn', activeSubMenu === 'cuisine'],
         ['dietsBtn', activeSubMenu === 'diet'],
         ['fridgeBtn', isFridgePanelOpen],
-        ['seasonalBtn', isSeasonalPanelOpen],
-        ['planBtn', isMealPlanView]
+        ['seasonalBtn', isSeasonalPanelOpen]
     ];
     expandedMap.forEach(([id, isOpen]) => {
         const el = document.getElementById(id);
@@ -841,7 +832,7 @@ function toggleSavedView(e) {
     applyFilters(true);
 }
 
-// --- WEEKLY MEAL PLANNER LOGIC ---
+// --- WEEKLY MEAL PLANNER PERSISTENCE (Full UI lives on /meal-plan/) ---
 function loadMealPlan() {
     try {
         const raw = localStorage.getItem(MEAL_PLAN_KEY);
@@ -854,30 +845,19 @@ function loadMealPlan() {
     } catch {
         PLAN_DAYS.forEach(d => { mealPlan[d] = []; });
     }
-    updatePlanButtonBadge();
 }
 
 function persistMealPlan() {
     try {
         localStorage.setItem(MEAL_PLAN_KEY, JSON.stringify(mealPlan));
     } catch {}
-    updatePlanButtonBadge();
-}
-
-function getMealPlanCount() {
-    return PLAN_DAYS.reduce((sum, d) => sum + (mealPlan[d] ? mealPlan[d].length : 0), 0);
-}
-
-function updatePlanButtonBadge() {
-    const btn = document.getElementById('planBtn');
-    if (!btn) return;
-    const count = getMealPlanCount();
-    btn.innerText = count > 0 ? `📅 Meal Plan (${count})` : '📅 Meal Plan';
-    btn.classList.toggle('active-filter', isMealPlanView);
+    window.dispatchEvent(new Event('sv:plan-changed'));
+    if (window.svSyncBottomNav) window.svSyncBottomNav();
 }
 
 function addRecipeToPlan(day, recipe, isAutomated = false) {
     if (!PLAN_DAYS.includes(day) || !recipe || !recipe.link) return;
+    loadMealPlan();
     const list = mealPlan[day] || [];
     if (list.some(item => item.link === recipe.link)) {
         showToast(`Already planned for ${day}`);
@@ -894,470 +874,107 @@ function addRecipeToPlan(day, recipe, isAutomated = false) {
     if (!isAutomated) {
         trackInteraction(recipe._trackLink || recipe.link, 'meal_plan');
     }
-    if (isMealPlanView) renderMealPlanPanel();
-    showToast(`Added to ${day}!`);
+    showToast(`Added to ${day}! View in Meal Plan`);
 }
 
-function removeRecipeFromPlan(day, link) {
-    if (!PLAN_DAYS.includes(day)) return;
-    mealPlan[day] = (mealPlan[day] || []).filter(item => item.link !== link);
-    persistMealPlan();
-    renderMealPlanPanel();
-}
-
-function surpriseForDay(day) {
-    const pool = allRecipes.filter(r => ((r.m !== undefined ? r.m : computeLegacyMasks(r).m) & MASK_MEAL));
-    const source = pool.length > 0 ? pool : allRecipes;
-    if (source.length === 0) return;
-    const usedLinks = new Set(PLAN_DAYS.flatMap(d => (mealPlan[d] || []).map(x => x.link)));
-    const fresh = source.filter(r => !usedLinks.has(r.link));
-    const pickPool = fresh.length > 0 ? fresh : source;
-    const pick = pickPool[Math.floor(Math.random() * Math.min(pickPool.length, 400))];
-    if (pick) addRecipeToPlan(day, pick, true);
-}
-
-function autoFillMealPlan() {
-    const pool = allRecipes.filter(r => ((r.m !== undefined ? r.m : computeLegacyMasks(r).m) & MASK_MEAL));
-    const source = pool.length >= 7 ? pool : allRecipes;
-    if (source.length === 0) return;
-
-    const usedLinks = new Set(PLAN_DAYS.flatMap(d => (mealPlan[d] || []).map(x => x.link)));
-    const usedBlogs = new Set();
-    let filled = 0;
-
-    // Shuffle top 600 recent/trending savory meals for variety
-    const candidates = source.slice(0, 600).slice();
-    for (let i = candidates.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-    }
-
-    PLAN_DAYS.forEach(day => {
-        if ((mealPlan[day] || []).length > 0) return;
-        const pick = candidates.find(r => !usedLinks.has(r.link) && !usedBlogs.has(r.blog_name))
-            || candidates.find(r => !usedLinks.has(r.link));
-        if (pick) {
-            mealPlan[day] = [{ title: pick.title, link: pick.link, image: pick.image, blog_name: pick.blog_name }];
-            usedLinks.add(pick.link);
-            usedBlogs.add(pick.blog_name);
-            filled++;
-        }
-    });
-
-    persistMealPlan();
-    renderMealPlanPanel();
-    showToast(filled > 0 ? `Auto-filled ${filled} days with vegan dinners!` : 'All 7 days already have recipes!');
-}
-
-function clearMealPlan() {
-    PLAN_DAYS.forEach(d => { mealPlan[d] = []; });
-    persistMealPlan();
-    renderMealPlanPanel();
-    showToast('Weekly meal plan cleared');
-}
-
-function encodeMealPlanToken() {
-    const compact = {};
+function getPlannedDaysForLink(link) {
+    if (!link) return new Set();
+    loadMealPlan();
+    const days = new Set();
     PLAN_DAYS.forEach(d => {
-        const links = (mealPlan[d] || []).map(item => item.link).slice(0, 2);
-        if (links.length > 0) compact[d] = links;
+        if ((mealPlan[d] || []).some(item => item && item.link === link)) days.add(d);
     });
-    if (Object.keys(compact).length === 0) return '';
-    try {
-        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
-        return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    } catch {
-        return '';
+    return days;
+}
+
+let activePlanPopoverBtn = null;
+
+function closeCardPlanPopover() {
+    const pop = document.getElementById('svPlanPopover');
+    if (pop) pop.remove();
+    if (activePlanPopoverBtn) {
+        activePlanPopoverBtn.setAttribute('aria-expanded', 'false');
+        activePlanPopoverBtn = null;
     }
 }
 
-function decodeMealPlanToken(token) {
-    try {
-        let b64 = token.replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
-        if (!parsed || typeof parsed !== 'object') return null;
-        return parsed;
-    } catch {
-        return null;
-    }
-}
-
-function hydrateSharedPlanIfPending() {
-    if (!pendingSharedPlan || allRecipes.length === 0) return;
-    const byLink = new Map(allRecipes.map(r => [r.link, r]));
-    let matched = 0;
-    PLAN_DAYS.forEach(d => {
-        const links = Array.isArray(pendingSharedPlan[d]) ? pendingSharedPlan[d] : [];
-        const resolved = links.map(l => byLink.get(l)).filter(Boolean).map(r => ({
-            title: r.title,
-            link: r.link,
-            image: r.image,
-            blog_name: r.blog_name
-        }));
-        if (resolved.length > 0) {
-            mealPlan[d] = resolved;
-            matched += resolved.length;
-        }
-    });
-    if (matched > 0) {
-        persistMealPlan();
-        if (isFullDataLoaded) pendingSharedPlan = null;
-        renderMealPlanPanel();
-        if (isFullDataLoaded) showToast(`Loaded shared meal plan (${matched} recipes)`);
-    }
-}
-
-function shareMealPlan() {
-    const token = encodeMealPlanToken();
-    if (!token) {
-        showToast('Add at least one meal to share your week!');
+function openCardPlanPopover(anchorBtn, recipe) {
+    if (!anchorBtn || !recipe) return;
+    if (activePlanPopoverBtn === anchorBtn) {
+        closeCardPlanPopover();
         return;
     }
-    const shareUrl = svBuildPublicUrl(`/?plan=${token}`);
-    svShare({
-        title: 'My Weekly Vegan Meal Plan | SearchVeg',
-        text: 'Check out my Monday–Sunday vegan meal plan on SearchVeg:',
-        url: shareUrl,
-        clipboardText: shareUrl,
-        onCopied: () => showToast('Shareable meal plan link copied!'),
-    });
-}
+    closeCardPlanPopover();
 
-// --- WEEKLY GROCERY LIST (AUTO-GENERATED FROM MEAL PLAN) ---
-const GROCERY_CHECKED_KEY = 'sv_grocery_checked';
-const GROCERY_CUSTOM_KEY = 'sv_grocery_custom';
-let isGroceryListOpen = false;
+    const targetLink = recipe.link || recipe._trackLink || '';
+    const plannedDays = getPlannedDaysForLink(targetLink);
 
-const GROCERY_AISLES = {
-    '🥬 Produce': new Set([
-        'broccoli', 'spinach', 'kale', 'avocado', 'tomato', 'onion', 'garlic', 'ginger',
-        'mushroom', 'sweet potato', 'potato', 'carrot', 'cauliflower', 'zucchini', 'bell pepper',
-        'eggplant', 'cabbage', 'corn', 'lemon', 'lime', 'orange', 'apple', 'banana', 'berry',
-        'blueberry', 'strawberry', 'raspberry', 'mango', 'pineapple', 'pumpkin', 'squash',
-        'butternut', 'celery', 'cucumber', 'lettuce', 'arugula', 'cilantro', 'basil', 'parsley',
-        'mint', 'asparagus', 'green bean', 'brussels sprout', 'pea', 'beet', 'radish', 'scallion',
-        'shallot', 'leek', 'jalapeno', 'cranberry', 'cherry', 'peach', 'pear', 'fig', 'date'
-    ]),
-    '🫘 Proteins & Dairy-Free': new Set([
-        'tofu', 'tempeh', 'seitan', 'edamame', 'chickpea', 'lentil', 'black bean', 'kidney bean',
-        'white bean', 'pinto bean', 'butter bean', 'bean', 'peanut', 'almond', 'cashew', 'walnut',
-        'pecan', 'pistachio', 'hazelnut', 'tahini', 'hemp', 'chia', 'flax', 'coconut', 'coconut milk',
-        'oat milk', 'almond milk', 'soy milk', 'nutritional yeast', 'jackfruit', 'tvp', 'protein powder',
-        'hummus', 'miso', 'yogurt', 'cream cheese', 'cheese'
-    ]),
-    '🌾 Pantry & Grains': new Set([
-        'rice', 'pasta', 'noodle', 'quinoa', 'oat', 'bread', 'tortilla', 'flour', 'couscous',
-        'polenta', 'gnocchi', 'ramen', 'udon', 'soba', 'farro', 'barley', 'buckwheat', 'millet',
-        'maple', 'maple syrup', 'cocoa', 'chocolate', 'sugar', 'olive oil', 'sesame oil', 'vinegar',
-        'soy sauce', 'tamari', 'broth', 'tomato paste', 'marinara', 'salsa', 'peanut butter',
-        'almond butter', 'breadcrumbs', 'panko', 'cornstarch', 'molasses', 'agave', 'jam'
-    ])
-};
+    const pop = document.createElement('div');
+    pop.id = 'svPlanPopover';
+    pop.className = 'sv-plan-popover';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Choose a day for your meal plan');
+    pop.onclick = (ev) => ev.stopPropagation();
 
-function classifyGroceryAisle(ing) {
-    const clean = String(ing || '').toLowerCase().trim();
-    for (const [aisle, set] of Object.entries(GROCERY_AISLES)) {
-        if (set.has(clean)) return aisle;
-    }
-    return '🌶️ Spices & Extras';
-}
-
-function loadGroceryChecked() {
-    try {
-        const arr = JSON.parse(localStorage.getItem(GROCERY_CHECKED_KEY) || '[]');
-        return new Set(Array.isArray(arr) ? arr : []);
-    } catch {
-        return new Set();
-    }
-}
-
-function saveGroceryChecked(checkedSet) {
-    try {
-        localStorage.setItem(GROCERY_CHECKED_KEY, JSON.stringify(Array.from(checkedSet)));
-    } catch {}
-}
-
-function loadCustomGroceries() {
-    try {
-        const arr = JSON.parse(localStorage.getItem(GROCERY_CUSTOM_KEY) || '[]');
-        return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()) : [];
-    } catch {
-        return [];
-    }
-}
-
-function saveCustomGroceries(items) {
-    try {
-        localStorage.setItem(GROCERY_CUSTOM_KEY, JSON.stringify(items.slice(0, 40)));
-    } catch {}
-}
-
-function buildWeeklyGroceryData() {
-    const byLink = new Map(allRecipes.map(r => [r.link, r]));
-    savedRecipesMap.forEach((r, l) => { if (!byLink.has(l)) byLink.set(l, r); });
-
-    const counts = new Map();
-    let missingIngMeals = 0;
-    const seenPlannedLinks = new Set();
-
-    PLAN_DAYS.forEach(day => {
-        (mealPlan[day] || []).forEach(item => {
-            if (!item || !item.link || seenPlannedLinks.has(item.link)) return;
-            seenPlannedLinks.add(item.link);
-            const full = byLink.get(item.link);
-            const ings = (full && Array.isArray(full.ing) && full.ing.length > 0) ? full.ing : [];
-            if (ings.length === 0) {
-                missingIngMeals++;
-                return;
-            }
-            const uniqueForRecipe = new Set(ings.map(x => String(x || '').toLowerCase().trim()).filter(Boolean));
-            uniqueForRecipe.forEach(ing => {
-                counts.set(ing, (counts.get(ing) || 0) + 1);
-            });
-        });
-    });
-
-    loadCustomGroceries().forEach(custom => {
-        const key = custom.toLowerCase().trim();
-        if (key && !counts.has(key)) counts.set(key, 0);
-    });
-
-    const aisles = {
-        '🥬 Produce': [],
-        '🫘 Proteins & Dairy-Free': [],
-        '🌾 Pantry & Grains': [],
-        '🌶️ Spices & Extras': []
-    };
-
-    counts.forEach((mealCount, name) => {
-        const aisle = classifyGroceryAisle(name);
-        aisles[aisle].push({ name, mealCount });
-    });
-
-    Object.keys(aisles).forEach(aisle => {
-        aisles[aisle].sort((a, b) => (b.mealCount - a.mealCount) || a.name.localeCompare(b.name));
-    });
-
-    return { aisles, totalItems: counts.size, missingIngMeals };
-}
-
-function copyWeeklyGroceryList() {
-    const { aisles, totalItems } = buildWeeklyGroceryData();
-    if (totalItems === 0) {
-        showToast('Add meals to your week first to build a grocery list!');
-        return;
-    }
-    const checked = loadGroceryChecked();
-    const lines = ['🛒 SearchVeg Weekly Grocery List', ''];
-    let uncheckedCount = 0;
-
-    Object.entries(aisles).forEach(([aisle, items]) => {
-        const remaining = items.filter(it => !checked.has(it.name));
-        if (remaining.length === 0) return;
-        lines.push(aisle);
-        remaining.forEach(it => {
-            uncheckedCount++;
-            const label = it.name.charAt(0).toUpperCase() + it.name.slice(1);
-            const suffix = it.mealCount > 1 ? ` (×${it.mealCount} meals)` : '';
-            lines.push(`- [ ] ${label}${suffix}`);
-        });
-        lines.push('');
-    });
-
-    if (uncheckedCount === 0) {
-        showToast('All grocery items are already checked off!');
-        return;
-    }
-
-    const text = lines.join('\n').trim();
-    svShare({
-        title: 'My Weekly Vegan Grocery List',
-        text,
-        clipboardText: text,
-        onCopied: () => showToast(`Copied ${uncheckedCount} grocery items!`),
-    });
-}
-
-function renderGroceryDrawerHtml() {
-    if (!isGroceryListOpen) return '';
-    const { aisles, totalItems, missingIngMeals } = buildWeeklyGroceryData();
-    const checked = loadGroceryChecked();
-    const checkedCount = Array.from(checked).filter(name =>
-        Object.values(aisles).some(list => list.some(it => it.name === name))
-    ).length;
-
-    const aisleCardsHtml = Object.entries(aisles)
-        .filter(([, items]) => items.length > 0)
-        .map(([aisle, items]) => {
-            const listHtml = items.map(it => {
-                const isChecked = checked.has(it.name);
-                const label = it.name.charAt(0).toUpperCase() + it.name.slice(1);
-                const countBadge = it.mealCount > 1
-                    ? `<span class="grocery-count">×${it.mealCount}</span>`
-                    : (it.mealCount === 0 ? `<span class="grocery-count">custom</span>` : '');
-                return `
-                    <li class="grocery-item ${isChecked ? 'checked' : ''}">
-                        <label>
-                            <input type="checkbox" class="grocery-checkbox" data-item="${escapeHtmlText(it.name)}" ${isChecked ? 'checked' : ''}>
-                            <span>${escapeHtmlText(label)}</span>
-                        </label>
-                        ${countBadge}
-                    </li>
-                `;
-            }).join('');
-            return `
-                <div class="grocery-aisle-card">
-                    <h4 class="grocery-aisle-title">${aisle} (${items.length})</h4>
-                    <ul class="grocery-list-items">${listHtml}</ul>
-                </div>
-            `;
-        }).join('');
-
-    const emptyNotice = totalItems === 0
-        ? `<p class="fridge-subtitle">Add recipes to Mon–Sun above (or click <strong>Auto-Fill Week</strong>) to auto-generate your grocery checklist.</p>`
-        : `<div class="grocery-aisle-grid">${aisleCardsHtml}</div>`;
-
-    const missingNote = missingIngMeals > 0
-        ? `<p class="grocery-note">Note: ${missingIngMeals} planned ${missingIngMeals === 1 ? 'meal does' : 'meals do'} not have full ingredient tags yet—check the source recipe for any extras.</p>`
-        : '';
-
-    return `
-        <div class="grocery-drawer" id="groceryListDrawer">
-            <div class="grocery-header">
-                <div>
-                    <p class="fridge-title">🛒 Weekly Grocery List (${totalItems - checkedCount} left of ${totalItems})</p>
-                    <p class="fridge-subtitle">Auto-grouped by aisle from your Mon–Sun meal plan. Check off what you already have.</p>
-                </div>
-                <div class="meal-plan-actions">
-                    <button type="button" class="clear-chips-btn" id="copyGroceryBtn">📋 Copy Checklist</button>
-                    <button type="button" class="clear-chips-btn" id="resetGroceryBtn">Reset Checks</button>
-                </div>
-            </div>
-            ${emptyNotice}
-            <div class="grocery-add-row">
-                <input type="text" id="customGroceryInput" class="collection-create-input" style="flex:1 1 auto;width:auto;" placeholder="+ Add extra item (e.g. oat milk)" maxlength="40">
-                <button type="button" class="clear-chips-btn" id="addCustomGroceryBtn">+ Add</button>
-            </div>
-            ${missingNote}
-        </div>
-    `;
-}
-
-function renderMealPlanPanel() {
-    const panel = document.getElementById('mealPlanPanel');
-    if (!panel) return;
-    if (!isMealPlanView) {
-        panel.style.display = 'none';
-        panel.innerHTML = '';
-        updatePlanButtonBadge();
-        return;
-    }
-
-    const totalMeals = getMealPlanCount();
-    const colsHtml = PLAN_DAYS.map(day => {
-        const items = mealPlan[day] || [];
-        const itemsHtml = items.map(item => `
-            <div class="plan-day-item">
-                <img src="${escapeHtmlText(optimizeCardImageUrl(item.image || 'logo.png', 160))}" alt="${escapeHtmlText(item.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
-                <a href="${escapeHtmlText(item.link)}" target="_blank" rel="noopener noreferrer" title="${escapeHtmlText(item.title)}">${escapeHtmlText(item.title)}</a>
-                <button type="button" class="plan-remove-btn" data-day="${day}" data-link="${escapeHtmlText(item.link)}" aria-label="Remove from ${day}">✕</button>
-            </div>
-        `).join('');
-        return `
-            <div class="plan-day-col">
-                <div class="plan-day-title"><span>${day}</span><span>${items.length}</span></div>
-                ${itemsHtml}
-                <button type="button" class="plan-day-add" data-surprise-day="${day}">+ Surprise Me</button>
-            </div>
-        `;
+    const dayButtonsHtml = PLAN_DAYS.map(d => {
+        const already = plannedDays.has(d);
+        return `<button type="button" class="sv-plan-day-btn${already ? ' is-planned' : ''}" data-day="${d}" aria-label="Add to ${d}">${d}${already ? ' ✓' : ''}</button>`;
     }).join('');
 
-    panel.innerHTML = `
-        <div class="meal-plan-header">
-            <div>
-                <p class="fridge-title">📅 Weekly Vegan Meal Planner (${totalMeals} ${totalMeals === 1 ? 'meal' : 'meals'})</p>
-                <p class="fridge-subtitle">Assign any recipe below to a day, auto-fill your week, build a grocery list, or share your plan—no account needed.</p>
-            </div>
-            <div class="meal-plan-actions">
-                <button type="button" class="clear-chips-btn ${isGroceryListOpen ? 'active-filter' : ''}" id="toggleGroceryBtn">🛒 Grocery List</button>
-                <button type="button" class="clear-chips-btn" id="autoFillPlanBtn">🎲 Auto-Fill Week</button>
-                <button type="button" class="clear-chips-btn" id="sharePlanBtn">🔗 Share Week</button>
-                <button type="button" class="clear-chips-btn" id="clearPlanBtn">Clear</button>
-            </div>
-        </div>
-        ${renderGroceryDrawerHtml()}
-        <div class="meal-plan-grid">${colsHtml}</div>
-    `;
-    panel.style.display = 'block';
-    updatePlanButtonBadge();
-    syncFilterAriaStates();
+    pop.innerHTML =
+        `<div class="sv-plan-popover-head">` +
+        `  <span class="sv-plan-popover-title">Add to Meal Plan</span>` +
+        `  <button type="button" class="sv-plan-popover-close" aria-label="Close">✕</button>` +
+        `</div>` +
+        `<div class="sv-plan-popover-days">${dayButtonsHtml}</div>`;
 
-    panel.querySelector('#toggleGroceryBtn')?.addEventListener('click', () => {
-        isGroceryListOpen = !isGroceryListOpen;
-        renderMealPlanPanel();
-    });
-    panel.querySelector('#autoFillPlanBtn')?.addEventListener('click', autoFillMealPlan);
-    panel.querySelector('#sharePlanBtn')?.addEventListener('click', shareMealPlan);
-    panel.querySelector('#clearPlanBtn')?.addEventListener('click', clearMealPlan);
-    panel.querySelectorAll('.plan-remove-btn').forEach(btn => {
-        btn.addEventListener('click', () => removeRecipeFromPlan(btn.dataset.day, btn.dataset.link));
-    });
-    panel.querySelectorAll('.plan-day-add').forEach(btn => {
-        btn.addEventListener('click', () => surpriseForDay(btn.dataset.surpriseDay));
-    });
+    document.body.appendChild(pop);
+    activePlanPopoverBtn = anchorBtn;
+    anchorBtn.setAttribute('aria-expanded', 'true');
 
-    if (isGroceryListOpen) {
-        panel.querySelector('#copyGroceryBtn')?.addEventListener('click', copyWeeklyGroceryList);
-        panel.querySelector('#resetGroceryBtn')?.addEventListener('click', () => {
-            saveGroceryChecked(new Set());
-            saveCustomGroceries([]);
-            renderMealPlanPanel();
-            showToast('Grocery checks reset');
-        });
-        panel.querySelectorAll('.grocery-checkbox').forEach(cb => {
-            cb.addEventListener('change', () => {
-                const checked = loadGroceryChecked();
-                if (cb.checked) checked.add(cb.dataset.item);
-                else checked.delete(cb.dataset.item);
-                saveGroceryChecked(checked);
-                renderMealPlanPanel();
-            });
-        });
-        const customInput = panel.querySelector('#customGroceryInput');
-        const customBtn = panel.querySelector('#addCustomGroceryBtn');
-        const addCustom = () => {
-            if (!customInput) return;
-            const val = customInput.value.trim();
-            if (!val) return;
-            const current = loadCustomGroceries();
-            if (!current.some(x => x.toLowerCase() === val.toLowerCase())) {
-                current.push(val);
-                saveCustomGroceries(current);
-            }
-            customInput.value = '';
-            renderMealPlanPanel();
-        };
-        customBtn?.addEventListener('click', addCustom);
-        customInput?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                addCustom();
-            }
-        });
+    // Position near the calendar button, staying inside the viewport
+    const rect = anchorBtn.getBoundingClientRect();
+    const popRect = pop.getBoundingClientRect();
+    const margin = 10;
+    let top = rect.top - popRect.height - 8;
+    if (top < margin) {
+        top = rect.bottom + 8;
     }
+    let left = rect.right - popRect.width;
+    if (left < margin) left = margin;
+    if (left + popRect.width > window.innerWidth - margin) {
+        left = Math.max(margin, window.innerWidth - popRect.width - margin);
+    }
+    pop.style.top = `${Math.round(top)}px`;
+    pop.style.left = `${Math.round(left)}px`;
+
+    pop.querySelector('.sv-plan-popover-close')?.addEventListener('click', closeCardPlanPopover);
+    pop.querySelectorAll('.sv-plan-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const day = btn.dataset.day;
+            if (!day) return;
+            addRecipeToPlan(day, recipe);
+            anchorBtn.classList.add('is-planned');
+            closeCardPlanPopover();
+        });
+    });
 }
 
-function toggleMealPlanView(e) {
-    if (e) e.preventDefault();
-    const opening = !isMealPlanView;
-    if (opening) closeOtherDrawers('plan');
-    isMealPlanView = opening;
-    renderMealPlanPanel();
-    updateURL();
-    // Re-render visible cards so "+ Plan" day selectors appear/hide cleanly
-    resetView(currentContext);
-}
+document.addEventListener('click', (e) => {
+    const pop = document.getElementById('svPlanPopover');
+    if (!pop) return;
+    if (!pop.contains(e.target) && (!activePlanPopoverBtn || !activePlanPopoverBtn.contains(e.target))) {
+        closeCardPlanPopover();
+    }
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('svPlanPopover')) {
+        closeCardPlanPopover();
+    }
+});
+window.addEventListener('scroll', () => {
+    if (document.getElementById('svPlanPopover')) closeCardPlanPopover();
+}, { passive: true });
 
 // --- WHAT'S IN MY FRIDGE? PANTRY FINDER ---
 function stemIngredient(raw) {
@@ -2269,7 +1886,6 @@ function hydrateFullData(fullData) {
         serverSearchAbort.abort();
         serverSearchAbort = null;
     }
-    hydrateSharedPlanIfPending();
 
     if (trendingCount > 0) {
         const tBtn = document.getElementById('trendingBtn');
@@ -2583,7 +2199,6 @@ svFetch('data-initial.json?v=' + initialCacheBust, undefined, 12000)
 
         setupInfiniteScroll();
         parseURLState();
-        hydrateSharedPlanIfPending();
         loadSpotlightStrip();
         scheduleDeferredFullDataLoad();
     })
@@ -2610,7 +2225,6 @@ svFetch('data-initial.json?v=' + initialCacheBust, undefined, 12000)
 
                 setupInfiniteScroll();
                 parseURLState();
-                hydrateSharedPlanIfPending();
                 loadSpotlightStrip();
             })
             .catch(error => {
@@ -2710,7 +2324,6 @@ function parseURLState() {
     isSeasonalPanelOpen = false;
     isSavedView = false;
     isRecentView = false;
-    isMealPlanView = false;
     activeSavedFolder = 'ALL';
     collectionLinks = null;
     collectionTitle = '';
@@ -2759,14 +2372,10 @@ function parseURLState() {
         }
     }
 
-    if (params.has('plan')) {
-        const decodedPlan = decodeMealPlanToken(params.get('plan'));
-        if (decodedPlan) {
-            pendingSharedPlan = decodedPlan;
-            isMealPlanView = true;
-        }
-    } else if (params.get('view') === 'plan') {
-        isMealPlanView = true;
+    if (params.has('plan') || params.get('view') === 'plan') {
+        const tok = params.get('plan');
+        window.location.replace(`/meal-plan/${tok ? `?plan=${encodeURIComponent(tok)}` : ''}`);
+        return;
     }
 
     if (params.has('fridge')) {
@@ -2877,7 +2486,6 @@ function parseURLState() {
     syncFridgeUI();
     syncSeasonalUI();
     renderSavedCollectionsBar();
-    renderMealPlanPanel();
     syncFilterAriaStates();
     applyFilters(false);
 }
@@ -2907,7 +2515,6 @@ function updateURL() {
     }
     if (isSavedView) params.set('view', 'saved');
     else if (isRecentView) params.set('view', 'recent');
-    else if (isMealPlanView) params.set('view', 'plan');
     if (activeType) params.set('type', activeType);
     if (activeTags.size > 0) params.set('tag', Array.from(activeTags).join(','));
     if (activeCuisines.size > 0) params.set('cuisine', Array.from(activeCuisines).join(','));
@@ -2991,10 +2598,6 @@ function updateSEO(currentRecipes = []) {
             desc = `${sInfo.tagline}. Fresh peak-season ${sInfo.month} plant-based dishes.`;
             breadcrumbName = `In Season: ${sInfo.month}`;
         }
-    } else if (isMealPlanView) {
-        title = "Weekly Vegan Meal Plan | SearchVeg";
-        desc = "Plan and share your Monday–Sunday plant-based dinners on SearchVeg.";
-        breadcrumbName = "Meal Plan";
     } else if (searchVal) {
         const safeSearch = searchVal.replace(/</g, "&lt;").replace(/>/g, "&gt;");
         title = `${safeSearch} - Search | SearchVeg`;
@@ -3075,7 +2678,6 @@ function updateSEO(currentRecipes = []) {
         activeFridgeItems.length > 0 ||
         isSavedView ||
         isRecentView ||
-        isMealPlanView ||
         Boolean(activeSimilarVideoId) ||
         Boolean(collectionLinks && collectionLinks.length > 0);
     updateNoIndexState(shouldNoIndex);
@@ -3146,7 +2748,6 @@ function clearAllFilters() {
     isSeasonalPanelOpen = false;
     isSavedView = false;
     isRecentView = false;
-    isMealPlanView = false;
     activeSavedFolder = 'ALL';
     collectionLinks = null;
     collectionTitle = '';
@@ -3169,7 +2770,6 @@ function clearAllFilters() {
     syncFridgeUI();
     syncSeasonalUI();
     renderSavedCollectionsBar();
-    renderMealPlanPanel();
     syncFilterAriaStates();
     applyFilters(true);
 }
@@ -3540,6 +3140,29 @@ function createCard(recipe, isLcp = false) {
         shareRecipe(e, recipe.title, recipe.link);
     };
 
+    const planBtn = document.createElement('button');
+    planBtn.type = 'button';
+    const planTargetRecipe = isVideoCard
+        ? {
+              title: recipe.title,
+              link: saveKey,
+              image: recipe._fallbackImage || recipe.image,
+              blog_name: recipe.blog_name,
+              _trackLink: recipe._trackLink || saveKey
+          }
+        : recipe;
+    const isAlreadyPlanned = getPlannedDaysForLink(planTargetRecipe.link).size > 0;
+    planBtn.className = `card-footer-btn plan-btn${isAlreadyPlanned ? ' is-planned' : ''}`;
+    planBtn.setAttribute('aria-label', 'Add to Meal Plan');
+    planBtn.setAttribute('aria-expanded', 'false');
+    planBtn.title = 'Add to weekly meal plan';
+    planBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><line x1="16" y1="2.5" x2="16" y2="6.5"></line><line x1="8" y1="2.5" x2="8" y2="6.5"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+    planBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openCardPlanPopover(planBtn, planTargetRecipe);
+    };
+
     if (!isVideoCard) {
         const recipeNorm = normalizeRecipeUrlForVideo(recipe.link);
         if (recipeNorm) card.dataset.recipeNorm = recipeNorm;
@@ -3550,6 +3173,7 @@ function createCard(recipe, isLcp = false) {
         }
     }
     footerActions.appendChild(similarBtn);
+    footerActions.appendChild(planBtn);
     footerActions.appendChild(shareBtn);
     footer.appendChild(bloggerBtn);
     footer.appendChild(footerActions);
@@ -3583,7 +3207,7 @@ function createCard(recipe, isLcp = false) {
     card.appendChild(link);
     card.appendChild(footer);
 
-    if (isSavedView || isMealPlanView) {
+    if (isSavedView) {
         const controlsRow = document.createElement('div');
         controlsRow.className = 'card-saved-controls';
         controlsRow.onclick = (e) => { e.preventDefault(); e.stopPropagation(); };
@@ -4720,7 +4344,6 @@ function filterByBlogger(e, bloggerName) {
     isSeasonalPanelOpen = false;
     isSavedView = false;
     isRecentView = false;
-    isMealPlanView = false;
     collectionLinks = null;
     collectionTitle = '';
     activeSimilarVideoId = null;
@@ -4745,7 +4368,6 @@ function filterByBlogger(e, bloggerName) {
     syncFridgeUI();
     syncSeasonalUI();
     renderSavedCollectionsBar();
-    renderMealPlanPanel();
 
     const displayBlogger = BLOG_DISPLAY_MAP[bloggerName] || bloggerName;
     searchInput.value = displayBlogger;
@@ -4948,14 +4570,6 @@ if (SV_NATIVE && typeof SV_NATIVE.registerBackHandler === 'function') {
         const overlay = document.getElementById('similarSheetOverlay');
         if (overlay && overlay.classList.contains('open')) {
             closeSimilarSheet();
-            return true;
-        }
-        return false;
-    });
-    SV_NATIVE.registerBackHandler(80, () => {
-        if (isGroceryListOpen) {
-            isGroceryListOpen = false;
-            renderMealPlanPanel();
             return true;
         }
         return false;

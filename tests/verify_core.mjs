@@ -28,7 +28,9 @@ assert.ok(indexHtml.includes('id="seasonalEventBtn"'), 'index.html must include 
 assert.ok(!indexHtml.includes('id="newSinceBtn"'), 'index.html must not include redundant New filter button');
 assert.ok(!indexHtml.includes('id="seasonalFxBtn"'), 'index.html must not include seasonal ambient effect off toggle button');
 assert.ok(indexHtml.includes('id="seasonalAmbientLayer"'), 'index.html must include header-bounded seasonal ambient layer');
-assert.ok(indexHtml.includes('id="planBtn"'), 'index.html must include Meal Plan button');
+assert.ok(!indexHtml.includes('id="planBtn"') && !indexHtml.includes('id="mealPlanPanel"'), 'index.html must remove inline Meal Plan button and panel now that /meal-plan/ has its own page');
+assert.ok(indexHtml.includes('<a href="/match/">Match</a>') && indexHtml.includes('<a href="/meal-plan/">Meal Plan</a>'), 'index.html PC nav must include Match and Meal Plan links');
+assert.ok(indexHtml.indexOf('href="/watch/"') < indexHtml.indexOf('href="/match/"') && indexHtml.indexOf('href="/match/"') < indexHtml.indexOf('href="/meal-plan/"'), 'PC nav order must place Match right after Watch, followed by Meal Plan');
 assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must include Similar Recipes quick-sheet');
 assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include autocomplete container');
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
@@ -37,6 +39,7 @@ assert.ok(indexHtml.includes('class="watch-subtle-cue"') && indexHtml.includes('
 const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
+assert.ok(styleCssSrc.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'style.css mobile bottom nav must use 5 columns');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
 assert.ok(swJs.includes("'/app.js?v=3.5'"), 'sw.js must precache /app.js?v=3.5');
 assert.ok(swJs.includes("'/style.css?v=4.1'"), 'sw.js must precache /style.css?v=4.1');
@@ -47,12 +50,40 @@ assert.ok(swJs.includes("'/spotlight.json'"), 'sw.js must precache /spotlight.js
 assert.ok(swJs.includes("'/digest/'"), 'sw.js must precache /digest/');
 assert.ok(swJs.includes("'/taxonomy.json'"), 'sw.js must precache /taxonomy.json');
 assert.ok(swJs.includes("'/watch/'"), 'sw.js must precache /watch/');
+assert.ok(swJs.includes("'/meal-plan/'") && swJs.includes("'/match/'"), 'sw.js must precache /meal-plan/ and /match/');
 assert.ok(swJs.includes("'/blog/'"), 'sw.js must precache /blog/');
 assert.ok(!appJs.includes('search_appear'), 'app.js must not fire search_appear noise POSTs');
 assert.ok(appJs.includes('card-footer'), 'app.js must render decluttered semantic card-footer');
 assert.ok(appJs.includes('sv_tracked_events'), 'app.js must store tracked events in capped sv_tracked_events');
-assert.ok(appJs.includes('sv_meal_plan'), 'app.js must include local weekly meal planner persistence');
-assert.ok(appJs.includes('sv_grocery_checked'), 'app.js must include weekly grocery list persistence');
+assert.ok(appJs.includes('sv_meal_plan'), 'app.js must keep local weekly meal planner persistence for card calendar & Saved adds');
+assert.ok(appJs.includes('card-footer-btn plan-btn') && appJs.includes('openCardPlanPopover'), 'app.js must render calendar meal-plan button & day picker popover on recipe cards');
+assert.ok(styleCssSrc.includes('.card-footer-btn.plan-btn') && styleCssSrc.includes('.sv-plan-popover'), 'style.css must style card calendar button and day picker popover');
+const mealPlanJsSrc = fs.readFileSync(path.join(ROOT, 'meal-plan', 'meal-plan.js'), 'utf-8');
+const matchJsSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.js'), 'utf-8');
+const mobileNavJsSrc = fs.readFileSync(path.join(ROOT, 'mobile-nav.js'), 'utf-8');
+assert.ok(mealPlanJsSrc.includes('sv_meal_plan') && mealPlanJsSrc.includes('sv_grocery_checked'), 'meal-plan.js must include local weekly meal planner and grocery list persistence');
+const matchCssSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.css'), 'utf-8');
+assert.ok(!matchCssSrc.includes('--accent-green') && matchCssSrc.includes('--accent-color') && matchCssSrc.includes('.dm-slider-fill'), 'match.css must use defined --accent-color tokens (never undefined --accent-green) and style .dm-slider-fill');
+assert.ok(
+  matchJsSrc.includes('sv_meal_plan') &&
+    matchJsSrc.includes('encodeGameToken') &&
+    matchJsSrc.includes('parseMaskBigInt') &&
+    matchJsSrc.includes('dmPassModal') &&
+    matchJsSrc.includes('see what you match on') &&
+    !matchJsSrc.includes('see what we match on') &&
+    !matchJsSrc.includes('playTone') &&
+    !matchJsSrc.includes('dm-share-preview') &&
+    !/partner/i.test(matchJsSrc) &&
+    !/tonight/i.test(matchJsSrc),
+  'match.js must include BigInt 50-card tokens, pass-the-phone, meal plan sync, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
+);
+assert.ok(
+  mobileNavJsSrc.includes('data-sv-tab="plan"') &&
+    mobileNavJsSrc.indexOf('data-sv-tab="saved"') < mobileNavJsSrc.indexOf('data-sv-tab="plan"') &&
+    mobileNavJsSrc.indexOf('data-sv-tab="plan"') < mobileNavJsSrc.indexOf('data-sv-tab="more"') &&
+    mobileNavJsSrc.includes("href: '/match/'"),
+  'mobile-nav.js must place Plan tab between Saved and More and include Dinner Match in More sheet'
+);
 assert.ok(appJs.includes('optimizeCardImageUrl'), 'app.js must include responsive card image URL optimizer');
 assert.ok(appJs.includes('findSimilarRecipes'), 'app.js must include cross-creator similar recipe matcher');
 assert.ok(appJs.includes('DEFAULT_SEASONAL_CALENDAR'), 'app.js must include 12-month seasonal produce calendar');
@@ -640,11 +671,66 @@ assert.ok(sampleMappedVideo && sampleMappedVideo.slug, 'Mapped recipe video entr
 const mappedWatchRes = await fetch(`${BASE}/watch/${encodeURIComponent(sampleMappedVideo.slug)}/`);
 assert.equal(mappedWatchRes.status, 200, `Expected 200 for mapped /watch/${sampleMappedVideo.slug}/`);
 
+// Dedicated Meal Plan & Dinner Match live routes, redirects, and dynamic OG share cards
+const mealPlanRes = await fetch(`${BASE}/meal-plan/`);
+assert.equal(mealPlanRes.status, 200, 'Expected 200 for /meal-plan/');
+const mealPlanHtml = await mealPlanRes.text();
+assert.ok(
+  mealPlanHtml.includes('id="mpDaysGrid"') &&
+    mealPlanHtml.includes('id="mpGroceryBody"') &&
+    mealPlanHtml.includes('id="mpPickerResults"') &&
+    mealPlanHtml.includes('/meal-plan/meal-plan.js?v=1.0'),
+  '/meal-plan/ must render weekly board, aisle grocery list, recipe picker, and meal-plan.js'
+);
+
+const legacyPlanRedir = await fetch(`${BASE}/?view=plan`, { redirect: 'manual' });
+assert.equal(legacyPlanRedir.status, 302, 'Expected 302 redirect for legacy /?view=plan');
+assert.equal(legacyPlanRedir.headers.get('location'), '/meal-plan/', 'Legacy /?view=plan must redirect to /meal-plan/');
+
+const matchRes = await fetch(`${BASE}/match/`);
+assert.equal(matchRes.status, 200, 'Expected 200 for /match/');
+const matchHtml = await matchRes.text();
+assert.ok(
+  matchHtml.includes('id="dmSetupScreen"') &&
+    matchHtml.includes('id="dmPlayScreen"') &&
+    matchHtml.includes('id="dmInviteScreen"') &&
+    matchHtml.includes('id="dmCountSlider"') &&
+    matchHtml.includes('id="dmSliderFill"') &&
+    matchHtml.includes('min="5" max="50" step="1" value="20"') &&
+    matchHtml.includes('/match/match.css?v=1.2') &&
+    matchHtml.includes('/match/match.js?v=1.2') &&
+    !matchHtml.includes('dm-slider-ticks') &&
+    !matchHtml.includes('id="dmSourceGroup"') &&
+    !matchHtml.includes('id="dmSoundBtn"') &&
+    !/partner/i.test(matchHtml) &&
+    !/tonight/i.test(matchHtml),
+  '/match/ must render 5–50 slider (default 20) with single live readout, no ticks, family wording, no "tonight", v1.2 assets, and omit Deck Source & sound toggle'
+);
+
+// Dynamic OG preview for shared Dinner Match link (?g=<token>) — including 40-card BigInt/base36 mask (>32 bits!)
+const fortyHashes = Array.from({ length: 40 }, (_, i) => `r${String(i).padStart(7, '0')}`);
+const mask40 = (1n << 0n) | (1n << 3n) | (1n << 35n) | (1n << 39n); // 4 YES votes including bits > 31
+const sampleMatchPayload = { v: 1, n: ['Alex'], f: 'Dinners · Easy', d: fortyHashes, p: [mask40.toString(36)] };
+const sampleMatchToken = Buffer.from(JSON.stringify(sampleMatchPayload), 'utf-8')
+  .toString('base64')
+  .replace(/\+/g, '-')
+  .replace(/\//g, '_')
+  .replace(/=+$/, '');
+const matchShareRes = await fetch(`${BASE}/match/?g=${sampleMatchToken}`);
+assert.equal(matchShareRes.status, 200, 'Expected 200 for /match/?g=<token>');
+const matchShareHtml = await matchShareRes.text();
+assert.ok(
+  matchShareHtml.includes('Alex invited you to Dinner Match (4/40 YES)') &&
+    matchShareHtml.includes('Alex swiped 40 vegan recipes (Dinners · Easy) and said YES to 4') &&
+    matchShareHtml.includes('see what you match on for dinner'),
+  '/match/?g=<token> must decode 40-card BigInt base-36 masks accurately and use "you match on" wording'
+);
+
 for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/_layouts/blog_layout.html']) {
   const blockedRes = await fetch(`${BASE}${blockedPath}`);
   assert.equal(blockedRes.status, 404, `Expected 404 for internal path ${blockedPath}, got ${blockedRes.status}`);
 }
 
 console.log(
-  `✓ Live Express endpoints, Watch Shorts (${videosPayload.videos.length} videos across ${videosPayload.channels_active} channels, initial slice ${videosInitPayload.videos.length}, Clean Slug URLs, 10 Topic Hubs, 1200x630 OG PNG Cards, WebApplication Schema, Watch Video RSS ${watchRssItems} items, IndexNow key, Video Sitemap ${videoSitemapCount}, Contextual Hub Strips, Watch Blog Guide, Local Taste Tuning, Pre-Buffering, Avatars, Shuffle, & Peek API), Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
+  `✓ Live Express endpoints, Meal Plan (/meal-plan/), Dinner Match (/match/ & ?g= OG cards), Watch Shorts (${videosPayload.videos.length} videos across ${videosPayload.channels_active} channels, initial slice ${videosInitPayload.videos.length}, Clean Slug URLs, 10 Topic Hubs, 1200x630 OG PNG Cards, WebApplication Schema, Watch Video RSS ${watchRssItems} items, IndexNow key, Video Sitemap ${videoSitemapCount}, Contextual Hub Strips, Watch Blog Guide, Local Taste Tuning, Pre-Buffering, Avatars, Shuffle, & Peek API), Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
 );

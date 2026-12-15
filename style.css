@@ -758,6 +758,90 @@
             fill: currentColor;
             stroke: none;
         }
+        .card-footer-btn.plan-btn svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.95;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .card-footer-btn.plan-btn.is-planned {
+            color: var(--accent-color);
+        }
+
+        /* Compact Meal Plan Day-Picker Popover on Recipe Cards */
+        .sv-plan-popover {
+            position: fixed;
+            z-index: 2600;
+            width: 248px;
+            padding: 10px 11px 11px;
+            border-radius: 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--input-border);
+            box-shadow: 0 12px 30px rgba(15, 23, 15, 0.2);
+            animation: svPopIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes svPopIn {
+            from { opacity: 0; transform: translateY(4px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .sv-plan-popover-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .sv-plan-popover-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        .sv-plan-popover-close {
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sv-plan-popover-close:hover {
+            background: var(--surface-subtle);
+            color: var(--text-color);
+        }
+        .sv-plan-popover-days {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .sv-plan-day-btn {
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid var(--input-border);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0 4px;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+        .sv-plan-day-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+        .sv-plan-day-btn.is-planned {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #fff;
+        }
         .creator-card {
             contain-intrinsic-size: auto 420px;
         }
@@ -1085,8 +1169,17 @@ body.dark-mode .nav-logo {
 
 .nav-links {
     display: flex;
-    gap: 24px;
+    gap: 20px;
     align-items: center;
+}
+
+@media (max-width: 1040px) and (min-width: 769px) {
+    .nav-links {
+        gap: 14px;
+    }
+    .nav-links a {
+        font-size: 13.5px;
+    }
 }
 
 .nav-links a {
@@ -3395,7 +3488,7 @@ body.theme-veganuary .seasonal-mote {
         height: calc(58px + env(safe-area-inset-bottom, 0px));
         padding: 4px 6px env(safe-area-inset-bottom, 0px);
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         align-items: center;
         background-color: var(--nav-glass);
         backdrop-filter: blur(16px);

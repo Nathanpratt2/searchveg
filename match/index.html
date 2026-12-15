@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dinner Match — Swipe Vegan Recipes Together | SearchVeg</title>
+    <meta id="metaDesc" name="description" content="Can't decide what to cook? Swipe through vegan recipes solo or with your family, roommates, or friends and see what you match on for dinner.">
+    <meta id="metaRobots" name="robots" content="index, follow, max-image-preview:large">
+    <link id="canonicalLink" rel="canonical" href="https://searchveg.com/match/">
+
+    <meta property="og:title" content="Dinner Match — Swipe Vegan Recipes Together | SearchVeg">
+    <meta property="og:description" content="Swipe through vegan recipes and send a link to your family or friends to see what everyone says YES to for dinner.">
+    <meta property="og:image" content="https://searchveg.com/default.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://searchveg.com/match/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Dinner Match — Swipe Vegan Recipes Together | SearchVeg">
+    <meta name="twitter:description" content="Swipe through vegan recipes and send a link to your family or friends to see what everyone says YES to for dinner.">
+    <meta name="twitter:image" content="https://searchveg.com/default.png">
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4D7320">
+    <link rel="icon" href="/logo.png" type="image/png">
+    <link rel="apple-touch-icon" href="/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/style.css?v=4.1">
+    <link rel="stylesheet" href="/match/match.css?v=1.2">
+</head>
+<body class="match-page">
+<a href="#matchMain" class="skip-link">Skip to Dinner Match</a>
+<script>
+    (function() {
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+        var p = new URLSearchParams(window.location.search);
+        var ov = (p.get('theme') || '').toLowerCase();
+        var m = new Date().getMonth() + 1;
+        var st = null;
+        if (ov === 'none' || ov === 'off') st = null;
+        else if (ov === 'holiday' || ov === 'thanksgiving' || ov === 'veganuary') st = ov;
+        else if (m === 11) st = 'thanksgiving';
+        else if (m === 12) st = 'holiday';
+        else if (m === 1) st = 'veganuary';
+        if (st) {
+            document.body.classList.add('theme-' + st);
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.content = st === 'holiday' ? '#2F5D3A' : (st === 'thanksgiving' ? '#B45309' : '#2E7D5B');
+        }
+    })();
+</script>
+
+<nav class="main-nav">
+    <a href="/index.html" class="nav-brand-link logo-link" title="Home">
+        <img src="/default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
+        <span id="seasonalLogoAccent" class="seasonal-logo-accent" aria-hidden="true"></span>
+        <script>
+            if (localStorage.getItem('theme') === 'dark') {
+                document.getElementById('navLogoImg').src = '/default_darkmode.png?v=2.1';
+            }
+        </script>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        <a href="/index.html">Find a Recipe</a>
+        <a href="/watch/">Watch</a>
+        <a href="/match/" class="active-nav" aria-current="page">Match</a>
+        <a href="/meal-plan/">Meal Plan</a>
+        <a href="/creators/">Creators</a>
+        <a href="/blog/">Blog</a>
+        <a href="/about/">About</a>
+    </div>
+
+    <div class="nav-actions">
+        <a href="/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Watch</span>
+        </a>
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+</nav>
+
+<main id="matchMain" class="dm-shell">
+    <!-- Confetti burst layer for Match Reveal -->
+    <div id="dmConfettiLayer" class="dm-confetti-layer" aria-hidden="true"></div>
+
+    <!-- SCREEN 1: SETUP -->
+    <section id="dmSetupScreen" class="dm-screen" aria-label="Set up Dinner Match game">
+        <header class="dm-hero">
+            <div class="dm-hero-emblem" aria-hidden="true">
+                <span class="dm-card-mini dm-card-mini--left">🥗</span>
+                <span class="dm-card-mini dm-card-mini--right">♥</span>
+            </div>
+            <h1 class="dm-title">Dinner Match</h1>
+            <p class="dm-subtitle">Swipe right on vegan recipes you’d eat, then send a link to your family, roommates, or friends to see what everyone says YES to.</p>
+        </header>
+
+        <div class="dm-setup-card">
+            <div class="dm-setup-row dm-setup-row--split">
+                <div class="dm-field">
+                    <label for="dmPlayerName" class="dm-label">Your name <span class="dm-label-opt">(optional)</span></label>
+                    <input type="text" id="dmPlayerName" class="dm-input" placeholder="e.g. Alex" maxlength="24" autocomplete="given-name">
+                </div>
+
+                <div class="dm-field">
+                    <div class="dm-slider-head">
+                        <label for="dmCountSlider" class="dm-label" id="dmCountLabel">How many recipes to swipe?</label>
+                        <span class="dm-slider-value" id="dmCountValue">20</span>
+                    </div>
+                    <div class="dm-slider-wrap">
+                        <div class="dm-slider-track" aria-hidden="true">
+                            <div class="dm-slider-fill" id="dmSliderFill"></div>
+                        </div>
+                        <input type="range" id="dmCountSlider" class="dm-slider" min="5" max="50" step="1" value="20" aria-labelledby="dmCountLabel">
+                    </div>
+                </div>
+            </div>
+
+            <div class="dm-setup-row">
+                <span class="dm-label">Course</span>
+                <div class="dm-chip-row" id="dmCourseGroup" role="group" aria-label="Course filter">
+                    <button type="button" class="dm-chip is-selected" data-course="meal" aria-pressed="true">🍝 Dinners &amp; Meals</button>
+                    <button type="button" class="dm-chip" data-course="sweet" aria-pressed="false">🍪 Sweets &amp; Baking</button>
+                    <button type="button" class="dm-chip" data-course="snack" aria-pressed="false">🥨 Snacks &amp; Sides</button>
+                    <button type="button" class="dm-chip" data-course="all" aria-pressed="false">✨ Everything</button>
+                </div>
+            </div>
+
+            <div class="dm-setup-row">
+                <div class="dm-label-row">
+                    <span class="dm-label">Cuisines <span class="dm-label-opt">(pick any or leave open)</span></span>
+                </div>
+                <div class="dm-chip-row" id="dmCuisineGroup" role="group" aria-label="Cuisine filters">
+                    <button type="button" class="dm-chip" data-cuisine="Italian" aria-pressed="false">Italian</button>
+                    <button type="button" class="dm-chip" data-cuisine="Mexican" aria-pressed="false">Mexican</button>
+                    <button type="button" class="dm-chip" data-cuisine="Asian" aria-pressed="false">Asian</button>
+                    <button type="button" class="dm-chip" data-cuisine="Indian" aria-pressed="false">Indian</button>
+                    <button type="button" class="dm-chip" data-cuisine="Mediterranean" aria-pressed="false">Mediterranean</button>
+                    <button type="button" class="dm-chip" data-cuisine="Middle Eastern" aria-pressed="false">Middle Eastern</button>
+                    <button type="button" class="dm-chip" data-cuisine="American" aria-pressed="false">American</button>
+                </div>
+            </div>
+
+            <div class="dm-setup-row">
+                <div class="dm-label-row">
+                    <span class="dm-label">Diet &amp; Vibe <span class="dm-label-opt">(optional)</span></span>
+                </div>
+                <div class="dm-chip-row" id="dmTagGroup" role="group" aria-label="Diet and mood filters">
+                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Easy" aria-pressed="false">⚡ Quick &amp; Easy</button>
+                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Protein" aria-pressed="false">⬆️ High Protein</button>
+                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Budget" aria-pressed="false">💸 Budget</button>
+                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="GF" aria-pressed="false">🌾 Gluten Free</button>
+                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="WFPB" aria-pressed="false">🥗 WFPB</button>
+                    <button type="button" class="dm-chip" data-filter-type="diet" data-val="Nut Free" aria-pressed="false">🥜 Nut Free</button>
+                    <button type="button" class="dm-chip" data-filter-type="diet" data-val="Soy Free" aria-pressed="false">🌱 Soy Free</button>
+                    <button type="button" class="dm-chip" data-filter-type="mood" data-val="Comfort" aria-pressed="false">🍔 Comfort</button>
+                    <button type="button" class="dm-chip" data-filter-type="mood" data-val="Cozy" aria-pressed="false">🍲 Cozy</button>
+                    <button type="button" class="dm-chip" data-filter-type="mood" data-val="Fresh" aria-pressed="false">🍋 Fresh</button>
+                </div>
+            </div>
+
+            <div class="dm-setup-footer">
+                <p class="dm-pool-status" id="dmPoolStatus" aria-live="polite">Loading 20,000+ vegan recipes…</p>
+                <div class="dm-setup-cta-row">
+                    <button type="button" class="dm-btn dm-btn--ghost" id="dmResetFiltersBtn" hidden>Reset Filters</button>
+                    <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmStartBtn" disabled>Deal the Cards →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 2: INVITATION LANDING (when opening ?g= link) -->
+    <section id="dmInviteScreen" class="dm-screen" hidden aria-label="Dinner Match invitation">
+        <div class="dm-invite-card">
+            <div class="dm-invite-emblem" aria-hidden="true">🍽️ ♥</div>
+            <h1 class="dm-invite-title" id="dmInviteTitle">You’re invited to Dinner Match!</h1>
+            <p class="dm-invite-lead" id="dmInviteLead"></p>
+
+            <div class="dm-invite-summary" id="dmInviteSummary"></div>
+
+            <p class="dm-invite-explainer">
+                <strong>How it works:</strong> You’ll swipe through the exact same vegan recipes—tap <strong>Yum!</strong> (or swipe right) on dishes you’d eat, and <strong>Pass</strong> (or swipe left) on the rest. At the end, we’ll reveal every recipe you matched on!
+            </p>
+
+            <div class="dm-field dm-invite-name-field">
+                <label for="dmJoinPlayerName" class="dm-label">Your name <span class="dm-label-opt">(optional)</span></label>
+                <input type="text" id="dmJoinPlayerName" class="dm-input" placeholder="e.g. Sam" maxlength="24" autocomplete="given-name">
+            </div>
+
+            <div class="dm-invite-actions">
+                <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmJoinStartBtn">Swipe Same Deck →</button>
+                <button type="button" class="dm-btn dm-btn--ghost" id="dmStartFreshFromInviteBtn">Start a New Game Instead</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 3: SWIPE ARENA -->
+    <section id="dmPlayScreen" class="dm-screen dm-play-screen" hidden aria-label="Swipe recipes">
+        <div class="dm-hud">
+            <div class="dm-hud-left">
+                <span class="dm-hud-player" id="dmHudPlayer">Your turn</span>
+                <span class="dm-hud-progress-text" id="dmHudCounter">1 / 20</span>
+            </div>
+            <div class="dm-hud-right">
+                <span class="dm-hud-yes" id="dmHudYesCount" aria-live="polite">♥ 0</span>
+                <button type="button" class="dm-btn dm-btn--ghost dm-btn--sm" id="dmExitPlayBtn">Restart</button>
+            </div>
+        </div>
+
+        <div class="dm-progress-track" aria-hidden="true">
+            <div class="dm-progress-fill" id="dmProgressFill"></div>
+        </div>
+
+        <div class="dm-deck-stage" id="dmDeckStage" aria-live="polite"></div>
+
+        <div class="dm-controls-row">
+            <button type="button" class="dm-action-circle dm-action-circle--undo" id="dmUndoBtn" aria-label="Undo last swipe" title="Undo (Z)" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+            </button>
+            <button type="button" class="dm-action-circle dm-action-circle--pass" id="dmPassBtn" aria-label="Pass on this recipe" title="Pass (←)">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <button type="button" class="dm-action-circle dm-action-circle--yum" id="dmYumBtn" aria-label="Yum! Say yes to this recipe" title="Yum! (→)">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+            </button>
+        </div>
+        <p class="dm-kbd-hint">Swipe card or use <kbd>←</kbd> Pass · <kbd>→</kbd> Yum · <kbd>Z</kbd> Undo</p>
+    </section>
+
+    <!-- SCREEN 4: RESULTS / SHARE / MATCH REVEAL -->
+    <section id="dmResultsScreen" class="dm-screen" hidden aria-label="Dinner Match results">
+        <div id="dmResultsBody"></div>
+    </section>
+
+    <!-- PASS-THE-PHONE MODAL -->
+    <div id="dmPassModal" class="dm-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dmPassModalTitle">
+        <div class="dm-modal-card">
+            <h2 class="dm-modal-title" id="dmPassModalTitle">Pass the Phone!</h2>
+            <p class="dm-modal-desc" id="dmPassModalDesc">Hand your device to the next person so they can swipe the exact same recipes without peeking at your picks.</p>
+            <div class="dm-field">
+                <label for="dmPassNextName" class="dm-label">Next player’s name <span class="dm-label-opt">(optional)</span></label>
+                <input type="text" id="dmPassNextName" class="dm-input" placeholder="e.g. Sam" maxlength="24" autocomplete="off">
+            </div>
+            <div class="dm-modal-actions">
+                <button type="button" class="dm-btn dm-btn--primary" id="dmPassConfirmBtn">Start Swiping →</button>
+                <button type="button" class="dm-btn dm-btn--ghost" id="dmPassCancelBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid" aria-label="Browse vegan recipe directories">
+            <div class="footer-col">
+                <h3 class="footer-heading">Kitchen Tools</h3>
+                <ul>
+                    <li><a href="/match/">Dinner Match Game</a></li>
+                    <li><a href="/meal-plan/">Weekly Meal Planner</a></li>
+                    <li><a href="/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="/?view=saved">Saved Recipes</a></li>
+                    <li><a href="/vegan/in-season/">In Season Now</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Popular Collections</h3>
+                <ul>
+                    <li><a href="/vegan/high-protein-dinners/">High-Protein Dinners</a></li>
+                    <li><a href="/vegan/easy-weeknight-dinners/">Easy Weeknight Dinners</a></li>
+                    <li><a href="/vegan/quick-30-minute/">Quick 30-Minute Meals</a></li>
+                    <li><a href="/vegan/meal-prep/">Meal Prep Recipes</a></li>
+                    <li><a href="/vegan/budget-meals/">Budget Meals</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">Explore</h3>
+                <ul>
+                    <li><a href="/creators/">100+ Creators</a></li>
+                    <li><a href="/digest/">Weekly Top 10 Digest</a></li>
+                    <li><a href="/vegan/ingredients/">Ingredients Directory</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3 class="footer-heading">About SearchVeg</h3>
+                <ul>
+                    <li><a href="/about/">About SearchVeg</a></li>
+                    <li><a href="/privacy/">Privacy Policy</a></li>
+                    <li><a href="/feed.xml">RSS Feed</a></li>
+                </ul>
+                <p class="footer-about-note">Dinner Match runs 100% in your browser via shareable links—no accounts or logins required.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="/capacitor-bridge.js?v=1.0"></script>
+<script src="/match/match.js?v=1.2"></script>
+<script src="/mobile-nav.js?v=1.3" defer></script>
+</body>
+</html>
