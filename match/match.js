@@ -119,6 +119,21 @@
         return '#';
     }
 
+    function isMobileHandheld() {
+        try {
+            const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            const narrow = window.innerWidth <= 900;
+            const mobileUa = /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent || '');
+            return Boolean((coarse && narrow) || mobileUa);
+        } catch {
+            return false;
+        }
+    }
+
+    function getSameDeviceLabel() {
+        return isMobileHandheld() ? 'Pass the Phone' : 'Next Player Here';
+    }
+
     // Shared deterministic 8-char recipe hash (MUST match server.js identically)
     function normalizeLinkForHash(link) {
         try {
@@ -2107,7 +2122,7 @@
                 (yesIndices.length > 0
                     ? `<div class="dm-results-cta-row">` +
                       `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmShareLinkBtn">Share Match Link</button>` +
-                      `  <button type="button" class="dm-btn" id="dmPassPhoneBtn">Pass the Phone</button>` +
+                      `  <button type="button" class="dm-btn" id="dmPassPhoneBtn">${getSameDeviceLabel()}</button>` +
                       `  <button type="button" class="dm-btn" id="dmMergeLinkBtn">Combine Returned Link</button>` +
                       `  <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                       `</div>`
@@ -2289,7 +2304,7 @@
                 `    <button type="button" class="dm-btn dm-btn--primary" id="dmShareLinkBtn">Share Results</button>` +
                 `    <button type="button" class="dm-btn" id="dmInviteNextBtn">Invite Next</button>` +
                 `    <button type="button" class="dm-btn" id="dmMergeLinkBtn">Combine Another Link</button>` +
-                `    <button type="button" class="dm-btn" id="dmPassPhoneBtn">Pass the Phone</button>` +
+                `    <button type="button" class="dm-btn" id="dmPassPhoneBtn">${getSameDeviceLabel()}</button>` +
                 `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                 `  </div>` +
                 `</div>` +
@@ -2325,10 +2340,17 @@
         document.getElementById('dmPassPhoneBtn')?.addEventListener('click', () => {
             const modal = document.getElementById('dmPassModal');
             const input = document.getElementById('dmPassNextName');
+            const title = document.getElementById('dmPassModalTitle');
             const desc = document.getElementById('dmPassModalDesc');
+            const mobile = isMobileHandheld();
             if (input) input.value = '';
+            if (title) {
+                title.textContent = mobile ? 'Pass the Phone!' : 'Next Player’s Turn!';
+            }
             if (desc) {
-                desc.textContent = `Hand your device to Player ${game.players.length + 1} so they can swipe the exact same ${game.deck.length} vegan recipes without peeking!`;
+                desc.textContent = mobile
+                    ? `Hand your phone to Player ${game.players.length + 1} so they can swipe the exact same ${game.deck.length} vegan recipes without peeking!`
+                    : `Let Player ${game.players.length + 1} take over here to swipe the exact same ${game.deck.length} vegan recipes without peeking!`;
             }
             if (modal) {
                 modal.hidden = false;
