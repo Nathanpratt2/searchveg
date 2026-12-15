@@ -2741,9 +2741,162 @@ def generate_sitemap(recipes):
         f.write(sitemap_content)
     print(f"✅ Generated sitemap.xml with {len(seo_paths)} category, ingredient, seasonal, digest & creator URLs")
 
-def generate_weekly_digest_page(recipes):
+def _normalize_creator_key(val):
+    return re.sub(r'[^a-z0-9]+', '', (val or '').lower())
+
+def _match_creator_profile(query, profiles):
+    q = (query or "").strip()
+    if not q or not profiles:
+        return None
+    q_lower = q.lower()
+    q_norm = _normalize_creator_key(q)
+    for p in profiles:
+        if q_lower in (
+            (p.get("slug") or "").lower(),
+            (p.get("display") or "").lower(),
+            (p.get("raw") or "").lower(),
+            (p.get("domain") or "").lower(),
+        ):
+            return p
+    if q_norm:
+        for p in profiles:
+            if q_norm in (
+                _normalize_creator_key(p.get("slug")),
+                _normalize_creator_key(p.get("display")),
+                _normalize_creator_key(p.get("raw")),
+                _normalize_creator_key(p.get("domain")),
+            ):
+                return p
+    return None
+
+def _parse_iso_week_spec(spec, fallback_year):
+    if not spec:
+        return None
+    s = str(spec).strip().upper()
+    m = re.match(r'^(\d{4})[- ]?W?(\d{1,2})$', s)
+    if m:
+        yr, wk = int(m.group(1)), int(m.group(2))
+        return (yr, wk) if 1 <= wk <= 53 else None
+    m2 = re.match(r'^W(\d{1,2})$', s)
+    if m2:
+        wk = int(m2.group(1))
+        return (fallback_year, wk) if 1 <= wk <= 53 else None
+    return None
+
+def _parse_ymd_date(val):
+    if not val:
+        return None
+    try:
+        return datetime.strptime(str(val).strip()[:10], "%Y-%m-%d").date()
+    except Exception:
+        return None
+
+def _normalize_recipe_url(url):
+    u = canonicalize_url(url or "")
+    u = re.sub(r'^https?://(www\.)?', '', u.strip().lower())
+    return u.rstrip('/')
+
+def _resolve_spotlight_creator(profiles, now_dt=None, schedule_path="spotlight_schedule.json"):
+    """Resolves this week's Creator of the Week from spotlight_schedule.json, or falls back to deterministic rotation."""
+    if now_dt is None:
+        now_dt = datetime.now(timezone.utc)
+    today = now_dt.date()
+    iso_cal = today.isocalendar()
+    iso_year, iso_week_num = iso_cal[0], iso_cal[1]
+
+    schedule_entries = []
+    if schedule_path and os.path.exists(schedule_path):
+        try:
+            with open(schedule_path, "r", encoding="utf-8") as f:
+                raw_sched = json.load(f)
+            if isinstance(raw_sched, dict) and isinstance(raw_sched.get("schedule"), list):
+                schedule_entries = raw_sched["schedule"]
+            elif isinstance(raw_sched, list):
+                schedule_entries = raw_sched
+        except Exception as e:
+            print(f"⚠️ Could not parse {schedule_path}, falling back to auto Creator of the Week: {e}")
+
+    nearby_scheduled_slugs = set()
+    for entry in schedule_entries:
+        if not isinstance(entry, dict):
+            continue
+        creator_query = entry.get("creator") or entry.get("slug") or ""
+        matched_profile = _match_creator_profile(creator_query, profiles)
+
+        start_d = _parse_ymd_date(entry.get("start_date"))
+        end_d = _parse_ymd_date(entry.get("end_date"))
+        week_spec = _parse_iso_week_spec(entry.get("week"), iso_year)
+
+        # Determine anchor date for nearby-duplicate avoidance
+        anchor_d = start_d
+        if not anchor_d and week_spec:
+            try:
+                anchor_d = datetime.fromisocalendar(week_spec[0], week_spec[1], 1).date()
+            except Exception:
+                anchor_d = None
+        if matched_profile and anchor_d:
+            delta_days = (anchor_d - today).days
+            if -56 <= delta_days <= 28:
+                nearby_scheduled_slugs.add(matched_profile["slug"])
+
+        is_match = False
+        if start_d and end_d:
+            is_match = start_d <= today <= end_d
+        elif week_spec:
+            is_match = (week_spec == (iso_year, iso_week_num))
+        elif start_d:
+            s_iso = start_d.isocalendar()
+            is_match = ((s_iso[0], s_iso[1]) == (iso_year, iso_week_num))
+
+        if is_match:
+            if not matched_profile:
+                print(f"⚠️ Scheduled spotlight creator '{creator_query}' not found in indexed creators; checking fallbacks.")
+                continue
+            featured_recipe = None
+            feat_url = (entry.get("featured_recipe") or "").strip()
+            if feat_url:
+                target_norm = _normalize_recipe_url(feat_url)
+                found_r = None
+                for r in matched_profile.get("recipes", []):
+                    if _normalize_recipe_url(r.get("link")) == target_norm:
+                        found_r = r
+                        break
+                if found_r:
+                    featured_recipe = {
+                        "title": (entry.get("featured_title") or found_r.get("title") or "").strip(),
+                        "link": found_r.get("link") or feat_url,
+                        "image": (entry.get("featured_image") or found_r.get("image") or "").strip(),
+                    }
+                elif feat_url.startswith(("http://", "https://")):
+                    featured_recipe = {
+                        "title": (entry.get("featured_title") or "Featured Recipe").strip(),
+                        "link": feat_url,
+                        "image": (entry.get("featured_image") or "").strip(),
+                    }
+            custom_note = (entry.get("note") or "").strip()
+            return matched_profile, featured_recipe, custom_note, True
+
+    # Automatic deterministic weekly rotation when no creator is scheduled for this week
+    eligible = [c for c in profiles if c["count"] >= 40 and not is_suspicious_image_url(c.get("sample_img"))]
+    if not eligible:
+        eligible = profiles
+    if not eligible:
+        return None, None, "", False
+
+    week_seed = iso_year * 53 + iso_week_num
+    base_idx = week_seed % len(eligible)
+    for offset in range(len(eligible)):
+        cand = eligible[(base_idx + offset) % len(eligible)]
+        if cand["slug"] not in nearby_scheduled_slugs:
+            return cand, None, "", False
+    return eligible[base_idx], None, "", False
+
+
+def generate_weekly_digest_page(recipes, now_dt=None, schedule_path="spotlight_schedule.json"):
     """Generates /digest/index.html (Top 10 Trending + Creator of the Week + Fresh Picks) and /spotlight.json."""
     from urllib.parse import quote
+    if now_dt is None:
+        now_dt = datetime.now(timezone.utc)
     os.makedirs("digest", exist_ok=True)
     blog_display = TAXONOMY["BLOG_DISPLAY_MAP"]
     summaries = {}
@@ -2766,33 +2919,46 @@ def generate_weekly_digest_page(recipes):
                     break
     top_10 = trending[:10]
 
-    # Deterministic weekly Creator of the Week from active, well-populated creators
+    # Resolve scheduled Creator of the Week (or automatic deterministic fallback)
     profiles = _collect_creator_profiles(recipes)
-    eligible = [c for c in profiles if c["count"] >= 40 and not is_suspicious_image_url(c.get("sample_img"))]
-    if not eligible:
-        eligible = profiles
-    iso_week = datetime.now(timezone.utc).isocalendar()
-    week_seed = iso_week[0] * 53 + iso_week[1]
-    featured_creator = eligible[week_seed % len(eligible)] if eligible else None
+    iso_week = now_dt.date().isocalendar()
+    featured_creator, featured_recipe, custom_note, is_scheduled = _resolve_spotlight_creator(
+        profiles, now_dt=now_dt, schedule_path=schedule_path
+    )
     creator_summary = ""
+    creator_image = ""
     if featured_creator:
-        creator_summary = summaries.get(featured_creator["display"]) or _fallback_creator_summary(
+        creator_summary = custom_note or summaries.get(featured_creator["display"]) or _fallback_creator_summary(
             featured_creator["titles"], featured_creator["tags"]
         )
+        creator_image = featured_creator["sample_img"]
+        if featured_recipe and featured_recipe.get("image") and not is_suspicious_image_url(featured_recipe["image"]):
+            creator_image = featured_recipe["image"]
 
     # Write lightweight spotlight.json for homepage Spotlight & Weekly Digest strip
-    spotlight_payload = {
-        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "week_label": f"Week {iso_week[1]}, {iso_week[0]}",
-        "total_recipes": len(recipes),
-        "creator": {
+    creator_payload = None
+    if featured_creator:
+        creator_payload = {
             "name": featured_creator["display"],
             "slug": featured_creator["slug"],
             "count": featured_creator["count"],
             "domain": featured_creator["domain"],
-            "image": featured_creator["sample_img"],
+            "image": creator_image,
             "summary": creator_summary,
-        } if featured_creator else None,
+            "scheduled": is_scheduled,
+        }
+        if featured_recipe:
+            creator_payload["featured_recipe"] = {
+                "title": featured_recipe["title"],
+                "link": featured_recipe["link"],
+                "image": featured_recipe["image"],
+            }
+
+    spotlight_payload = {
+        "updated": now_dt.strftime("%Y-%m-%d"),
+        "week_label": f"Week {iso_week[1]}, {iso_week[0]}",
+        "total_recipes": len(recipes),
+        "creator": creator_payload,
         "top_trending": [
             {
                 "title": r["title"],
@@ -2824,14 +2990,19 @@ def generate_weekly_digest_page(recipes):
 
     spotlight_block = ""
     if featured_creator:
+        feat_recipe_btn = ""
+        if featured_recipe and featured_recipe.get("link"):
+            feat_label = featured_recipe.get("title") or "Featured Recipe"
+            feat_recipe_btn = f'\n            <a href="{html_esc(featured_recipe["link"])}" target="_blank" rel="noopener" class="btn active-filter" style="text-decoration:none;">Featured Recipe: {html_esc(feat_label)} ↗</a>'
+        profile_btn_cls = "btn" if feat_recipe_btn else "btn active-filter"
         spotlight_block = f"""<section class="digest-spotlight-card" style="max-width:960px;margin:0 auto 36px auto;background:var(--card-bg);border:1px solid var(--input-border);border-radius:16px;padding:24px;box-shadow:0 4px 12px var(--shadow-color);display:flex;flex-wrap:wrap;gap:22px;align-items:center;">
-    <img src="{html_esc(featured_creator['sample_img'])}" alt="{html_esc(featured_creator['display'])}" style="width:200px;height:150px;object-fit:cover;border-radius:12px;flex-shrink:0;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';">
+    <img src="{html_esc(creator_image)}" alt="{html_esc(featured_recipe['title'] if featured_recipe and featured_recipe.get('title') else featured_creator['display'])}" style="width:200px;height:150px;object-fit:cover;border-radius:12px;flex-shrink:0;" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/logo.png';this.style.objectFit='contain';">
     <div style="flex:1 1 280px;text-align:left;">
         <div style="font-size:0.78em;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--accent-color);margin-bottom:6px;">🌟 Creator of the Week</div>
         <h2 style="margin:0 0 8px 0;color:var(--text-color);">{html_esc(featured_creator['display'])}</h2>
         <p style="margin:0 0 14px 0;color:var(--text-muted);line-height:1.55;">{html_esc(creator_summary)} ({featured_creator['count']:,} indexed recipes on {html_esc(featured_creator['domain'])})</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <a href="/creators/{featured_creator['slug']}/" class="btn active-filter" style="text-decoration:none;">Explore Creator Profile →</a>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">{feat_recipe_btn}
+            <a href="/creators/{featured_creator['slug']}/" class="{profile_btn_cls}" style="text-decoration:none;">Explore Creator Profile →</a>
             <a href="/?creator={quote(featured_creator['raw'])}" class="btn" style="text-decoration:none;">Filter All {featured_creator['count']:,} Recipes</a>
         </div>
     </div>
@@ -2917,7 +3088,8 @@ if(cdb)cdb.addEventListener('click',()=>{{
 </html>"""
     with open(os.path.join("digest", "index.html"), "w", encoding="utf-8") as f:
         f.write(digest_html)
-    print(f"✅ Generated /digest/index.html + spotlight.json (Creator of the Week: {featured_creator['display'] if featured_creator else 'N/A'})")
+    mode_label = "scheduled" if is_scheduled else "auto"
+    print(f"✅ Generated /digest/index.html + spotlight.json (Creator of the Week: {featured_creator['display'] if featured_creator else 'N/A'} [{mode_label}])")
 
 def generate_llms_txt(recipes):
     """Generates an up-to-date llms.txt for AI/LLM indexing and GEO optimization."""

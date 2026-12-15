@@ -2066,6 +2066,17 @@ body.dark-mode .plan-day-col {
     gap: 8px;
 }
 
+.spotlight-featured-btn {
+    background-color: var(--accent-color) !important;
+    border-color: var(--accent-color) !important;
+    color: #fff !important;
+    font-weight: 600;
+}
+
+.spotlight-featured-btn:hover {
+    filter: brightness(1.06);
+}
+
 .home-watch-strip {
     background-color: var(--card-bg);
     border: 1px solid var(--input-border);

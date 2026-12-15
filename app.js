@@ -4447,16 +4447,24 @@ function loadSpotlightStrip() {
                 const cImg = (c && c.image && !brokenImageSet.has(c.image)) ? c.image : 'logo.png';
                 const dImg = (top && top.image && !brokenImageSet.has(top.image)) ? top.image : 'logo.png';
                 const weekBadge = data.week_label ? ` · ${escapeHtmlText(data.week_label)}` : '';
+                const featRecipe = (c && c.featured_recipe && typeof c.featured_recipe.link === 'string' && /^https?:\/\//i.test(c.featured_recipe.link))
+                    ? c.featured_recipe
+                    : null;
+                const featAlt = (featRecipe && featRecipe.title) ? featRecipe.title : (c ? c.name : '');
+                const featActionHtml = featRecipe
+                    ? `<a href="${escapeHtmlText(featRecipe.link)}" target="_blank" rel="noopener" class="clear-chips-btn spotlight-featured-btn" style="text-decoration:none;">Featured: ${escapeHtmlText(featRecipe.title || 'View Recipe')} ↗</a>`
+                    : '';
                 spotGridHtml = `
                     <div class="spotlight-grid">
                         ${c ? `
                         <article class="spotlight-card">
-                            <img src="${escapeHtmlText(cImg)}" alt="${escapeHtmlText(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
+                            <img src="${escapeHtmlText(cImg)}" alt="${escapeHtmlText(featAlt)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='logo.png';">
                             <div>
                                 <div class="spotlight-eyebrow">🌟 Creator of the Week${weekBadge}</div>
                                 <h2 class="spotlight-title">${escapeHtmlText(c.name)}</h2>
                                 <p class="spotlight-desc">${escapeHtmlText(c.summary || '')}</p>
                                 <div class="spotlight-actions">
+                                    ${featActionHtml}
                                     <a href="/creators/${escapeHtmlText(c.slug)}/" class="clear-chips-btn" style="text-decoration:none;">Explore ${c.count} Recipes →</a>
                                     <a href="/creators/" class="clear-chips-btn" style="text-decoration:none;">All Creators</a>
                                 </div>
