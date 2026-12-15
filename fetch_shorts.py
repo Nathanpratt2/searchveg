@@ -8,8 +8,10 @@ classifies categories using taxonomy.json, and writes interleaved videos.json.
 """
 
 import json
+import math
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -835,7 +837,131 @@ def fetch_channel_avatar(channel: dict) -> tuple[str | None, bool]:
     return None, False
 
 
-def _extract_shorts_tab_models(node, out: list[tuple[str, str]]) -> None:
+_COMPACT_VIEWS_RE = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*(thousand|million|billion|[kmb])?\s*views?\b",
+    re.IGNORECASE,
+)
+
+
+def parse_compact_views(text: str) -> int:
+    """Parse YouTube compact view counts ('290K views', '1.4M views', '290 thousand views', 'No views')."""
+    s = str(text or "").strip()
+    if not s or "no views" in s.lower():
+        return 0
+    m = _COMPACT_VIEWS_RE.search(s)
+    if m:
+        num_str = m.group(1).replace(",", "")
+        try:
+            val = float(num_str)
+        except ValueError:
+            return 0
+        unit = (m.group(2) or "").lower()
+        mult = 1
+        if unit in ("k", "thousand"):
+            mult = 1_000
+        elif unit in ("m", "million"):
+            mult = 1_000_000
+        elif unit in ("b", "billion"):
+            mult = 1_000_000_000
+        return max(0, int(round(val * mult)))
+    digits = re.sub(r"[^\d]", "", s)
+    if digits and s.replace(",", "").isdigit():
+        return max(0, int(digits))
+    return 0
+
+
+def _clamp_float(val: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, float(val)))
+
+
+def compute_video_popularity_scores(videos: list[dict]) -> int:
+    """Compute a backend-only normalized popularity score (`pop` in [0.0, 1.0]) per video.
+
+    Combines:
+      - Global reach (log-scaled YouTube views)
+      - Creator-relative breakout performance (views vs creator median so smaller channels' hits shine)
+      - Audience love rate (like-to-view ratio when RSS likes are available)
+      - First-party SearchVeg engagement (`trending_score` from recipe_interactions)
+    Returns count of videos with a computed `pop` score.
+    """
+    creator_views: dict[str, list[int]] = {}
+    all_views: list[int] = []
+
+    for v in videos:
+        views = int(v.get("views") or 0)
+        if views > 0:
+            all_views.append(views)
+            creator = v.get("creator") or ""
+            if creator:
+                creator_views.setdefault(creator, []).append(views)
+
+    global_median = float(statistics.median(all_views)) if all_views else 15000.0
+    if global_median <= 0:
+        global_median = 15000.0
+
+    creator_baselines: dict[str, float] = {}
+    for creator, vlist in creator_views.items():
+        c_med = float(statistics.median(vlist))
+        n = len(vlist)
+        if n >= 3:
+            creator_baselines[creator] = max(c_med, 500.0)
+        else:
+            # Blend sparse creator samples toward global median to avoid noisy outliers
+            blended = ((n * c_med) + ((3 - n) * global_median)) / 3.0
+            creator_baselines[creator] = max(blended, 500.0)
+
+    scored_count = 0
+    for v in videos:
+        views = int(v.get("views") or 0)
+        likes = int(v.get("likes") or 0)
+        ts = float(v.get("trending_score") or 0.0)
+
+        if views > 0:
+            v["views"] = views
+        else:
+            v.pop("views", None)
+        if likes > 0:
+            v["likes"] = likes
+        else:
+            v.pop("likes", None)
+
+        yt_score: float | None = None
+        if views > 0:
+            global_reach = _clamp_float((math.log10(views + 1) - 3.0) / 3.2, 0.0, 1.0)
+            baseline = creator_baselines.get(v.get("creator") or "", global_median)
+            rel_ratio = max(views / max(baseline, 500.0), 0.125)
+            creator_rel = _clamp_float(0.5 + 0.35 * math.log2(rel_ratio), 0.0, 1.0)
+
+            if likes > 0 and views >= 500:
+                like_rate = likes / views
+                like_quality = _clamp_float((like_rate - 0.01) / 0.055, 0.0, 1.0)
+                yt_score = 0.45 * global_reach + 0.40 * creator_rel + 0.15 * like_quality
+            else:
+                yt_score = 0.52 * global_reach + 0.48 * creator_rel
+        elif likes > 0:
+            yt_score = _clamp_float((math.log10(likes + 1) - 1.3) / 2.7, 0.0, 1.0)
+
+        sv_score = _clamp_float(ts / 12.0, 0.0, 1.0) if ts > 0 else None
+
+        if yt_score is not None and sv_score is not None:
+            pop = _clamp_float(0.68 * yt_score + 0.32 * sv_score + (0.06 if sv_score > 0.25 else 0.0), 0.0, 1.0)
+        elif yt_score is not None:
+            pop = yt_score
+        elif sv_score is not None:
+            pop = sv_score
+        else:
+            pop = None
+
+        if pop is not None:
+            v["pop"] = round(pop, 3)
+            scored_count += 1
+        else:
+            v.pop("pop", None)
+
+    return scored_count
+
+
+def _extract_shorts_tab_models(node, out: list[tuple[str, str, int]]) -> None:
     if isinstance(node, dict):
         if "shortsLockupViewModel" in node:
             vm = node["shortsLockupViewModel"] or {}
@@ -845,15 +971,27 @@ def _extract_shorts_tab_models(node, out: list[tuple[str, str]]) -> None:
                 .get("reelWatchEndpoint", {})
                 .get("videoId")
             )
+            overlay = vm.get("overlayMetadata", {}) or {}
             title = (
-                vm.get("overlayMetadata", {})
-                .get("primaryText", {})
-                .get("content")
+                overlay.get("primaryText", {}).get("content")
                 or vm.get("accessibilityText")
                 or ""
             )
+            parts = overlay.get("secondRow", {}).get("metadataParts", []) or []
+            views_texts = [
+                str(p.get("text", {}).get("content") or "")
+                for p in parts
+                if isinstance(p, dict)
+            ]
+            views_texts.append(str(vm.get("accessibilityText") or ""))
+            tab_views = 0
+            for vt in views_texts:
+                parsed = parse_compact_views(vt)
+                if parsed > 0:
+                    tab_views = parsed
+                    break
             if vid and title:
-                out.append((str(vid).strip(), str(title).strip()))
+                out.append((str(vid).strip(), str(title).strip(), tab_views))
             return
         for val in node.values():
             _extract_shorts_tab_models(val, out)
@@ -888,12 +1026,12 @@ def fetch_channel_shorts_tab(channel: dict) -> tuple[list[dict], bool]:
     except Exception:
         return [], False
 
-    pairs: list[tuple[str, str]] = []
+    pairs: list[tuple[str, str, int]] = []
     _extract_shorts_tab_models(data, pairs)
 
     items = []
     seen_vids: set[str] = set()
-    for vid, raw_title in pairs:
+    for vid, raw_title, tab_views in pairs:
         if not vid or vid in seen_vids or not raw_title:
             continue
         seen_vids.add(vid)
@@ -902,7 +1040,7 @@ def fetch_channel_shorts_tab(channel: dict) -> tuple[list[dict], bool]:
         title = clean_title(raw_title)
         if len(title) < 4:
             continue
-        items.append({
+        item = {
             "id": vid,
             "title": title,
             "description": "",
@@ -910,7 +1048,10 @@ def fetch_channel_shorts_tab(channel: dict) -> tuple[list[dict], bool]:
             "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
             "channel": channel,
             "source": "tab",
-        })
+        }
+        if tab_views > 0:
+            item["views"] = tab_views
+        items.append(item)
     return items, False
 
 
@@ -936,6 +1077,9 @@ def fetch_channel_shorts(channel: dict) -> list[dict]:
         media_group = entry.find("media:group", ATOM_NS)
         desc_el = media_group.find("media:description", ATOM_NS) if media_group is not None else None
         thumb_el = media_group.find("media:thumbnail", ATOM_NS) if media_group is not None else None
+        community_el = media_group.find("media:community", ATOM_NS) if media_group is not None else None
+        stats_el = community_el.find("media:statistics", ATOM_NS) if community_el is not None else None
+        rating_el = community_el.find("media:starRating", ATOM_NS) if community_el is not None else None
 
         vid = (vid_el.text or "").strip() if vid_el is not None else ""
         raw_title = (title_el.text or "").strip() if title_el is not None else ""
@@ -951,12 +1095,25 @@ def fetch_channel_shorts(channel: dict) -> list[dict]:
         if len(title) < 4:
             continue
 
+        views = 0
+        likes = 0
+        if stats_el is not None:
+            try:
+                views = max(0, int(stats_el.attrib.get("views") or 0))
+            except (TypeError, ValueError):
+                views = 0
+        if rating_el is not None:
+            try:
+                likes = max(0, int(rating_el.attrib.get("count") or 0))
+            except (TypeError, ValueError):
+                likes = 0
+
         thumb = (
             thumb_el.attrib.get("url")
             if thumb_el is not None and thumb_el.attrib.get("url")
             else f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
         )
-        items.append({
+        item = {
             "id": vid,
             "title": title,
             "description": desc,
@@ -964,24 +1121,44 @@ def fetch_channel_shorts(channel: dict) -> list[dict]:
             "thumb": thumb,
             "channel": channel,
             "source": "rss",
-        })
+        }
+        if views > 0:
+            item["views"] = views
+        if likes > 0:
+            item["likes"] = likes
+        items.append(item)
     return items
 
 
 def interleave_by_creator(videos: list[dict], max_count: int = MAX_VIDEOS) -> list[dict]:
-    """Round-robin interleave newest Shorts across creators, prioritizing recipe-linked clips first."""
+    """Round-robin interleave quality/popular/fresh Shorts across creators, keeping recipe-linked clips first."""
+    now = datetime.now(timezone.utc)
+
+    def rank_key(v: dict) -> tuple[int, float, str]:
+        has_recipe = 1 if v.get("recipe_url") else 0
+        pop = float(v.get("pop") or 0.0)
+        ts = float(v.get("trending_score") or 0.0)
+        pub = str(v.get("published") or "")
+        freshness = 0.0
+        if pub:
+            try:
+                dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
+                age_days = max(0.0, (now - dt).total_seconds() / 86400.0)
+                if age_days < 180:
+                    freshness = ((180.0 - age_days) / 180.0) * 1.15
+            except Exception:
+                pass
+        composite = freshness + (pop * 0.85) + min(0.5, ts * 0.05)
+        return (has_recipe, composite, pub)
+
     buckets: dict[str, list[dict]] = {}
-    for v in sorted(
-        videos,
-        key=lambda x: (1 if x.get("recipe_url") else 0, x.get("published", "")),
-        reverse=True,
-    ):
+    for v in sorted(videos, key=rank_key, reverse=True):
         buckets.setdefault(v["creator"], []).append(v)
 
-    # Order creators prioritizing those with recipe-linked freshest clips first
+    # Order creators prioritizing those whose top clip combines recipe link, freshness, and popularity
     creator_order = sorted(
         buckets.keys(),
-        key=lambda c: (1 if buckets[c][0].get("recipe_url") else 0, buckets[c][0].get("published", "")),
+        key=lambda c: rank_key(buckets[c][0]),
         reverse=True,
     )
 
@@ -1000,7 +1177,9 @@ def interleave_by_creator(videos: list[dict], max_count: int = MAX_VIDEOS) -> li
 
 
 def main():
-    backfill_mode = "--backfill" in sys.argv[1:]
+    args = sys.argv[1:]
+    backfill_mode = "--backfill" in args
+    refresh_pop_mode = "--refresh-popularity" in args
     with open(CHANNELS_FILE, "r", encoding="utf-8") as f:
         channels = [
             ch for ch in json.load(f)
@@ -1107,9 +1286,9 @@ def main():
                 rss_active_cids.add(ch["channel_id"])
                 rss_items.extend(res)
 
-    # Secondary /shorts-tab backfill (full sweep on --backfill; RSS-empty + tiny daily rotating slice otherwise)
+    # Secondary /shorts-tab backfill & popularity refresh (full sweep on --backfill/--refresh-popularity; rotating slice otherwise)
     tab_targets: list[dict] = []
-    if backfill_mode:
+    if backfill_mode or refresh_pop_mode:
         tab_targets = list(channels)
     else:
         for idx, ch in enumerate(channels):
@@ -1126,7 +1305,7 @@ def main():
                 tab_items.extend(res)
             if hit_429:
                 break
-            time.sleep(0.45)
+            time.sleep(0.35 if refresh_pop_mode else 0.45)
 
     active_channels = len(rss_active_cids | tab_active_cids)
 
@@ -1136,7 +1315,20 @@ def main():
         by_discovered_id[item["id"]] = item
     for item in tab_items:
         vid = item["id"]
-        if vid in by_discovered_id or vid in existing_by_id:
+        if vid in by_discovered_id:
+            # Fill missing views on RSS item if tab reported them and RSS omitted
+            if int(by_discovered_id[vid].get("views") or 0) <= 0 and int(item.get("views") or 0) > 0:
+                by_discovered_id[vid]["views"] = int(item["views"])
+            continue
+        if vid in existing_by_id:
+            # Refresh view count on cached non-RSS Shorts without overwriting metadata
+            if int(item.get("views") or 0) > 0:
+                existing_by_id[vid]["views"] = max(
+                    int(existing_by_id[vid].get("views") or 0),
+                    int(item["views"]),
+                )
+            continue
+        if refresh_pop_mode and not backfill_mode:
             continue
         title = item["title"]
         ch = item["channel"]
@@ -1195,6 +1387,7 @@ def main():
         if recipe_notes:
             notes_extracted += 1
 
+        prev_rec = existing_by_id.get(vid) or {}
         record = {
             "id": vid,
             "slug": make_video_slug(title, vid),
@@ -1213,10 +1406,25 @@ def main():
             record["avatar"] = ch["avatar"]
         if recipe_notes:
             record["recipe_notes"] = recipe_notes
-        elif vid in existing_by_id and existing_by_id[vid].get("recipe_notes"):
-            record["recipe_notes"] = existing_by_id[vid]["recipe_notes"]
+        elif prev_rec.get("recipe_notes"):
+            record["recipe_notes"] = prev_rec["recipe_notes"]
+
+        # Preserve SearchVeg trending signals written by fetch_recipes.py and retain/update popularity stats
+        if prev_rec.get("is_trending"):
+            record["is_trending"] = True
+        if prev_rec.get("trending_score"):
+            record["trending_score"] = prev_rec["trending_score"]
+
+        views = max(int(item.get("views") or 0), int(prev_rec.get("views") or 0))
+        likes = max(int(item.get("likes") or 0), int(prev_rec.get("likes") or 0))
+        if views > 0:
+            record["views"] = views
+        if likes > 0:
+            record["likes"] = likes
+
         merged[vid] = record
 
+    pop_scored = compute_video_popularity_scores(list(merged.values()))
     interleaved = interleave_by_creator(list(merged.values()), MAX_VIDEOS)
     effective_channels = active_channels if active_channels > 0 else prev_channels_active
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1253,8 +1461,8 @@ def main():
 
     total_linked = sum(1 for v in interleaved if v.get("recipe_url"))
     print(
-        f"✓ Watch feed updated: {len(interleaved)} Shorts ({total_linked} with written recipes) across "
-        f"{effective_channels}/{len(channels)} verified vegan channels "
+        f"✓ Watch feed updated: {len(interleaved)} Shorts ({total_linked} with written recipes, "
+        f"{pop_scored} popularity-scored) across {effective_channels}/{len(channels)} verified vegan channels "
         f"(direct: {direct_matches}, index fuzzy: {fuzzy_matches}, rematched cached: {rematched_existing}, "
         f"tab candidates: {len(tab_items)}, notes: {notes_extracted}, avatars fetched: {avatars_updated}, "
         f"audited: {len(audit_ids)}, pruned: {pruned_unembeddable}, new_indexnow: {len(newly_added_records)})"
@@ -1263,7 +1471,7 @@ def main():
 
 def build_curated_initial_slice(videos: list[dict], limit: int) -> list[dict]:
     """Select a high-satisfaction initial slice: unique creators, balanced categories,
-    preferring fresh recipe-linked Shorts with rich extracted notes."""
+    preferring popular, fresh, recipe-linked Shorts with rich extracted notes."""
     if len(videos) <= limit:
         return list(videos)
 
@@ -1280,6 +1488,11 @@ def build_curated_initial_slice(videos: list[dict], limit: int) -> list[dict]:
             score += 0.8
         if v.get("avatar"):
             score += 0.3
+        pop = float(v.get("pop") or 0.0)
+        score += pop * 2.4
+        ts = float(v.get("trending_score") or 0.0)
+        if ts > 0:
+            score += min(1.5, ts * 0.18)
         pub = v.get("published") or ""
         if pub:
             try:

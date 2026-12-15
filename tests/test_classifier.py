@@ -574,6 +574,56 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertIn("travel", classify_video("Protein-Packed Tofu Sandwich", "", self.tax))
         self.assertNotIn("travel", classify_video("Creamy Tomato Basil Soup", "", self.tax))
 
+    def test_watch_popularity_scoring(self):
+        from fetch_shorts import (
+            build_curated_initial_slice,
+            compute_video_popularity_scores,
+            interleave_by_creator,
+            parse_compact_views,
+        )
+
+        self.assertEqual(parse_compact_views("290K views"), 290_000)
+        self.assertEqual(parse_compact_views("1.4M views"), 1_400_000)
+        self.assertEqual(parse_compact_views("1,234 views"), 1_234)
+        self.assertEqual(parse_compact_views("290 thousand views"), 290_000)
+        self.assertEqual(parse_compact_views("No views"), 0)
+
+        # Small-creator breakout (25K views on 5K creator median) should outrank mega-channel underperformer (25K on 120K median)
+        # High like rate (6%) should outrank low like rate (1.2%) at identical views & creator baseline
+        samples = [
+            {"id": "small_avg1", "creator": "SmallKitchen", "title": "A", "views": 4_500},
+            {"id": "small_avg2", "creator": "SmallKitchen", "title": "B", "views": 5_000},
+            {"id": "small_avg3", "creator": "SmallKitchen", "title": "C", "views": 5_500},
+            {"id": "small_hit", "creator": "SmallKitchen", "title": "Crispy Tofu Hit", "views": 25_000, "likes": 1_500, "recipe_url": "https://example.com/1", "published": "2026-12-10T00:00:00Z"},
+            {"id": "mega_hi1", "creator": "MegaChannel", "title": "M1", "views": 110_000},
+            {"id": "mega_hi2", "creator": "MegaChannel", "title": "M2", "views": 120_000},
+            {"id": "mega_hi3", "creator": "MegaChannel", "title": "M3", "views": 130_000},
+            {"id": "mega_flop", "creator": "MegaChannel", "title": "Mega Mild Clip", "views": 25_000, "likes": 300, "recipe_url": "https://example.com/2", "published": "2026-12-10T00:00:00Z"},
+            {"id": "sv_trend", "creator": "IndieChef", "title": "Community Favorite Curry", "trending_score": 10.0, "recipe_url": "https://example.com/3", "published": "2026-12-10T00:00:00Z"},
+        ]
+        scored_n = compute_video_popularity_scores(samples)
+        self.assertEqual(scored_n, len(samples))
+        by_id = {v["id"]: v for v in samples}
+        self.assertGreater(by_id["small_hit"]["pop"], by_id["mega_flop"]["pop"])
+        self.assertGreater(by_id["sv_trend"]["pop"], 0.8)
+
+        ranked_mega = interleave_by_creator(
+            [
+                {"id": "low", "creator": "CreatorX", "title": "Low Clip", "recipe_url": "https://x.com/low", "published": "2026-12-10T00:00:00Z", "pop": 0.12},
+                {"id": "high", "creator": "CreatorX", "title": "Viral Clip", "recipe_url": "https://x.com/high", "published": "2026-12-10T00:00:00Z", "pop": 0.92},
+            ],
+            max_count=10,
+        )
+        self.assertEqual(ranked_mega[0]["id"], "high")
+
+        # Initial slice quality score elevates high-pop Shorts over low-pop ones
+        pool = [
+            {"id": f"c{i}", "creator": f"Creator{i}", "title": f"Recipe {i}", "recipe_url": f"https://x.com/{i}", "recipe_match_type": "description", "categories": ["meal"], "published": "2026-12-10T00:00:00Z", "pop": 0.1 if i < 25 else 0.95}
+            for i in range(40)
+        ]
+        sliced = build_curated_initial_slice(pool, 10)
+        self.assertTrue(all(v["pop"] >= 0.9 for v in sliced))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

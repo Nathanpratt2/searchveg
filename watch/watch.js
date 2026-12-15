@@ -577,12 +577,28 @@
         return strongerForOpener ? -0.34 * recency : -0.14 * recency;
     }
 
-    // Weighted shuffle: fresh, recipe-rich, time/season-appropriate & locally taste-tuned clips rise while keeping discovery organic
+    function getPopularityBoost(video, strongerOpener = false) {
+        if (!video) return 0;
+        const rawPop = Number(video.pop);
+        const hasPop = Number.isFinite(rawPop) && rawPop > 0;
+        // Neutral midpoint keeps unmeasured fresh uploads competitive while letting hits rise and low-performing clips sink
+        const basePop = hasPop ? clampScore(rawPop, 0, 1) : 0.36;
+        const ts = Number(video.trending_score) || 0;
+        const trendingBonus = video.is_trending
+            ? Math.min(0.14, 0.05 + ts * 0.008)
+            : (ts > 0 ? Math.min(0.08, ts * 0.008) : 0);
+        return strongerOpener
+            ? (basePop * 0.62) + (trendingBonus * 1.25)
+            : (basePop * 0.48) + trendingBonus;
+    }
+
+    // Weighted shuffle: popular, fresh, recipe-rich, time/season-appropriate & locally taste-tuned clips rise while keeping discovery organic
     function weightedRandomOrder(items, strongerOpenerFreshness = false) {
         const now = Date.now();
         return items
             .map((v) => {
-                let score = Math.random() * 1.15;
+                let score = Math.random() * 0.78;
+                score += getPopularityBoost(v, strongerOpenerFreshness);
                 if (v.recipe_url) {
                     score += v.recipe_match_type === 'description' ? 0.22 : 0.17;
                 }
@@ -619,7 +635,7 @@
                 const seenPos = seenOrderMap.has(v.id) ? seenOrderMap.get(v.id) : 0;
                 // Lower seenPos = seen longest ago -> higher priority; small jitter within older tiers
                 const recencyFrac = seenPos / total;
-                const score = (1 - recencyFrac) * 1.6 + Math.random() * 0.25 + getTasteBoost(v) * 0.35;
+                const score = (1 - recencyFrac) * 1.6 + Math.random() * 0.25 + getPopularityBoost(v) * 0.28 + getTasteBoost(v) * 0.35;
                 return { v, score };
             })
             .sort((a, b) => b.score - a.score)
@@ -696,18 +712,27 @@
             recentDishesInit
         );
 
-        // Ensure first slide on a fresh open is a high-satisfaction recipe-linked unseen clip from a non-repeated creator
+        // Ensure first slide on a fresh open is a popular, high-satisfaction recipe-linked unseen clip from a non-repeated creator
         if (promoteStrongOpener && shuffledUnseen.length > 1) {
             const latestRecentCreators = recentSessionCreators.slice(-3);
+            const openerScore = (v) => getPopularityBoost(v, true) + (Array.isArray(v.recipe_notes) && v.recipe_notes.length >= 2 ? 0.08 : 0);
             const openerNeedsUpgrade = !shuffledUnseen[0].recipe_url || latestRecentCreators.includes(shuffledUnseen[0].creator);
-            if (openerNeedsUpgrade) {
-                const strongIdx = shuffledUnseen
-                    .slice(1, 10)
-                    .findIndex((v) => v.recipe_url && !latestRecentCreators.includes(v.creator) && getTasteBoost(v) >= -0.08);
-                if (strongIdx >= 0) {
-                    const [opener] = shuffledUnseen.splice(strongIdx + 1, 1);
-                    shuffledUnseen.unshift(opener);
+            const currentScore = openerScore(shuffledUnseen[0]);
+            const candidateWindow = shuffledUnseen.slice(1, 16);
+            let bestIdx = -1;
+            let bestScore = openerNeedsUpgrade ? -Infinity : currentScore + 0.12;
+            for (let i = 0; i < candidateWindow.length; i++) {
+                const cand = candidateWindow[i];
+                if (!cand.recipe_url || latestRecentCreators.includes(cand.creator) || getTasteBoost(cand) < -0.08) continue;
+                const candScore = openerScore(cand);
+                if (candScore > bestScore) {
+                    bestScore = candScore;
+                    bestIdx = i;
                 }
+            }
+            if (bestIdx >= 0) {
+                const [opener] = shuffledUnseen.splice(bestIdx + 1, 1);
+                shuffledUnseen.unshift(opener);
             }
         }
 
@@ -2471,7 +2496,7 @@
             const s = scoreWatchVideoSearch(v, q);
             if (s > 0) {
                 const unseenBoost = seenIds.has(v.id) ? 0 : 6;
-                scored.push({ v, s: s + unseenBoost });
+                scored.push({ v, s: s + unseenBoost + (getPopularityBoost(v) * 3.5) });
             }
         }
         scored.sort((a, b) => b.s - a.s);

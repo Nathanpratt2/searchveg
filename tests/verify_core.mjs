@@ -384,7 +384,7 @@ assert.ok(travelApiData.total > 1000 && travelApiData.recipes.length === 6, `Exp
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.4') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.4, and capacitor-bridge.js?v=1.0');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.5') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.5, and capacitor-bridge.js?v=1.0');
 const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
 assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
@@ -436,8 +436,9 @@ assert.ok(
   watchJsSrc.includes('diversifyQueue') &&
     watchJsSrc.includes('rerankUpcomingQueue') &&
     watchJsSrc.includes('getTimeOfDayBoost') &&
+    watchJsSrc.includes('getPopularityBoost') &&
     watchJsSrc.includes('getSavedRecipeAffinity'),
-  'watch.js must include multi-axis diversity pacing, live mid-session reranking, time-of-day boost, and saved-recipe warm start'
+  'watch.js must include multi-axis diversity pacing, live mid-session reranking, time-of-day boost, backend popularity ranking, and saved-recipe warm start'
 );
 assert.ok(watchJsSrc.includes('primeExistingPlayer') && watchJsSrc.includes('scheduleCueAhead') && watchJsSrc.includes('isDataSaverEnabled'), 'watch.js must include silent frame-0 pre-buffering and cue-ahead hooks');
 assert.ok(watchJsSrc.includes('parseWatchPathRoute') && watchJsSrc.includes('getVideoSlug') && watchJsSrc.includes('WATCH_TOPIC_META'), 'watch.js must support clean slug, category, and topic hub path routing');
@@ -548,6 +549,10 @@ assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 
 assert.ok(Number(videosPayload.channels_active) >= 70, `Expected >=70 active verified vegan channels, got ${videosPayload.channels_active}`);
 const sampleVideo = videosPayload.videos.find((v) => v.recipe_url && v.avatar && v.slug) || videosPayload.videos[0];
 assert.ok(sampleVideo && sampleVideo.id && sampleVideo.slug && sampleVideo.creator && sampleVideo.title && sampleVideo.avatar, 'videos.json items must include id, slug, creator, title, and real avatar');
+const popScoredCount = videosPayload.videos.filter((v) => typeof v.pop === 'number' && v.pop >= 0 && v.pop <= 1).length;
+assert.ok(popScoredCount / videosPayload.videos.length >= 0.85, `Expected >=85% of videos.json to carry normalized backend pop score, got ${popScoredCount}/${videosPayload.videos.length}`);
+assert.ok(videosInitPayload.videos.every((v) => typeof v.pop === 'number' && v.pop >= 0 && v.pop <= 1), 'videos-initial.json items must carry normalized backend pop score');
+assert.ok(!watchJsSrc.includes('v.views') && !watchHtml.includes('watch-view-count'), 'Watch UI must keep popularity signals strictly backend-only');
 
 const expectedCanonicalSlugUrl = `https://searchveg.com/watch/${sampleVideo.slug}/`;
 const watchOgRes = await fetch(`${BASE}/watch/?v=${encodeURIComponent(sampleVideo.id)}`);

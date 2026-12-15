@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v62';
+const CACHE_NAME = 'searchveg-shell-v63';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -14,7 +14,7 @@ const SHELL_ASSETS = [
   '/manifest.json',
   '/watch/',
   '/watch/watch.css?v=2.4',
-  '/watch/watch.js?v=3.4',
+  '/watch/watch.js?v=3.5',
   '/meal-plan/',
   '/meal-plan/meal-plan.css?v=1.0',
   '/meal-plan/meal-plan.js?v=1.1',
