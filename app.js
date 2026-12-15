@@ -432,8 +432,6 @@ const baseVibes = [
     "Find your favorite blogger",
     "⬇️ More Recipe Filters",
     "⬇️ Shuffle to mix it up",
-    "🎲 Not sure? Roll the dice!",
-    "⬆️ Dark Mode: Press & hold logo",
     "💚 your favs for later",
     'Try, "One pot"',
     "Vegan Mac and Cheese 🧀",

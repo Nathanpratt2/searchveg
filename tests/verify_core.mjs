@@ -13,7 +13,7 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.7"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.7');
+assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.8"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.8');
 assert.ok(indexHtml.includes('/style.css?v=4.1'), 'index.html must load /style.css?v=4.1');
 assert.ok(indexHtml.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover for Android safe areas');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
@@ -42,7 +42,7 @@ assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css m
 assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
 assert.ok(styleCssSrc.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'style.css mobile bottom nav must use 5 columns');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=3.7'"), 'sw.js must precache /app.js?v=3.7');
+assert.ok(swJs.includes("'/app.js?v=3.8'"), 'sw.js must precache /app.js?v=3.8');
 assert.ok(swJs.includes("'/style.css?v=4.1'"), 'sw.js must precache /style.css?v=4.1');
 assert.ok(swJs.includes("'/capacitor-bridge.js?v=1.0'"), 'sw.js must precache /capacitor-bridge.js?v=1.0');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
