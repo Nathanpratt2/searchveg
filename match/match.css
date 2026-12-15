@@ -1146,6 +1146,11 @@ body.dark-mode .dm-action-circle--pass {
     margin-top: 26px;
 }
 
+.dm-section-block + .dm-section-block {
+    padding-top: 24px;
+    border-top: 1px solid var(--input-border);
+}
+
 .dm-section-header-row {
     display: flex;
     align-items: center;

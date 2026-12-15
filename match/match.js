@@ -69,6 +69,7 @@
         hashes: [],        // Parallel array of 8-char deterministic URL hashes
         filterLabel: '',   // Short human summary like "Dinners · Easy · Asian"
         players: [],       // Completed players: [{ name: string, mask: BigInt }]
+        viewerIndex: -1,   // Index in game.players representing the viewer ("You"), or -1 if spectator
         currentPlayer: '', // Name of whoever is swiping now
         currentIdx: 0,
         currentVotes: [],  // Array of boolean (true=YES, false=PASS) for currentIdx
@@ -215,28 +216,85 @@
         return `${hashes.slice(0, 6).join(',')}:${hashes.length}`;
     }
 
-    function markDeckSwipedLocally(hashes) {
+    function markDeckSwipedLocally(hashes, playerName, playerMask) {
         const sig = getDeckSignature(hashes);
         if (!sig) return;
         try {
             const raw = localStorage.getItem(MY_DECKS_KEY);
             const list = raw ? JSON.parse(raw) : [];
-            const next = Array.isArray(list) ? list.filter((x) => x !== sig) : [];
-            next.unshift(sig);
+            const next = Array.isArray(list)
+                ? list.filter((x) => (typeof x === 'string' ? x : x && x.sig) !== sig)
+                : [];
+            next.unshift({
+                sig,
+                name: String(playerName || '').trim().slice(0, 24),
+                mask: playerMask !== undefined ? encodeMaskBigInt(playerMask) : '',
+            });
             localStorage.setItem(MY_DECKS_KEY, JSON.stringify(next.slice(0, 25)));
         } catch {}
     }
 
-    function hasSwipedDeckLocally(hashes) {
+    function getLocalDeckRecord(hashes) {
         const sig = getDeckSignature(hashes);
-        if (!sig) return false;
+        if (!sig) return null;
         try {
             const raw = localStorage.getItem(MY_DECKS_KEY);
             const list = raw ? JSON.parse(raw) : [];
-            return Array.isArray(list) && list.includes(sig);
-        } catch {
-            return false;
+            if (!Array.isArray(list)) return null;
+            for (const item of list) {
+                if (typeof item === 'string' && item === sig) {
+                    return { sig, name: '', mask: '' };
+                }
+                if (item && typeof item === 'object' && item.sig === sig) {
+                    return {
+                        sig,
+                        name: String(item.name || '').trim(),
+                        mask: String(item.mask || '').trim(),
+                    };
+                }
+            }
+        } catch {}
+        return null;
+    }
+
+    function hasSwipedDeckLocally(hashes) {
+        return Boolean(getLocalDeckRecord(hashes));
+    }
+
+    function resolveViewerIndex() {
+        if (!game.players.length) return -1;
+        if (game.viewerIndex >= 0 && game.viewerIndex < game.players.length) {
+            return game.viewerIndex;
         }
+        const localRec = getLocalDeckRecord(game.hashes);
+        if (localRec) {
+            if (localRec.name && localRec.mask) {
+                const exact = game.players.findIndex(
+                    (p) =>
+                        p.name.toLowerCase() === localRec.name.toLowerCase() &&
+                        encodeMaskBigInt(p.mask) === localRec.mask
+                );
+                if (exact >= 0) return exact;
+            }
+            if (localRec.mask) {
+                const byMask = game.players.findIndex((p) => encodeMaskBigInt(p.mask) === localRec.mask);
+                if (byMask >= 0) return byMask;
+            }
+            if (localRec.name) {
+                const byName = game.players.findIndex((p) => p.name.toLowerCase() === localRec.name.toLowerCase());
+                if (byName >= 0) return byName;
+            }
+        }
+        try {
+            const savedName = (localStorage.getItem(NAME_KEY) || '').trim().toLowerCase();
+            if (savedName) {
+                const matches = game.players
+                    .map((p, idx) => ({ p, idx }))
+                    .filter((x) => x.p.name.toLowerCase() === savedName);
+                if (matches.length === 1) return matches[0].idx;
+            }
+        } catch {}
+        return -1;
     }
 
     // Toast feedback
@@ -867,6 +925,7 @@
             game.hashes = picked.map((r) => hashRecipeLink(r._hashKey || r.link));
             game.filterLabel = buildFilterSummaryLabel();
             game.players = [];
+            game.viewerIndex = -1;
             game.currentPlayer = rawName || 'Player 1';
             game.currentIdx = 0;
             game.currentVotes = [];
@@ -917,6 +976,7 @@
         game.hashes = resolvedHashes;
         game.filterLabel = decoded.f || 'Vegan Recipes';
         game.players = players;
+        game.viewerIndex = -1;
 
         // If this device already swiped this deck and 2+ players are in the link
         // (e.g. Player 2 or 3 sent results back to Player 1), jump straight to Results!
@@ -1745,17 +1805,29 @@
         } else {
             // 2+ Players Match Reveal!
             const numPlayers = game.players.length;
+            const viewerIdx = resolveViewerIndex();
+            game.viewerIndex = viewerIdx;
+
             const unanimousIndices = [];
-            const partialIndices = [];
-            const voteCounts = [];
+            const closeCallIndices = [];
+            const soloIndicesByPlayer = game.players.map(() => []);
+            const voterIdxByCard = [];
 
             for (let i = 0; i < total; i++) {
-                const voters = game.players.filter((p) => hasVoteBit(p.mask, i)).map((p) => p.name);
-                voteCounts[i] = voters;
-                if (voters.length === numPlayers) unanimousIndices.push(i);
-                else if (voters.length > 0) partialIndices.push(i);
+                const voterIndices = [];
+                game.players.forEach((p, pIdx) => {
+                    if (hasVoteBit(p.mask, i)) voterIndices.push(pIdx);
+                });
+                voterIdxByCard[i] = voterIndices;
+                if (voterIndices.length === numPlayers) {
+                    unanimousIndices.push(i);
+                } else if (voterIndices.length >= 2) {
+                    closeCallIndices.push(i);
+                } else if (voterIndices.length === 1) {
+                    soloIndicesByPlayer[voterIndices[0]].push(i);
+                }
             }
-            partialIndices.sort((a, b) => voteCounts[b].length - voteCounts[a].length);
+            closeCallIndices.sort((a, b) => voterIdxByCard[b].length - voterIdxByCard[a].length);
 
             const hasMatch = unanimousIndices.length > 0;
             if (hasMatch && celebrate) {
@@ -1765,7 +1837,10 @@
             const playersStripHtml =
                 `<div class="dm-players-strip">` +
                 game.players
-                    .map((p) => `<span class="dm-player-stat">${escapeHtml(p.name)}: ${countBits(p.mask, total)}/${total} YES</span>`)
+                    .map((p, pIdx) => {
+                        const youTag = pIdx === viewerIdx && p.name.toLowerCase() !== 'you' ? ' (You)' : '';
+                        return `<span class="dm-player-stat">${escapeHtml(p.name)}${youTag}: ${countBits(p.mask, total)}/${total} YES</span>`;
+                    })
                     .join('') +
                 `</div>`;
 
@@ -1776,42 +1851,116 @@
                 : 'No Unanimous Match Yet!';
             const heroSub = hasMatch
                 ? `${escapeHtml(namesList)} all said YES to ${unanimousIndices.length === 1 ? 'this vegan recipe' : `these ${unanimousIndices.length} vegan recipes`}. Pick one to cook, add to your Meal Plan, or send results back to the group!`
-                : `You didn’t overlap on any of the ${total} recipes this round—check out everyone’s favorites below, combine another link, or deal a fresh deck!`;
+                : `You didn’t overlap on any of the ${total} recipes this round—check out everyone’s picks below, combine another link, or deal a fresh deck!`;
 
-            const unanimousSection = hasMatch
-                ? `<div class="dm-section-block">` +
-                  `  <div class="dm-section-header-row">` +
-                  `    <h2 class="dm-section-heading">Everyone Said YES (${unanimousIndices.length})</h2>` +
-                  `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>` +
-                  `  </div>` +
-                  `  <p class="dm-section-desc">Your winning meal options—save them or drop one right into your weekly Meal Plan.</p>` +
-                  `  <div class="dm-matches-grid">` +
-                  unanimousIndices
-                      .map((i) => renderRecipeResultCardHtml(game.deck[i], i, `♥ ${numPlayers}/${numPlayers} Match!`, true))
-                      .join('') +
-                  `  </div>` +
-                  `</div>`
-                : '';
+            let plannerLinkPlaced = false;
+            const takePlannerLinkHtml = () => {
+                if (plannerLinkPlaced) return '';
+                plannerLinkPlaced = true;
+                return `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>`;
+            };
 
-            const runnerUpTitle = numPlayers > 2 ? 'Close Calls & Other YES Picks' : (hasMatch ? 'Other Individual Picks' : 'Everyone’s YES Picks');
-            const runnerUpSection = partialIndices.length
-                ? `<div class="dm-section-block">` +
-                  `  <div class="dm-section-header-row">` +
-                  `    <h2 class="dm-section-heading">${runnerUpTitle} (${partialIndices.length})</h2>` +
-                  (!hasMatch ? `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>` : '') +
-                  `  </div>` +
-                  `  <p class="dm-section-desc">Great backup ideas if you want a second choice.</p>` +
-                  `  <div class="dm-matches-grid">` +
-                  partialIndices
-                      .map((i) => {
-                          const voters = voteCounts[i];
-                          const badge = voters.length === 1 ? `${voters[0]} liked` : `${voters.length}/${numPlayers}: ${voters.join(', ')}`;
-                          return renderRecipeResultCardHtml(game.deck[i], i, badge, false);
-                      })
-                      .join('') +
-                  `  </div>` +
-                  `</div>`
-                : '';
+            const sectionsHtml = [];
+
+            if (hasMatch) {
+                sectionsHtml.push(
+                    `<div class="dm-section-block">` +
+                    `  <div class="dm-section-header-row">` +
+                    `    <h2 class="dm-section-heading">Everyone Said YES (${unanimousIndices.length})</h2>` +
+                    takePlannerLinkHtml() +
+                    `  </div>` +
+                    `  <p class="dm-section-desc">Your winning meal options—save them or drop one right into your weekly Meal Plan.</p>` +
+                    `  <div class="dm-matches-grid">` +
+                    unanimousIndices
+                        .map((i) => renderRecipeResultCardHtml(game.deck[i], i, `♥ ${numPlayers}/${numPlayers} Match!`, true))
+                        .join('') +
+                    `  </div>` +
+                    `</div>`
+                );
+            }
+
+            if (closeCallIndices.length > 0) {
+                sectionsHtml.push(
+                    `<div class="dm-section-block">` +
+                    `  <div class="dm-section-header-row">` +
+                    `    <h2 class="dm-section-heading">Close Calls (${closeCallIndices.length})</h2>` +
+                    takePlannerLinkHtml() +
+                    `  </div>` +
+                    `  <p class="dm-section-desc">Liked by multiple people—just shy of a unanimous match.</p>` +
+                    `  <div class="dm-matches-grid">` +
+                    closeCallIndices
+                        .map((i) => {
+                            const vIndices = voterIdxByCard[i];
+                            const voterLabels = vIndices.map((pIdx) => (pIdx === viewerIdx ? 'You' : game.players[pIdx].name));
+                            const badge = `${vIndices.length}/${numPlayers}: ${voterLabels.join(', ')}`;
+                            return renderRecipeResultCardHtml(game.deck[i], i, badge, false);
+                        })
+                        .join('') +
+                    `  </div>` +
+                    `</div>`
+                );
+            }
+
+            // Separate individual picks into one section per player:
+            // Show other player(s)' picks first ("What X Picked That You Didn't"), then your picks ("What You Picked That X Didn't")
+            const playerOrder = [];
+            game.players.forEach((_, pIdx) => {
+                if (pIdx !== viewerIdx) playerOrder.push(pIdx);
+            });
+            if (viewerIdx >= 0) playerOrder.push(viewerIdx);
+
+            playerOrder.forEach((pIdx) => {
+                const indices = soloIndicesByPlayer[pIdx];
+                if (!indices.length) return;
+
+                const player = game.players[pIdx];
+                const isViewer = pIdx === viewerIdx;
+                let heading = '';
+                let desc = '';
+                let badge = '';
+
+                if (numPlayers === 2) {
+                    const other = game.players[1 - pIdx];
+                    if (viewerIdx >= 0) {
+                        if (isViewer) {
+                            heading = `What You Picked That ${escapeHtml(other.name)} Didn’t (${indices.length})`;
+                            desc = `Recipes you said YES to that ${escapeHtml(other.name)} passed on.`;
+                            badge = 'You liked';
+                        } else {
+                            heading = `What ${escapeHtml(player.name)} Picked That You Didn’t (${indices.length})`;
+                            desc = `${escapeHtml(player.name)} said YES to ${indices.length === 1 ? 'this recipe' : 'these recipes'}—worth a second look?`;
+                            badge = `${player.name} liked`;
+                        }
+                    } else {
+                        heading = `What ${escapeHtml(player.name)} Picked That ${escapeHtml(other.name)} Didn’t (${indices.length})`;
+                        desc = `${escapeHtml(player.name)} said YES, while ${escapeHtml(other.name)} passed.`;
+                        badge = `${player.name} liked`;
+                    }
+                } else {
+                    if (isViewer) {
+                        heading = `What You Picked That Others Didn’t (${indices.length})`;
+                        desc = `Only you said YES to ${indices.length === 1 ? 'this recipe' : 'these recipes'}.`;
+                        badge = 'Only you';
+                    } else {
+                        heading = `What ${escapeHtml(player.name)} Picked That Others Didn’t (${indices.length})`;
+                        desc = `Only ${escapeHtml(player.name)} said YES to ${indices.length === 1 ? 'this recipe' : 'these recipes'}.`;
+                        badge = `Only ${player.name}`;
+                    }
+                }
+
+                sectionsHtml.push(
+                    `<div class="dm-section-block">` +
+                    `  <div class="dm-section-header-row">` +
+                    `    <h2 class="dm-section-heading">${heading}</h2>` +
+                    takePlannerLinkHtml() +
+                    `  </div>` +
+                    `  <p class="dm-section-desc">${desc}</p>` +
+                    `  <div class="dm-matches-grid">` +
+                    indices.map((i) => renderRecipeResultCardHtml(game.deck[i], i, badge, false)).join('') +
+                    `  </div>` +
+                    `</div>`
+                );
+            });
 
             body.innerHTML =
                 `<div class="dm-results-hero${hasMatch ? ' dm-results-hero--match' : ''}">` +
@@ -1827,8 +1976,7 @@
                 `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                 `  </div>` +
                 `</div>` +
-                unanimousSection +
-                runnerUpSection;
+                sectionsHtml.join('');
         }
 
         // Bind result buttons
@@ -1907,11 +2055,13 @@
         game.currentVotes.forEach((yes, i) => {
             if (yes) mask |= (1n << BigInt(i));
         });
+        const playerName = game.currentPlayer || `Player ${game.players.length + 1}`;
         game.players.push({
-            name: game.currentPlayer || `Player ${game.players.length + 1}`,
+            name: playerName,
             mask,
         });
-        markDeckSwipedLocally(game.hashes);
+        game.viewerIndex = game.players.length - 1;
+        markDeckSwipedLocally(game.hashes, playerName, mask);
         renderResultsScreen({ celebrate: true });
     }
 
