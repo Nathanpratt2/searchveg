@@ -72,6 +72,10 @@ assert.ok(
     matchJsSrc.includes('renderResultsScreen') &&
     matchJsSrc.includes('mergeLinkIntoCurrentGame') &&
     matchJsSrc.includes('dmInviteNextBtn') &&
+    matchJsSrc.includes('normalizeWatchVideo') &&
+    matchJsSrc.includes('includeVideos') &&
+    matchJsSrc.includes('mountActiveCardVideo') &&
+    matchJsSrc.includes('teardownActiveCardVideo') &&
     matchJsSrc.includes('blurActiveTextInput') &&
     !matchJsSrc.includes('swiped through ${total} vegan recipes') &&
     matchJsSrc.includes('dmPassModal') &&
@@ -705,8 +709,9 @@ assert.ok(
     matchHtml.includes('id="dmCountSlider"') &&
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
-    matchHtml.includes('/match/match.css?v=1.4') &&
-    matchHtml.includes('/match/match.js?v=1.6') &&
+    matchHtml.includes('id="dmIncludeVideosToggle"') &&
+    matchHtml.includes('/match/match.css?v=1.6') &&
+    matchHtml.includes('/match/match.js?v=1.8') &&
     matchHtml.includes('Meal Match') &&
     !matchHtml.includes('Dinner Match') &&
     !matchHtml.includes('dm-slider-ticks') &&

@@ -1049,7 +1049,16 @@ app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
         const matchedRec = getRecipesForMeta().find(
           (r) => r && r.link && r.image && r.image.startsWith('http') && hashRecipeLinkForMatch(r.link) === firstHash
         );
-        if (matchedRec) previewImg = matchedRec.image;
+        if (matchedRec) {
+          previewImg = matchedRec.image;
+        } else {
+          const matchedVid = getVideosForMeta().find(
+            (v) => v && v.id && hashRecipeLinkForMatch(`https://searchveg.com/watch/${String(v.id).trim()}`) === firstHash
+          );
+          if (matchedVid) {
+            previewImg = matchedVid.thumb || `https://i.ytimg.com/vi/${String(matchedVid.id).trim()}/hqdefault.jpg`;
+          }
+        }
       }
       html = replacePageOgTags(html, {
         title,

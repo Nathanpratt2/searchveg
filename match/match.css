@@ -322,6 +322,91 @@
     cursor: not-allowed;
 }
 
+/* Include Watch Videos on/off switch */
+.dm-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--input-border);
+    background: var(--bg-color);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dm-toggle-row:hover {
+        border-color: var(--accent-color);
+    }
+}
+
+.dm-toggle-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dm-toggle-sub {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.dm-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.dm-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.dm-switch-track {
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--input-border);
+    position: relative;
+    transition: background-color 0.18s ease;
+    display: block;
+}
+
+.dm-switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dm-switch input:checked + .dm-switch-track {
+    background: var(--accent-color);
+}
+
+.dm-switch input:checked + .dm-switch-track .dm-switch-thumb {
+    transform: translateX(20px);
+}
+
+.dm-switch input:focus-visible + .dm-switch-track {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
 .dm-setup-footer {
     border-top: 1px solid var(--input-border);
     padding-top: 18px;
@@ -625,6 +710,7 @@ body.dark-mode .dm-pool-status.is-warn {
 }
 
 .dm-card--next .dm-card-peek-link,
+.dm-card--next .dm-card-mute-btn,
 .dm-card--next .dm-stamp {
     opacity: 0;
     pointer-events: none;
@@ -666,15 +752,69 @@ body.dark-mode .dm-pool-status.is-warn {
     -webkit-user-drag: none;
 }
 
+/* Full-bleed in-card YouTube Short video layer (pointer-events: none preserves 100% of swipe gestures) */
+.dm-card-video-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+
+.dm-card-video-wrap.is-playing {
+    opacity: 1;
+}
+
+.dm-card-video-iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 104%;
+    aspect-ratio: 9 / 16;
+    min-height: 104%;
+    transform: translate(-50%, -50%);
+    border: 0;
+    pointer-events: none;
+}
+
+.dm-card-play-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    background: rgba(15, 22, 15, 0.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%) scale(0.84);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dm-card-play-indicator.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
 .dm-card-scrim {
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: linear-gradient(
         to top,
         rgba(12, 17, 12, 0.92) 0%,
-        rgba(12, 17, 12, 0.62) 34%,
-        rgba(12, 17, 12, 0.12) 62%,
-        rgba(12, 17, 12, 0.28) 100%
+        rgba(12, 17, 12, 0.58) 32%,
+        rgba(12, 17, 12, 0.1) 60%,
+        rgba(12, 17, 12, 0.3) 100%
     );
     pointer-events: none;
 }
@@ -687,7 +827,23 @@ body.dark-mode .dm-pool-status.is-warn {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     z-index: 4;
+}
+
+.dm-card-top-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+}
+
+.dm-card-top-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 .dm-card-creator-tag {
@@ -700,12 +856,32 @@ body.dark-mode .dm-pool-status.is-warn {
     -webkit-backdrop-filter: blur(8px);
     padding: 5px 11px;
     border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
+.dm-card-video-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent-on-fill, #fff);
+    background: var(--accent-color);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    padding: 4px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.dm-card-mute-btn,
 .dm-card-peek-link {
     width: 36px;
     height: 36px;
     border-radius: 999px;
+    border: 0;
     background: rgba(15, 22, 15, 0.56);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -714,13 +890,26 @@ body.dark-mode .dm-pool-status.is-warn {
     align-items: center;
     justify-content: center;
     text-decoration: none;
+    cursor: pointer;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
     transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
+.dm-card-mute-btn.is-unmuted {
+    background: var(--accent-color);
+    color: var(--accent-on-fill, #fff);
+}
+
 @media (hover: hover) and (pointer: fine) {
+    .dm-card-mute-btn:hover,
     .dm-card-peek-link:hover {
         background: rgba(15, 22, 15, 0.82);
         transform: scale(1.06);
+    }
+
+    .dm-card-mute-btn.is-unmuted:hover {
+        background: var(--accent-hover, var(--accent-color));
     }
 }
 
@@ -1037,6 +1226,19 @@ body.dark-mode .dm-action-circle--pass {
     font-weight: 700;
     padding: 4px 9px;
     border-radius: 8px;
+}
+
+.dm-result-video-tag {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--accent-color);
+    color: var(--accent-on-fill, #fff);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .dm-result-body {

@@ -47,11 +47,12 @@
     };
 
     let allRecipes = [];
+    let allVideos = [];
     let recipeByHash = new Map();
     let isLoaded = false;
     const preloadedImages = new Set();
 
-    // Setup state (always draws from all recipes)
+    // Setup state (always draws from all recipes, optionally mixing Watch videos)
     const setupState = {
         count: DEFAULT_CARDS,
         course: 'meal',
@@ -59,6 +60,7 @@
         tags: new Set(),
         diets: new Set(),
         moods: new Set(),
+        includeVideos: false,
     };
 
     // Active game session state
@@ -77,6 +79,14 @@
         topEl: null,
         nextEl: null,
         finishTimer: null,
+        videoMountTimer: null,
+        videoRevealTimer: null,
+        videoIndicatorTimer: null,
+        activeVideoEl: null,
+        activeVideoCard: null,
+        activeVideoMuted: true,
+        activeVideoPaused: false,
+        videoPlayerSeq: 0,
     };
 
     function getDisplayBlog(name) {
@@ -93,8 +103,10 @@
     }
 
     function safeExternalUrl(url) {
+        const raw = String(url || '').trim();
+        if (raw.startsWith('/watch/') || raw.startsWith('/meal-plan/')) return raw;
         try {
-            const u = new URL(String(url || ''));
+            const u = new URL(raw);
             if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
         } catch {}
         return '#';
@@ -276,7 +288,7 @@
                 blog_name: recipe.blog_name,
             });
             nowSaved = true;
-            trackInteraction(recipe.link, 'save');
+            trackInteraction(recipe._trackLink || recipe.link, 'save');
         }
         try {
             localStorage.setItem(SAVED_KEY, JSON.stringify(list));
@@ -317,7 +329,7 @@
             window.dispatchEvent(new Event('sv:plan-changed'));
             if (window.svSyncBottomNav) window.svSyncBottomNav();
         } catch {}
-        trackInteraction(recipe.link, 'meal_plan');
+        trackInteraction(recipe._trackLink || recipe.link, 'meal_plan');
         showToast(`Added to ${day}’s Meal Plan!`);
         return true;
     }
@@ -377,70 +389,171 @@
         }
     }
 
-    // Load recipe index
-    async function loadRecipes() {
-        try {
-            const resp = await fetch('/data.json');
-            if (!resp.ok) throw new Error('data.json unavailable');
-            const list = await resp.json();
-            if (Array.isArray(list) && list.length) {
-                allRecipes = list.filter((r) => r && r.link && r.title && r.image && r.image.startsWith('http'));
-            }
-        } catch {
-            try {
-                const resp2 = await fetch('/data-initial.json');
-                const list2 = await resp2.json();
-                if (Array.isArray(list2)) {
-                    allRecipes = list2.filter((r) => r && r.link && r.title && r.image && r.image.startsWith('http'));
-                }
-            } catch {}
+    function normalizeWatchVideo(v) {
+        if (!v || !v.id || !v.title) return null;
+        const vid = String(v.id).trim();
+        if (!vid) return null;
+
+        const cats = Array.isArray(v.categories) ? v.categories : [];
+        const notes = Array.isArray(v.recipe_notes) ? v.recipe_notes : [];
+        const haystack = `${v.title} ${notes.join(' ')}`.toLowerCase();
+
+        let m = 0;
+        if (cats.includes('meal')) m |= MASK_MEAL;
+        if (cats.includes('sweet')) m |= MASK_SWEET;
+        if (cats.includes('snack')) m |= MASK_SNACK;
+        if (cats.includes('protein')) m |= MASK_PROTEIN;
+        if (/\b(almond|cashew|walnut|pecan|peanut|pistachio|hazelnut|macadamia|pine nut|nut butter)\b/.test(haystack)) {
+            m |= MASK_HAS_NUT;
         }
+        if (/\b(tofu|tempeh|edamame|soy sauce|tamari|miso|soymilk|soy milk|tvp)\b/.test(haystack)) {
+            m |= MASK_HAS_SOY;
+        }
+        if (/\b(salad|fresh|lemon|lime|herb|cucumber|avocado|bowl|summer|spring|crispy|crunch)\b/.test(haystack)) {
+            m |= MASK_FRESH;
+        }
+        if (/\b(pasta|burger|pizza|mac|cheese|cheesy|creamy|lasagna|fried|crispy|noodle|taco|loaded|comfort)\b/.test(haystack)) {
+            m |= MASK_COMFORT;
+        }
+        if (/\b(soup|stew|curry|chili|broth|brothy|ragu|bake|baked|roasted|warm|cozy|winter|autumn|pot)\b/.test(haystack)) {
+            m |= MASK_COZY;
+        }
+
+        let cz = 0;
+        if (/\b(pasta|lasagna|gnocchi|risotto|pesto|marinara|arancini|ziti|italian|parmesan|alfredo|bolognese|focaccia|tiramisu|ravioli)\b/.test(haystack)) cz |= CUISINE_BITS.Italian;
+        if (/\b(taco|enchilada|burrito|quesadilla|salsa|guacamole|fajita|mexican|chipotle|poblano|tortilla|nachos|elote)\b/.test(haystack)) cz |= CUISINE_BITS.Mexican;
+        if (/\b(ramen|udon|soba|pad thai|stir fry|dumpling|gyoza|bulgogi|kimchi|teriyaki|gochujang|miso|sesame|fried rice|mantou|bao|bibimbap|dan dan|katsu|sushi|korean|japanese|chinese|thai|vietnamese)\b/.test(haystack)) cz |= CUISINE_BITS.Asian;
+        if (/\b(curry|masala|tikka|dal|daal|chana|paneer|biryani|naan|samosa|palak|tandoori|korma|indian|pakora|chutney)\b/.test(haystack)) cz |= CUISINE_BITS.Indian;
+        if (/\b(mediterranean|greek|falafel|tzatziki|olive|orzo|gyro|spanakopita|baba ganoush|tabbouleh)\b/.test(haystack)) cz |= CUISINE_BITS.Mediterranean;
+        if (/\b(harissa|shawarma|za'?atar|shakshuka|tahini|hummus|muhammara|fattoush|middle eastern|kofta|baklava)\b/.test(haystack)) cz |= CUISINE_BITS['Middle Eastern'];
+        if (/\b(burger|mac and cheese|cornbread|bbq|barbecue|sloppy joe|buffalo|chili|pancake|waffle|biscuit|grilled cheese|meatball|wings)\b/.test(haystack)) cz |= CUISINE_BITS.American;
+
+        const specialTags = [];
+        if (cats.includes('quick') || /\b(quick|easy|10 min|15 min|20 min|5 ingredient|4 ingredient)\b/.test(haystack)) specialTags.push('Easy');
+        if (/\b(gluten[- ]?free|\bgf\b)\b/.test(haystack)) specialTags.push('GF');
+        if (/\b(budget|cheap|affordable)\b/.test(haystack)) specialTags.push('Budget');
+        if (/\b(wfpb|oil[- ]?free|whole food)\b/.test(haystack)) specialTags.push('WFPB');
+
+        const cleanNotes = notes
+            .map((line) => String(line || '').replace(/^[\s•‣*\-–—]+/, '').trim())
+            .filter((line) => line.length >= 3 && line.length <= 68 && !/(http|@|subscribe|code|discount|camera|lens|cookbook|follow|link in|screenshot|affiliate|blog|amazon)/i.test(line))
+            .slice(0, 4);
+
+        const watchPath = `/watch/?v=${encodeURIComponent(vid)}`;
+        const trackLink = v.recipe_url || `https://www.youtube.com/shorts/${vid}`;
+
+        return {
+            _isWatchVideo: true,
+            _videoId: vid,
+            _hashKey: `https://searchveg.com/watch/${vid}`,
+            _recipeUrl: v.recipe_url || '',
+            _trackLink: trackLink,
+            title: String(v.title).trim(),
+            blog_name: v.creator || 'SearchVeg Watch',
+            link: watchPath,
+            image: `https://i.ytimg.com/vi/${vid}/oar2.jpg`,
+            _fallbackImage: v.thumb || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+            ing: cleanNotes,
+            special_tags: specialTags,
+            m,
+            cz,
+        };
+    }
+
+    // Load recipe index + Watch Shorts index in parallel
+    async function loadRecipes() {
+        const loadRecipesTask = (async () => {
+            try {
+                const resp = await fetch('/data.json');
+                if (!resp.ok) throw new Error('data.json unavailable');
+                const list = await resp.json();
+                if (Array.isArray(list) && list.length) {
+                    allRecipes = list.filter((r) => r && r.link && r.title && r.image && r.image.startsWith('http'));
+                }
+            } catch {
+                try {
+                    const resp2 = await fetch('/data-initial.json');
+                    const list2 = await resp2.json();
+                    if (Array.isArray(list2)) {
+                        allRecipes = list2.filter((r) => r && r.link && r.title && r.image && r.image.startsWith('http'));
+                    }
+                } catch {}
+            }
+        })();
+
+        const loadVideosTask = (async () => {
+            try {
+                const resp = await fetch('/videos.json');
+                if (!resp.ok) throw new Error('videos.json unavailable');
+                const payload = await resp.json();
+                const list = Array.isArray(payload?.videos) ? payload.videos : [];
+                allVideos = list.map(normalizeWatchVideo).filter(Boolean);
+            } catch {
+                try {
+                    const resp2 = await fetch('/videos-initial.json');
+                    const payload2 = await resp2.json();
+                    const list2 = Array.isArray(payload2?.videos) ? payload2.videos : [];
+                    allVideos = list2.map(normalizeWatchVideo).filter(Boolean);
+                } catch {
+                    allVideos = [];
+                }
+            }
+        })();
+
+        await Promise.all([loadRecipesTask, loadVideosTask]);
 
         recipeByHash = new Map();
         for (let i = 0; i < allRecipes.length; i++) {
             const h = hashRecipeLink(allRecipes[i].link);
             if (!recipeByHash.has(h)) recipeByHash.set(h, allRecipes[i]);
         }
+        for (let i = 0; i < allVideos.length; i++) {
+            const h = hashRecipeLink(allVideos[i]._hashKey);
+            if (!recipeByHash.has(h)) recipeByHash.set(h, allVideos[i]);
+        }
         isLoaded = true;
     }
 
-    // Filter matching pool from setupState (always across all recipes)
-    function getFilteredPool() {
+    function matchesSetupFilters(r, cuisineMask) {
+        const m = typeof r.m === 'number' ? r.m : 0;
+        const cz = typeof r.cz === 'number' ? r.cz : 0;
+        const rTags = Array.isArray(r.special_tags) ? r.special_tags : [];
+
+        if (setupState.course === 'meal' && !(m & MASK_MEAL)) return false;
+        if (setupState.course === 'sweet' && !(m & MASK_SWEET)) return false;
+        if (setupState.course === 'snack' && !(m & MASK_SNACK)) return false;
+
+        if (cuisineMask && !(cz & cuisineMask)) return false;
+
+        for (const t of setupState.tags) {
+            if (t === 'Protein') {
+                if (!(m & MASK_PROTEIN)) return false;
+            } else if (!rTags.includes(t)) {
+                return false;
+            }
+        }
+
+        for (const d of setupState.diets) {
+            if (d === 'Nut Free' && (m & MASK_HAS_NUT)) return false;
+            if (d === 'Soy Free' && (m & MASK_HAS_SOY)) return false;
+        }
+
+        if (setupState.moods.size > 0) {
+            let moodOk = false;
+            if (setupState.moods.has('Fresh') && (m & MASK_FRESH)) moodOk = true;
+            if (setupState.moods.has('Comfort') && (m & MASK_COMFORT)) moodOk = true;
+            if (setupState.moods.has('Cozy') && (m & MASK_COZY)) moodOk = true;
+            if (!moodOk) return false;
+        }
+        return true;
+    }
+
+    // Filter matching pool from setupState (recipes + optional Watch videos)
+    function getFilteredPools() {
         const cuisineMask = Array.from(setupState.cuisines).reduce((acc, c) => acc | (CUISINE_BITS[c] || 0), 0);
-
-        return allRecipes.filter((r) => {
-            const m = typeof r.m === 'number' ? r.m : 0;
-            const cz = typeof r.cz === 'number' ? r.cz : 0;
-            const rTags = Array.isArray(r.special_tags) ? r.special_tags : [];
-
-            if (setupState.course === 'meal' && !(m & MASK_MEAL)) return false;
-            if (setupState.course === 'sweet' && !(m & MASK_SWEET)) return false;
-            if (setupState.course === 'snack' && !(m & MASK_SNACK)) return false;
-
-            if (cuisineMask && !(cz & cuisineMask)) return false;
-
-            for (const t of setupState.tags) {
-                if (t === 'Protein') {
-                    if (!(m & MASK_PROTEIN)) return false;
-                } else if (!rTags.includes(t)) {
-                    return false;
-                }
-            }
-
-            for (const d of setupState.diets) {
-                if (d === 'Nut Free' && (m & MASK_HAS_NUT)) return false;
-                if (d === 'Soy Free' && (m & MASK_HAS_SOY)) return false;
-            }
-
-            if (setupState.moods.size > 0) {
-                let moodOk = false;
-                if (setupState.moods.has('Fresh') && (m & MASK_FRESH)) moodOk = true;
-                if (setupState.moods.has('Comfort') && (m & MASK_COMFORT)) moodOk = true;
-                if (setupState.moods.has('Cozy') && (m & MASK_COZY)) moodOk = true;
-                if (!moodOk) return false;
-            }
-            return true;
-        });
+        const recipes = allRecipes.filter((r) => matchesSetupFilters(r, cuisineMask));
+        const videos = setupState.includeVideos ? allVideos.filter((v) => matchesSetupFilters(v, cuisineMask)) : [];
+        return { recipes, videos };
     }
 
     function buildFilterSummaryLabel() {
@@ -455,23 +568,28 @@
         else if (cuisines.length > 1) parts.push(`${cuisines[0]} +${cuisines.length - 1}`);
 
         const extras = [...setupState.tags, ...setupState.diets, ...setupState.moods];
+        if (setupState.includeVideos) extras.push('Videos');
         extras.slice(0, 2).forEach((x) => parts.push(x === 'Protein' ? 'High Protein' : x));
         if (extras.length > 2) parts.push(`+${extras.length - 2}`);
 
         return parts.join(' · ').slice(0, 58);
     }
 
-    function pickDiverseDeck(pool, count) {
-        const shuffled = pool.slice();
-        for (let i = shuffled.length - 1; i > 0; i--) {
+    function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = shuffled[i];
-            shuffled[i] = shuffled[j];
-            shuffled[j] = tmp;
+            const tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
         }
-        // Prefer creator variety so the deck doesn't repeat the same blog back-to-back
+        return copy;
+    }
+
+    function pickFromPoolWithVariety(pool, count, creatorCounts) {
+        if (!count || !pool.length) return [];
+        const shuffled = shuffleArray(pool);
         const picked = [];
-        const creatorCounts = new Map();
         const overflow = [];
         const maxPerCreator = count > 24 ? 3 : 2;
         for (const r of shuffled) {
@@ -492,11 +610,32 @@
         return picked;
     }
 
+    function pickDiverseDeck(recipePool, videoPool, count) {
+        const creatorCounts = new Map();
+        if (!setupState.includeVideos || !videoPool.length) {
+            return pickFromPoolWithVariety(recipePool, count, creatorCounts);
+        }
+
+        // Mix ~35% Watch videos into the deck so toggling Videos ON feels noticeable & fun
+        const desiredVideos = Math.min(videoPool.length, Math.max(1, Math.round(count * 0.35)));
+        const desiredRecipes = Math.min(recipePool.length, Math.max(0, count - desiredVideos));
+        const extraVideos = Math.min(videoPool.length - desiredVideos, Math.max(0, count - desiredVideos - desiredRecipes));
+        const totalVideos = desiredVideos + extraVideos;
+        const totalRecipes = Math.min(recipePool.length, count - totalVideos);
+
+        const pickedVideos = pickFromPoolWithVariety(videoPool, totalVideos, creatorCounts);
+        const pickedRecipes = pickFromPoolWithVariety(recipePool, totalRecipes, creatorCounts);
+        return shuffleArray([...pickedRecipes, ...pickedVideos]);
+    }
+
     // Screen switcher
     let activeScreen = 'SETUP';
     function showScreen(name, opts) {
         const changed = activeScreen !== name;
         activeScreen = name;
+        if (name !== 'PLAYING') {
+            teardownActiveCardVideo();
+        }
         document.getElementById('dmSetupScreen').hidden = name !== 'SETUP';
         document.getElementById('dmInviteScreen').hidden = name !== 'INVITE';
         document.getElementById('dmPlayScreen').hidden = name !== 'PLAYING';
@@ -544,7 +683,8 @@
             setupState.cuisines.size > 0 ||
             setupState.tags.size > 0 ||
             setupState.diets.size > 0 ||
-            setupState.moods.size > 0;
+            setupState.moods.size > 0 ||
+            setupState.includeVideos;
         if (resetBtn) resetBtn.hidden = !hasCustom;
 
         if (!isLoaded) {
@@ -553,20 +693,27 @@
             return;
         }
 
-        const pool = getFilteredPool();
-        const actualCount = Math.min(setupState.count, pool.length);
-        if (pool.length === 0) {
+        const { recipes, videos } = getFilteredPools();
+        const totalMatching = recipes.length + videos.length;
+        const actualCount = Math.min(setupState.count, totalMatching);
+        if (totalMatching === 0) {
             statusEl.textContent = 'No recipes match that combo — try removing a filter.';
             statusEl.classList.add('is-warn');
             startBtn.disabled = true;
             startBtn.textContent = 'Deal the Cards →';
-        } else if (pool.length < setupState.count) {
-            statusEl.textContent = `${pool.length} matching recipes — we’ll deal all ${actualCount}!`;
+        } else if (totalMatching < setupState.count) {
+            const label = setupState.includeVideos && videos.length > 0
+                ? `${recipes.length} recipes + ${videos.length} videos`
+                : `${totalMatching} matching recipes`;
+            statusEl.textContent = `${label} — we’ll deal all ${actualCount}!`;
             statusEl.classList.remove('is-warn');
             startBtn.disabled = false;
             startBtn.textContent = `Deal ${actualCount} Cards →`;
         } else {
-            statusEl.textContent = `${pool.length.toLocaleString()} matching recipes ready · dealing ${actualCount}`;
+            const label = setupState.includeVideos && videos.length > 0
+                ? `${recipes.length.toLocaleString()} recipes + ${videos.length.toLocaleString()} Watch videos ready`
+                : `${recipes.length.toLocaleString()} matching recipes ready`;
+            statusEl.textContent = `${label} · dealing ${actualCount}`;
             statusEl.classList.remove('is-warn');
             startBtn.disabled = false;
             startBtn.textContent = `Deal ${actualCount} Cards →`;
@@ -589,13 +736,13 @@
             });
         }
 
-        // Dismiss text-input focus/keyboard cleanly on mobile when moving to the slider, chips, or other setup controls
+        // Dismiss text-input focus/keyboard cleanly on mobile when moving to the slider, chips, toggle, or other setup controls
         const setupScreen = document.getElementById('dmSetupScreen');
         if (setupScreen) {
             const dismissOnOtherControl = (ev) => {
                 const t = ev.target;
                 if (!t || !t.closest) return;
-                if (t.closest('input:not([type="range"]), textarea, label[for="dmPlayerName"]')) return;
+                if (t.closest('input:not([type="range"]):not([type="checkbox"]), textarea, label[for="dmPlayerName"]')) return;
                 blurActiveTextInput();
             };
             setupScreen.addEventListener('pointerdown', dismissOnOtherControl, { passive: true });
@@ -669,6 +816,19 @@
             });
         });
 
+        // Include Watch Videos toggle
+        const videosToggle = document.getElementById('dmIncludeVideosToggle');
+        if (videosToggle) {
+            videosToggle.checked = Boolean(setupState.includeVideos);
+            videosToggle.setAttribute('aria-checked', String(setupState.includeVideos));
+            videosToggle.addEventListener('change', () => {
+                blurActiveTextInput();
+                setupState.includeVideos = Boolean(videosToggle.checked);
+                videosToggle.setAttribute('aria-checked', String(setupState.includeVideos));
+                updateSetupPoolUi();
+            });
+        }
+
         // Reset filters
         document.getElementById('dmResetFiltersBtn')?.addEventListener('click', () => {
             setupState.course = 'meal';
@@ -676,6 +836,11 @@
             setupState.tags.clear();
             setupState.diets.clear();
             setupState.moods.clear();
+            setupState.includeVideos = false;
+            if (videosToggle) {
+                videosToggle.checked = false;
+                videosToggle.setAttribute('aria-checked', 'false');
+            }
             document.querySelectorAll('#dmCourseGroup .dm-chip').forEach((b) => {
                 const sel = b.dataset.course === 'meal';
                 b.classList.toggle('is-selected', sel);
@@ -690,15 +855,16 @@
 
         // Start game
         document.getElementById('dmStartBtn')?.addEventListener('click', () => {
-            const pool = getFilteredPool();
-            if (!pool.length) return;
-            const picked = pickDiverseDeck(pool, Math.min(setupState.count, pool.length));
+            const { recipes, videos } = getFilteredPools();
+            const totalPool = recipes.length + videos.length;
+            if (!totalPool) return;
+            const picked = pickDiverseDeck(recipes, videos, Math.min(setupState.count, totalPool));
             const rawName = (document.getElementById('dmPlayerName')?.value || '').trim().slice(0, 24);
             if (rawName) {
                 try { localStorage.setItem(NAME_KEY, rawName); } catch {}
             }
             game.deck = picked;
-            game.hashes = picked.map((r) => hashRecipeLink(r.link));
+            game.hashes = picked.map((r) => hashRecipeLink(r._hashKey || r.link));
             game.filterLabel = buildFilterSummaryLabel();
             game.players = [];
             game.currentPlayer = rawName || 'Player 1';
@@ -826,26 +992,234 @@
         }
     }
 
+    const ICON_MUTED =
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+        '<line x1="23" y1="9" x2="17" y2="15"></line>' +
+        '<line x1="17" y1="9" x2="23" y2="15"></line>' +
+        '</svg>';
+    const ICON_UNMUTED =
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+        '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+        '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
+        '</svg>';
+    const ICON_PLAY_BIG =
+        '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><polygon points="8 5 20 12 8 19 8 5"></polygon></svg>';
+    const ICON_PAUSE_BIG =
+        '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
+
+    function sendYouTubeCommand(iframe, func, args) {
+        if (!iframe || !iframe.contentWindow) return;
+        try {
+            iframe.contentWindow.postMessage(
+                JSON.stringify({ event: 'command', func, args: Array.isArray(args) ? args : [] }),
+                'https://www.youtube.com'
+            );
+        } catch {}
+    }
+
+    function teardownActiveCardVideo() {
+        clearTimeout(deckUi.videoMountTimer);
+        clearTimeout(deckUi.videoRevealTimer);
+        clearTimeout(deckUi.videoIndicatorTimer);
+        deckUi.videoMountTimer = null;
+        deckUi.videoRevealTimer = null;
+        deckUi.videoIndicatorTimer = null;
+
+        if (deckUi.activeVideoEl) {
+            sendYouTubeCommand(deckUi.activeVideoEl, 'pauseVideo');
+            sendYouTubeCommand(deckUi.activeVideoEl, 'mute');
+            try {
+                deckUi.activeVideoEl.src = 'about:blank';
+                deckUi.activeVideoEl.remove();
+            } catch {}
+            deckUi.activeVideoEl = null;
+        }
+        if (deckUi.activeVideoCard) {
+            const wrap = deckUi.activeVideoCard.querySelector('.dm-card-video-wrap');
+            if (wrap) {
+                wrap.classList.remove('is-playing');
+                wrap.innerHTML = '';
+            }
+            const ind = deckUi.activeVideoCard.querySelector('.dm-card-play-indicator');
+            if (ind) ind.classList.remove('is-visible');
+            deckUi.activeVideoCard = null;
+        }
+        deckUi.activeVideoMuted = true;
+        deckUi.activeVideoPaused = false;
+    }
+
+    function flashVideoIndicator(cardEl, paused) {
+        const ind = cardEl ? cardEl.querySelector('.dm-card-play-indicator') : null;
+        if (!ind) return;
+        ind.innerHTML = paused ? ICON_PLAY_BIG : ICON_PAUSE_BIG;
+        ind.classList.add('is-visible');
+        clearTimeout(deckUi.videoIndicatorTimer);
+        if (!paused) {
+            deckUi.videoIndicatorTimer = setTimeout(() => {
+                ind.classList.remove('is-visible');
+            }, 620);
+        }
+    }
+
+    function toggleActiveCardVideoPause(cardEl) {
+        if (!cardEl || cardEl !== deckUi.activeVideoCard || !deckUi.activeVideoEl) return;
+        deckUi.activeVideoPaused = !deckUi.activeVideoPaused;
+        sendYouTubeCommand(deckUi.activeVideoEl, deckUi.activeVideoPaused ? 'pauseVideo' : 'playVideo');
+        flashVideoIndicator(cardEl, deckUi.activeVideoPaused);
+    }
+
+    function mountActiveCardVideo(cardEl, recipe, immediate) {
+        teardownActiveCardVideo();
+        if (!cardEl || !recipe || !recipe._isWatchVideo || !recipe._videoId) return;
+
+        const vid = String(recipe._videoId).trim();
+        const doMount = (startUnmuted) => {
+            if (cardEl !== deckUi.topEl || activeScreen !== 'PLAYING') return;
+            const wrap = cardEl.querySelector('.dm-card-video-wrap');
+            if (!wrap) return;
+
+            const playerId = ++deckUi.videoPlayerSeq;
+            const origin = window.location.origin && window.location.origin !== 'null'
+                ? `&origin=${encodeURIComponent(window.location.origin)}`
+                : '';
+            const iframe = document.createElement('iframe');
+            iframe.className = 'dm-card-video-iframe';
+            iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+            iframe.setAttribute('tabindex', '-1');
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            iframe.src =
+                `https://www.youtube.com/embed/${encodeURIComponent(vid)}` +
+                `?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&fs=0&disablekb=1` +
+                `&loop=1&playlist=${encodeURIComponent(vid)}&enablejsapi=1${origin}`;
+
+            iframe.addEventListener('load', () => {
+                if (deckUi.activeVideoEl !== iframe) return;
+                try {
+                    iframe.contentWindow.postMessage(
+                        JSON.stringify({ event: 'listening', id: playerId }),
+                        'https://www.youtube.com'
+                    );
+                } catch {}
+                if (startUnmuted || !deckUi.activeVideoMuted) {
+                    sendYouTubeCommand(iframe, 'unMute');
+                    sendYouTubeCommand(iframe, 'setVolume', [100]);
+                    sendYouTubeCommand(iframe, 'playVideo');
+                }
+                // Fallback reveal in case postMessage playerState events are blocked
+                clearTimeout(deckUi.videoRevealTimer);
+                deckUi.videoRevealTimer = setTimeout(() => {
+                    if (deckUi.activeVideoEl === iframe && wrap.isConnected) {
+                        wrap.classList.add('is-playing');
+                    }
+                }, 1050);
+            });
+
+            wrap.innerHTML = '';
+            wrap.appendChild(iframe);
+            deckUi.activeVideoEl = iframe;
+            deckUi.activeVideoCard = cardEl;
+            deckUi.activeVideoPaused = false;
+        };
+
+        // Wire in-card Sound toggle button immediately so tapping it works even during the 180ms settle window
+        const muteBtn = cardEl.querySelector('.dm-card-mute-btn');
+        if (muteBtn && !muteBtn.dataset.wired) {
+            muteBtn.dataset.wired = '1';
+            muteBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (cardEl !== deckUi.topEl) return;
+                const nextMuted = !deckUi.activeVideoMuted;
+                deckUi.activeVideoMuted = nextMuted;
+                muteBtn.classList.toggle('is-unmuted', !nextMuted);
+                muteBtn.innerHTML = nextMuted ? ICON_MUTED : ICON_UNMUTED;
+                muteBtn.setAttribute('aria-label', nextMuted ? 'Unmute video' : 'Mute video');
+                muteBtn.title = nextMuted ? 'Unmute video' : 'Mute video';
+
+                if (!deckUi.activeVideoEl) {
+                    clearTimeout(deckUi.videoMountTimer);
+                    deckUi.videoMountTimer = null;
+                    doMount(!nextMuted);
+                    return;
+                }
+                if (nextMuted) {
+                    sendYouTubeCommand(deckUi.activeVideoEl, 'mute');
+                } else {
+                    sendYouTubeCommand(deckUi.activeVideoEl, 'unMute');
+                    sendYouTubeCommand(deckUi.activeVideoEl, 'setVolume', [100]);
+                    if (!deckUi.activeVideoPaused) {
+                        sendYouTubeCommand(deckUi.activeVideoEl, 'playVideo');
+                    }
+                }
+            });
+        }
+
+        if (immediate) {
+            doMount(false);
+        } else {
+            deckUi.videoMountTimer = setTimeout(() => {
+                deckUi.videoMountTimer = null;
+                doMount(false);
+            }, 180);
+        }
+    }
+
+    // Listen for YouTube playerState === 1 (playing) to crossfade video smoothly over poster (zero black flash)
+    window.addEventListener('message', (ev) => {
+        if (!deckUi.activeVideoCard || !deckUi.activeVideoEl) return;
+        if (ev.origin !== 'https://www.youtube.com' && ev.origin !== 'https://www.youtube-nocookie.com') return;
+        let data = ev.data;
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch { return; }
+        }
+        if (!data || typeof data !== 'object') return;
+        const state = data.event === 'onStateChange'
+            ? data.info
+            : (data.event === 'infoDelivery' && data.info && typeof data.info.playerState === 'number' ? data.info.playerState : null);
+        if (state === 1) {
+            clearTimeout(deckUi.videoRevealTimer);
+            const wrap = deckUi.activeVideoCard.querySelector('.dm-card-video-wrap');
+            if (wrap) wrap.classList.add('is-playing');
+        }
+    });
+
     function createCardNode(recipe, role) {
         const card = document.createElement('article');
         card.className = role === 'active' ? 'dm-card dm-card--active' : 'dm-card dm-card--next';
         card.setAttribute('aria-hidden', role === 'active' ? 'false' : 'true');
 
+        const isVideo = Boolean(recipe._isWatchVideo);
         const creator = getDisplayBlog(recipe.blog_name);
         const ings = Array.isArray(recipe.ing) && recipe.ing.length
             ? recipe.ing.slice(0, 5).join(' · ')
-            : (Array.isArray(recipe.special_tags) && recipe.special_tags.length ? recipe.special_tags.join(' · ') : '100% plant-based recipe');
+            : (isVideo
+                ? 'Tap card to pause · Tap sound to unmute'
+                : (Array.isArray(recipe.special_tags) && recipe.special_tags.length ? recipe.special_tags.join(' · ') : '100% plant-based recipe'));
+
+        const fallbackAttr = recipe._fallbackImage ? ` data-fallback="${escapeHtml(recipe._fallbackImage)}"` : '';
+        const peekTitle = isVideo ? 'Open full Watch video & recipe notes' : 'Peek recipe';
+        const peekAria = isVideo ? 'Open Watch video in new tab' : 'Peek full recipe in new tab';
+        const peekIcon = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`;
 
         card.innerHTML =
-            `<img class="dm-card-photo" src="${escapeHtml(recipe.image)}" alt="${escapeHtml(recipe.title)}" decoding="async"${role === 'active' ? ' fetchpriority="high"' : ''} onerror="this.onerror=null;this.src='/default.png';">` +
+            `<img class="dm-card-photo" src="${escapeHtml(recipe.image)}"${fallbackAttr} alt="${escapeHtml(recipe.title)}" decoding="async"${role === 'active' ? ' fetchpriority="high"' : ''} onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.onerror=null;this.src='/default.png';}">` +
+            (isVideo ? `<div class="dm-card-video-wrap" aria-hidden="true"></div><div class="dm-card-play-indicator" aria-hidden="true"></div>` : '') +
             `<div class="dm-card-scrim"></div>` +
             `<div class="dm-stamp dm-stamp--yum">YUM!</div>` +
             `<div class="dm-stamp dm-stamp--pass">PASS</div>` +
             `<div class="dm-card-top-bar">` +
-            `  <span class="dm-card-creator-tag">${escapeHtml(creator)}</span>` +
-            `  <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer" class="dm-card-peek-link" aria-label="Peek full recipe in new tab" title="Peek recipe">` +
-            `    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>` +
-            `  </a>` +
+            `  <div class="dm-card-top-left">` +
+            (isVideo ? `    <span class="dm-card-video-badge">▶ Watch</span>` : '') +
+            `    <span class="dm-card-creator-tag">${escapeHtml(creator)}</span>` +
+            `  </div>` +
+            `  <div class="dm-card-top-right">` +
+            (isVideo ? `    <button type="button" class="dm-card-mute-btn" aria-label="Unmute video" title="Unmute video">${ICON_MUTED}</button>` : '') +
+            `    <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer" class="dm-card-peek-link" aria-label="${peekAria}" title="${peekTitle}">` +
+            `      ${peekIcon}` +
+            `    </a>` +
+            `  </div>` +
             `</div>` +
             `<div class="dm-card-info">` +
             `  <h2 class="dm-card-title">${escapeHtml(recipe.title)}</h2>` +
@@ -959,6 +1333,11 @@
             } else if (committedLeft) {
                 commitSwipe(false, { dx, dy, vx });
             } else {
+                // Short tap on an active Watch video card toggles Play / Pause
+                if (ev.type === 'pointerup' && Math.abs(dx) < 8 && Math.abs(dy) < 8 && cardEl === deckUi.activeVideoCard) {
+                    toggleActiveCardVideoPause(cardEl);
+                }
+
                 // Smooth rubber-band springback
                 cardEl.classList.add('is-springing');
                 cardEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
@@ -982,6 +1361,7 @@
     function mountCardStack(undoFromDir) {
         const stage = document.getElementById('dmDeckStage');
         if (!stage) return;
+        teardownActiveCardVideo();
         clearTimeout(deckUi.finishTimer);
         deckUi.finishTimer = null;
         stage.innerHTML = '';
@@ -1007,6 +1387,7 @@
             stage.appendChild(topEl);
             deckUi.topEl = topEl;
             attachDragToCard(topEl);
+            mountActiveCardVideo(topEl, current, false);
 
             if (undoFromDir) {
                 requestAnimationFrame(() => {
@@ -1034,6 +1415,9 @@
 
     function commitSwipe(isYes, dragSnapshot) {
         if (game.currentIdx >= game.deck.length || !deckUi.topEl) return;
+
+        // Immediately stop & remove any embedded video on the outgoing card so audio never lingers
+        teardownActiveCardVideo();
 
         const stage = document.getElementById('dmDeckStage');
         const outgoing = deckUi.topEl;
@@ -1078,6 +1462,7 @@
             promoted.style.opacity = '1';
             deckUi.topEl = promoted;
             attachDragToCard(promoted);
+            mountActiveCardVideo(promoted, game.deck[game.currentIdx], false);
 
             // Quietly slide the new underlying card behind the promoted card
             const upcoming = game.deck[game.currentIdx + 1];
@@ -1196,22 +1581,25 @@
     }
 
     function renderRecipeResultCardHtml(recipe, idx, voteBadge, isWinner) {
+        const isVideo = Boolean(recipe._isWatchVideo);
         const saved = isRecipeSaved(recipe.link);
         const creator = getDisplayBlog(recipe.blog_name);
         const dayOptions = PLAN_DAYS.map((d) => `<option value="${d}">${d}</option>`).join('');
+        const fallbackAttr = recipe._fallbackImage ? ` data-fallback="${escapeHtml(recipe._fallbackImage)}"` : '';
         return (
             `<article class="dm-result-card${isWinner ? ' dm-result-card--winner' : ''}">` +
             `  <div class="dm-result-img-wrap">` +
             `    <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer">` +
-            `      <img src="${escapeHtml(recipe.image)}" alt="${escapeHtml(recipe.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/default.png';">` +
+            `      <img src="${escapeHtml(recipe.image)}"${fallbackAttr} alt="${escapeHtml(recipe.title)}" loading="lazy" decoding="async" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.onerror=null;this.src='/default.png';}">` +
             `    </a>` +
+            (isVideo ? `<span class="dm-result-video-tag">▶ Watch</span>` : '') +
             (voteBadge ? `<span class="dm-result-votes-tag">${escapeHtml(voteBadge)}</span>` : '') +
             `  </div>` +
             `  <div class="dm-result-body">` +
             `    <span class="dm-result-creator">${escapeHtml(creator)}</span>` +
             `    <h3 class="dm-result-title"><a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer">${escapeHtml(recipe.title)}</a></h3>` +
             `    <div class="dm-result-actions">` +
-            `      <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer" class="dm-mini-btn dm-mini-btn--primary">Cook ↗</a>` +
+            `      <a href="${escapeHtml(safeExternalUrl(recipe.link))}" target="_blank" rel="noopener noreferrer" class="dm-mini-btn dm-mini-btn--primary">${isVideo ? '▶ Watch ↗' : 'Cook ↗'}</a>` +
             `      <button type="button" class="dm-mini-btn dm-save-btn${saved ? ' is-saved' : ''}" data-deck-idx="${idx}">${saved ? '💚 Saved' : '🤍 Save'}</button>` +
             `      <select class="dm-plan-select" data-deck-idx="${idx}" aria-label="Add ${escapeHtml(recipe.title)} to meal plan">` +
             `        <option value="">📅 + Plan</option>${dayOptions}` +
