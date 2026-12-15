@@ -88,7 +88,7 @@ assert.ok(
     mobileNavJsSrc.indexOf('data-sv-tab="saved"') < mobileNavJsSrc.indexOf('data-sv-tab="plan"') &&
     mobileNavJsSrc.indexOf('data-sv-tab="plan"') < mobileNavJsSrc.indexOf('data-sv-tab="more"') &&
     mobileNavJsSrc.includes("href: '/match/'"),
-  'mobile-nav.js must place Plan tab between Saved and More and include Dinner Match in More sheet'
+  'mobile-nav.js must place Plan tab between Saved and More and include Meal Match in More sheet'
 );
 assert.ok(appJs.includes('optimizeCardImageUrl'), 'app.js must include responsive card image URL optimizer');
 assert.ok(appJs.includes('findSimilarRecipes'), 'app.js must include cross-creator similar recipe matcher');
@@ -706,13 +706,15 @@ assert.ok(
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
     matchHtml.includes('/match/match.css?v=1.4') &&
-    matchHtml.includes('/match/match.js?v=1.5') &&
+    matchHtml.includes('/match/match.js?v=1.6') &&
+    matchHtml.includes('Meal Match') &&
+    !matchHtml.includes('Dinner Match') &&
     !matchHtml.includes('dm-slider-ticks') &&
     !matchHtml.includes('id="dmSourceGroup"') &&
     !matchHtml.includes('id="dmSoundBtn"') &&
     !/partner/i.test(matchHtml) &&
     !/tonight/i.test(matchHtml),
-  '/match/ must render 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v1.4 assets, and omit Deck Source & sound toggle'
+  '/match/ must render Meal Match with 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v1.6 assets, and omit Deck Source & sound toggle'
 );
 
 // Dynamic OG preview for shared Dinner Match link (?g=<token>) — including 40-card BigInt/base36 mask (>32 bits!)
@@ -728,10 +730,10 @@ const matchShareRes = await fetch(`${BASE}/match/?g=${sampleMatchToken}`);
 assert.equal(matchShareRes.status, 200, 'Expected 200 for /match/?g=<token>');
 const matchShareHtml = await matchShareRes.text();
 assert.ok(
-  matchShareHtml.includes('Alex invited you to Dinner Match (4/40 YES)') &&
+  matchShareHtml.includes('Alex invited you to Meal Match (4/40 YES)') &&
     matchShareHtml.includes('Alex swiped 40 vegan recipes (Dinners · Easy) and said YES to 4') &&
-    matchShareHtml.includes('see what you match on for dinner'),
-  '/match/?g=<token> must decode 40-card BigInt base-36 masks accurately and use "you match on" wording'
+    matchShareHtml.includes('see what you match on'),
+  '/match/?g=<token> must decode 40-card BigInt base-36 masks accurately and use Meal Match + "you match on" wording'
 );
 
 // 2-player returned/consolidated link OG preview check
@@ -752,9 +754,9 @@ const matchTwoShareRes = await fetch(`${BASE}/match/?g=${sampleTwoPlayerToken}`)
 assert.equal(matchTwoShareRes.status, 200, 'Expected 200 for 2-player /match/?g=<token>');
 const matchTwoShareHtml = await matchTwoShareRes.text();
 assert.ok(
-  matchTwoShareHtml.includes('Dinner Match: Alex &amp; Sam (2 Matches) | SearchVeg') &&
+  matchTwoShareHtml.includes('Meal Match: Alex &amp; Sam (2 Matches) | SearchVeg') &&
     matchTwoShareHtml.includes('Open to view results, add to your Meal Plan, or swipe to add your vote.'),
-  '2-player /match/?g=<token> must render consolidated results OG title and Meal Plan description'
+  '2-player /match/?g=<token> must render consolidated Meal Match OG title and Meal Plan description'
 );
 
 for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/_layouts/blog_layout.html']) {

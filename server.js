@@ -1017,7 +1017,7 @@ function replacePageOgTags(html, { title, desc, image, url, robots }) {
   return out;
 }
 
-// Serve Dinner Match with rich dynamic OpenGraph preview cards when ?g=<token> is shared
+// Serve Meal Match with rich dynamic OpenGraph preview cards when ?g=<token> is shared
 app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
   try {
     const filePath = path.join(__dirname, 'match', 'index.html');
@@ -1028,19 +1028,19 @@ app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
     if (decoded) {
       const total = decoded.d.length;
       const filterPart = decoded.f ? ` (${decoded.f})` : '';
-      let title = 'Dinner Match Invite | SearchVeg';
-      let desc = `Swipe right or left on ${total} vegan recipes to see what you match on for dinner!`;
+      let title = 'Meal Match Invite | SearchVeg';
+      let desc = `Swipe right or left on ${total} vegan recipes to see what you match on!`;
       if (decoded.p.length === 1) {
         const host = decoded.n[0] || 'Someone';
         const yesCount = countMatchBits(decoded.p[0], total);
-        title = `${host} invited you to Dinner Match (${yesCount}/${total} YES) | SearchVeg`;
-        desc = `Dinner Match is a quick recipe swipe game! ${host} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. Swipe the same deck to see what you match on for dinner.`;
+        title = `${host} invited you to Meal Match (${yesCount}/${total} YES) | SearchVeg`;
+        desc = `Meal Match is a quick recipe swipe game! ${host} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. Swipe the same deck to see what you match on.`;
       } else {
         const names = decoded.p.map((_, idx) => decoded.n[idx] || `Player ${idx + 1}`).join(' & ');
         const fullMask = (1n << BigInt(total)) - 1n;
         const sharedMask = decoded.p.reduce((acc, m) => acc & m, fullMask);
         const sharedCount = countMatchBits(sharedMask, total);
-        title = `Dinner Match: ${names} (${sharedCount} ${sharedCount === 1 ? 'Match' : 'Matches'}) | SearchVeg`;
+        title = `Meal Match: ${names} (${sharedCount} ${sharedCount === 1 ? 'Match' : 'Matches'}) | SearchVeg`;
         desc = `${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! Open to view results, add to your Meal Plan, or swipe to add your vote.`;
       }
       let previewImg = 'https://searchveg.com/default.png';

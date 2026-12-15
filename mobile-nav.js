@@ -63,7 +63,7 @@
     const MORE_ITEMS = [
         {
             href: '/match/',
-            label: 'Dinner Match',
+            label: 'Meal Match',
             sub: 'Swipe vegan recipes & match with someone',
             icon: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="2.5"></rect><path d="M16 7h2.5A2.5 2.5 0 0 1 21 9.5v9a2.5 2.5 0 0 1-2.5 2.5H9.5"></path><path d="M9.5 14.2l-2.1-2a1.7 1.7 0 0 1 2.4-2.4l.2.2.2-.2a1.7 1.7 0 0 1 2.4 2.4l-2.1 2a.7.7 0 0 1-1 0z"></path></svg>',
         },

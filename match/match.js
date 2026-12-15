@@ -730,7 +730,7 @@
         });
 
         if (resolvedDeck.length === 0) {
-            showToast('That Dinner Match link expired — deal a fresh round!');
+            showToast('That Meal Match link expired — deal a fresh round!');
             showScreen('SETUP');
             return;
         }
@@ -779,7 +779,7 @@
 
         if (players.length === 1) {
             if (viewResultsBtn) viewResultsBtn.hidden = true;
-            titleEl.textContent = `${host.name} invited you to Dinner Match!`;
+            titleEl.textContent = `${host.name} invited you to Meal Match!`;
             if (leadEl) {
                 leadEl.textContent = '';
                 leadEl.hidden = true;
@@ -797,7 +797,7 @@
                 viewResultsBtn.hidden = false;
                 viewResultsBtn.textContent = `View Matches & Results (${sharedCount}) →`;
             }
-            titleEl.textContent = `Join ${namesJoined}’s Dinner Match!`;
+            titleEl.textContent = `Join ${namesJoined}’s Meal Match!`;
             if (leadEl) {
                 leadEl.textContent = 'Add your votes, or view the matches so far!';
                 leadEl.hidden = false;
@@ -1159,15 +1159,15 @@
             const p1 = game.players[0];
             const yesCount = countBits(p1.mask, total);
             message =
-                `🥗 Dinner Match on SearchVeg! ${p1.name} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. ` +
-                `Swipe right or left on the same ${total} recipes to see what you match on for dinner:`;
+                `🥗 Meal Match on SearchVeg! ${p1.name} swiped ${total} vegan recipes${filterPart} and said YES to ${yesCount}. ` +
+                `Swipe right or left on the same ${total} recipes to see what you match on:`;
         } else {
             const names = game.players.map((p) => p.name).join(' & ');
             const fullMask = (1n << BigInt(total)) - 1n;
             const sharedMask = game.players.reduce((acc, p) => acc & p.mask, fullMask);
             const sharedCount = countBits(sharedMask, total);
             message =
-                `🥗 Dinner Match Results! ${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! ` +
+                `🥗 Meal Match Results! ${names} swiped ${total} vegan recipes${filterPart} — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'}! ` +
                 `Open to view the matches, add to your Meal Plan, or swipe to add your vote:`;
         }
 
@@ -1224,7 +1224,7 @@
 
     function mergeLinkIntoCurrentGame(rawInput) {
         const text = String(rawInput || '').trim();
-        if (!text) return { ok: false, error: 'Paste a returned Dinner Match link first.' };
+        if (!text) return { ok: false, error: 'Paste a returned Meal Match link first.' };
 
         let token = '';
         const queryMatch = text.match(/[?&]g=([A-Za-z0-9_-]+)/);
@@ -1234,7 +1234,7 @@
             token = text;
         }
         if (!token) {
-            return { ok: false, error: 'Couldn’t find a Dinner Match link in what you pasted.' };
+            return { ok: false, error: 'Couldn’t find a Meal Match link in what you pasted.' };
         }
 
         const decoded = decodeGameToken(token);
@@ -1384,7 +1384,7 @@
             const namesList = game.players.map((p) => p.name).join(' & ');
             const heroEmoji = hasMatch ? '🎉' : '🤔';
             const heroTitle = hasMatch
-                ? (unanimousIndices.length === 1 ? 'It’s a Dinner Match!' : `${unanimousIndices.length} Dinner Matches!`)
+                ? (unanimousIndices.length === 1 ? 'It’s a Meal Match!' : `${unanimousIndices.length} Meal Matches!`)
                 : 'No Unanimous Match Yet!';
             const heroSub = hasMatch
                 ? `${escapeHtml(namesList)} all said YES to ${unanimousIndices.length === 1 ? 'this vegan recipe' : `these ${unanimousIndices.length} vegan recipes`}. Pick one to cook, add to your Meal Plan, or send results back to the group!`
@@ -1396,7 +1396,7 @@
                   `    <h2 class="dm-section-heading">Everyone Said YES (${unanimousIndices.length})</h2>` +
                   `    <a href="/meal-plan/" class="dm-planner-jump-link">Open Meal Plan →</a>` +
                   `  </div>` +
-                  `  <p class="dm-section-desc">Your winning dinner options—save them or drop one right into your weekly Meal Plan.</p>` +
+                  `  <p class="dm-section-desc">Your winning meal options—save them or drop one right into your weekly Meal Plan.</p>` +
                   `  <div class="dm-matches-grid">` +
                   unanimousIndices
                       .map((i) => renderRecipeResultCardHtml(game.deck[i], i, `♥ ${numPlayers}/${numPlayers} Match!`, true))
@@ -1449,7 +1449,7 @@
             if (navigator.share) {
                 try {
                     await navigator.share({
-                        title: 'Dinner Match on SearchVeg',
+                        title: 'Meal Match on SearchVeg',
                         text: message,
                         url: shareUrl,
                     });
