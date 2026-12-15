@@ -960,7 +960,7 @@ function parseMatchMaskBigInt(raw) {
     return BigInt(raw >>> 0);
   }
   const str = String(raw || '').trim().toLowerCase();
-  if (!str || !/^[0-9a-z]+$/.test(str) || str.length > 16) return 0n;
+  if (!str || !/^[0-9a-z]+$/.test(str) || str.length > 20) return 0n;
   let acc = 0n;
   for (let i = 0; i < str.length; i++) {
     acc = acc * 36n + BigInt(parseInt(str[i], 36));
@@ -975,7 +975,7 @@ function decodeDinnerMatchToken(token) {
     const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
     const json = Buffer.from(norm + pad, 'base64').toString('utf-8');
     const obj = JSON.parse(json);
-    if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !obj.d.length || obj.d.length > 50) return null;
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !obj.d.length || obj.d.length > 80) return null;
     if (!Array.isArray(obj.p) || !obj.p.length) return null;
     const names = Array.isArray(obj.n) ? obj.n.map((x) => String(x || '').trim().slice(0, 24)) : [];
     const masks = obj.p.map((x) => parseMatchMaskBigInt(x));

@@ -8,7 +8,10 @@
     const PLAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const MIN_CARDS = 5;
     const MAX_CARDS = 50;
+    const MAX_DECK_CARDS = 80;
     const DEFAULT_CARDS = 20;
+    const MIN_RECOMMENDED_YES = 3;
+    const BONUS_BATCH_SIZE = 5;
 
     const SUPABASE_URL = 'https://nwxnbqtipgygryqinexu.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53eG5icXRpcGd5Z3J5cWluZXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1NDYxNzgsImV4cCI6MjA5MDEyMjE3OH0.13-m2G65h8_o2t1J64e-83q832_W8Q39V8093xN2h3Y';
@@ -73,6 +76,9 @@
         currentPlayer: '', // Name of whoever is swiping now
         currentIdx: 0,
         currentVotes: [],  // Array of boolean (true=YES, false=PASS) for currentIdx
+        canExtendDeck: false, // True only for OG player creating a new deck
+        bonusRounds: 0,       // Count of extra batches dealt to reach 3+ YES picks
+        goalCelebrated: false,
     };
 
     // Live Tinder-style DOM stack references (zero innerHTML swaps on swipe)
@@ -147,7 +153,7 @@
             return BigInt(raw >>> 0);
         }
         const str = String(raw || '').trim().toLowerCase();
-        if (!str || !/^[0-9a-z]+$/.test(str) || str.length > 16) return 0n;
+        if (!str || !/^[0-9a-z]+$/.test(str) || str.length > 20) return 0n;
         let acc = 0n;
         for (let i = 0; i < str.length; i++) {
             acc = acc * 36n + BigInt(parseInt(str[i], 36));
@@ -195,7 +201,7 @@
             const bytes = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
             const obj = JSON.parse(new TextDecoder().decode(bytes));
-            if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !obj.d.length || obj.d.length > MAX_CARDS) return null;
+            if (!obj || obj.v !== 1 || !Array.isArray(obj.d) || !obj.d.length || obj.d.length > MAX_DECK_CARDS) return null;
             if (!Array.isArray(obj.p) || !obj.p.length) return null;
             const names = Array.isArray(obj.n) ? obj.n.map((x) => String(x || '').trim().slice(0, 24)) : [];
             const masks = obj.p.map((x) => parseMaskBigInt(x));
@@ -741,6 +747,220 @@
         return shuffleArray([...pickedRecipes, ...pickedVideos]);
     }
 
+    function getUnseenBonusPools() {
+        const seenHashes = new Set(game.hashes);
+        const isUnseen = (item) => {
+            const h = hashRecipeLink(item._hashKey || item.link);
+            return !seenHashes.has(h);
+        };
+
+        const { recipes: filtRecipes, videos: filtVideos } = getFilteredPools();
+        const unseenFilteredRecipes = filtRecipes.filter(isUnseen);
+        const unseenFilteredVideos = filtVideos.filter(isUnseen);
+
+        const filteredHashSet = new Set([
+            ...unseenFilteredRecipes.map((r) => hashRecipeLink(r._hashKey || r.link)),
+            ...unseenFilteredVideos.map((v) => hashRecipeLink(v._hashKey || v.link)),
+        ]);
+
+        const matchesCourseOnly = (item) => {
+            const m = typeof item.m === 'number' ? item.m : 0;
+            if (setupState.course === 'meal' && !(m & MASK_MEAL)) return false;
+            if (setupState.course === 'sweet' && !(m & MASK_SWEET)) return false;
+            if (setupState.course === 'snack' && !(m & MASK_SNACK)) return false;
+            return true;
+        };
+
+        const isFallbackCandidate = (item) => {
+            const h = hashRecipeLink(item._hashKey || item.link);
+            return !seenHashes.has(h) && !filteredHashSet.has(h);
+        };
+
+        let fallbackRecipes = allRecipes.filter((r) => isFallbackCandidate(r) && matchesCourseOnly(r));
+        let fallbackVideos = setupState.includeVideos
+            ? allVideos.filter((v) => isFallbackCandidate(v) && matchesCourseOnly(v))
+            : [];
+
+        if (fallbackRecipes.length + fallbackVideos.length < BONUS_BATCH_SIZE) {
+            fallbackRecipes = allRecipes.filter(isFallbackCandidate);
+            fallbackVideos = setupState.includeVideos ? allVideos.filter(isFallbackCandidate) : [];
+        }
+
+        return {
+            filteredRecipes: unseenFilteredRecipes,
+            filteredVideos: unseenFilteredVideos,
+            fallbackRecipes,
+            fallbackVideos,
+        };
+    }
+
+    function getBonusBatchPlan(desiredCount) {
+        const wanted = Math.max(1, desiredCount || BONUS_BATCH_SIZE);
+        const remainingCap = Math.max(0, MAX_DECK_CARDS - game.deck.length);
+        if (remainingCap <= 0) {
+            return { count: 0, broadened: false };
+        }
+        const pools = getUnseenBonusPools();
+        const filteredTotal = pools.filteredRecipes.length + pools.filteredVideos.length;
+        const fallbackTotal = pools.fallbackRecipes.length + pools.fallbackVideos.length;
+        const count = Math.min(wanted, remainingCap, filteredTotal + fallbackTotal);
+        return {
+            count,
+            broadened: filteredTotal < count && fallbackTotal > 0,
+            ...pools,
+        };
+    }
+
+    function pickBonusBatchCards(desiredCount) {
+        const plan = getBonusBatchPlan(desiredCount || BONUS_BATCH_SIZE);
+        if (!plan.count) return { cards: [], hashes: [], broadened: false };
+
+        const filteredCount = Math.min(plan.count, plan.filteredRecipes.length + plan.filteredVideos.length);
+        const primary = filteredCount > 0
+            ? pickDiverseDeck(plan.filteredRecipes, plan.filteredVideos, filteredCount)
+            : [];
+
+        const needFallback = plan.count - primary.length;
+        const secondary = needFallback > 0
+            ? pickDiverseDeck(plan.fallbackRecipes, plan.fallbackVideos, needFallback)
+            : [];
+
+        const existing = new Set(game.hashes);
+        const cards = [];
+        const hashes = [];
+        for (const item of [...primary, ...secondary]) {
+            const h = hashRecipeLink(item._hashKey || item.link);
+            if (existing.has(h)) continue;
+            existing.add(h);
+            cards.push(item);
+            hashes.push(h);
+            if (cards.length >= plan.count) break;
+        }
+        return { cards, hashes, broadened: secondary.length > 0 };
+    }
+
+    function canOfferMoreCardsForOg() {
+        return Boolean(
+            game.canExtendDeck &&
+            game.deck.length < MAX_DECK_CARDS &&
+            getBonusBatchPlan(1).count > 0
+        );
+    }
+
+    function appendBonusBatchAndResume() {
+        const batch = pickBonusBatchCards(BONUS_BATCH_SIZE);
+        const moreModal = document.getElementById('dmMoreCardsModal');
+        if (moreModal) moreModal.hidden = true;
+
+        if (!batch.cards.length) {
+            showToast('No more recipes available to add right now.');
+            finishCurrentPlayerTurn({ forceFinish: true });
+            return false;
+        }
+
+        game.deck.push(...batch.cards);
+        game.hashes.push(...batch.hashes);
+        game.bonusRounds += 1;
+
+        if (window.location.search) {
+            window.history.replaceState({}, '', '/match/');
+        }
+        showScreen('PLAYING', { skipScroll: true });
+        mountCardStack(null);
+
+        const yesSoFar = game.currentVotes.filter(Boolean).length;
+        const needed = Math.max(1, MIN_RECOMMENDED_YES - yesSoFar);
+        showToast(
+            `${batch.cards.length} more recipes dealt — say YES to ${needed} more to hit ${MIN_RECOMMENDED_YES}+!`
+        );
+        return true;
+    }
+
+    function resumeOgSwipeWithMoreCards() {
+        if (game.players.length !== 1 || !canOfferMoreCardsForOg()) return;
+        const p1 = game.players[0];
+        const restoredVotes = [];
+        for (let i = 0; i < game.deck.length; i++) {
+            restoredVotes.push(hasVoteBit(p1.mask, i));
+        }
+        game.currentPlayer = p1.name;
+        game.currentVotes = restoredVotes;
+        game.currentIdx = game.deck.length;
+        game.players = [];
+        game.viewerIndex = -1;
+        game.goalCelebrated = restoredVotes.filter(Boolean).length >= MIN_RECOMMENDED_YES;
+        appendBonusBatchAndResume();
+    }
+
+    function openMoreCardsModal(yesCount, plan) {
+        const modal = document.getElementById('dmMoreCardsModal');
+        const meterEl = document.getElementById('dmMoreCardsMeter');
+        const titleEl = document.getElementById('dmMoreCardsTitle');
+        const descEl = document.getElementById('dmMoreCardsDesc');
+        const confirmBtn = document.getElementById('dmMoreCardsConfirmBtn');
+        const skipBtn = document.getElementById('dmMoreCardsSkipBtn');
+        if (!modal) {
+            finishCurrentPlayerTurn({ forceFinish: true });
+            return;
+        }
+
+        const batchCount = plan.count;
+        const totalSwiped = game.deck.length;
+        const heartsHtml = Array.from({ length: MIN_RECOMMENDED_YES }, (_, i) =>
+            `<span class="dm-goal-heart${i < yesCount ? ' is-filled' : ''}" aria-hidden="true">${i < yesCount ? '♥' : '♡'}</span>`
+        ).join('');
+        if (meterEl) {
+            meterEl.innerHTML =
+                `<span class="dm-goal-hearts">${heartsHtml}</span>` +
+                `<span>${yesCount} of ${MIN_RECOMMENDED_YES}+ YES picks</span>`;
+        }
+
+        const isFollowUpRound = game.bonusRounds > 0;
+        if (titleEl) {
+            if (yesCount === 0) {
+                titleEl.textContent = isFollowUpRound
+                    ? `Still no YES picks — swipe ${batchCount} more?`
+                    : `No YES picks yet — swipe ${batchCount} more?`;
+            } else if (yesCount === 1) {
+                titleEl.textContent = isFollowUpRound
+                    ? `Still at 1 YES pick — swipe ${batchCount} more?`
+                    : `Only 1 YES pick — swipe ${batchCount} more?`;
+            } else {
+                titleEl.textContent = isFollowUpRound
+                    ? `Just 1 more for 3+ — swipe ${batchCount} more?`
+                    : `Almost at 3+ — swipe ${batchCount} more?`;
+            }
+        }
+
+        if (descEl) {
+            const broadenNote = plan.broadened
+                ? ' We’ll mix in a few fresh vegan picks beyond your filters.'
+                : '';
+            if (yesCount === 0) {
+                descEl.textContent =
+                    `You passed on all ${totalSwiped} recipes so far. Swipe ${batchCount} more to pick at least ${MIN_RECOMMENDED_YES} favorites so you have great odds of matching!${broadenNote}`;
+            } else if (yesCount === 1) {
+                descEl.textContent =
+                    `With just 1 YES pick out of ${totalSwiped}, matching is tough! Swipe ${batchCount} more recipes to aim for ${MIN_RECOMMENDED_YES}+ and boost your odds of a match.${broadenNote}`;
+            } else {
+                descEl.textContent =
+                    `You said YES to 2 recipes so far. Swipe ${batchCount} more to reach ${MIN_RECOMMENDED_YES}+ YES picks for much better odds of matching!${broadenNote}`;
+            }
+        }
+
+        if (confirmBtn) {
+            confirmBtn.textContent = `Swipe ${batchCount} More ${batchCount === 1 ? 'Recipe' : 'Recipes'} →`;
+        }
+        if (skipBtn) {
+            skipBtn.textContent = yesCount > 0
+                ? `Continue with ${yesCount} ${yesCount === 1 ? 'Pick' : 'Picks'}`
+                : 'Change Filters / New Deck';
+        }
+
+        modal.hidden = false;
+        setTimeout(() => confirmBtn && confirmBtn.focus(), 40);
+    }
+
     // Screen switcher
     let activeScreen = 'SETUP';
     function showScreen(name, opts) {
@@ -984,6 +1204,9 @@
             game.currentPlayer = rawName || 'Player 1';
             game.currentIdx = 0;
             game.currentVotes = [];
+            game.canExtendDeck = true;
+            game.bonusRounds = 0;
+            game.goalCelebrated = false;
 
             if (window.location.search) {
                 window.history.replaceState({}, '', '/match/');
@@ -1032,6 +1255,9 @@
         game.filterLabel = decoded.f || 'Vegan Recipes';
         game.players = players;
         game.viewerIndex = -1;
+        game.canExtendDeck = false;
+        game.bonusRounds = 0;
+        game.goalCelebrated = false;
 
         // If this device already swiped this deck and 2+ players are in the link
         // (e.g. Player 2 or 3 sent results back to Player 1), jump straight to Results!
@@ -1350,7 +1576,12 @@
         const yesCount = game.currentVotes.filter(Boolean).length;
         document.getElementById('dmHudPlayer').textContent = `${game.currentPlayer}’s turn`;
         document.getElementById('dmHudCounter').textContent = `${Math.min(idx + 1, total)} / ${total}`;
-        document.getElementById('dmHudYesCount').textContent = `♥ ${yesCount}`;
+        const yesEl = document.getElementById('dmHudYesCount');
+        if (yesEl) {
+            const showGoal = game.players.length === 0 && game.canExtendDeck && game.bonusRounds > 0;
+            yesEl.textContent = showGoal ? `♥ ${yesCount} / ${MIN_RECOMMENDED_YES}+` : `♥ ${yesCount}`;
+            yesEl.classList.toggle('is-goal-met', showGoal && yesCount >= MIN_RECOMMENDED_YES);
+        }
         const pct = total > 0 ? Math.round((idx / total) * 100) : 0;
         document.getElementById('dmProgressFill').style.width = `${pct}%`;
         document.getElementById('dmUndoBtn').disabled = idx === 0;
@@ -1541,6 +1772,18 @@
         game.currentVotes.push(Boolean(isYes));
         game.currentIdx += 1;
 
+        if (
+            isYes &&
+            game.players.length === 0 &&
+            game.canExtendDeck &&
+            game.bonusRounds > 0 &&
+            !game.goalCelebrated &&
+            game.currentVotes.filter(Boolean).length >= MIN_RECOMMENDED_YES
+        ) {
+            game.goalCelebrated = true;
+            showToast(`Nice! ${MIN_RECOMMENDED_YES} YES picks reached — much better odds of matching!`);
+        }
+
         // Subtle silent haptic tap on mobile devices
         if (navigator.vibrate) {
             try { navigator.vibrate(10); } catch {}
@@ -1624,7 +1867,9 @@
         // Keyboard controls during play
         document.addEventListener('keydown', (ev) => {
             const playScreen = document.getElementById('dmPlayScreen');
+            const moreModal = document.getElementById('dmMoreCardsModal');
             if (!playScreen || playScreen.hidden) return;
+            if (moreModal && !moreModal.hidden) return;
             if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
             if (ev.key === 'ArrowRight') {
                 ev.preventDefault();
@@ -1840,11 +2085,25 @@
                   `</div>`
                 : '';
 
+            const showLowYesBoost = yesIndices.length < MIN_RECOMMENDED_YES && canOfferMoreCardsForOg();
+            const boostPlan = showLowYesBoost ? getBonusBatchPlan(BONUS_BATCH_SIZE) : null;
+            const boostCount = boostPlan ? boostPlan.count : 0;
+            const lowYesBannerHtml =
+                showLowYesBoost && yesIndices.length > 0 && boostCount > 0
+                    ? `<div class="dm-low-yes-banner">` +
+                      `  <div class="dm-low-yes-copy">` +
+                      `    <strong>Tip for better match odds:</strong> Decks with ${MIN_RECOMMENDED_YES}+ YES picks match way more often. Add ${boostCount} more recipes before sharing?` +
+                      `  </div>` +
+                      `  <button type="button" class="dm-btn dm-btn--primary dm-btn--sm" id="dmSwipeMoreFromResultsBtn">+ Swipe ${boostCount} More</button>` +
+                      `</div>`
+                    : '';
+
             body.innerHTML =
                 `<div class="dm-results-hero">` +
                 `  <div class="dm-results-emoji" aria-hidden="true">${heroEmoji}</div>` +
                 `  <h1 class="dm-results-title">${heroTitle}</h1>` +
                 `  <p class="dm-results-sub">${heroSub}</p>` +
+                lowYesBannerHtml +
                 (yesIndices.length > 0
                     ? `<div class="dm-results-cta-row">` +
                       `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmShareLinkBtn">Share Match Link</button>` +
@@ -1853,7 +2112,10 @@
                       `  <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                       `</div>`
                     : `<div class="dm-results-cta-row">` +
-                      `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmPlayAgainBtn">Deal a Fresh Deck →</button>` +
+                      (showLowYesBoost && boostCount > 0
+                          ? `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmSwipeMoreFromResultsBtn">Swipe ${boostCount} More Recipes →</button>` +
+                            `  <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">Change Filters / New Deck</button>`
+                          : `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmPlayAgainBtn">Deal a Fresh Deck →</button>`) +
                       `</div>`) +
                 `</div>` +
                 picksGridHtml;
@@ -2074,6 +2336,8 @@
             }
         });
 
+        document.getElementById('dmSwipeMoreFromResultsBtn')?.addEventListener('click', resumeOgSwipeWithMoreCards);
+
         document.getElementById('dmPlayAgainBtn')?.addEventListener('click', () => {
             window.history.replaceState({}, '', '/match/');
             showScreen('SETUP');
@@ -2106,7 +2370,20 @@
         showScreen('RESULTS');
     }
 
-    function finishCurrentPlayerTurn() {
+    function finishCurrentPlayerTurn(opts) {
+        const moreModal = document.getElementById('dmMoreCardsModal');
+        if (moreModal) moreModal.hidden = true;
+
+        const yesCount = game.currentVotes.filter(Boolean).length;
+        const isOgPlayer = game.players.length === 0 && game.canExtendDeck;
+        if (isOgPlayer && yesCount < MIN_RECOMMENDED_YES && !(opts && opts.forceFinish)) {
+            const plan = getBonusBatchPlan(BONUS_BATCH_SIZE);
+            if (plan.count > 0) {
+                openMoreCardsModal(yesCount, plan);
+                return;
+            }
+        }
+
         let mask = 0n;
         game.currentVotes.forEach((yes, i) => {
             if (yes) mask |= (1n << BigInt(i));
@@ -2157,6 +2434,7 @@
         const confirmPass = () => {
             const rawName = (passInput?.value || '').trim().slice(0, 24);
             game.currentPlayer = rawName || `Player ${game.players.length + 1}`;
+            game.canExtendDeck = false;
             if (passModal) passModal.hidden = true;
             startSwipeSession();
         };
@@ -2217,10 +2495,32 @@
             }
         });
 
+        // Bonus round modal (OG player with <= 2 YES picks)
+        const moreCardsModal = document.getElementById('dmMoreCardsModal');
+        document.getElementById('dmMoreCardsConfirmBtn')?.addEventListener('click', appendBonusBatchAndResume);
+        document.getElementById('dmMoreCardsSkipBtn')?.addEventListener('click', () => {
+            if (moreCardsModal) moreCardsModal.hidden = true;
+            const yesCount = game.currentVotes.filter(Boolean).length;
+            if (yesCount > 0) {
+                finishCurrentPlayerTurn({ forceFinish: true });
+            } else {
+                if (window.location.search) window.history.replaceState({}, '', '/match/');
+                showScreen('SETUP');
+                updateSetupPoolUi();
+            }
+        });
+
         document.addEventListener('keydown', (ev) => {
             if (ev.key === 'Escape') {
                 if (passModal && !passModal.hidden) passModal.hidden = true;
                 if (mergeModal && !mergeModal.hidden) mergeModal.hidden = true;
+                if (moreCardsModal && !moreCardsModal.hidden) {
+                    const yesCount = game.currentVotes.filter(Boolean).length;
+                    if (yesCount > 0) {
+                        moreCardsModal.hidden = true;
+                        finishCurrentPlayerTurn({ forceFinish: true });
+                    }
+                }
             }
         });
     }

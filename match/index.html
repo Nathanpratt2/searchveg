@@ -290,6 +290,19 @@
             </div>
         </div>
     </div>
+
+    <!-- BONUS ROUND PROMPT MODAL (when OG player has 2 or fewer YES picks) -->
+    <div id="dmMoreCardsModal" class="dm-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dmMoreCardsTitle">
+        <div class="dm-modal-card dm-more-cards-card">
+            <div class="dm-yes-goal-meter" id="dmMoreCardsMeter" aria-live="polite"></div>
+            <h2 class="dm-modal-title" id="dmMoreCardsTitle">Boost your odds of matching!</h2>
+            <p class="dm-modal-desc" id="dmMoreCardsDesc">Swipe a few more vegan recipes to land at least 3 YES picks for better match odds.</p>
+            <div class="dm-modal-actions dm-more-cards-actions">
+                <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmMoreCardsConfirmBtn">Swipe 5 More Recipes →</button>
+                <button type="button" class="dm-btn dm-btn--ghost" id="dmMoreCardsSkipBtn">Continue Anyway</button>
+            </div>
+        </div>
+    </div>
 </main>
 
 <footer class="site-footer">
