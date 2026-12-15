@@ -7,9 +7,9 @@
     --watch-border: rgba(255, 255, 255, 0.12);
     --watch-text: #F4F6F1;
     --watch-muted: rgba(236, 239, 233, 0.74);
-    --watch-accent: #8CC84B;
-    --watch-accent-deep: #4D7320;
-    --watch-accent-hover: #79B53A;
+    --watch-accent: #6EC258;
+    --watch-accent-deep: #3A6630;
+    --watch-accent-hover: #5DB047;
     --watch-accent-ink: #0E150A;
     --watch-heart: #FF4D6D;
     --nav-height: 60px;
@@ -153,8 +153,8 @@ html, body.watch-body {
 }
 
 .watch-saved-link:hover {
-    background: rgba(140, 200, 75, 0.16);
-    border-color: rgba(140, 200, 75, 0.45);
+    background: rgba(110, 194, 88, 0.16);
+    border-color: rgba(110, 194, 88, 0.45);
 }
 
 .watch-saved-link svg {
@@ -236,11 +236,11 @@ html, body.watch-body {
 .watch-search.has-value {
     width: 210px;
     background: rgba(255, 255, 255, 0.13);
-    border-color: rgba(140, 200, 75, 0.58);
+    border-color: rgba(110, 194, 88, 0.58);
 }
 
 .watch-search.has-value {
-    background: rgba(140, 200, 75, 0.16);
+    background: rgba(110, 194, 88, 0.16);
 }
 
 .watch-search-toggle {
@@ -779,9 +779,9 @@ html, body.watch-body {
     gap: 6px;
     min-height: 34px;
     padding: 6px 13px;
-    border: 1px solid rgba(206, 244, 158, 0.42);
+    border: 1px solid rgba(182, 236, 166, 0.42);
     border-radius: 999px;
-    background: rgba(140, 200, 75, 0.78);
+    background: rgba(110, 194, 88, 0.78);
     color: var(--watch-accent-ink);
     text-decoration: none;
     font-family: inherit;
@@ -803,7 +803,7 @@ html, body.watch-body {
 }
 
 .watch-recipe-cta:hover {
-    background: rgba(160, 220, 94, 0.96);
+    background: rgba(130, 209, 108, 0.96);
     transform: translateY(-1px);
 }
 
@@ -1016,7 +1016,7 @@ html, body.watch-body {
 
 .watch-action-btn.is-active .watch-action-circle {
     background: rgba(12, 15, 11, 0.28);
-    border-color: rgba(140, 200, 75, 0.45);
+    border-color: rgba(110, 194, 88, 0.45);
     color: var(--watch-accent);
 }
 
@@ -1082,8 +1082,8 @@ html, body.watch-body {
 }
 
 .watch-stepper-btn:hover:not(:disabled) {
-    background: rgba(140, 200, 75, 0.22);
-    border-color: rgba(140, 200, 75, 0.5);
+    background: rgba(110, 194, 88, 0.22);
+    border-color: rgba(110, 194, 88, 0.5);
     color: var(--watch-accent);
     transform: scale(1.06);
 }
@@ -1157,7 +1157,7 @@ html, body.watch-body {
     padding: 10px 18px;
     border-radius: 999px;
     background: rgba(20, 26, 18, 0.94);
-    border: 1px solid rgba(140, 200, 75, 0.45);
+    border: 1px solid rgba(110, 194, 88, 0.45);
     color: #FFFFFF;
     font-size: 0.86rem;
     font-weight: 600;
@@ -1245,7 +1245,7 @@ html, body.watch-body {
         gap: 6px;
         justify-content: flex-start;
         background: #1F2E1A;
-        border-color: rgba(140, 200, 75, 0.65);
+        border-color: rgba(110, 194, 88, 0.65);
     }
 
     .watch-search.has-value .watch-search-toggle {
@@ -1266,7 +1266,7 @@ html, body.watch-body {
         gap: 6px;
         justify-content: flex-start;
         background: #1B2019;
-        border-color: rgba(140, 200, 75, 0.65);
+        border-color: rgba(110, 194, 88, 0.65);
     }
 
     .watch-topbar.is-search-open .watch-search-toggle {
@@ -1619,7 +1619,7 @@ html, body.watch-body {
 }
 
 .watch-peek-btn.primary:hover {
-    background: #A0DC5E;
+    background: #82D16C;
 }
 
 .watch-peek-btn.is-saved {
@@ -1687,7 +1687,7 @@ html, body.watch-body {
 }
 
 .watch-peek-day-btn.is-planned {
-    background: rgba(140, 200, 75, 0.22);
+    background: rgba(110, 194, 88, 0.22);
     border-color: var(--watch-accent);
     color: var(--watch-accent);
 }
@@ -1703,9 +1703,9 @@ html, body.watch-body {
     align-items: center;
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(140, 200, 75, 0.14);
-    border: 1px solid rgba(140, 200, 75, 0.34);
-    color: #C7EE98;
+    background: rgba(110, 194, 88, 0.14);
+    border: 1px solid rgba(110, 194, 88, 0.34);
+    color: #BCEBAC;
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -1755,8 +1755,8 @@ html, body.watch-body {
     gap: 10px;
     padding: 12px 14px;
     border-radius: 14px;
-    background: rgba(140, 200, 75, 0.09);
-    border: 1px solid rgba(140, 200, 75, 0.28);
+    background: rgba(110, 194, 88, 0.09);
+    border: 1px solid rgba(110, 194, 88, 0.28);
 }
 
 .watch-peek-notice p {
@@ -1802,7 +1802,7 @@ html, body.watch-body {
 
 .watch-peek-similar-card:hover {
     background: rgba(255, 255, 255, 0.11);
-    border-color: rgba(140, 200, 75, 0.4);
+    border-color: rgba(110, 194, 88, 0.4);
 }
 
 .watch-peek-similar-img {
@@ -2222,7 +2222,7 @@ html, body.watch-body {
 }
 
 .sv-offline-banner.is-online {
-    background: #2E6F23;
+    background: #3A6630;
     color: #FFFFFF;
 }
 

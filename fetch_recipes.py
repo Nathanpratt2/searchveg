@@ -1388,7 +1388,7 @@ MOBILE_NAV_VERSION = "1.3"
 
 
 def _shared_head_assets():
-    return f"""    <meta name="theme-color" content="#4D7320">
+    return f"""    <meta name="theme-color" content="#3A6630">
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">

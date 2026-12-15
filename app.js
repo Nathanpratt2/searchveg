@@ -2834,7 +2834,7 @@ function renderNextBatch() {
         }
         const relaxations = computeRelaxationSuggestions();
         const relaxBtnsHtml = relaxations.map(s =>
-            `<button type="button" class="btn recovery-btn" data-kind="${escapeHtmlText(s.kind)}" data-value="${escapeHtmlText(s.value)}" style="border-color:#769F37;color:#769F37;">Remove ${escapeHtmlText(s.label)} (${s.count.toLocaleString()})</button>`
+            `<button type="button" class="btn recovery-btn" data-kind="${escapeHtmlText(s.kind)}" data-value="${escapeHtmlText(s.value)}" style="border-color:var(--accent-color);color:var(--accent-color);">Remove ${escapeHtmlText(s.label)} (${s.count.toLocaleString()})</button>`
         ).join('');
 
         gallery.innerHTML = `
@@ -2843,7 +2843,7 @@ function renderNextBatch() {
                 <p style="margin:0 0 12px 0; opacity: 0.8;">Try relaxing one filter below or explore trending picks right now.</p>
                 <div class="recovery-actions">
                     ${relaxBtnsHtml}
-                    <button type="button" class="btn" id="zeroClearBtn" style="border-color: #769F37; color: #769F37;">✕ Clear All Filters</button>
+                    <button type="button" class="btn" id="zeroClearBtn" style="border-color: var(--accent-color); color: var(--accent-color);">✕ Clear All Filters</button>
                 </div>
             </div>
         `;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v64';
+const CACHE_NAME = 'searchveg-shell-v66';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -14,7 +14,7 @@ const SHELL_ASSETS = [
   '/manifest.json',
   '/watch/',
   '/watch/watch.css?v=2.4',
-  '/watch/watch.js?v=3.5',
+  '/watch/watch.js?v=3.6',
   '/meal-plan/',
   '/meal-plan/meal-plan.css?v=1.0',
   '/meal-plan/meal-plan.js?v=1.1',
@@ -74,6 +74,10 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
+        .catch((err) => {
+          if (req.signal && req.signal.aborted) throw err;
+          return new Promise((r) => setTimeout(r, 300)).then(() => fetch(req, { cache: 'no-cache' }));
+        })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

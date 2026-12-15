@@ -41,6 +41,7 @@ const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.watch-subtle-cue:visited') && !styleCssSrc.includes('.mobile-watch-link'), 'style.css must style visited Watch cue and omit dead mobile-watch-link rules');
 assert.ok(styleCssSrc.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'style.css mobile bottom nav must use 5 columns');
+assert.ok(styleCssSrc.includes('--accent-color: #3A6630;') && indexHtml.includes('content="#3A6630"'), 'Primary site green must match logo green #3A6630');
 assert.ok(!styleCssSrc.includes('jiggle') && !appJs.includes('jiggle'), 'Shuffle button wiggle/jiggle animation must be removed');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
 assert.ok(swJs.includes("'/app.js?v=4.0'"), 'sw.js must precache /app.js?v=4.0');
@@ -388,7 +389,7 @@ assert.ok(travelApiData.total > 1000 && travelApiData.recipes.length === 6, `Exp
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.5') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.5, and capacitor-bridge.js?v=1.0');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.6') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.6, and capacitor-bridge.js?v=1.0');
 const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
 assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
@@ -557,6 +558,7 @@ const popScoredCount = videosPayload.videos.filter((v) => typeof v.pop === 'numb
 assert.ok(popScoredCount / videosPayload.videos.length >= 0.85, `Expected >=85% of videos.json to carry normalized backend pop score, got ${popScoredCount}/${videosPayload.videos.length}`);
 assert.ok(videosInitPayload.videos.every((v) => typeof v.pop === 'number' && v.pop >= 0 && v.pop <= 1), 'videos-initial.json items must carry normalized backend pop score');
 assert.ok(!watchJsSrc.includes('v.views') && !watchHtml.includes('watch-view-count'), 'Watch UI must keep popularity signals strictly backend-only');
+assert.ok(watchJsSrc.includes('fetchFeedJson') && watchJsSrc.includes('tryBootstrapInitialSlice') && watchJsSrc.includes('allowSeenFallback'), 'Watch feed loader must include retry backoff and initial-slice fallback resilience');
 
 const expectedCanonicalSlugUrl = `https://searchveg.com/watch/${sampleVideo.slug}/`;
 const watchOgRes = await fetch(`${BASE}/watch/?v=${encodeURIComponent(sampleVideo.id)}`);

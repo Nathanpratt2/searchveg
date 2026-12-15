@@ -1795,9 +1795,9 @@ async function renderWatchOgPng({ video, meta, collageVideos }) {
     .join('');
 
   const frameSvg = isSingle
-    ? `<rect x="786" y="31" width="346" height="568" rx="28" fill="#131912" stroke="rgba(140,200,75,0.42)" stroke-width="3"/>`
+    ? `<rect x="786" y="31" width="346" height="568" rx="28" fill="#131912" stroke="rgba(110,194,88,0.42)" stroke-width="3"/>`
     : `<rect x="738" y="88" width="184" height="328" rx="24" fill="#131912" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
-       <rect x="944" y="60" width="194" height="346" rx="24" fill="#131912" stroke="rgba(140,200,75,0.45)" stroke-width="3"/>
+       <rect x="944" y="60" width="194" height="346" rx="24" fill="#131912" stroke="rgba(110,194,88,0.45)" stroke-width="3"/>
        <rect x="838" y="218" width="184" height="328" rx="24" fill="#131912" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>`;
 
   const baseSvg = Buffer.from(`
@@ -1806,20 +1806,20 @@ async function renderWatchOgPng({ video, meta, collageVideos }) {
         <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#0B0F0A"/>
           <stop offset="60%" stop-color="#131D11"/>
-          <stop offset="100%" stop-color="#1A2C16"/>
+          <stop offset="100%" stop-color="#182B15"/>
         </linearGradient>
         <radialGradient id="glow" cx="0.78" cy="0.45" r="0.55">
-          <stop offset="0%" stop-color="#8CC84B" stop-opacity="0.26"/>
-          <stop offset="100%" stop-color="#8CC84B" stop-opacity="0"/>
+          <stop offset="0%" stop-color="#6EC258" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="#6EC258" stop-opacity="0"/>
         </radialGradient>
       </defs>
       <rect width="1200" height="630" fill="url(#bg)"/>
       <rect width="1200" height="630" fill="url(#glow)"/>
-      <rect x="72" y="76" width="440" height="40" rx="20" fill="rgba(140,200,75,0.16)" stroke="rgba(140,200,75,0.5)" stroke-width="1.5"/>
-      <text x="94" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1.4" fill="#A5E063">${escSvgText(kicker)}</text>
+      <rect x="72" y="76" width="440" height="40" rx="20" fill="rgba(110,194,88,0.16)" stroke="rgba(110,194,88,0.5)" stroke-width="1.5"/>
+      <text x="94" y="102" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="1.4" fill="#93DF7F">${escSvgText(kicker)}</text>
       <text font-family="DejaVu Sans, Arial, sans-serif" font-size="52" font-weight="800" fill="#FFFFFF">${headlineTspans}</text>
       <text x="72" y="${248 + lines.length * 66}" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="600" fill="#D5DFD0">${escSvgText(subline.slice(0, 58))}</text>
-      <rect x="72" y="518" width="290" height="52" rx="26" fill="#8CC84B"/>
+      <rect x="72" y="518" width="290" height="52" rx="26" fill="#6EC258"/>
       <text x="108" y="551" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="800" fill="#0E150A">▶ Watch on SearchVeg</text>
       <text x="386" y="551" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="600" fill="#9EB097">searchveg.com/watch</text>
       ${frameSvg}

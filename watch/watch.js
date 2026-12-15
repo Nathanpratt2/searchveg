@@ -3065,9 +3065,10 @@
         }
 
         try {
-            // Start loading YouTube IFrame API immediately in parallel with the 26KB initial slice
+            // Start loading YouTube IFrame API immediately in parallel with the initial slice
             ensureYouTubeApi();
             let renderedFromInitial = false;
+            let triedInitial = false;
             const preferFullCatalogDirectly = seenIds.size >= 26 && !deepLinkId && !effectiveSlug && !activeSearchQuery;
 
             const nativeBridge = window.SearchVegNative;
@@ -3075,59 +3076,99 @@
                 ? (u, opts, ms) => nativeBridge.fetchWithTimeout(u, opts, ms)
                 : (u, opts) => fetch(u, opts);
 
-            if (!preferFullCatalogDirectly) {
-                try {
-                    const initResp = await safeFetch('/videos-initial.json', { cache: 'default' }, 10000);
-                    if (initResp.ok) {
-                        const initPayload = await initResp.json();
-                        const initVideos = Array.isArray(initPayload.videos) ? initPayload.videos : [];
-                        totalAllHint = Number(initPayload.total_all) || initVideos.length;
-                        if (!deepLinkId && effectiveSlug) {
-                            deepLinkId = resolveVideoIdFromSlug(initVideos, effectiveSlug);
+            async function fetchFeedJson(url, timeoutMs, retries = 2) {
+                let lastErr = null;
+                for (let attempt = 0; attempt <= retries; attempt++) {
+                    try {
+                        const resp = await safeFetch(url, { cache: 'default' }, timeoutMs);
+                        if (resp && resp.ok) {
+                            return await resp.json();
                         }
-                        const needsFullLookup = Boolean((effectiveSlug && !deepLinkId) || activeSearchQuery);
-                        const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
-                        const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic, activeSearchQuery);
-                        const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
-                        const hasEnoughInitial = activeTopic
-                            ? matchedInit.length >= 4
-                            : (matchedInit.length > 0 || activeCategory === 'all');
-                        const freshEnoughForReturning = Boolean(deepLinkId) || unseenInitCount >= 3 || seenIds.size === 0;
-                        if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial && freshEnoughForReturning) {
-                            allVideos = initVideos;
-                            renderFeed(deepLinkId, { preHydration: !deepLinkId });
-                            renderedFromInitial = true;
+                        lastErr = new Error(`HTTP ${resp ? resp.status : 'unknown'}`);
+                        if (resp && resp.status >= 400 && resp.status < 500 && resp.status !== 408 && resp.status !== 429) {
+                            break;
                         }
+                    } catch (err) {
+                        lastErr = err;
+                        if (err && err.name === 'AbortError' && attempt >= retries) break;
                     }
-                } catch {}
+                    if (attempt < retries) {
+                        await new Promise((resolve) => setTimeout(resolve, 450 * (attempt + 1)));
+                    }
+                }
+                throw lastErr || new Error(`Failed to fetch ${url}`);
             }
 
-            // Defer the 683KB full catalog download until Slide 0 is actively playing (or 1.5s fallback)
-            // so initial 5G bandwidth goes 100% to YouTube player + Slide 0 video stream
+            async function tryBootstrapInitialSlice({ allowSeenFallback = false } = {}) {
+                if (triedInitial) return false;
+                triedInitial = true;
+                try {
+                    const initPayload = await fetchFeedJson('/videos-initial.json', 10000, 1);
+                    const initVideos = Array.isArray(initPayload && initPayload.videos) ? initPayload.videos : [];
+                    totalAllHint = Number(initPayload && initPayload.total_all) || initVideos.length;
+                    if (!deepLinkId && effectiveSlug) {
+                        deepLinkId = resolveVideoIdFromSlug(initVideos, effectiveSlug);
+                    }
+                    const needsFullLookup = Boolean((effectiveSlug && !deepLinkId) || activeSearchQuery);
+                    const deepLinkReady = !needsFullLookup && (!deepLinkId || initVideos.some((v) => v.id === deepLinkId));
+                    const matchedInit = filterVideoList(initVideos, activeCategory, activeTopic, activeSearchQuery);
+                    const unseenInitCount = matchedInit.filter((v) => !seenIds.has(v.id)).length;
+                    const hasEnoughInitial = activeTopic
+                        ? matchedInit.length >= 4
+                        : (matchedInit.length > 0 || activeCategory === 'all');
+                    const freshEnoughForReturning = allowSeenFallback || Boolean(deepLinkId) || unseenInitCount >= 3 || seenIds.size === 0;
+                    if (initVideos.length > 0 && deepLinkReady && hasEnoughInitial && freshEnoughForReturning) {
+                        allVideos = initVideos;
+                        renderFeed(deepLinkId, { preHydration: !deepLinkId });
+                        return true;
+                    }
+                } catch {}
+                return false;
+            }
+
+            if (!preferFullCatalogDirectly) {
+                renderedFromInitial = await tryBootstrapInitialSlice();
+            }
+
+            // Defer full catalog download until Slide 0 is actively playing (or 1.5s fallback)
+            // so initial mobile bandwidth goes 100% to YouTube player + Slide 0 video stream
             if (renderedFromInitial) {
                 await Promise.race([
                     firstVideoPlayingPromise,
                     new Promise((resolve) => setTimeout(resolve, 1500)),
                 ]);
-            }
-
-            const fullResp = await safeFetch('/videos.json', { cache: 'default' }, 18000);
-            if (!fullResp.ok) {
-                if (!renderedFromInitial) throw new Error(`HTTP ${fullResp.status}`);
+                try {
+                    const fullPayload = await fetchFeedJson('/videos.json', 25000, 2);
+                    const fullVideos = Array.isArray(fullPayload && fullPayload.videos) ? fullPayload.videos : [];
+                    if (!deepLinkId && effectiveSlug) {
+                        deepLinkId = resolveVideoIdFromSlug(fullVideos, effectiveSlug);
+                    }
+                    if (fullVideos.length > 0) {
+                        appendHydratedVideos(fullVideos);
+                    }
+                } catch {
+                    // Keep the already-playing initial slice intact if background full-catalog upgrade fails
+                }
                 return;
             }
-            const fullPayload = await fullResp.json();
-            const fullVideos = Array.isArray(fullPayload.videos) ? fullPayload.videos : [];
+
+            let fullVideos = [];
+            try {
+                const fullPayload = await fetchFeedJson('/videos.json', 25000, 2);
+                fullVideos = Array.isArray(fullPayload && fullPayload.videos) ? fullPayload.videos : [];
+            } catch (fullErr) {
+                // Fallback to the lightweight initial slice if /videos.json fails transiently
+                const recovered = await tryBootstrapInitialSlice({ allowSeenFallback: true });
+                if (recovered) return;
+                throw fullErr;
+            }
+
             if (!deepLinkId && effectiveSlug) {
                 deepLinkId = resolveVideoIdFromSlug(fullVideos, effectiveSlug);
             }
-            if (renderedFromInitial) {
-                appendHydratedVideos(fullVideos);
-            } else {
-                allVideos = fullVideos;
-                totalAllHint = fullVideos.length;
-                renderFeed(deepLinkId);
-            }
+            allVideos = fullVideos;
+            totalAllHint = fullVideos.length;
+            renderFeed(deepLinkId);
         } catch (err) {
             if (err && err.name === 'AbortError') return;
             console.error('Failed to load videos feed:', err);

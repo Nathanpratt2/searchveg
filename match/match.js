@@ -1627,7 +1627,7 @@
 
             if (curDx > 18) {
                 cardEl.style.borderColor = `rgba(134, 239, 172, ${(0.28 + 0.62 * stampRatio).toFixed(2)})`;
-                cardEl.style.boxShadow = `0 18px 40px rgba(77, 115, 32, ${(0.18 + 0.24 * stampRatio).toFixed(2)})`;
+                cardEl.style.boxShadow = `0 18px 40px rgba(58, 102, 48, ${(0.18 + 0.24 * stampRatio).toFixed(2)})`;
             } else if (curDx < -18) {
                 cardEl.style.borderColor = `rgba(251, 113, 133, ${(0.28 + 0.62 * stampRatio).toFixed(2)})`;
                 cardEl.style.boxShadow = `0 18px 40px rgba(225, 29, 72, ${(0.16 + 0.22 * stampRatio).toFixed(2)})`;
@@ -1943,7 +1943,7 @@
         const layer = document.getElementById('dmConfettiLayer');
         if (!layer) return;
         layer.innerHTML = '';
-        const colors = ['#4D7320', '#84cc16', '#f59e0b', '#fb7185', '#34d399', '#fbbf24'];
+        const colors = ['#3A6630', '#6EC258', '#f59e0b', '#fb7185', '#34d399', '#fbbf24'];
         for (let i = 0; i < 42; i++) {
             const piece = document.createElement('span');
             piece.className = 'dm-confetti-piece';

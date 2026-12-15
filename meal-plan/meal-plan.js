@@ -112,7 +112,7 @@
             toast.setAttribute('role', 'status');
             toast.setAttribute('aria-live', 'polite');
             toast.style.cssText =
-                'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2c3e1c;color:#fff;padding:10px 18px;border-radius:100px;font-size:0.9rem;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.22);z-index:9999;opacity:0;transition:opacity 0.2s;pointer-events:none;';
+                'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#264420;color:#fff;padding:10px 18px;border-radius:100px;font-size:0.9rem;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.22);z-index:9999;opacity:0;transition:opacity 0.2s;pointer-events:none;';
             document.body.appendChild(toast);
         }
         toast.textContent = msg;

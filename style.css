@@ -10,9 +10,9 @@
             --input-border: #E2E5DC;
             --input-text: #1F241D;
             --shadow-color: rgba(25, 34, 20, 0.08);
-            --accent-color: #4D7320;
-            --accent-hover: #3D5C18;
-            --accent-soft: rgba(77, 115, 32, 0.11);
+            --accent-color: #3A6630;
+            --accent-hover: #2E5225;
+            --accent-soft: rgba(58, 102, 48, 0.11);
             --accent-on-fill: #FFFFFF;
             --nav-glass: rgba(255, 255, 255, 0.90);
         }
@@ -28,9 +28,9 @@
             --input-border: #31372D;
             --input-text: #ECEFE9;
             --shadow-color: rgba(0, 0, 0, 0.45);
-            --accent-color: #8CC84B;
-            --accent-hover: #79B53A;
-            --accent-soft: rgba(140, 200, 75, 0.15);
+            --accent-color: #6EC258;
+            --accent-hover: #5DB047;
+            --accent-soft: rgba(110, 194, 88, 0.16);
             --accent-on-fill: #11160E;
             --nav-glass: rgba(27, 30, 25, 0.90);
         }
@@ -1414,7 +1414,7 @@ body.dark-mode .nav-logo {
 
 .suggestion-item:hover,
 .suggestion-item.active {
-    background-color: rgba(118, 159, 55, 0.12);
+    background-color: var(--accent-soft, rgba(58, 102, 48, 0.11));
 }
 
 .suggestion-main {
@@ -1624,7 +1624,7 @@ body.dark-mode .fridge-chip.selected {
 }
 
 .fridge-match-badge {
-    background-color: #2e7d32;
+    background-color: #3A6630;
     color: #fff;
     font-size: 0.7em;
     padding: 2px 8px;
@@ -2379,7 +2379,7 @@ body.theme-holiday {
     --seasonal-secondary: #9E2A2B;
     --seasonal-soft-bg: rgba(47, 93, 58, 0.08);
     --seasonal-border: rgba(47, 93, 58, 0.32);
-    --seasonal-stripe: linear-gradient(90deg, #2F5D3A 0%, #4D7320 45%, #9E2A2B 100%);
+    --seasonal-stripe: linear-gradient(90deg, #2F5D3A 0%, #3A6630 45%, #9E2A2B 100%);
     --seasonal-particle: rgba(47, 93, 58, 0.28);
 }
 body.theme-holiday.dark-mode {
@@ -2395,23 +2395,23 @@ body.theme-holiday.dark-mode {
 
 /* --- 2. NOVEMBER THANKSGIVING (Warm Harvest Amber + Deep Sage) --- */
 body.theme-thanksgiving {
-    --accent-color: #4E6E24;
-    --accent-hover: #3D571B;
+    --accent-color: #3A6630;
+    --accent-hover: #2E5225;
     --seasonal-primary: #B45309;
     --seasonal-secondary: #9A3412;
     --seasonal-soft-bg: rgba(180, 83, 9, 0.09);
     --seasonal-border: rgba(180, 83, 9, 0.34);
-    --seasonal-stripe: linear-gradient(90deg, #4E6E24 0%, #D97706 55%, #9A3412 100%);
+    --seasonal-stripe: linear-gradient(90deg, #3A6630 0%, #D97706 55%, #9A3412 100%);
     --seasonal-particle: rgba(180, 83, 9, 0.3);
 }
 body.theme-thanksgiving.dark-mode {
-    --accent-color: #98C94E;
-    --accent-hover: #83B63A;
+    --accent-color: #6EC258;
+    --accent-hover: #5DB047;
     --seasonal-primary: #F59E0B;
     --seasonal-secondary: #FB923C;
     --seasonal-soft-bg: rgba(245, 158, 11, 0.14);
     --seasonal-border: rgba(245, 158, 11, 0.34);
-    --seasonal-stripe: linear-gradient(90deg, #769F37 0%, #D97706 55%, #EA580C 100%);
+    --seasonal-stripe: linear-gradient(90deg, #5DB047 0%, #D97706 55%, #EA580C 100%);
     --seasonal-particle: rgba(245, 158, 11, 0.34);
 }
 
@@ -2423,7 +2423,7 @@ body.theme-veganuary {
     --seasonal-secondary: #0F766E;
     --seasonal-soft-bg: rgba(15, 118, 110, 0.08);
     --seasonal-border: rgba(36, 106, 77, 0.34);
-    --seasonal-stripe: linear-gradient(90deg, #4D7320 0%, #246A4D 50%, #0D9488 100%);
+    --seasonal-stripe: linear-gradient(90deg, #3A6630 0%, #246A4D 50%, #0D9488 100%);
     --seasonal-particle: rgba(13, 148, 136, 0.28);
 }
 body.theme-veganuary.dark-mode {
@@ -2433,7 +2433,7 @@ body.theme-veganuary.dark-mode {
     --seasonal-secondary: #5EEAD4;
     --seasonal-soft-bg: rgba(94, 234, 212, 0.13);
     --seasonal-border: rgba(110, 231, 183, 0.32);
-    --seasonal-stripe: linear-gradient(90deg, #769F37 0%, #34D399 55%, #2DD4BF 100%);
+    --seasonal-stripe: linear-gradient(90deg, #6EC258 0%, #34D399 55%, #2DD4BF 100%);
     --seasonal-particle: rgba(110, 231, 183, 0.3);
 }
 
@@ -3500,7 +3500,7 @@ body.theme-veganuary .seasonal-mote {
 }
 
 .sv-offline-banner.is-online {
-    background: #2E6F23;
+    background: #3A6630;
     color: #FFFFFF;
 }
 
@@ -3622,7 +3622,7 @@ body.theme-veganuary .seasonal-mote {
 
 .card-video-badge svg {
     flex-shrink: 0;
-    color: #9EE37D;
+    color: #82D16C;
 }
 
 .meta-video-tag {

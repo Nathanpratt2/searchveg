@@ -172,7 +172,7 @@
 .dm-input:focus {
     outline: none;
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 3px var(--accent-soft, rgba(77, 115, 32, 0.18));
+    box-shadow: 0 0 0 3px var(--accent-soft, rgba(58, 102, 48, 0.18));
 }
 
 /* Recipe count slider (5–50, default 20) */
@@ -588,7 +588,7 @@ body.dark-mode .dm-pool-status.is-warn {
 }
 
 .dm-invite-explainer {
-    background: var(--accent-soft, rgba(77, 115, 32, 0.1));
+    background: var(--accent-soft, rgba(58, 102, 48, 0.1));
     border-radius: 14px;
     padding: 12px 14px;
     margin: 0 0 18px;
@@ -657,7 +657,7 @@ body.dark-mode .dm-pool-status.is-warn {
     font-variant-numeric: tabular-nums;
     padding: 4px 10px;
     border-radius: 999px;
-    background: var(--accent-soft, rgba(77, 115, 32, 0.12));
+    background: var(--accent-soft, rgba(58, 102, 48, 0.12));
 }
 
 .dm-progress-track {
@@ -1090,7 +1090,7 @@ body.dark-mode .dm-action-circle--pass {
 
 .dm-results-hero--match {
     border-color: var(--accent-color);
-    background: linear-gradient(180deg, var(--accent-soft, rgba(77, 115, 32, 0.1)) 0%, var(--card-bg) 75%);
+    background: linear-gradient(180deg, var(--accent-soft, rgba(58, 102, 48, 0.1)) 0%, var(--card-bg) 75%);
 }
 
 .dm-results-emoji {
@@ -1173,7 +1173,7 @@ body.dark-mode .dm-action-circle--pass {
     text-decoration: none;
     padding: 4px 10px;
     border-radius: 999px;
-    background: var(--accent-soft, rgba(77, 115, 32, 0.11));
+    background: var(--accent-soft, rgba(58, 102, 48, 0.11));
     transition: opacity 0.15s ease;
 }
 
