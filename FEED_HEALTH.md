@@ -17,8 +17,8 @@
 
 ---
 
-### 🔥 Trending Algorithm & Forecast (Top 8)
-*Scores use an Exponential Decay with a 3-day half-life (minimum 7 recipes). The forecast shows what the points will drop to in exactly 48 hours assuming absolutely zero new user interactions.*  
+### 🔥 Trending Algorithm & Forecast (Top 7)
+*Scores use an Exponential Decay with a 3-day half-life (Top 7 recipes). The forecast shows what the points will drop to in exactly 48 hours assuming absolutely zero new user interactions.*  
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -29,7 +29,6 @@
 | 5 |[Vegan Cabbage Soup](https://veganhuggs.com/cabbage-soup/) | Vegan Huggs | **5.00** | *3.15* |
 | 6 |[Buffalo chickpea pasta salad](https://www.mydarlingvegan.com/buffalo-chickpea-pasta-salad/) | My Darling Vegan | **4.45** | *2.80* |
 | 7 |[Pierogi Wigilijne (Polish Christmas Dumplings with Sauerkraut & Mushrooms)](https://bakinghermann.com/pierogi-wigilijne-polish-christmas-dumplings-with-sauerkraut-mushrooms/) | Baking Hermann | **4.45** | *2.80* |
-| 8 |[Zupa Koperkowa (Polish Potato Dill Soup) »](https://earthtoveg.com/zupa-koperkowa-polish-potato-dill-soup/) | Earth to Veg | **4.44** | *2.80* |
 
 ---
 

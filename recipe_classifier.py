@@ -583,7 +583,7 @@ TRENDING_IGNORED_ACTIONS = frozenset({
     "feeling_lucky",
 })
 
-TRENDING_BURST_WINDOW_SEC = 120.0
+TRENDING_BURST_WINDOW_SEC = 300.0
 TRENDING_BURST_CAP = 13.0
 
 
@@ -616,8 +616,8 @@ def calculate_trending_map(
     """Computes exponentially decayed trending scores with single-session burst diminishing returns.
 
     Events for the same link are grouped into virtual user sessions within `burst_window_sec`
-    whenever their action families are distinct (e.g., 1 user watching + saving + sharing within
-    2 minutes). Multiple distinct users firing the same action family (e.g., 5 users clicking a
+    whenever their action families are distinct (e.g., 1 user clicking + reading + saving within
+    5 minutes). Multiple distinct users firing the same action family (e.g., 5 users clicking a
     viral recipe simultaneously) open separate sessions and are never penalized.
     """
     events_by_link = {}
@@ -630,7 +630,13 @@ def calculate_trending_map(
             continue
         if action in TRENDING_IGNORED_ACTIONS:
             continue
-        pts = TRENDING_ACTION_POINTS.get(action, 1.0)
+        try:
+            weight_mult = max(0.0, float(row.get("weight", 1.0) if row.get("weight") is not None else 1.0))
+        except (TypeError, ValueError):
+            weight_mult = 1.0
+        if weight_mult <= 0.0:
+            continue
+        pts = TRENDING_ACTION_POINTS.get(action, 1.0) * weight_mult
         family = get_trending_action_family(action)
         events_by_link.setdefault(link, []).append((ts, pts, family))
         if link not in latest_time or ts > latest_time[link]:

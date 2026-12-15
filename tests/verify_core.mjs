@@ -481,9 +481,16 @@ assert.ok(
     appJs.includes('aggregateSingleUserDecayedPoints') &&
     appJs.includes('WATCH_TREND_MIN_HOT_SCORE = 2.5') &&
     appJs.includes('WATCH_TREND_BURST_CAP = 13.0') &&
+    appJs.includes('TRENDING_MAX_RESULTS = 7') &&
+    appJs.includes('if (ageDays > 7) return;') &&
     appJs.includes("'meal_plan'"),
-  'app.js must normalize action-family dedup, track manual meal_plan adds, raise hot floor to 2.5, and cap single-user local boosts'
+  'app.js must normalize action-family dedup, track manual meal_plan adds, raise hot floor to 2.5, cap local lookback at 7d, cap unified Trending at 7, and cap single-user local boosts'
 );
+assert.equal(data.filter((r) => r.is_trending).length, 7, 'data.json must tag exactly 7 trending recipes');
+const trendingApiRes = await fetch(`${BASE}/api/search?type=trending&limit=20`);
+assert.equal(trendingApiRes.status, 200, 'Expected 200 for /api/search?type=trending');
+const trendingApiData = await trendingApiRes.json();
+assert.equal(trendingApiData.recipes.length, 7, '/api/search?type=trending must return exactly 7 recipes');
 assert.ok(appJs.includes('activeSimilarVideoId') && appJs.includes('loadSimilarForVideo'), 'app.js must support /?similar=<videoId> similar recipes view');
 
 const videoSitemapRes = await fetch(`${BASE}/video-sitemap.xml`, { headers: { 'Accept-Encoding': 'gzip' } });

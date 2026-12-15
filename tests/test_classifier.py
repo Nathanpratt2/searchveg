@@ -530,6 +530,11 @@ class TestRecipeClassifier(unittest.TestCase):
             # 1 user doing click_search (5.0) + save_search (7.0) within 30s -> 7.0 + 0.45*5.0 = 9.25
             {"link": "https://example.com/search-save/", "action": "click_search", "created_at_dt": now - timedelta(seconds=30)},
             {"link": "https://example.com/search-save/", "action": "save_search", "created_at_dt": now},
+            # 1 user clicking out to read for 4 minutes then returning to save -> merged in 300s window (6.0 + 0.45*3.5 = 7.575)
+            {"link": "https://example.com/read-save/", "action": "click", "created_at_dt": now - timedelta(seconds=240)},
+            {"link": "https://example.com/read-save/", "action": "save", "created_at_dt": now},
+            # Indirect halo weight (0.325) scales event cleanly so shared blog links don't clone 100% score onto 2 Shorts
+            {"link": "https://www.youtube.com/shorts/halo1", "action": "click", "created_at_dt": now, "weight": 0.325},
         ]
         valid = {r["link"] for r in rows}
         hot, scores, _ = calculate_trending_map(rows, valid, now, half_life_days=3.0)
@@ -539,6 +544,9 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertAlmostEqual(scores["https://example.com/two-xs/"], 3.0, places=2)
         self.assertIn("https://example.com/two-xs/", hot)
         self.assertAlmostEqual(scores["https://example.com/search-save/"], 9.25, places=2)
+        self.assertAlmostEqual(scores["https://example.com/read-save/"], 7.58, places=2)
+        self.assertAlmostEqual(scores["https://www.youtube.com/shorts/halo1"], 3.5 * 0.325, places=3)
+        self.assertNotIn("https://www.youtube.com/shorts/halo1", hot)
 
     def test_travel_classification(self):
         from fetch_shorts import classify_video

@@ -698,7 +698,9 @@ function filterRecipesFromQuery(recipes, query) {
   }
 
   if (type === 'trending') {
-    results = [...results].sort((a, b) => (b.trending_score || 0) - (a.trending_score || 0));
+    results = [...results]
+      .sort((a, b) => (b.trending_score || 0) - (a.trending_score || 0) || String(b.date || '').localeCompare(String(a.date || '')))
+      .slice(0, 7);
   } else if (positiveTerms.length > 0 && query.sort !== 'newest') {
     const phrase = positiveTerms.join(' ');
     const scored = results.map((r, idx) => {

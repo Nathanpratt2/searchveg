@@ -4105,7 +4105,7 @@ print(
 # --- TRENDING ALGORITHM (SUPABASE) ---
 TRENDING_HALF_LIFE_DAYS = 3.0
 MIN_TRENDING = 7
-MAX_TRENDING = 8
+MAX_TRENDING = 7
 MIN_HOT_SCORE = 2.5
 MAX_PER_CREATOR_TRENDING = 2
 
@@ -4125,23 +4125,35 @@ try:
             "Content-Profile": "public"
         }
         
-        # Exclude non-scoring events in the query so search_appear (~94% of rows)
-        # doesn't exhaust Supabase's 1,000-row API cap. Look back 60 days so quiet
-        # periods still have plenty of real engagement candidates.
-        lookback_ago = (now_utc - timedelta(days=60)).isoformat()
+        # Exclude non-scoring events so search_appear doesn't exhaust API pagination.
+        # Look back 21 days (7 half-lives; >21d carries <0.8% score) and paginate up to 3,000 rows.
+        lookback_ago = (now_utc - timedelta(days=21)).isoformat()
+        interactions = []
+        fetch_ok = False
+        for page_idx in range(3):
+            offset = page_idx * 1000
+            query_params = {
+                "select": "link,action,created_at",
+                "action": "not.in.(search_appear,search_query,filter_click,mood_click,feeling_lucky)",
+                "created_at": f"gte.{lookback_ago}",
+                "order": "created_at.desc",
+                "limit": "1000",
+                "offset": str(offset),
+            }
+            res = requests.get(f"{supabase_url}/rest/v1/recipe_interactions", headers=headers, params=query_params, timeout=10)
+            if res.status_code != 200:
+                if page_idx == 0:
+                    print(f"   [!] Supabase API error: {res.status_code}", flush=True)
+                break
+            fetch_ok = True
+            batch = res.json()
+            if not isinstance(batch, list) or not batch:
+                break
+            interactions.extend(batch)
+            if len(batch) < 1000:
+                break
         
-        query_params = {
-            "select": "link,action,created_at",
-            "action": "not.in.(search_appear,search_query,filter_click,mood_click,feeling_lucky)",
-            "created_at": f"gte.{lookback_ago}",
-            "order": "created_at.desc",
-            "limit": "1000"
-        }
-        
-        res = requests.get(f"{supabase_url}/rest/v1/recipe_interactions", headers=headers, params=query_params, timeout=10)
-        
-        if res.status_code == 200:
-                interactions = res.json()
+        if fetch_ok:
                 trending_events_count = len(interactions)
                 def _norm_trend_url(raw_u):
                     try:
@@ -4217,12 +4229,18 @@ try:
                                     norm_to_vid_links.setdefault(_norm_trend_url(v["recipe_url"]), []).append(yt_link)
                             mapped_vid_rows = []
                             for rr in raw_watch_rows:
-                                targets = norm_to_vid_links.get(_norm_trend_url(rr["link"]), [])
+                                raw_norm = _norm_trend_url(rr["link"])
+                                targets = norm_to_vid_links.get(raw_norm, [])
+                                if not targets:
+                                    continue
+                                is_direct_short = "youtube.com/shorts/" in raw_norm
+                                halo_weight = 1.0 if is_direct_short else (0.65 / max(1, len(targets)))
                                 for t_link in targets:
                                     mapped_vid_rows.append({
                                         "link": t_link,
                                         "action": rr["action"],
                                         "created_at_dt": rr["created_at_dt"],
+                                        "weight": halo_weight,
                                     })
                             _, vid_scores, _ = calculate_trending_map(
                                 mapped_vid_rows,
@@ -4242,7 +4260,7 @@ try:
                                 top_vid_links.add(l)
                                 if c_key:
                                     vid_creator_counts[c_key] = vid_creator_counts.get(c_key, 0) + 1
-                                if len(top_vid_links) >= 12:
+                                if len(top_vid_links) >= MAX_TRENDING:
                                     break
                             vid_score_by_id = {}
                             for v in v_list:
@@ -4356,8 +4374,21 @@ try:
                     if len(top_scored) == MAX_TRENDING:
                         break
 
-                # Pass 2: If topic deduplication left fewer than MIN_TRENDING, backfill with
-                # remaining scored candidates (ignoring topic collision) so we reach at least 7.
+                # Pass 2: If topic deduplication left fewer than MIN_TRENDING, backfill while
+                # still respecting MAX_PER_CREATOR_TRENDING first, then relaxing creator cap only if needed.
+                if len(top_scored) < MIN_TRENDING:
+                    for link in sorted_candidates:
+                        if link in accepted_links:
+                            continue
+                        curr_blog = recipe_blog_map.get(link, "")
+                        if curr_blog and accepted_creator_counts.get(curr_blog, 0) >= MAX_PER_CREATOR_TRENDING:
+                            continue
+                        top_scored.append((link, scores[link]))
+                        accepted_links.add(link)
+                        if curr_blog:
+                            accepted_creator_counts[curr_blog] = accepted_creator_counts.get(curr_blog, 0) + 1
+                        if len(top_scored) >= MIN_TRENDING:
+                            break
                 if len(top_scored) < MIN_TRENDING:
                     for link in sorted_candidates:
                         if link in accepted_links:
@@ -4369,18 +4400,31 @@ try:
 
                 trending_map = dict(top_scored)
                 print(f"   Top {len(trending_map)} trending calculated successfully (from {trending_events_count} events).", flush=True)
-        else:
-            print(f"   [!] Supabase API error: {res.status_code}", flush=True)
     else:
         print("   [!] SUPABASE_KEY secret not found. Skipping trending calculation.", flush=True)
 except Exception as e:
     print(f"   [!] Failed to calculate trending (Failsafe triggered): {e}", flush=True)
 
-# Ultimate Failsafe: Always guarantee at least MIN_TRENDING (7) trending recipes
+# Ultimate Failsafe: Always guarantee MIN_TRENDING (7) diverse trending recipes
 if len(trending_map) < MIN_TRENDING:
-    for recipe in final_pruned_list:
-        if recipe['link'] not in trending_map:
+    failsafe_blog_counts = {}
+    for link in trending_map:
+        matched = next((r for r in final_pruned_list if r['link'] == link), None)
+        b_key = (matched.get('blog_name') or '').strip().lower() if matched else ''
+        if b_key:
+            failsafe_blog_counts[b_key] = failsafe_blog_counts.get(b_key, 0) + 1
+    for cap in (1, MAX_PER_CREATOR_TRENDING, 99):
+        if len(trending_map) >= MIN_TRENDING:
+            break
+        for recipe in final_pruned_list:
+            if recipe['link'] in trending_map:
+                continue
+            b_key = (recipe.get('blog_name') or '').strip().lower()
+            if b_key and failsafe_blog_counts.get(b_key, 0) >= cap:
+                continue
             trending_map[recipe['link']] = 0.0
+            if b_key:
+                failsafe_blog_counts[b_key] = failsafe_blog_counts.get(b_key, 0) + 1
             if len(trending_map) >= MIN_TRENDING:
                 break
 
@@ -4481,7 +4525,7 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
     f.write(f"| **Total Database** | {total_in_db} | {total_new_today} new today |\n")
     f.write(f"| **Blogs Monitored** | {total_blogs_monitored} | {len(HTML_SOURCES)} HTML / {len(ALL_FEEDS)} RSS |\n")
     f.write(f"| **Active Sources** | {active_sources_count} | 5+ recipes |\n")
-    f.write(f"| **Trending Events** | {trending_events_count} | Total engagement actions in last 60 days |\n")
+    f.write(f"| **Trending Events** | {trending_events_count} | Total engagement actions in last 21 days |\n")
     f.write(f"| **WFPB / GF** | {total_wfpb} / {total_gf} | {wfpb_percent}% / {gf_percent}% |\n")
     f.write(f"| **Easy / Budget** | {total_easy} / {total_budget} | {easy_percent}% / {budget_percent}% |\n")
     ing_covered = sum(1 for r in final_pruned_list if r.get('ing'))
@@ -4498,8 +4542,8 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
     f.write("---\n\n")
     
     # NEW TRENDING FORECAST SECTION
-    f.write("### 🔥 Trending Algorithm & Forecast (Top 8)\n")
-    f.write(f"*Scores use an Exponential Decay with a {TRENDING_HALF_LIFE_DAYS:g}-day half-life (minimum {MIN_TRENDING} recipes). The forecast shows what the points will drop to in exactly 48 hours assuming absolutely zero new user interactions.*  \n\n")
+    f.write(f"### 🔥 Trending Algorithm & Forecast (Top {MAX_TRENDING})\n")
+    f.write(f"*Scores use an Exponential Decay with a {TRENDING_HALF_LIFE_DAYS:g}-day half-life (Top {MAX_TRENDING} recipes). The forecast shows what the points will drop to in exactly 48 hours assuming absolutely zero new user interactions.*  \n\n")
     f.write("| Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |\n")
     f.write("| :--- | :--- | :--- | :--- | :--- |\n")
     

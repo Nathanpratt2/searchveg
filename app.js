@@ -1910,7 +1910,7 @@ function hydrateFullData(fullData) {
     }
 
     const alreadyHydratedViaServer = Boolean(serverSearchSig && serverSearchSig === curSig && renderedCount > 0);
-    if (!alreadyHydratedViaServer && (currentContext.length === 0 || renderedCount === 0 || activeFridgeItems.length > 0 || activeSeasonMonth || (term.length > 0 && activeSort === 'relevant' && !isStrictSearch && !isShuffled))) {
+    if (!alreadyHydratedViaServer && (currentContext.length === 0 || renderedCount === 0 || activeType === 'trending' || activeFridgeItems.length > 0 || activeSeasonMonth || (term.length > 0 && activeSort === 'relevant' && !isStrictSearch && !isShuffled))) {
         resetView(filtered);
         return;
     }
@@ -2011,7 +2011,7 @@ function getLocalVideoTrendingBoosts() {
             if (!(pts > 0)) return;
             const ts = Number(ev.ts || now);
             const ageDays = Math.max(0, (now - ts) / 86400000);
-            if (ageDays > 14) return;
+            if (ageDays > 7) return;
             const decayed = pts * Math.pow(0.5, ageDays / WATCH_TREND_HALF_LIFE_DAYS);
             if (ev.id) {
                 const vid = String(ev.id);
@@ -3936,7 +3936,8 @@ function computeFilteredRecipes(overrides = null) {
         filtered.push(r);
     }
 
-    // Blend trending Watch Shorts into the Trending tab (linked videos boost their written recipe; standalone Shorts appear as Video cards)
+    // Blend trending Watch Shorts into the Trending tab inside ONE unified Top 7 (never 14)
+    const TRENDING_MAX_RESULTS = 7;
     if (!isPreviewRun && isTrendingFeed && allWatchVideos.length > 0 && !useFridge && !useSeason) {
         const includedByNorm = new Map();
         for (let i = 0; i < filtered.length; i++) {
@@ -3967,6 +3968,7 @@ function computeFilteredRecipes(overrides = null) {
             return true;
         };
 
+        const bestVideoByRecipeNorm = new Map();
         const scoredVideoCards = [];
         for (let i = 0; i < allWatchVideos.length; i++) {
             const v = allWatchVideos[i];
@@ -3993,14 +3995,25 @@ function computeFilteredRecipes(overrides = null) {
             if (v.is_trending || combinedScore >= WATCH_TREND_MIN_HOT_SCORE) {
                 const cardItem = buildWatchTrendingCardItem(v, combinedScore);
                 if (videoMatchesSecondaryFilters(cardItem)) {
-                    scoredVideoCards.push(cardItem);
+                    if (vNorm) {
+                        const prev = bestVideoByRecipeNorm.get(vNorm);
+                        if (!prev || (cardItem._effectiveTrendScore || 0) > (prev._effectiveTrendScore || 0)) {
+                            bestVideoByRecipeNorm.set(vNorm, cardItem);
+                        }
+                    } else {
+                        scoredVideoCards.push(cardItem);
+                    }
                 }
             }
         }
+        bestVideoByRecipeNorm.forEach((cardItem) => scoredVideoCards.push(cardItem));
 
-        scoredVideoCards.sort((a, b) => (b._effectiveTrendScore || 0) - (a._effectiveTrendScore || 0));
+        scoredVideoCards.sort((a, b) =>
+            ((b._effectiveTrendScore || 0) - (a._effectiveTrendScore || 0)) ||
+            String(b.date || '').localeCompare(String(a.date || ''))
+        );
 
-        // Cold-start fallback: if no standalone Short has hit trending threshold yet, surface 2 recent Shorts cleanly
+        // Cold-start fallback: if no standalone Short has hit trending threshold yet, surface 1-2 recent Shorts inside Top 7
         if (
             scoredVideoCards.length === 0 &&
             !hasSearch &&
@@ -4016,13 +4029,13 @@ function computeFilteredRecipes(overrides = null) {
                 .map(r => r._effectiveTrendScore ?? r.trending_score ?? 0)
                 .sort((a, b) => b - a);
             const anchorScore = writtenScores.length >= 4
-                ? Math.max(WATCH_TREND_MIN_HOT_SCORE, writtenScores[Math.min(3, writtenScores.length - 1)] - 0.05)
+                ? Math.max(WATCH_TREND_MIN_HOT_SCORE, writtenScores[Math.min(4, writtenScores.length - 1)] - 0.05)
                 : WATCH_TREND_MIN_HOT_SCORE;
             const seenCreators = new Set();
             const recentPool = allWatchVideos
                 .filter(v => v && v.id && !(v.recipe_url && includedByNorm.has(normalizeRecipeUrlForVideo(v.recipe_url))))
                 .slice()
-                .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+                .sort((a, b) => ((b.pop || 0) - (a.pop || 0)) || String(b.published || '').localeCompare(String(a.published || '')));
             for (let i = 0; i < recentPool.length && scoredVideoCards.length < 2; i++) {
                 const v = recentPool[i];
                 if (seenCreators.has(v.creator)) continue;
@@ -4031,18 +4044,36 @@ function computeFilteredRecipes(overrides = null) {
             }
         }
 
-        const topVideoCards = [];
-        const videoCreatorCounts = new Map();
-        for (let i = 0; i < scoredVideoCards.length && topVideoCards.length < 6; i++) {
-            const card = scoredVideoCards[i];
-            const creatorKey = String(card.blog_name || '').trim().toLowerCase();
-            if (creatorKey && (videoCreatorCounts.get(creatorKey) || 0) >= 2) continue;
-            topVideoCards.push(card);
-            if (creatorKey) videoCreatorCounts.set(creatorKey, (videoCreatorCounts.get(creatorKey) || 0) + 1);
+        const unifiedPool = [...filtered, ...scoredVideoCards].sort((a, b) =>
+            ((b._effectiveTrendScore ?? b.trending_score ?? 0) - (a._effectiveTrendScore ?? a.trending_score ?? 0)) ||
+            String(b.date || '').localeCompare(String(a.date || ''))
+        );
+        const picked = [];
+        const pickedSet = new Set();
+        const unifiedCreatorCounts = new Map();
+        let pickedVideoCount = 0;
+        const maxVideoInSeven = filtered.length >= 5 ? 2 : TRENDING_MAX_RESULTS;
+
+        for (let i = 0; i < unifiedPool.length && picked.length < TRENDING_MAX_RESULTS; i++) {
+            const item = unifiedPool[i];
+            if (item._isWatchVideo && pickedVideoCount >= maxVideoInSeven) continue;
+            const cKey = String((BLOG_DISPLAY_MAP[item.blog_name] || item.blog_name || '')).trim().toLowerCase();
+            if (cKey && (unifiedCreatorCounts.get(cKey) || 0) >= 2) continue;
+            picked.push(item);
+            pickedSet.add(item);
+            if (item._isWatchVideo) pickedVideoCount++;
+            if (cKey) unifiedCreatorCounts.set(cKey, (unifiedCreatorCounts.get(cKey) || 0) + 1);
         }
-        for (let i = 0; i < topVideoCards.length; i++) {
-            filtered.push(topVideoCards[i]);
+        if (picked.length < TRENDING_MAX_RESULTS) {
+            for (let i = 0; i < unifiedPool.length && picked.length < TRENDING_MAX_RESULTS; i++) {
+                const item = unifiedPool[i];
+                if (pickedSet.has(item)) continue;
+                picked.push(item);
+                pickedSet.add(item);
+            }
         }
+        filtered.length = 0;
+        for (let i = 0; i < picked.length; i++) filtered.push(picked[i]);
     }
 
     if (!isPreviewRun) {
@@ -4053,8 +4084,12 @@ function computeFilteredRecipes(overrides = null) {
             );
         } else if (effType === 'trending') {
             filtered.sort((a, b) =>
-                ((b._effectiveTrendScore ?? b.trending_score ?? 0) - (a._effectiveTrendScore ?? a.trending_score ?? 0))
+                ((b._effectiveTrendScore ?? b.trending_score ?? 0) - (a._effectiveTrendScore ?? a.trending_score ?? 0)) ||
+                String(b.date || '').localeCompare(String(a.date || ''))
             );
+            if (!useFridge && !useSeason && filtered.length > TRENDING_MAX_RESULTS) {
+                filtered.length = TRENDING_MAX_RESULTS;
+            }
         } else if (term.length > 0 && !isStrictSearch && activeSort === 'relevant') {
             const qTokens = term.split(/\s+/).filter(Boolean);
             const scored = filtered.map((recipe, idx) => ({
