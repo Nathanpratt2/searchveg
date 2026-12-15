@@ -6,7 +6,6 @@
     <title>Steamy Vegan Vegan Recipes (207) | SearchVeg</title>
     <meta name="description" content="Steamy Vegan: Cozy one-pot lentil dals, lasagna soups, and warming comfort bowls. Browse 207 indexed recipes on SearchVeg.">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="#4D7320">
     <link rel="canonical" href="https://searchveg.com/creators/steamy-vegan/">
     <meta property="og:title" content="Steamy Vegan Vegan Recipes | SearchVeg">
     <meta property="og:description" content="Cozy one-pot lentil dals, lasagna soups, and warming comfort bowls.">
@@ -17,12 +16,13 @@
     <meta name="twitter:title" content="Steamy Vegan Vegan Recipes | SearchVeg">
     <meta name="twitter:description" content="Cozy one-pot lentil dals, lasagna soups, and warming comfort bowls.">
     <meta name="twitter:image" content="https://steamyvegan.com/wp-content/uploads/2026/12/butter-chicken-soup.png">
+    <meta name="theme-color" content="#4D7320">
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="apple-touch-icon" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/style.css?v=3.9">
+    <link rel="stylesheet" href="/style.css?v=4.2">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Steamy Vegan Vegan Recipes", "description": "Cozy one-pot lentil dals, lasagna soups, and warming comfort bowls.", "url": "https://searchveg.com/creators/steamy-vegan/", "mainEntity": {"@type": "ItemList", "numberOfItems": 24, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://steamyvegan.com/vegan-butter-chicken-soup/", "name": "Vegan Butter Chicken Soup"}, {"@type": "ListItem", "position": 2, "url": "https://steamyvegan.com/cheddar-onion-lentil-patties/", "name": "Cheddar Onion Lentil Patties"}, {"@type": "ListItem", "position": 3, "url": "https://steamyvegan.com/lentil-mushroom-stew/", "name": "Lentil Mushroom Stew"}, {"@type": "ListItem", "position": 4, "url": "https://steamyvegan.com/chickpea-pizza-crust/", "name": "Chickpea Pizza Crust"}, {"@type": "ListItem", "position": 5, "url": "https://steamyvegan.com/red-lentil-dal/", "name": "Red Lentil Dal (One Pot!)"}, {"@type": "ListItem", "position": 6, "url": "https://steamyvegan.com/bang-bang-tofu/", "name": "Bang Bang Tofu"}, {"@type": "ListItem", "position": 7, "url": "https://steamyvegan.com/white-lasagna-soup/", "name": "White Lasagna Soup (With Lentils!)"}, {"@type": "ListItem", "position": 8, "url": "https://steamyvegan.com/maple-pecan-overnight-oats/", "name": "Maple Pecan Overnight Oats"}, {"@type": "ListItem", "position": 9, "url": "https://steamyvegan.com/dubu-jorim/", "name": "Dubu Jorim (Korean Spicy Braised Tofu)"}, {"@type": "ListItem", "position": 10, "url": "https://steamyvegan.com/marry-me-lentil-soup/", "name": "Marry Me Lentil Soup"}, {"@type": "ListItem", "position": 11, "url": "https://steamyvegan.com/smoky-baked-black-beans/", "name": "Smoky Baked Black Beans"}, {"@type": "ListItem", "position": 12, "url": "https://steamyvegan.com/tofu-turkey/", "name": "Tofu Turkey and Gravy"}]}}</script>
 </head>
 <body>
@@ -64,10 +64,6 @@
         <a href="/about/">About</a>
     </div>
     <div class="nav-actions">
-        <a href="/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            <span>Watch</span>
-        </a>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
@@ -83,23 +79,6 @@
     </div>
 </header>
 <section class="creator-shorts-strip" aria-label="Recent Recipe Shorts">
-    <style>
-        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
-        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
-        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
-        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
-        .creator-shorts-head a:hover{text-decoration:underline;}
-        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
-        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
-        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
-        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
-        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
-        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
-        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
-        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
-    </style>
     <div class="creator-shorts-head">
         <h2>▶ Recent Recipe Shorts</h2>
         <a href="/watch/?v=ljnfJXmY95A">Open in Watch →</a>
@@ -468,6 +447,8 @@
                 <h3 class="footer-heading">Explore SearchVeg</h3>
                 <ul>
                     <li><a href="/watch/">Watch Vegan Shorts</a></li>
+                    <li><a href="/match/">Meal Match Game</a></li>
+                    <li><a href="/meal-plan/">Weekly Meal Planner</a></li>
                     <li><a href="/creators/">100+ Creators</a></li>
                     <li><a href="/blog/">Blog</a></li>
                     <li><a href="/about/">About SearchVeg</a></li>
@@ -501,6 +482,6 @@ syncThemeBtn();
 if(tb)tb.addEventListener('click',()=>{document.body.classList.toggle('dark-mode');const dk=document.body.classList.contains('dark-mode');if(dk)localStorage.setItem('theme','dark');else localStorage.removeItem('theme');if(li)li.src=dk?'/default_darkmode.png?v=2.1':'/default.png?v=2.1';syncThemeBtn();});
 </script>
 <script src="/capacitor-bridge.js?v=1.0"></script>
-<script src="/mobile-nav.js?v=1.2" defer></script>
+<script src="/mobile-nav.js?v=1.3" defer></script>
 </body>
 </html>

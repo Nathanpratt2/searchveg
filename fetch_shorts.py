@@ -736,6 +736,15 @@ def classify_video(
     if any(k in hay for k in ("5 minute", "5-minute", "10 minute", "10-minute", "15 minute", "15-minute", "20 minute", "20-minute", "quick", "3 ingredient", "3-ingredient", "4 ingredient", "5 ingredient", "easy")):
         cats.append("quick")
 
+    travel_kws = taxonomy.get("TRAVEL_KEYWORDS", [])
+    travel_excludes = taxonomy.get("TRAVEL_EXCLUDE_KEYWORDS", [])
+    if (matched_recipe and (matched_recipe.get("m", 0) & 1024)) or (
+        travel_kws
+        and any(k in t_comb for k in travel_kws)
+        and not any(ex in t_comb for ex in travel_excludes)
+    ):
+        cats.append("travel")
+
     return cats or ["snack"]
 
 

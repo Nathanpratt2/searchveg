@@ -264,6 +264,7 @@ const MASK_COMFORT = 64;
 const MASK_IMPRESS = 128;
 const MASK_COZY = 256;
 const MASK_SNACK = 512;
+const MASK_TRAVEL = 1024;
 
 const SNACK_ALWAYS_KWS = [
   'dip', 'hummus', 'salsa', 'guacamole', 'dressing', 'smoothie', 'latte',
@@ -336,6 +337,12 @@ function computeMasksForServer(recipe, tax) {
   if (tax.MOOD_KEYWORDS.Comfort.some((k) => title.includes(k) || blog.includes(k))) m |= MASK_COMFORT;
   if (tax.MOOD_KEYWORDS.Impress.some((k) => title.includes(k) || blog.includes(k))) m |= MASK_IMPRESS;
   if (tax.MOOD_KEYWORDS.Cozy.some((k) => title.includes(k) || blog.includes(k))) m |= MASK_COZY;
+
+  const travelKws = tax.TRAVEL_KEYWORDS || [];
+  const travelExcludes = tax.TRAVEL_EXCLUDE_KEYWORDS || [];
+  if (travelKws.some((k) => title.includes(k)) && !travelExcludes.some((ex) => title.includes(ex))) {
+    m |= MASK_TRAVEL;
+  }
 
   let cz = 0;
   for (const [cname, bit] of Object.entries(tax.CUISINE_BITS)) {
@@ -599,6 +606,7 @@ function filterRecipesFromQuery(recipes, query) {
     if (type === 'meal' && !(m & MASK_MEAL)) return false;
     if (type === 'sweet' && !(m & MASK_SWEET)) return false;
     if (type === 'snack' && !(m & MASK_SNACK)) return false;
+    if (type === 'travel' && !(m & MASK_TRAVEL)) return false;
     if (type && SEASONAL_EVENT_KEYWORDS[type]) {
       const tLow = (r.title || '').toLowerCase().replace(/-/g, ' ');
       const kws = SEASONAL_EVENT_KEYWORDS[type];
@@ -614,7 +622,11 @@ function filterRecipesFromQuery(recipes, query) {
 
     if (tags.length > 0) {
       const rTags = r.special_tags || [];
-      const matchesAllTags = tags.every((t) => (t === 'Protein' ? Boolean(m & MASK_PROTEIN) : rTags.includes(t)));
+      const matchesAllTags = tags.every((t) => {
+        if (t === 'Protein') return Boolean(m & MASK_PROTEIN);
+        if (t === 'Travel') return Boolean(m & MASK_TRAVEL);
+        return rTags.includes(t);
+      });
       if (!matchesAllTags) return false;
     }
 
@@ -635,6 +647,7 @@ function filterRecipesFromQuery(recipes, query) {
         if (md === 'Comfort') return Boolean(m & MASK_COMFORT);
         if (md === 'Impress') return Boolean(m & MASK_IMPRESS);
         if (md === 'Cozy') return Boolean(m & MASK_COZY);
+        if (md === 'Travel') return Boolean(m & MASK_TRAVEL);
         return false;
       });
       if (!matchesMood) return false;
@@ -822,6 +835,9 @@ app.get(['/', '/index.html'], (req, res, next) => {
       } else if (type === 'snack') {
         title = 'Vegan Snacks, Sides & Drinks | SearchVeg';
         desc = 'Discover vegan dips, sauces, sides, breads, snacks, and plant-based drinks.';
+      } else if (type === 'travel') {
+        title = 'Travel-Friendly Vegan Recipes | SearchVeg';
+        desc = 'Portable, packable vegan meals, wraps, sandwiches, bars, and snacks that are easy to eat while travelling.';
       } else if (type === 'holiday') {
         title = 'Vegan Holiday Recipes & Baking | SearchVeg';
         desc = 'Festive plant-based mains, roasts, gingerbread, cookies, and winter holiday recipes.';
@@ -837,8 +853,13 @@ app.get(['/', '/index.html'], (req, res, next) => {
         desc = `Explore the best plant-based ${primary} recipes updated daily.`;
       } else if (tag) {
         const primary = String(tag).split(',')[0];
-        title = `${primary} Vegan Recipes | SearchVeg`;
-        desc = `Top ${primary} vegan recipes curated daily across 100+ creators.`;
+        if (primary === 'Travel') {
+          title = 'Travel-Friendly Vegan Recipes | SearchVeg';
+          desc = 'Portable, packable vegan meals, wraps, sandwiches, bars, and snacks that are easy to eat while travelling.';
+        } else {
+          title = `${primary} Vegan Recipes | SearchVeg`;
+          desc = `Top ${primary} vegan recipes curated daily across 100+ creators.`;
+        }
       } else if (diet) {
         const primary = String(diet).split(',')[0];
         title = `${primary} Vegan Recipes | SearchVeg`;
@@ -1062,6 +1083,8 @@ app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
         comfort: 'comfort',
         cozy: 'cozy',
         fresh: 'fresh',
+        travel: 'travel-friendly',
+        'travel-friendly': 'travel-friendly',
       };
       const adjs = [];
       const cuis = [];
@@ -1189,6 +1212,7 @@ const WATCH_CAT_SLUG_MAP = {
   sweets: 'sweet',
   'high-protein': 'protein',
   quick: 'quick',
+  travel: 'travel',
 };
 
 const WATCH_TOPIC_META = {
@@ -1334,6 +1358,14 @@ const WATCH_CAT_META = {
     title: 'Quick & Easy Vegan Recipe Shorts | SearchVeg Watch',
     desc: 'Bite-sized 15-minute and 5-ingredient vegan cooking Shorts from top plant-based creators on SearchVeg.',
   },
+  travel: {
+    key: 'travel',
+    path: '/watch/travel/',
+    label: 'Travel & On-the-Go',
+    heading: 'Travel-Friendly Vegan Recipe Shorts',
+    title: 'Travel & On-the-Go Vegan Recipe Shorts | SearchVeg Watch',
+    desc: 'Watch portable vegan wraps, sandwiches, bars, snacks, and packable recipes easy to eat while travelling on SearchVeg.',
+  },
 };
 
 function findMatchedRecipeForVideo(video) {
@@ -1354,6 +1386,7 @@ function buildWatchTopicNavHtml() {
                     <a href="/watch/desserts/">Vegan Desserts Shorts</a>
                     <a href="/watch/high-protein/">High-Protein Vegan Shorts</a>
                     <a href="/watch/quick/">Quick Vegan Shorts</a>
+                    <a href="/watch/travel/">Travel Vegan Shorts</a>
                     ${topicLinks}
                 </nav>`;
 }
@@ -1881,23 +1914,6 @@ function buildShortsStripHtml({ heading, ctaHref, ctaLabel, shorts, ariaLabel })
 
   return `
 <section class="creator-shorts-strip" aria-label="${escHtmlAttr(ariaLabel || heading)}">
-    <style>
-        .creator-shorts-strip{max-width:1180px;margin:0 auto 28px auto;padding:0 16px;}
-        .creator-shorts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
-        .creator-shorts-head h2{margin:0;font-size:1.15rem;color:var(--text-main);display:flex;align-items:center;gap:8px;}
-        .creator-shorts-head a{font-size:0.88rem;font-weight:600;color:var(--accent-color);text-decoration:none;}
-        .creator-shorts-head a:hover{text-decoration:underline;}
-        .creator-shorts-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;}
-        .creator-short-card{flex:0 0 148px;scroll-snap-align:start;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:5px;}
-        .creator-short-thumb{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#111;border:1px solid var(--input-border);box-shadow:0 4px 14px rgba(0,0,0,0.12);}
-        .creator-short-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.2s ease;}
-        .creator-short-card:hover .creator-short-thumb img{transform:scale(1.04);}
-        .creator-short-play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:rgba(12,15,11,0.78);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.28);}
-        .creator-short-title{font-size:0.82rem;font-weight:600;line-height:1.3;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-        .creator-short-creator{font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-        .creator-written-head{max-width:1180px;margin:0 auto 14px auto;padding:0 16px;}
-        .creator-written-head h2{margin:0;font-size:1.15rem;color:var(--text-main);}
-    </style>
     <div class="creator-shorts-head">
         <h2>${escHtmlAttr(heading)}</h2>
         <a href="${escHtmlAttr(ctaHref)}">${escHtmlAttr(ctaLabel)}</a>
@@ -2008,6 +2024,7 @@ const HUB_TO_WATCH_RULE = {
   'summer-salads-grilling': { keywords: ['salad', 'slaw', 'bowl'], path: '/watch/salad/', label: 'Watch Salad Shorts →', heading: '▶ Watch Fresh Vegan Salad Shorts' },
   'trending': { cat: 'all', path: '/watch/', label: 'Open Watch Feed →', heading: '▶ Watch Trending Vegan Recipe Shorts' },
   'in-season': { cat: 'all', path: '/watch/', label: 'Open Watch Feed →', heading: '▶ Watch Fresh Vegan Recipe Shorts' },
+  'travel': { cat: 'travel', path: '/watch/travel/', label: 'Watch Travel Shorts →', heading: '▶ Watch Travel-Friendly Vegan Shorts' },
 };
 
 app.get(['/vegan/:slug', '/vegan/:slug/', '/vegan/:slug/index.html'], (req, res, next) => {
@@ -2314,6 +2331,7 @@ function findSimilarRecipesForServer(target, recipes, tax, limit = 8, minScore =
     if ((tMasks.m & MASK_COZY) && (cMasks.m & MASK_COZY)) score += 4;
     if ((tMasks.m & MASK_COMFORT) && (cMasks.m & MASK_COMFORT)) score += 4;
     if ((tMasks.m & MASK_FRESH) && (cMasks.m & MASK_FRESH)) score += 4;
+    if ((tMasks.m & MASK_TRAVEL) && (cMasks.m & MASK_TRAVEL)) score += 4;
 
     const cBlog = blogDisplay[cand.blog_name] || cand.blog_name;
     if (cBlog !== tBlog) score += 12;

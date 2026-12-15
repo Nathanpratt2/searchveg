@@ -25,6 +25,7 @@
     const MASK_COMFORT = 64;
     const MASK_COZY = 256;
     const MASK_SNACK = 512;
+    const MASK_TRAVEL = 1024;
 
     const CUISINE_BITS = {
         Italian: 1,
@@ -482,6 +483,7 @@
         if (cats.includes('sweet')) m |= MASK_SWEET;
         if (cats.includes('snack')) m |= MASK_SNACK;
         if (cats.includes('protein')) m |= MASK_PROTEIN;
+        if (cats.includes('travel')) m |= MASK_TRAVEL;
         if (/\b(almond|cashew|walnut|pecan|peanut|pistachio|hazelnut|macadamia|pine nut|nut butter)\b/.test(haystack)) {
             m |= MASK_HAS_NUT;
         }
@@ -607,6 +609,8 @@
         for (const t of setupState.tags) {
             if (t === 'Protein') {
                 if (!(m & MASK_PROTEIN)) return false;
+            } else if (t === 'Travel') {
+                if (!(m & MASK_TRAVEL)) return false;
             } else if (!rTags.includes(t)) {
                 return false;
             }
@@ -647,7 +651,7 @@
         else if (cuisines.length > 1) parts.push(`${cuisines[0]} +${cuisines.length - 1}`);
 
         const extras = [...setupState.tags, ...setupState.diets, ...setupState.moods];
-        extras.slice(0, 2).forEach((x) => parts.push(x === 'Protein' ? 'High Protein' : x));
+        extras.slice(0, 2).forEach((x) => parts.push(x === 'Protein' ? 'High Protein' : (x === 'Travel' ? 'Travel-Friendly' : x)));
         if (extras.length > 2) parts.push(`+${extras.length - 2}`);
 
         return parts.join(' · ').slice(0, 58);

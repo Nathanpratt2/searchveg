@@ -13,6 +13,7 @@ MASK_COMFORT = 64
 MASK_IMPRESS = 128
 MASK_COZY = 256
 MASK_SNACK = 512
+MASK_TRAVEL = 1024
 
 FREE_NEGATION_RE = re.compile(
     r"\b(?:nut|peanut|almond|cashew|walnut|pecan|hazelnut|pistachio|macadamia|soy|soya|tofu|gluten|dairy|oil|sugar)[-\s]?free\b",
@@ -325,6 +326,11 @@ def compute_recipe_masks(recipe, taxonomy):
     if any(k in title or k in blog for k in moods["Cozy"]):
         m |= MASK_COZY
 
+    travel_kws = taxonomy.get("TRAVEL_KEYWORDS", [])
+    travel_excludes = taxonomy.get("TRAVEL_EXCLUDE_KEYWORDS", [])
+    if any(k in title for k in travel_kws) and not any(ex in title for ex in travel_excludes):
+        m |= MASK_TRAVEL
+
     cz = 0
     cuisine_bits = taxonomy["CUISINE_BITS"]
     for cname, bit in cuisine_bits.items():
@@ -463,6 +469,9 @@ def filter_recipes_by_category(recipes, cat, taxonomy):
             if val == "Protein":
                 if m & MASK_PROTEIN:
                     out.append(r)
+            elif val == "Travel":
+                if m & MASK_TRAVEL:
+                    out.append(r)
             elif val in tags:
                 out.append(r)
         elif kind == "diet":
@@ -492,6 +501,10 @@ def filter_recipes_by_category(recipes, cat, taxonomy):
                         if not (m & MASK_PROTEIN):
                             ok = False
                             break
+                    elif tg == "Travel":
+                        if not (m & MASK_TRAVEL):
+                            ok = False
+                            break
                     elif tg not in tags:
                         ok = False
                         break
@@ -500,6 +513,9 @@ def filter_recipes_by_category(recipes, cat, taxonomy):
                 matched_any = False
                 for tg in cat["any_tags"]:
                     if tg == "Protein" and (m & MASK_PROTEIN):
+                        matched_any = True
+                        break
+                    if tg == "Travel" and (m & MASK_TRAVEL):
                         matched_any = True
                         break
                     if tg in tags:

@@ -13,15 +13,15 @@ const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf-8');
 const appJs = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf-8');
 
 // 1. Structural assertions: modularization, unified CSS v3.6, SW cache v10, seasonal themes, and UI polish hooks
-assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.8"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.8');
-assert.ok(indexHtml.includes('/style.css?v=4.1'), 'index.html must load /style.css?v=4.1');
+assert.ok(indexHtml.includes('<script src="/capacitor-bridge.js?v=1.0"></script>') && indexHtml.includes('<script src="/app.js?v=3.9"></script>'), 'index.html must load /capacitor-bridge.js?v=1.0 and /app.js?v=3.9');
+assert.ok(indexHtml.includes('/style.css?v=4.2'), 'index.html must load /style.css?v=4.2');
 assert.ok(indexHtml.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover for Android safe areas');
 assert.ok(indexHtml.includes('Fraunces') && indexHtml.includes('Plus+Jakarta+Sans'), 'index.html must load Fraunces + Plus Jakarta Sans font pairing');
 assert.ok(indexHtml.includes('class="footer-grid"'), 'index.html must render 4-column structured footer');
 assert.ok(indexHtml.includes('class="tools-bar"'), 'index.html must split secondary kitchen tools into .tools-bar');
 assert.ok(!indexHtml.includes('id="luckyBtn"') && indexHtml.indexOf('id="savedBtn"') < indexHtml.indexOf('id="shuffleIconBtn"') && indexHtml.includes('🔀 Shuffle'), 'index.html must omit luckyBtn and place spelled-out Shuffle after Saved in .tools-bar');
 assert.ok(indexHtml.includes('id="resultsBar"'), 'index.html must include #resultsBar');
-assert.ok(indexHtml.includes('id="snacksBtn"'), 'index.html must include Snacks & Sides button');
+assert.ok(indexHtml.includes('id="snacksBtn"') && indexHtml.includes('id="travelBtn"'), 'index.html must include Snacks & Sides and Travel buttons');
 assert.ok(indexHtml.includes('id="fridgeBtn"') && indexHtml.includes('id="fridgeAddBtn"') && indexHtml.includes('id="fridgeSelectedRow"') && indexHtml.includes("Enter a few ingredients you already have. We'll rank recipes by best pantry match."), 'index.html must include Fridge button, + Add button, selected chips row, and updated subtitle');
 assert.ok(indexHtml.includes('id="seasonalBtn"'), 'index.html must include In Season button');
 assert.ok(indexHtml.includes('id="seasonalPanel"'), 'index.html must include In Season panel');
@@ -36,14 +36,14 @@ assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must inclu
 assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include autocomplete container');
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
-assert.ok(indexHtml.includes('class="watch-subtle-cue"') && indexHtml.includes('class="mobile-watch-link"'), 'index.html must include subtle Watch discovery cue and mobile Watch nav link');
+assert.ok(indexHtml.includes('class="watch-subtle-cue"') && !indexHtml.includes('class="mobile-watch-link"'), 'index.html must include subtle Watch discovery cue and omit dead mobile-watch-link markup');
 const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
-assert.ok(styleCssSrc.includes('.mobile-watch-link:visited') && styleCssSrc.includes('.watch-subtle-cue:visited'), 'style.css must explicitly style visited Watch links');
+assert.ok(styleCssSrc.includes('.watch-subtle-cue:visited') && !styleCssSrc.includes('.mobile-watch-link'), 'style.css must style visited Watch cue and omit dead mobile-watch-link rules');
 assert.ok(styleCssSrc.includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'style.css mobile bottom nav must use 5 columns');
 assert.ok(indexHtml.length < 44000, `index.html should stay slim (<44KB), got ${indexHtml.length}`);
-assert.ok(swJs.includes("'/app.js?v=3.8'"), 'sw.js must precache /app.js?v=3.8');
-assert.ok(swJs.includes("'/style.css?v=4.1'"), 'sw.js must precache /style.css?v=4.1');
+assert.ok(swJs.includes("'/app.js?v=3.9'"), 'sw.js must precache /app.js?v=3.9');
+assert.ok(swJs.includes("'/style.css?v=4.2'"), 'sw.js must precache /style.css?v=4.2');
 assert.ok(swJs.includes("'/capacitor-bridge.js?v=1.0'"), 'sw.js must precache /capacitor-bridge.js?v=1.0');
 assert.ok(swJs.includes("'/vegan/in-season/'"), 'sw.js must precache /vegan/in-season/');
 assert.ok(swJs.includes("'/vegan/ingredients/'"), 'sw.js must precache /vegan/ingredients/');
@@ -129,6 +129,7 @@ const MASK_COMFORT = 64;
 const MASK_IMPRESS = 128;
 const MASK_COZY = 256;
 const MASK_SNACK = 512;
+const MASK_TRAVEL = 1024;
 const SNACK_ALWAYS_KWS = [
   'dip', 'hummus', 'salsa', 'guacamole', 'dressing', 'smoothie', 'latte',
   'cocktail', 'mocktail', 'crackers', 'popcorn', 'granola',
@@ -185,6 +186,12 @@ function jsComputeMasks(r, tax) {
   if (tax.MOOD_KEYWORDS.Impress.some((k) => title.includes(k) || blog.includes(k))) m |= MASK_IMPRESS;
   if (tax.MOOD_KEYWORDS.Cozy.some((k) => title.includes(k) || blog.includes(k))) m |= MASK_COZY;
 
+  const travelKws = tax.TRAVEL_KEYWORDS || [];
+  const travelExcludes = tax.TRAVEL_EXCLUDE_KEYWORDS || [];
+  if (travelKws.some((k) => title.includes(k)) && !travelExcludes.some((ex) => title.includes(ex))) {
+    m |= MASK_TRAVEL;
+  }
+
   let cz = 0;
   for (const [cname, bit] of Object.entries(tax.CUISINE_BITS)) {
     const kws = tax.CUISINE_KEYWORDS[cname] || [];
@@ -220,13 +227,11 @@ for (const route of pagesToCheck) {
   const res = await fetch(`${BASE}${route}`);
   assert.equal(res.status, 200, `Expected 200 for ${route}`);
   const html = await res.text();
-  const expectedCss = (route === '/' || route === '/privacy/') ? '/style.css?v=4.1' : (route === '/creators/' || route === '/blog/' || route === '/about/') ? '/style.css?v=3.9' : '/style.css?v=3.2';
-  assert.ok(html.includes(expectedCss), `${route} must load ${expectedCss}`);
-  if (route === '/creators/' || route === '/blog/' || route === '/about/') {
-    assert.ok(html.includes('Fraunces') && html.includes('Plus+Jakarta+Sans'), `${route} must load Fraunces + Plus Jakarta Sans font pairing`);
-    assert.ok(html.includes('seasonalLogoAccent') && html.includes('theme-'), `${route} must match homepage seasonal theme hooks`);
-    assert.ok(html.includes('class="site-footer"'), `${route} must render unified site footer`);
-  }
+  assert.ok(html.includes('/style.css?v=4.2'), `${route} must load /style.css?v=4.2`);
+  assert.ok(html.includes('/mobile-nav.js?v=1.3'), `${route} must load /mobile-nav.js?v=1.3`);
+  assert.ok(html.includes('Fraunces') && html.includes('Plus+Jakarta+Sans'), `${route} must load Fraunces + Plus Jakarta Sans font pairing`);
+  assert.ok(html.includes('seasonalLogoAccent') && html.includes('theme-'), `${route} must match homepage seasonal theme hooks`);
+  assert.ok(html.includes('class="site-footer"'), `${route} must render unified site footer`);
   assert.ok(html.includes('/watch/'), `${route} must include /watch/ in navigation`);
   assert.ok(html.includes('/blog/'), `${route} must include /blog/ in navigation`);
   assert.ok(html.includes('id="themeToggleBtn"'), `${route} must include visible dark-mode toggle`);
@@ -241,7 +246,7 @@ for (const route of pagesToCheck) {
     assert.ok(html.includes('12-Month Seasonal Vegan Produce Guide'), 'Seasonal hub must render 12-month guide');
   }
 }
-console.log(`✓ Unified nav, CSS v3.6/v3.1, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
+console.log(`✓ Unified nav, CSS v4.2, Fraunces + seasonal hooks, FAQPage hubs, Ingredients Directory & In-Season verified across ${pagesToCheck.length} routes`);
 
 const spotRes = await fetch(`${BASE}/spotlight.json`);
 assert.equal(spotRes.status, 200);
@@ -370,11 +375,16 @@ assert.equal(veganuaryApiRes.status, 200);
 const veganuaryApiData = await veganuaryApiRes.json();
 assert.ok(veganuaryApiData.total > 500 && veganuaryApiData.recipes.length === 6, `Expected >500 veganuary recipes, got ${veganuaryApiData.total}`);
 
+const travelApiRes = await fetch(`${BASE}/api/search?tag=Travel&limit=6`);
+assert.equal(travelApiRes.status, 200);
+const travelApiData = await travelApiRes.json();
+assert.ok(travelApiData.total > 1000 && travelApiData.recipes.length === 6, `Expected >1000 travel recipes, got ${travelApiData.total}`);
+
 // Watch (YouTube Shorts) page, feed, dynamic SEO/JSON-LD, Topic Hubs, 1200x630 OG Cards, Video RSS, IndexNow & Peek API checks
 const watchRes = await fetch(`${BASE}/watch/`);
 assert.equal(watchRes.status, 200, 'Expected 200 for /watch/');
 const watchHtml = await watchRes.text();
-assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.3') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.3, and capacitor-bridge.js?v=1.0');
+assert.ok(watchHtml.includes('/watch/watch.css?v=2.4') && watchHtml.includes('/watch/watch.js?v=3.4') && watchHtml.includes('/capacitor-bridge.js?v=1.0'), '/watch/ must load watch.css?v=2.4, watch.js?v=3.4, and capacitor-bridge.js?v=1.0');
 const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf-8');
 assert.ok(notFoundHtml.includes('/watch/?') && notFoundHtml.includes("params.set('slug', seg)"), '404.html must redirect static /watch/<slug>/ paths cleanly');
 assert.ok(watchHtml.includes('is-android') && watchHtml.includes('--watch-vh'), '/watch/ must detect Android and sync --watch-vh early');
@@ -384,13 +394,17 @@ assert.ok(watchCssSrc.includes('.watch-search') && watchCssSrc.includes('.watch-
 assert.ok(
   watchHtml.includes('id="watchFeed"') &&
     watchHtml.includes('id="watchChips"') &&
+    watchHtml.includes('data-cat="travel"') &&
     watchHtml.includes('id="watchSearchInput"') &&
     watchHtml.includes('id="watchPeekOverlay"') &&
     watchHtml.includes('data-topic="tofu"') &&
     watchHtml.includes('data-topic="asian"') &&
     !watchHtml.includes('id="shuffleFeedBtn"'),
-  '/watch/ must render watchFeed, compact search bar, expanded topic chips, Recipe Peek drawer, and no Shuffle button'
+  '/watch/ must render watchFeed, Travel category chip, compact search bar, expanded topic chips, Recipe Peek drawer, and no Shuffle button'
 );
+
+const watchTravelRes = await fetch(`${BASE}/watch/travel/`);
+assert.equal(watchTravelRes.status, 200, 'Expected 200 for /watch/travel/');
 assert.ok(
   watchHtml.includes('"@type":"CollectionPage"') &&
     watchHtml.includes('"@type":"WebApplication"') &&
@@ -690,7 +704,7 @@ assert.ok(
   mealPlanHtml.includes('id="mpDaysGrid"') &&
     mealPlanHtml.includes('id="mpGroceryBody"') &&
     mealPlanHtml.includes('id="mpPickerResults"') &&
-    mealPlanHtml.includes('/meal-plan/meal-plan.js?v=1.0'),
+    mealPlanHtml.includes('/meal-plan/meal-plan.js?v=1.1'),
   '/meal-plan/ must render weekly board, aisle grocery list, recipe picker, and meal-plan.js'
 );
 
@@ -712,7 +726,7 @@ assert.ok(
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
     matchHtml.includes('id="dmIncludeVideosToggle" role="switch" aria-checked="true" checked') &&
     matchHtml.includes('/match/match.css?v=1.8') &&
-    matchHtml.includes('/match/match.js?v=2.3') &&
+    matchHtml.includes('/match/match.js?v=2.4') &&
     matchHtml.includes('id="dmMoreCardsModal"') &&
     matchHtml.includes('Meal Match') &&
     !matchHtml.includes('Dinner Match') &&

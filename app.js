@@ -11,6 +11,7 @@ const MASK_COMFORT = 64;
 const MASK_IMPRESS = 128;
 const MASK_COZY = 256;
 const MASK_SNACK = 512;
+const MASK_TRAVEL = 1024;
 
 const SNACK_ALWAYS_KWS = [
     'dip', 'hummus', 'salsa', 'guacamole', 'dressing', 'smoothie', 'latte',
@@ -92,6 +93,12 @@ function computeLegacyMasks(recipe) {
     if (moods.Comfort.some(k => t.includes(k) || b.includes(k))) m |= MASK_COMFORT;
     if (moods.Impress.some(k => t.includes(k) || b.includes(k))) m |= MASK_IMPRESS;
     if (moods.Cozy.some(k => t.includes(k) || b.includes(k))) m |= MASK_COZY;
+
+    const travelKws = sharedTaxonomy.TRAVEL_KEYWORDS || [];
+    const travelExcludes = sharedTaxonomy.TRAVEL_EXCLUDE_KEYWORDS || [];
+    if (travelKws.some(k => t.includes(k)) && !travelExcludes.some(ex => t.includes(ex))) {
+        m |= MASK_TRAVEL;
+    }
 
     let cz = 0;
     for (const [cname, bit] of Object.entries(CUISINE_BITS)) {
@@ -601,7 +608,7 @@ function syncFilterAriaStates() {
     });
 
     const toggleIds = [
-        'mealsBtn', 'sweetsBtn', 'snacksBtn', 'trendingBtn', 'seasonalEventBtn',
+        'mealsBtn', 'sweetsBtn', 'snacksBtn', 'travelBtn', 'trendingBtn', 'seasonalEventBtn',
         'savedBtn', 'recentBtn', 'easyBtn', 'budgetBtn', 'proteinBtn', 'gfBtn', 'wfpbBtn'
     ];
     toggleIds.forEach(id => {
@@ -2049,6 +2056,7 @@ function buildWatchTrendingCardItem(video, combinedScore) {
     if (cats.includes('sweet')) mask |= MASK_SWEET;
     if (cats.includes('snack')) mask |= MASK_SNACK;
     if (cats.includes('protein')) mask |= MASK_PROTEIN;
+    if (cats.includes('travel')) mask |= MASK_TRAVEL;
 
     const trackLink = video.recipe_url || `https://www.youtube.com/shorts/${vid}`;
     return {
@@ -2416,7 +2424,11 @@ function parseURLState() {
 
     if (params.has('type')) {
         const type = params.get('type');
-        if (type !== 'new_since') {
+        if (type === 'travel') {
+            activeTags.add('Travel');
+            const tBtn = document.getElementById('travelBtn');
+            if (tBtn) tBtn.classList.add('active-filter');
+        } else if (type !== 'new_since') {
             activeType = type;
             if (type === 'meal') document.getElementById('mealsBtn').classList.add('active-filter');
             if (type === 'sweet') document.getElementById('sweetsBtn').classList.add('active-filter');
@@ -2621,9 +2633,15 @@ function updateSEO(currentRecipes = []) {
         breadcrumbName = `${primaryCuisine} Cuisine`;
     } else if (tagsArr.length > 0) {
         const primaryTag = tagsArr[0];
-        title = `${primaryTag} Vegan Recipes | SearchVeg`;
-        desc = `Top rated ${primaryTag} vegan recipes updated daily.`;
-        breadcrumbName = primaryTag;
+        if (primaryTag === 'Travel') {
+            title = 'Travel-Friendly Vegan Recipes | SearchVeg';
+            desc = 'Portable, packable vegan meals, wraps, sandwiches, bars, and snacks that are easy to eat while travelling.';
+            breadcrumbName = 'Travel Food';
+        } else {
+            title = `${primaryTag} Vegan Recipes | SearchVeg`;
+            desc = `Top rated ${primaryTag} vegan recipes updated daily.`;
+            breadcrumbName = primaryTag;
+        }
     } else if (activeDiets.size > 0) {
         const primaryDiet = Array.from(activeDiets)[0];
         title = `${primaryDiet} Vegan Recipes | SearchVeg`;
@@ -3388,6 +3406,7 @@ function findSimilarRecipes(target, limit = 8) {
         if ((tMasks.m & MASK_COZY) && (cMasks.m & MASK_COZY)) score += 4;
         if ((tMasks.m & MASK_COMFORT) && (cMasks.m & MASK_COMFORT)) score += 4;
         if ((tMasks.m & MASK_FRESH) && (cMasks.m & MASK_FRESH)) score += 4;
+        if ((tMasks.m & MASK_TRAVEL) && (cMasks.m & MASK_TRAVEL)) score += 4;
 
         // Prefer cross-creator discovery
         const cDisplayBlog = BLOG_DISPLAY_MAP[cand.blog_name] || cand.blog_name;
@@ -3822,7 +3841,8 @@ function computeFilteredRecipes(overrides = null) {
     if (effMoods.has('Cozy')) moodNeedMask |= MASK_COZY;
 
     const wantProteinTag = effTags.has('Protein');
-    const strictTags = Array.from(effTags).filter(t => t !== 'Protein');
+    const wantTravelTag = effTags.has('Travel');
+    const strictTags = Array.from(effTags).filter(t => t !== 'Protein' && t !== 'Travel');
     const wantNutFree = effDiets.has('Nut Free');
     const wantSoyFree = effDiets.has('Soy Free');
     const hasSearch = term.length > 0 || excludeRegexes.length > 0;
@@ -3858,6 +3878,7 @@ function computeFilteredRecipes(overrides = null) {
         if (effType && SEASONAL_THEMES[effType] && !recipeMatchesSeasonalEvent(r, effType)) continue;
 
         if (wantProteinTag && !(m & MASK_PROTEIN)) continue;
+        if (wantTravelTag && !(m & MASK_TRAVEL)) continue;
         if (strictTags.length > 0) {
             const rTags = r.special_tags || [];
             let missingTag = false;
@@ -3936,6 +3957,7 @@ function computeFilteredRecipes(overrides = null) {
 
         const videoMatchesSecondaryFilters = (item) => {
             if (wantProteinTag && !(item.m & MASK_PROTEIN)) return false;
+            if (wantTravelTag && !(item.m & MASK_TRAVEL)) return false;
             if (strictTags.length > 0) {
                 const tags = item.special_tags || [];
                 for (let k = 0; k < strictTags.length; k++) {
@@ -3994,6 +4016,7 @@ function computeFilteredRecipes(overrides = null) {
             scoredVideoCards.length === 0 &&
             !hasSearch &&
             !wantProteinTag &&
+            !wantTravelTag &&
             strictTags.length === 0 &&
             !cuisineNeedMask &&
             !moodNeedMask &&
@@ -4131,7 +4154,7 @@ function renderResultsBar(totalCount, term) {
     if (activeType) {
         chips.push({ kind: 'type', value: activeType, label: typeLabels[activeType] || activeType });
     }
-    activeTags.forEach(t => chips.push({ kind: 'tag', value: t, label: t === 'Protein' ? 'High Protein' : t }));
+    activeTags.forEach(t => chips.push({ kind: 'tag', value: t, label: t === 'Protein' ? 'High Protein' : (t === 'Travel' ? 'Travel Food' : t) }));
     activeCuisines.forEach(c => chips.push({ kind: 'cuisine', value: c, label: c }));
     activeMoods.forEach(md => chips.push({ kind: 'mood', value: md, label: md }));
     activeDiets.forEach(d => chips.push({ kind: 'diet', value: d, label: d }));

@@ -1888,6 +1888,7 @@
         sweet: '/watch/desserts/',
         protein: '/watch/high-protein/',
         quick: '/watch/quick/',
+        travel: '/watch/travel/',
     };
     const WATCH_PATH_TO_CAT = {
         meals: 'meal',
@@ -1895,6 +1896,7 @@
         sweets: 'sweet',
         'high-protein': 'protein',
         quick: 'quick',
+        travel: 'travel',
     };
     const WATCH_TOPIC_META = {
         tofu: { label: 'Tofu Shorts', keywords: ['tofu'] },
@@ -3032,7 +3034,7 @@
             activeCategory = 'all';
             syncActiveChips({ scrollIntoView: true });
             showToast(`Showing ${WATCH_TOPIC_META[initialTopic].label}`);
-        } else if (initialCat && ['all', 'meal', 'sweet', 'protein', 'quick'].includes(initialCat)) {
+        } else if (initialCat && ['all', 'meal', 'sweet', 'protein', 'quick', 'travel'].includes(initialCat)) {
             activeCategory = initialCat;
             syncActiveChips({ scrollIntoView: true });
         }

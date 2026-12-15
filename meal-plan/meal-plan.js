@@ -21,6 +21,7 @@
     const MASK_PROTEIN = 4;
     const MASK_COMFORT = 64;
     const MASK_COZY = 256;
+    const MASK_TRAVEL = 1024;
 
     const nativeCfg = window.SearchVegNative || {};
     const SUPABASE_URL = nativeCfg.SUPABASE_URL || 'https://nwxnbqtipgygryqinexu.supabase.co';
@@ -354,6 +355,8 @@
             narrowed = base.filter((r) => (r.m || 0) & MASK_PROTEIN);
         } else if (style === 'Cozy') {
             narrowed = base.filter((r) => ((r.m || 0) & MASK_COZY) || ((r.m || 0) & MASK_COMFORT));
+        } else if (style === 'Travel') {
+            narrowed = base.filter((r) => (r.m || 0) & MASK_TRAVEL);
         } else {
             narrowed = base.filter((r) => Array.isArray(r.special_tags) && r.special_tags.includes(style));
         }

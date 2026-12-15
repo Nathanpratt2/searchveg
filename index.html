@@ -38,7 +38,14 @@
                 title = "Vegan " + c + " Recipes | SearchVeg"; desc = "Explore the best plant-based and vegan " + c + " recipes updated daily."; canonicalPath = "?cuisine=" + c;
             } else if (params.has('tag')) {
                 var t = params.get('tag').split(',')[0];
-                title = t + " Vegan Recipes | SearchVeg"; desc = "Top rated " + t + " vegan recipes updated daily."; canonicalPath = "?tag=" + t;
+                if (t === 'Travel') {
+                    title = "Travel-Friendly Vegan Recipes | SearchVeg";
+                    desc = "Portable, packable vegan meals, wraps, sandwiches, bars, and snacks that are easy to eat while travelling.";
+                } else {
+                    title = t + " Vegan Recipes | SearchVeg";
+                    desc = "Top rated " + t + " vegan recipes updated daily.";
+                }
+                canonicalPath = "?tag=" + encodeURIComponent(t);
             } else if (params.has('diet')) {
                 var d = params.get('diet').split(',')[0];
                 title = d + " Vegan Recipes | SearchVeg"; desc = "Discover " + d.toLowerCase() + " vegan recipes indexed by title and ingredients."; canonicalPath = "?diet=" + encodeURIComponent(d);
@@ -133,7 +140,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/style.css?v=4.1">
+    <link rel="stylesheet" href="/style.css?v=4.2">
         
 </head>
 <body>
@@ -163,7 +170,7 @@
 
 <nav class="main-nav">
     <!-- Hidden H1 removed: SEO weight is moved to the visible dynamic H1 below -->
-    <a href="/index.html" class="nav-brand-link logo-link" title="Home">
+    <a href="/" class="nav-brand-link logo-link" title="Home">
         <!-- IMAGE OPTIMIZATION: FetchPriority High & Async Decoding for LCP -->
         <img src="default.png?v=2.1" alt="SearchVeg Logo" class="nav-logo" id="navLogoImg" fetchpriority="high" decoding="async">
         <span id="seasonalLogoAccent" class="seasonal-logo-accent" aria-hidden="true"></span>
@@ -176,7 +183,7 @@
     </a>
     
     <div class="nav-links" id="navLinks">
-        <a href="/index.html" class="active-nav">Find a Recipe</a>
+        <a href="/" class="active-nav">Find a Recipe</a>
         <a href="/watch/">Watch</a>
         <a href="/match/">Match</a>
         <a href="/meal-plan/">Meal Plan</a>
@@ -186,10 +193,6 @@
     </div>
 
     <div class="nav-actions">
-        <a href="/watch/" class="mobile-watch-link" aria-label="Watch vegan recipe Shorts">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            <span>Watch</span>
-        </a>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
@@ -242,6 +245,7 @@
         <a href="?type=meal" class="btn" id="mealsBtn" aria-pressed="false" onclick="toggleType(event, 'meal')">🍝 Meals</a>
         <a href="?type=sweet" class="btn" id="sweetsBtn" aria-pressed="false" onclick="toggleType(event, 'sweet')">🍪 Sweets</a>
         <a href="?type=snack" class="btn" id="snacksBtn" aria-pressed="false" onclick="toggleType(event, 'snack')">🥨 Snacks &amp; Sides</a>
+        <a href="?tag=Travel" class="btn" id="travelBtn" aria-pressed="false" onclick="toggleTag(event, 'Travel')">🧳 Travel</a>
 
         <!-- MOOD DROPDOWN BUTTON -->
         <button id="moodsBtn" class="btn" aria-expanded="false" aria-controls="moodChips" onclick="toggleSubMenu(event, 'mood')">
@@ -359,6 +363,7 @@
                 <a href="?type=meal">Vegan Meals</a> | 
                 <a href="?type=sweet">Vegan Sweets</a> | 
                 <a href="?type=snack">Snacks &amp; Sides</a> | 
+                <a href="?tag=Travel">Travel Food</a> | 
                 <a href="?tag=Budget">Budget Recipes</a> | 
                 <a href="?tag=Easy">Easy Recipes</a> |
                 <a href="?tag=GF">Gluten Free</a> |
@@ -544,7 +549,7 @@
 </div>
 
 <script src="/capacitor-bridge.js?v=1.0"></script>
-<script src="/app.js?v=3.8"></script>
+<script src="/app.js?v=3.9"></script>
 <script src="/mobile-nav.js?v=1.3" defer></script>
 
 </body>

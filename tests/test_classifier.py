@@ -18,6 +18,7 @@ from recipe_classifier import (  # noqa: E402
     MASK_PROTEIN,
     MASK_SNACK,
     MASK_SWEET,
+    MASK_TRAVEL,
     annotate_and_compact_recipes,
     calculate_trending_map,
     canonicalize_url,
@@ -281,6 +282,8 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertGreater(len(recipes), 1000)
         snack_total = sum(1 for r in recipes if r.get("m", 0) & MASK_SNACK)
         self.assertGreater(snack_total, 1000)
+        travel_total = sum(1 for r in recipes if r.get("m", 0) & MASK_TRAVEL)
+        self.assertGreater(travel_total, 1000)
         ing_populated = sum(1 for r in recipes if isinstance(r.get("ing"), list) and len(r["ing"]) > 0)
         self.assertGreater(ing_populated / len(recipes), 0.60, "Expected >60% ingredient coverage in data.json")
         for r in recipes[:500]:
@@ -536,6 +539,40 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertAlmostEqual(scores["https://example.com/two-xs/"], 3.0, places=2)
         self.assertIn("https://example.com/two-xs/", hot)
         self.assertAlmostEqual(scores["https://example.com/search-save/"], 9.25, places=2)
+
+    def test_travel_classification(self):
+        from fetch_shorts import classify_video
+
+        portable = [
+            "Chipotle Black Bean Burrito",
+            "No-Bake Almond Butter Energy Bites",
+            "Crispy Garlic Roasted Chickpeas",
+            "Easy Overnight Oats",
+        ]
+        for title in portable:
+            m, _ = compute_recipe_masks({"title": title, "blog_name": "Test"}, self.tax)
+            self.assertTrue(bool(m & MASK_TRAVEL), f"Expected MASK_TRAVEL for: {title}")
+
+        messy = [
+            "Creamy Tomato Basil Soup",
+            "Homemade Vegan Ice Cream",
+            "Popcorn Tofu Bowl",
+        ]
+        for title in messy:
+            m, _ = compute_recipe_masks({"title": title, "blog_name": "Test"}, self.tax)
+            self.assertFalse(bool(m & MASK_TRAVEL), f"Did not expect MASK_TRAVEL for: {title}")
+
+        filtered = filter_recipes_by_category(
+            [
+                {"title": "Tofu Wrap", "blog_name": "Test", "m": MASK_MEAL | MASK_TRAVEL},
+                {"title": "Tomato Soup", "blog_name": "Test", "m": MASK_MEAL},
+            ],
+            {"kind": "tag", "value": "Travel"},
+            self.tax,
+        )
+        self.assertEqual([r["title"] for r in filtered], ["Tofu Wrap"])
+        self.assertIn("travel", classify_video("Protein-Packed Tofu Sandwich", "", self.tax))
+        self.assertNotIn("travel", classify_video("Creamy Tomato Basil Soup", "", self.tax))
 
 
 if __name__ == "__main__":
