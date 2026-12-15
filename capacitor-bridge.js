@@ -395,8 +395,9 @@
             } catch {}
         });
 
-        // Smoothly scroll focused text inputs into view when the Android soft keyboard opens
+        // Smoothly scroll focused text inputs into view when the Android soft keyboard opens (native WebView only)
         document.addEventListener('focusin', (ev) => {
+            if (!isNative()) return;
             const target = ev.target;
             if (!target || !target.matches || !target.matches('input, textarea, select')) return;
             const type = (target.getAttribute('type') || 'text').toLowerCase();

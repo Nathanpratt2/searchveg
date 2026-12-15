@@ -30,7 +30,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/style.css?v=4.1">
-    <link rel="stylesheet" href="/match/match.css?v=1.3">
+    <link rel="stylesheet" href="/match/match.css?v=1.4">
 </head>
 <body class="match-page">
 <a href="#matchMain" class="skip-link">Skip to Dinner Match</a>
@@ -106,7 +106,7 @@
             <div class="dm-setup-row dm-setup-row--split">
                 <div class="dm-field">
                     <label for="dmPlayerName" class="dm-label">Your name <span class="dm-label-opt">(optional)</span></label>
-                    <input type="text" id="dmPlayerName" class="dm-input" placeholder="e.g. Alex" maxlength="24" autocomplete="given-name">
+                    <input type="text" id="dmPlayerName" class="dm-input" placeholder="e.g. Alex" maxlength="24" autocomplete="given-name" enterkeyhint="done">
                 </div>
 
                 <div class="dm-field">
@@ -181,7 +181,7 @@
         <div class="dm-invite-card">
             <div class="dm-invite-emblem" aria-hidden="true">🍽️ ♥</div>
             <h1 class="dm-invite-title" id="dmInviteTitle">You’re invited to Dinner Match!</h1>
-            <p class="dm-invite-lead" id="dmInviteLead"></p>
+            <p class="dm-invite-lead" id="dmInviteLead" hidden></p>
 
             <div class="dm-invite-summary" id="dmInviteSummary"></div>
 
@@ -191,7 +191,7 @@
 
             <div class="dm-field dm-invite-name-field">
                 <label for="dmJoinPlayerName" class="dm-label">Your name <span class="dm-label-opt">(optional)</span></label>
-                <input type="text" id="dmJoinPlayerName" class="dm-input" placeholder="e.g. Sam" maxlength="24" autocomplete="given-name">
+                <input type="text" id="dmJoinPlayerName" class="dm-input" placeholder="e.g. Sam" maxlength="24" autocomplete="given-name" enterkeyhint="done">
             </div>
 
             <div class="dm-invite-actions">
@@ -323,7 +323,7 @@
 </footer>
 
 <script src="/capacitor-bridge.js?v=1.0"></script>
-<script src="/match/match.js?v=1.3"></script>
+<script src="/match/match.js?v=1.5"></script>
 <script src="/mobile-nav.js?v=1.3" defer></script>
 </body>
 </html>

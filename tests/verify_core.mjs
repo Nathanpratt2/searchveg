@@ -71,6 +71,9 @@ assert.ok(
     matchJsSrc.includes('parseMaskBigInt') &&
     matchJsSrc.includes('renderResultsScreen') &&
     matchJsSrc.includes('mergeLinkIntoCurrentGame') &&
+    matchJsSrc.includes('dmInviteNextBtn') &&
+    matchJsSrc.includes('blurActiveTextInput') &&
+    !matchJsSrc.includes('swiped through ${total} vegan recipes') &&
     matchJsSrc.includes('dmPassModal') &&
     matchJsSrc.includes('see what you match on') &&
     !matchJsSrc.includes('see what we match on') &&
@@ -78,7 +81,7 @@ assert.ok(
     !matchJsSrc.includes('dm-share-preview') &&
     !/partner/i.test(matchJsSrc) &&
     !/tonight/i.test(matchJsSrc),
-  'match.js must include BigInt 50-card tokens, local deck tracking, results rendering, link merging, pass-the-phone, meal plan sync, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
+  'match.js must include BigInt 50-card tokens, local deck tracking, results rendering, link merging, blurActiveTextInput, pass-the-phone, meal plan sync, no redundant invite lead sentence, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
 );
 assert.ok(
   mobileNavJsSrc.includes('data-sv-tab="plan"') &&
@@ -702,14 +705,14 @@ assert.ok(
     matchHtml.includes('id="dmCountSlider"') &&
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
-    matchHtml.includes('/match/match.css?v=1.3') &&
-    matchHtml.includes('/match/match.js?v=1.3') &&
+    matchHtml.includes('/match/match.css?v=1.4') &&
+    matchHtml.includes('/match/match.js?v=1.5') &&
     !matchHtml.includes('dm-slider-ticks') &&
     !matchHtml.includes('id="dmSourceGroup"') &&
     !matchHtml.includes('id="dmSoundBtn"') &&
     !/partner/i.test(matchHtml) &&
     !/tonight/i.test(matchHtml),
-  '/match/ must render 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v1.3 assets, and omit Deck Source & sound toggle'
+  '/match/ must render 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v1.4 assets, and omit Deck Source & sound toggle'
 );
 
 // Dynamic OG preview for shared Dinner Match link (?g=<token>) — including 40-card BigInt/base36 mask (>32 bits!)

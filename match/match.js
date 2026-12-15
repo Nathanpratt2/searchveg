@@ -493,12 +493,32 @@
     }
 
     // Screen switcher
-    function showScreen(name) {
+    let activeScreen = 'SETUP';
+    function showScreen(name, opts) {
+        const changed = activeScreen !== name;
+        activeScreen = name;
         document.getElementById('dmSetupScreen').hidden = name !== 'SETUP';
         document.getElementById('dmInviteScreen').hidden = name !== 'INVITE';
         document.getElementById('dmPlayScreen').hidden = name !== 'PLAYING';
         document.getElementById('dmResultsScreen').hidden = name !== 'RESULTS';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (changed && !(opts && opts.skipScroll)) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function blurActiveTextInput() {
+        const active = document.activeElement;
+        if (
+            active &&
+            typeof active.blur === 'function' &&
+            (active.tagName === 'TEXTAREA' ||
+                (active.tagName === 'INPUT' &&
+                    !['range', 'checkbox', 'radio', 'button', 'submit', 'reset'].includes(
+                        (active.type || 'text').toLowerCase()
+                    )))
+        ) {
+            try { active.blur(); } catch {}
+        }
     }
 
     function syncSliderFill(slider, val) {
@@ -560,17 +580,47 @@
             if (savedName && nameInput) nameInput.value = savedName;
         } catch {}
 
+        if (nameInput) {
+            nameInput.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') {
+                    ev.preventDefault();
+                    nameInput.blur();
+                }
+            });
+        }
+
+        // Dismiss text-input focus/keyboard cleanly on mobile when moving to the slider, chips, or other setup controls
+        const setupScreen = document.getElementById('dmSetupScreen');
+        if (setupScreen) {
+            const dismissOnOtherControl = (ev) => {
+                const t = ev.target;
+                if (!t || !t.closest) return;
+                if (t.closest('input:not([type="range"]), textarea, label[for="dmPlayerName"]')) return;
+                blurActiveTextInput();
+            };
+            setupScreen.addEventListener('pointerdown', dismissOnOtherControl, { passive: true });
+            setupScreen.addEventListener('touchstart', dismissOnOtherControl, { passive: true });
+        }
+
         // Count slider (5–50, default 20)
         const slider = document.getElementById('dmCountSlider');
+        const sliderWrap = slider ? slider.closest('.dm-slider-wrap') : null;
         if (slider) {
             slider.value = String(setupState.count);
             syncSliderFill(slider, setupState.count);
             const handleSliderUpdate = () => {
+                blurActiveTextInput();
                 const raw = parseInt(slider.value, 10);
                 setupState.count = Math.max(MIN_CARDS, Math.min(MAX_CARDS, Number.isFinite(raw) ? raw : DEFAULT_CARDS));
                 syncSliderFill(slider, setupState.count);
                 updateSetupPoolUi();
             };
+            slider.addEventListener('pointerdown', blurActiveTextInput, { passive: true });
+            slider.addEventListener('touchstart', blurActiveTextInput, { passive: true });
+            if (sliderWrap) {
+                sliderWrap.addEventListener('pointerdown', blurActiveTextInput, { passive: true });
+                sliderWrap.addEventListener('touchstart', blurActiveTextInput, { passive: true });
+            }
             slider.addEventListener('input', handleSliderUpdate);
             slider.addEventListener('change', handleSliderUpdate);
         }
@@ -730,7 +780,10 @@
         if (players.length === 1) {
             if (viewResultsBtn) viewResultsBtn.hidden = true;
             titleEl.textContent = `${host.name} invited you to Dinner Match!`;
-            leadEl.textContent = `${host.name} swiped through ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''} and said YES to ${hostYes}.`;
+            if (leadEl) {
+                leadEl.textContent = '';
+                leadEl.hidden = true;
+            }
             summaryEl.innerHTML =
                 `<div class="dm-stat-box"><span class="dm-stat-val">${total}</span><span class="dm-stat-lbl">Recipes to Swipe</span></div>` +
                 `<div class="dm-stat-box"><span class="dm-stat-val">${hostYes}</span><span class="dm-stat-lbl">${escapeHtml(host.name)}’s YES Picks</span></div>` +
@@ -745,7 +798,10 @@
                 viewResultsBtn.textContent = `View Matches & Results (${sharedCount}) →`;
             }
             titleEl.textContent = `Join ${namesJoined}’s Dinner Match!`;
-            leadEl.textContent = `${players.length} people already swiped these ${total} vegan recipes${game.filterLabel ? ` (${game.filterLabel})` : ''}. Add your votes, or view the matches so far!`;
+            if (leadEl) {
+                leadEl.textContent = 'Add your votes, or view the matches so far!';
+                leadEl.hidden = false;
+            }
             summaryEl.innerHTML =
                 `<div class="dm-stat-box"><span class="dm-stat-val">${total}</span><span class="dm-stat-lbl">Recipes in Deck</span></div>` +
                 `<div class="dm-stat-box"><span class="dm-stat-val">${players.length}</span><span class="dm-stat-lbl">Players So Far</span></div>` +
@@ -1376,7 +1432,8 @@
                 `  <p class="dm-results-sub">${heroSub}</p>` +
                 playersStripHtml +
                 `  <div class="dm-results-cta-row">` +
-                `    <button type="button" class="dm-btn dm-btn--primary" id="dmShareLinkBtn">Share Results / Invite Next</button>` +
+                `    <button type="button" class="dm-btn dm-btn--primary" id="dmShareLinkBtn">Share Results</button>` +
+                `    <button type="button" class="dm-btn" id="dmInviteNextBtn">Invite Next</button>` +
                 `    <button type="button" class="dm-btn" id="dmMergeLinkBtn">Combine Another Link</button>` +
                 `    <button type="button" class="dm-btn" id="dmPassPhoneBtn">Pass the Phone</button>` +
                 `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
@@ -1387,7 +1444,7 @@
         }
 
         // Bind result buttons
-        document.getElementById('dmShareLinkBtn')?.addEventListener('click', async () => {
+        const handleShareLink = async () => {
             const fullShareText = `${message}\n${shareUrl}`;
             if (navigator.share) {
                 try {
@@ -1405,7 +1462,9 @@
             } catch {
                 showToast('Share link ready in your address bar!');
             }
-        });
+        };
+        document.getElementById('dmShareLinkBtn')?.addEventListener('click', handleShareLink);
+        document.getElementById('dmInviteNextBtn')?.addEventListener('click', handleShareLink);
 
         document.getElementById('dmMergeLinkBtn')?.addEventListener('click', openMergeModal);
 
@@ -1590,7 +1649,7 @@
                 return;
             }
         }
-        showScreen('SETUP');
+        showScreen('SETUP', { skipScroll: true });
     }
 
     if (document.readyState === 'loading') {
