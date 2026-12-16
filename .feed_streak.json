@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-15"
+    "latest": "2026-12-16"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -117,7 +117,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-10-22"
+    "latest": "2026-12-16"
   },
   "Healthier Steps": {
     "fail_streak": 0,
@@ -171,7 +171,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-06"
+    "latest": "2026-11-19"
   },
   "PlantYou": {
     "fail_streak": 0,
@@ -189,7 +189,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-14"
+    "latest": "2026-12-16"
   },
   "Choosing Chia (Vegan Recipes)": {
     "fail_streak": 0,
@@ -225,7 +225,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-13"
+    "latest": "2026-12-16"
   },
   "The Burger Dude": {
     "fail_streak": 0,
@@ -297,7 +297,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-20"
+    "latest": "2026-12-16"
   },
   "Pinch of Yum": {
     "fail_streak": 0,
@@ -315,7 +315,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-16"
   },
   "My Vegan Minimalist": {
     "fail_streak": 0,
@@ -452,8 +452,8 @@
   "Ann Arbor Vegan Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-16",
-    "last_status": "\u2705 OK (13)",
-    "latest": "2026-11-18"
+    "last_status": "\u2705 OK (14)",
+    "latest": "2026-12-16"
   },
   "The Whole Food Plant Based Cooking Show": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 11,
+    "fail_streak": 12,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -729,7 +729,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-16",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-27"
+    "latest": "2026-12-16"
   },
   "Dora's Table": {
     "fail_streak": 0,

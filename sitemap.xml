@@ -589,6 +589,18 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/connoisseurus-veg/</loc>
+      <lastmod>2026-12-16</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/unconventional-baker/</loc>
+      <lastmod>2026-12-16</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/veggiekins/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
@@ -607,31 +619,19 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/baking-hermann/</loc>
-      <lastmod>2026-12-16</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/plant-based-folk/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegan-huggs/</loc>
+      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
       <loc>https://searchveg.com/creators/the-conscious-plant-kitchen/</loc>
-      <lastmod>2026-12-16</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -644,12 +644,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/reddit/</loc>
-      <lastmod>2026-12-16</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/connoisseurus-veg/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -740,12 +734,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/messy-vegan-cook/</loc>
-      <lastmod>2026-12-16</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/unconventional-baker/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -847,13 +835,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegan-yack-attack/</loc>
+      <loc>https://searchveg.com/creators/sweet-potato-soul/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/sweet-potato-soul/</loc>
+      <loc>https://searchveg.com/creators/vegan-yack-attack/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -889,12 +877,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/rabbit-and-wolves/</loc>
-      <lastmod>2026-12-16</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/running-on-real-food/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
@@ -907,13 +889,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/chef-bai/</loc>
+      <loc>https://searchveg.com/creators/elavegan/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/elavegan/</loc>
+      <loc>https://searchveg.com/creators/chef-bai/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -926,6 +908,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/bosh-tv/</loc>
+      <lastmod>2026-12-16</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/rabbit-and-wolves/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -955,19 +943,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegan-in-the-freezer/</loc>
-      <lastmod>2026-12-16</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/gimme-some-oven-vegan-recipes/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-vegan-8/</loc>
+      <loc>https://searchveg.com/creators/vegan-in-the-freezer/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -979,7 +961,19 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/the-vegan-8/</loc>
+      <lastmod>2026-12-16</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/vegan-punks/</loc>
+      <lastmod>2026-12-16</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/baking-hermann/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1208,6 +1202,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/mary-s-test-kitchen/</loc>
+      <lastmod>2026-12-16</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/vegan-huggs/</loc>
       <lastmod>2026-12-16</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
