@@ -576,6 +576,11 @@ const isHighCarbHannahVideo = (v) =>
     `${v?.creator || ''} ${v?.handle || ''} ${v?.creator_slug || ''} ${v?.channel_id || ''} ${v?.name || ''}`
   );
 assert.equal(shortsChannels.some(isHighCarbHannahVideo), false, 'shorts_channels.json must exclude High Carb Hannah');
+assert.equal(
+  shortsChannels.some((c) => c.channel_id === 'UC9r-fg3avcDk_mBBARz1QEA' && c.name === 'Jen Eats Plants'),
+  true,
+  'shorts_channels.json must include Jen Eats Plants (@jeneatsplants)'
+);
 assert.equal(videosInitPayload.videos.some(isHighCarbHannahVideo), false, 'videos-initial.json must exclude High Carb Hannah');
 assert.ok(
   fs.readFileSync(path.join(ROOT, 'fetch_shorts.py'), 'utf-8').includes('UCs1uwp7bB1J_3r5xN2ioL_w'),
@@ -587,6 +592,10 @@ const videosRes = await fetch(`${BASE}/videos.json`, { headers: { 'Accept-Encodi
 assert.equal(videosRes.status, 200, 'Expected 200 for /videos.json');
 const videosPayload = await videosRes.json();
 assert.equal(videosPayload.videos.some(isHighCarbHannahVideo), false, 'videos.json must exclude High Carb Hannah');
+assert.ok(
+  videosPayload.videos.some((v) => v.creator === 'Jen Eats Plants' && v.handle === '@jeneatsplants'),
+  'videos.json must include Jen Eats Plants Shorts'
+);
 assert.ok(Array.isArray(videosPayload.videos) && videosPayload.videos.length >= 900, `Expected >=900 Shorts in videos.json, got ${videosPayload.videos?.length}`);
 assert.ok(Number(videosPayload.channels_active) >= 70, `Expected >=70 active verified vegan channels, got ${videosPayload.channels_active}`);
 const sampleVideo = videosPayload.videos.find((v) => v.recipe_url && v.avatar && v.slug) || videosPayload.videos[0];

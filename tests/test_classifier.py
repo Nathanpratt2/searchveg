@@ -632,6 +632,21 @@ class TestRecipeClassifier(unittest.TestCase):
         sliced = build_curated_initial_slice(pool, 10)
         self.assertTrue(all(v["pop"] >= 0.9 for v in sliced))
 
+    def test_shorts_compound_hashtag_expansion(self):
+        from fetch_shorts import classify_video, make_video_slug
+
+        cats = classify_video(
+            "#veganlunch #vegansandwich #highproteinvegan #hothoney #veganrecipeshare",
+            "",
+            self.tax,
+        )
+        self.assertIn("meal", cats)
+        self.assertIn("protein", cats)
+        self.assertIn("travel", cats)
+        slug = make_video_slug("#veganlunch #vegansandwich #highproteinvegan", "sejShQOJWD8")
+        self.assertIn("vegan-lunch-vegan-sandwich", slug)
+        self.assertTrue(slug.endswith("-sejShQOJWD8"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -662,6 +662,26 @@ def _get_classifier_patterns(taxonomy: dict) -> dict[str, re.Pattern]:
     return _CLASSIFIER_CACHE
 
 
+_COMPOUND_HASHTAG_RE = re.compile(
+    r"(plantbased|high|veganuary|vegan|easy|quick|protein|lunch|dinner|breakfast|meals?|snacks?|sweets?|desserts?|sandwich|kebab|doner|comfort|food|recipes?|share)",
+    re.IGNORECASE,
+)
+
+
+def _expand_hashtag_text(text: str) -> str:
+    tags = re.findall(r"#([a-zA-Z0-9]+)", text or "")
+    if not tags:
+        return ""
+    expanded = []
+    for tag in tags:
+        spaced = _COMPOUND_HASHTAG_RE.sub(r" \1 ", tag)
+        spaced = re.sub(r"\d+", " ", spaced)
+        spaced = re.sub(r"\s+", " ", spaced).strip()
+        if spaced:
+            expanded.append(spaced)
+    return " ".join(expanded)
+
+
 def classify_video(
     title: str,
     description: str,
@@ -672,7 +692,8 @@ def classify_video(
     rx = _get_classifier_patterns(taxonomy)
     t_low = (title or "").lower()
     r_title = ((matched_recipe or {}).get("title") or "").lower()
-    t_comb = f"{t_low} {r_title}".strip()
+    t_expanded = _expand_hashtag_text(t_low) if "#" in t_low else ""
+    t_comb = f"{t_low} {t_expanded} {r_title}".strip()
     d_clean = clean_description_for_matching(description)[:220].lower() if description else ""
     hay = f"{t_comb} {d_clean}".strip()
 
@@ -1557,6 +1578,9 @@ def make_video_slug(title: str, video_id: str) -> str:
     cleaned = re.sub(r"#\w+", "", title or "")
     cleaned = re.sub(r"[^a-zA-Z0-9\s-]", " ", cleaned).lower()
     words = [w for w in re.split(r"[\s-]+", cleaned) if w]
+    if not words and "#" in (title or ""):
+        expanded = _expand_hashtag_text(title or "").lower()
+        words = [w for w in re.split(r"[\s-]+", expanded) if w]
     base = "-".join(words)
     if len(base) > 56:
         cut = base[:56]
