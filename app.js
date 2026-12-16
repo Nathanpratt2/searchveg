@@ -4532,20 +4532,13 @@ function isIOSInstallBrowser() {
 
 function syncHomeInstallButton() {
     if (!installBtn) return;
-    if (isStandaloneInstallMode()) {
-        installBtn.style.display = 'none';
-        return;
-    }
     const promptEv = deferredPrompt || window.__svDeferredInstallPrompt;
-    if (isIOSInstallBrowser()) {
-        installBtn.style.display = 'flex';
-        return;
-    }
-    if (promptEv) {
-        try {
-            const visitData = JSON.parse(localStorage.getItem('shuffle_visit_data') || '{"count": 0}');
-            if (visitData.count > 1) installBtn.style.display = 'flex';
-        } catch {}
+    const canInstall = !isStandaloneInstallMode() && (Boolean(promptEv) || isIOSInstallBrowser());
+    installBtn.hidden = !canInstall;
+    installBtn.style.display = '';
+    const mainNav = installBtn.closest('.main-nav');
+    if (mainNav) {
+        mainNav.classList.toggle('sv-has-install', canInstall);
     }
 }
 
@@ -4555,27 +4548,44 @@ window.addEventListener('beforeinstallprompt', (e) => {
     deferredPrompt = e;
     window.__svDeferredInstallPrompt = e;
     syncHomeInstallButton();
+    window.dispatchEvent(new CustomEvent('sv:install-state-changed'));
 });
 
 async function installPWA() {
+    if (typeof window.svTriggerInstall === 'function') {
+        return window.svTriggerInstall(installBtn);
+    }
+    if (isStandaloneInstallMode()) return false;
     const promptEv = deferredPrompt || window.__svDeferredInstallPrompt;
-    if (promptEv) {
-        if (installBtn) installBtn.style.display = 'none';
-        promptEv.prompt();
-        await promptEv.userChoice;
-        deferredPrompt = null;
-        window.__svDeferredInstallPrompt = null;
-        return;
+    if (promptEv && typeof promptEv.prompt === 'function') {
+        try {
+            await promptEv.prompt();
+            await promptEv.userChoice;
+        } catch {} finally {
+            deferredPrompt = null;
+            window.__svDeferredInstallPrompt = null;
+            syncHomeInstallButton();
+            window.dispatchEvent(new CustomEvent('sv:install-state-changed'));
+        }
+        return true;
     }
-    if (typeof window.svOpenIOSInstallGuide === 'function') {
-        window.svOpenIOSInstallGuide();
+    if (isIOSInstallBrowser() && typeof window.svOpenIOSInstallGuide === 'function') {
+        window.svOpenIOSInstallGuide(installBtn);
+        return true;
     }
+    return false;
 }
 
 window.addEventListener('appinstalled', () => {
-    if (installBtn) installBtn.style.display = 'none';
     deferredPrompt = null;
     window.__svDeferredInstallPrompt = null;
+    syncHomeInstallButton();
+    window.dispatchEvent(new CustomEvent('sv:install-state-changed'));
+});
+
+window.addEventListener('sv:install-state-changed', () => {
+    if (!window.__svDeferredInstallPrompt) deferredPrompt = null;
+    syncHomeInstallButton();
 });
 
 syncHomeInstallButton();

@@ -324,10 +324,6 @@
             background-color: var(--surface-subtle);
             color: var(--text-color);
         }
-        .tool-btn.install-btn {
-            color: var(--accent-color);
-            border-color: var(--input-border);
-        }
 
         /* --- SUB-MENU STYLES --- */
         .sub-controls-wrapper {
@@ -1224,6 +1220,44 @@ body.dark-mode .nav-logo {
     transform: scale(0.94);
 }
 
+.sv-nav-install-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 35%, var(--input-border));
+    background-color: var(--accent-soft);
+    color: var(--accent-color);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.sv-nav-install-btn[hidden] {
+    display: none !important;
+}
+
+@media (hover: hover) {
+    .sv-nav-install-btn:hover {
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+        color: var(--accent-on-fill);
+    }
+}
+
+.sv-nav-install-btn:active {
+    transform: scale(0.95);
+}
+
 .hamburger {
     display: none;
     background: none;
@@ -1331,12 +1365,28 @@ body.dark-mode .nav-logo {
 /* Mobile Nav Styles */
 @media (max-width: 768px) {
     .main-nav {
+        position: sticky;
         justify-content: center;
     }
-    .nav-actions,
     .theme-toggle-btn,
     .hamburger {
         display: none !important;
+    }
+    .nav-actions {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        gap: 6px;
+    }
+    .sv-nav-install-btn {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 12px;
+        gap: 5px;
+    }
+    .sv-nav-install-suffix {
+        display: none;
     }
     .nav-links {
         display: none;
@@ -1366,6 +1416,16 @@ body.dark-mode .nav-logo {
     .results-bar-right {
         width: 100%;
         justify-content: flex-end;
+    }
+}
+
+@media (max-width: 360px) {
+    .main-nav.sv-has-install {
+        justify-content: space-between;
+    }
+    .main-nav.sv-has-install .nav-actions {
+        position: static;
+        transform: none;
     }
 }
 
@@ -3402,6 +3462,10 @@ body.theme-veganuary .seasonal-mote {
         transition: background-color 0.14s ease;
     }
 
+    .sv-more-row[hidden] {
+        display: none !important;
+    }
+
     .sv-more-row:active,
     .sv-more-row.is-current {
         background: var(--accent-soft);
@@ -4085,6 +4149,9 @@ body.theme-veganuary .seasonal-mote {
 .sv-install-dialog {
     width: 100%;
     max-width: 420px;
+    max-height: calc(100svh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--card-bg);
     color: var(--text-color);
     border: 1px solid var(--input-border);

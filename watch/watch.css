@@ -180,6 +180,36 @@ html, body.watch-body {
     background: rgba(255, 255, 255, 0.14);
 }
 
+.sv-nav-install-btn--watch {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(110, 194, 88, 0.14);
+    border: 1px solid rgba(110, 194, 88, 0.38);
+    color: var(--watch-accent);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.sv-nav-install-btn--watch[hidden] {
+    display: none !important;
+}
+
+.sv-nav-install-btn--watch:hover {
+    background: var(--watch-accent);
+    border-color: var(--watch-accent);
+    color: var(--watch-accent-ink);
+}
+
 /* =========================================================
    CATEGORY FILTER STRIP (Desktop sub-bar / Mobile floating overlay)
    ========================================================= */
@@ -2120,6 +2150,10 @@ html, body.watch-body {
         transition: background-color 0.14s ease;
     }
 
+    .sv-more-overlay--watch .sv-more-row[hidden] {
+        display: none !important;
+    }
+
     .sv-more-overlay--watch .sv-more-row:active {
         background: rgba(255, 255, 255, 0.09);
     }
@@ -2238,7 +2272,7 @@ html, body.watch-body {
 .sv-install-overlay {
     position: fixed;
     inset: 0;
-    z-index: 95;
+    z-index: 120;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -2266,6 +2300,9 @@ html, body.watch-body {
 .sv-install-dialog {
     width: 100%;
     max-width: 420px;
+    max-height: calc(100svh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: #141913;
     color: #F4F6F2;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -2295,6 +2332,7 @@ html, body.watch-body {
     border-radius: 11px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     flex-shrink: 0;
+    object-fit: cover;
 }
 
 .sv-install-title {

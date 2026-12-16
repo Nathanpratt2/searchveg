@@ -197,6 +197,14 @@
     </div>
 
     <div class="nav-actions">
+        <button type="button" id="installBtn" class="sv-nav-install-btn" hidden onclick="installPWA()" aria-label="Install SearchVeg App">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v11"></path>
+                <polyline points="8 10 12 14 16 10"></polyline>
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+            </svg>
+            <span>Install<span class="sv-nav-install-suffix"> App</span></span>
+        </button>
         <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
         <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
     </div>
@@ -279,7 +287,6 @@
         </button>
         <button id="shuffleIconBtn" type="button" class="btn tool-btn" onclick="shuffleRecipes()" title="Shuffle Recipes" aria-label="Shuffle Recipes">🔀 Shuffle</button>
         <button id="recentBtn" class="btn tool-btn" style="display:none;" aria-pressed="false" onclick="toggleRecentView(event)">🕒 Recent (0)</button>
-        <button id="installBtn" class="btn tool-btn install-btn" style="display:none;" onclick="installPWA()">📲 Install App</button>
     </div>
 
     <!-- HORIZONTAL SCROLLING CHIPS (3 Sections) -->

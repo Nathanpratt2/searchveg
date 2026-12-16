@@ -134,9 +134,13 @@ assert.ok(
 assert.ok(
   mobileNavJsSrc.includes('svOpenIOSInstallGuide') &&
     mobileNavJsSrc.includes('Add to Home Screen') &&
+    mobileNavJsSrc.includes('ensureNavInstallBtnDom') &&
     appJs.includes('svOpenIOSInstallGuide') &&
-    appJs.includes('isIOSInstallBrowser'),
-  'mobile-nav.js and app.js must provide iPhone/iPad guided Add to Home Screen install UI'
+    appJs.includes('isIOSInstallBrowser') &&
+    !appJs.includes('visitData.count > 1') &&
+    styleCssSrc.includes('.sv-more-row[hidden]') &&
+    styleCssSrc.includes('.sv-nav-install-btn[hidden]'),
+  'mobile-nav.js, app.js, and style.css must provide synchronized top-nav & iOS Add to Home Screen install UI without [hidden] overrides'
 );
 
 // Verify Cloudflare junk was purged from Watch Learn Eat profile page
