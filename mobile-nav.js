@@ -137,6 +137,46 @@
         });
     }
 
+    function isStandaloneApp() {
+        try {
+            if (isAndroidAppShell) return true;
+            if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+            if (window.navigator && window.navigator.standalone === true) return true;
+        } catch {}
+        return false;
+    }
+
+    function isIOSDevice() {
+        try {
+            const ua = String((window.navigator && window.navigator.userAgent) || '');
+            if (/iphone|ipad|ipod/i.test(ua)) return true;
+            if (window.navigator && window.navigator.platform === 'MacIntel' && (window.navigator.maxTouchPoints || 0) > 1) {
+                return true;
+            }
+        } catch {}
+        return false;
+    }
+
+    function isIOSInAppBrowser() {
+        try {
+            const ua = String((window.navigator && window.navigator.userAgent) || '');
+            return /fban|fbav|instagram|line\/|tiktok|bytedance|musical_ly|twitter|micromessenger|snapchat|gsa\//i.test(ua);
+        } catch {}
+        return false;
+    }
+
+    window.addEventListener('beforeinstallprompt', (ev) => {
+        if (isAndroidAppShell) return;
+        ev.preventDefault();
+        window.__svDeferredInstallPrompt = ev;
+        window.dispatchEvent(new CustomEvent('sv:install-state-changed'));
+    });
+
+    window.addEventListener('appinstalled', () => {
+        window.__svDeferredInstallPrompt = null;
+        window.dispatchEvent(new CustomEvent('sv:install-state-changed'));
+    });
+
     function getSavedCount() {
         try {
             const raw = localStorage.getItem(SAVED_KEY);
@@ -267,6 +307,16 @@
                 listHtml +
                 '    </nav>' +
                 '    <div class="sv-more-divider"></div>' +
+                '    <button type="button" class="sv-more-row sv-more-install-row" id="svMoreInstallBtn" hidden>' +
+                '      <span class="sv-more-row-icon" aria-hidden="true">' +
+                '        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><polyline points="8 7 12 3 16 7"></polyline><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"></path></svg>' +
+                '      </span>' +
+                '      <span class="sv-more-row-text">' +
+                '        <span class="sv-more-row-title" id="svMoreInstallTitle">Install SearchVeg App</span>' +
+                '        <span class="sv-more-row-sub" id="svMoreInstallSub">Add to your Home Screen for full-screen access</span>' +
+                '      </span>' +
+                '      <svg class="sv-more-row-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>' +
+                '    </button>' +
                 '    <button type="button" class="sv-more-row sv-more-theme-row" id="svMoreThemeBtn">' +
                 '      <span class="sv-more-row-icon" id="svMoreThemeIcon" aria-hidden="true">🌙</span>' +
                 '      <span class="sv-more-row-text">' +
@@ -282,6 +332,122 @@
         }
 
         return { nav, overlay };
+    }
+
+    function ensureInstallModalDom() {
+        let modalOverlay = document.getElementById('svInstallOverlay');
+        const isWatchPage = (window.location.pathname || '').toLowerCase().startsWith('/watch');
+        if (!modalOverlay) {
+            modalOverlay = document.createElement('div');
+            modalOverlay.id = 'svInstallOverlay';
+            modalOverlay.className = isWatchPage ? 'sv-install-overlay sv-install-overlay--watch' : 'sv-install-overlay';
+            modalOverlay.setAttribute('aria-hidden', 'true');
+
+            const inApp = isIOSInAppBrowser();
+            const shareIconSvg =
+                '<span class="sv-ios-share-pill" aria-hidden="true">' +
+                '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M12 3v12"></path><polyline points="8 7 12 3 16 7"></polyline><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"></path>' +
+                '</svg>' +
+                '</span>';
+
+            const inAppNote = inApp
+                ? '<div class="sv-install-inapp-note">Opened inside another app? Tap the browser menu or compass icon to <strong>Open in Safari</strong> first.</div>'
+                : '';
+
+            modalOverlay.innerHTML =
+                '<div id="svInstallDialog" class="sv-install-dialog" role="dialog" aria-modal="true" aria-labelledby="svInstallTitle">' +
+                '  <div class="sv-install-head">' +
+                '    <div class="sv-install-brand">' +
+                '      <img src="/apple-touch-icon.png" alt="SearchVeg app icon" class="sv-install-app-icon" width="44" height="44">' +
+                '      <div>' +
+                '        <h2 class="sv-install-title" id="svInstallTitle">Install SearchVeg on iPhone</h2>' +
+                '        <p class="sv-install-sub">Works like a native app with saved recipes offline</p>' +
+                '      </div>' +
+                '    </div>' +
+                '    <button type="button" class="sv-install-close" id="svInstallCloseBtn" aria-label="Close install guide">' +
+                '      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+                '    </button>' +
+                '  </div>' +
+                inAppNote +
+                '  <ol class="sv-install-steps">' +
+                '    <li><span class="sv-install-step-num">1</span><span>Tap the <strong>Share</strong> button ' + shareIconSvg + ' at the bottom of Safari (or top right in Chrome on iPhone).</span></li>' +
+                '    <li><span class="sv-install-step-num">2</span><span>Scroll down and tap <strong>Add to Home Screen</strong>.</span></li>' +
+                '    <li><span class="sv-install-step-num">3</span><span>Tap <strong>Add</strong> in the top-right corner to launch SearchVeg from your Home Screen.</span></li>' +
+                '  </ol>' +
+                '  <button type="button" class="sv-install-done-btn" id="svInstallDoneBtn">Got it</button>' +
+                '</div>';
+
+            document.body.appendChild(modalOverlay);
+
+            const closeModal = () => {
+                modalOverlay.classList.remove('open');
+                modalOverlay.setAttribute('aria-hidden', 'true');
+            };
+
+            modalOverlay.addEventListener('click', (ev) => {
+                if (ev.target === modalOverlay) closeModal();
+            });
+            const closeBtn = document.getElementById('svInstallCloseBtn');
+            const doneBtn = document.getElementById('svInstallDoneBtn');
+            if (closeBtn) closeBtn.addEventListener('click', closeModal);
+            if (doneBtn) doneBtn.addEventListener('click', closeModal);
+
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape' && modalOverlay.classList.contains('open')) {
+                    closeModal();
+                }
+            });
+
+            if (window.SearchVegNative && typeof window.SearchVegNative.registerBackHandler === 'function') {
+                window.SearchVegNative.registerBackHandler(90, () => {
+                    if (modalOverlay.classList.contains('open')) {
+                        closeModal();
+                        return true;
+                    }
+                    return false;
+                });
+            }
+        }
+        return modalOverlay;
+    }
+
+    function openIOSInstallGuide() {
+        const modalOverlay = ensureInstallModalDom();
+        modalOverlay.classList.add('open');
+        modalOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    async function triggerInstall() {
+        if (isStandaloneApp()) return false;
+        const promptEv = window.__svDeferredInstallPrompt;
+        if (promptEv && typeof promptEv.prompt === 'function') {
+            try {
+                await promptEv.prompt();
+                await promptEv.userChoice;
+            } catch {}
+            window.__svDeferredInstallPrompt = null;
+            window.dispatchEvent(new CustomEvent('sv:install-state-changed'));
+            return true;
+        }
+        if (isIOSDevice()) {
+            openIOSInstallGuide();
+            return true;
+        }
+        return false;
+    }
+
+    function syncMoreInstallRow() {
+        const row = document.getElementById('svMoreInstallBtn');
+        const sub = document.getElementById('svMoreInstallSub');
+        if (!row) return;
+        const canInstall = !isStandaloneApp() && (Boolean(window.__svDeferredInstallPrompt) || isIOSDevice());
+        row.hidden = !canInstall;
+        if (sub) {
+            sub.textContent = isIOSDevice()
+                ? 'Add to your iPhone / iPad Home Screen'
+                : 'Install SearchVeg on your device';
+        }
     }
 
     function syncThemeRow() {
@@ -372,9 +538,11 @@
         const moreBtn = document.getElementById('svMoreTabBtn');
         const closeBtn = document.getElementById('svMoreCloseBtn');
         const themeRowBtn = document.getElementById('svMoreThemeBtn');
+        const installRowBtn = document.getElementById('svMoreInstallBtn');
 
         function openMoreSheet() {
             syncThemeRow();
+            syncMoreInstallRow();
             overlay.classList.add('open');
             overlay.setAttribute('aria-hidden', 'false');
             if (moreBtn) moreBtn.setAttribute('aria-expanded', 'true');
@@ -466,6 +634,13 @@
             themeRowBtn.addEventListener('click', toggleSiteTheme);
         }
 
+        if (installRowBtn) {
+            installRowBtn.addEventListener('click', () => {
+                closeMoreSheet();
+                triggerInstall();
+            });
+        }
+
         // In-page switching on homepage for instant feel without full page reloads
         nav.addEventListener('click', (ev) => {
             const tab = ev.target.closest('.sv-bottom-tab[data-sv-tab]');
@@ -494,15 +669,21 @@
 
         window.addEventListener('sv:saved-changed', syncBottomNav);
         window.addEventListener('sv:plan-changed', syncBottomNav);
+        window.addEventListener('sv:install-state-changed', syncMoreInstallRow);
         window.addEventListener('storage', (ev) => {
             if (ev.key === SAVED_KEY || ev.key === MEAL_PLAN_KEY) syncBottomNav();
         });
 
         syncThemeRow();
+        syncMoreInstallRow();
         syncBottomNav();
     }
 
     window.svSyncBottomNav = syncBottomNav;
+    window.svIsIOSDevice = isIOSDevice;
+    window.svIsStandaloneApp = isStandaloneApp;
+    window.svOpenIOSInstallGuide = openIOSInstallGuide;
+    window.svTriggerInstall = triggerInstall;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initMobileNav, { once: true });

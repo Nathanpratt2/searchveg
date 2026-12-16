@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v67';
+const CACHE_NAME = 'searchveg-shell-v68';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -11,6 +11,8 @@ const SHELL_ASSETS = [
   '/default.png?v=2.1',
   '/default_darkmode.png?v=2.1',
   '/logo.png',
+  '/apple-touch-icon.png',
+  '/pwa-192x192.png',
   '/manifest.json',
   '/watch/',
   '/watch/watch.css?v=2.4',

@@ -112,6 +112,32 @@ assert.ok(styleCssSrc.includes('.card-footer-btn.watch-btn'), 'style.css must st
 assert.ok(styleCssSrc.includes('.card-video-badge') && styleCssSrc.includes('.card--video'), 'style.css must style Trending video short cards');
 assert.ok(appJs.includes('sv_video_trending_local_v1') && appJs.includes('buildWatchTrendingCardItem') && appJs.includes('ensureWatchVideosLoaded'), 'app.js must blend watch-completed & trending Shorts into homepage Trending tab');
 assert.ok(appJs.includes('sv_saved_collections'), 'app.js must include saved collections persistence');
+const manifestJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf-8'));
+assert.ok(
+  manifestJson.id === '/' &&
+    manifestJson.start_url === '/' &&
+    manifestJson.display === 'standalone' &&
+    manifestJson.short_name.length <= 12 &&
+    manifestJson.icons.some((ic) => ic.sizes === '192x192' && ic.purpose === 'any' && ic.src === '/pwa-192x192.png') &&
+    manifestJson.icons.some((ic) => ic.sizes === '512x512' && ic.purpose === 'any' && ic.src === '/pwa-512x512.png') &&
+    manifestJson.icons.some((ic) => ic.sizes === '512x512' && ic.purpose === 'maskable' && ic.src === '/pwa-maskable-512x512.png'),
+  'manifest.json must configure standalone metadata and separate any/maskable PNG icons'
+);
+for (const iconName of ['apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png']) {
+  assert.ok(fs.existsSync(path.join(ROOT, iconName)), `Missing PWA icon ${iconName}`);
+}
+assert.ok(
+  indexHtml.includes('name="apple-mobile-web-app-capable" content="yes"') &&
+    indexHtml.includes('href="/apple-touch-icon.png"'),
+  'index.html must include iOS standalone meta tags and PNG apple-touch-icon'
+);
+assert.ok(
+  mobileNavJsSrc.includes('svOpenIOSInstallGuide') &&
+    mobileNavJsSrc.includes('Add to Home Screen') &&
+    appJs.includes('svOpenIOSInstallGuide') &&
+    appJs.includes('isIOSInstallBrowser'),
+  'mobile-nav.js and app.js must provide iPhone/iPad guided Add to Home Screen install UI'
+);
 
 // Verify Cloudflare junk was purged from Watch Learn Eat profile page
 const wlePath = path.join(ROOT, 'creators', 'watch-learn-eat', 'index.html');

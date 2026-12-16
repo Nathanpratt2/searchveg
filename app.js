@@ -4512,28 +4512,73 @@ function loadSpotlightStrip() {
 let deferredPrompt;
 const installBtn = document.getElementById('installBtn');
 
+function isStandaloneInstallMode() {
+    try {
+        if (SV_NATIVE && SV_NATIVE.isNative()) return true;
+        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (window.navigator && window.navigator.standalone === true) return true;
+    } catch {}
+    return false;
+}
+
+function isIOSInstallBrowser() {
+    try {
+        const ua = String((window.navigator && window.navigator.userAgent) || '');
+        if (/iphone|ipad|ipod/i.test(ua)) return true;
+        if (window.navigator && window.navigator.platform === 'MacIntel' && (window.navigator.maxTouchPoints || 0) > 1) return true;
+    } catch {}
+    return false;
+}
+
+function syncHomeInstallButton() {
+    if (!installBtn) return;
+    if (isStandaloneInstallMode()) {
+        installBtn.style.display = 'none';
+        return;
+    }
+    const promptEv = deferredPrompt || window.__svDeferredInstallPrompt;
+    if (isIOSInstallBrowser()) {
+        installBtn.style.display = 'flex';
+        return;
+    }
+    if (promptEv) {
+        try {
+            const visitData = JSON.parse(localStorage.getItem('shuffle_visit_data') || '{"count": 0}');
+            if (visitData.count > 1) installBtn.style.display = 'flex';
+        } catch {}
+    }
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
     if (SV_NATIVE && SV_NATIVE.isNative()) return;
     e.preventDefault();
     deferredPrompt = e;
-    try {
-        const visitData = JSON.parse(localStorage.getItem('shuffle_visit_data') || '{"count": 0}');
-        if (visitData.count > 1 && installBtn) installBtn.style.display = 'flex';
-    } catch {}
+    window.__svDeferredInstallPrompt = e;
+    syncHomeInstallButton();
 });
 
 async function installPWA() {
-    if (!deferredPrompt) return;
-    if (installBtn) installBtn.style.display = 'none';
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
+    const promptEv = deferredPrompt || window.__svDeferredInstallPrompt;
+    if (promptEv) {
+        if (installBtn) installBtn.style.display = 'none';
+        promptEv.prompt();
+        await promptEv.userChoice;
+        deferredPrompt = null;
+        window.__svDeferredInstallPrompt = null;
+        return;
+    }
+    if (typeof window.svOpenIOSInstallGuide === 'function') {
+        window.svOpenIOSInstallGuide();
+    }
 }
 
 window.addEventListener('appinstalled', () => {
     if (installBtn) installBtn.style.display = 'none';
     deferredPrompt = null;
+    window.__svDeferredInstallPrompt = null;
 });
+
+syncHomeInstallButton();
 
 function shareSavedList() {
     if (savedRecipesMap.size === 0) {
