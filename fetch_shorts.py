@@ -832,6 +832,21 @@ def check_embeddable(video_id: str) -> bool | None:
     return None
 
 
+def check_oar2_available(video_id: str) -> bool | None:
+    """Return True if vertical 9:16 oar2.jpg poster exists, False on 404/410, None on transient errors."""
+    url = f"https://i.ytimg.com/vi/{video_id}/oar2.jpg"
+    try:
+        req = urllib.request.Request(url, method="HEAD", headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status == 200
+    except urllib.error.HTTPError as err:
+        if err.code in (404, 410):
+            return False
+        return None
+    except Exception:
+        return None
+
+
 def fetch_channel_avatar(channel: dict) -> tuple[str | None, bool]:
     """Fetch crisp YouTube channel avatar via og:image and size down to 176px for fast loading."""
     handle = channel.get("handle")
@@ -1269,11 +1284,20 @@ def main():
     if audit_ids:
         with ThreadPoolExecutor(max_workers=12) as ex:
             futs = {ex.submit(check_embeddable, vid): vid for vid in audit_ids}
+            oar_futs = {ex.submit(check_oar2_available, vid): vid for vid in audit_ids}
             for fut in as_completed(futs):
                 vid = futs[fut]
                 if fut.result() is False:
                     existing_by_id.pop(vid, None)
                     pruned_unembeddable += 1
+            for fut in as_completed(oar_futs):
+                vid = oar_futs[fut]
+                if vid in existing_by_id:
+                    has_oar2 = fut.result()
+                    if has_oar2 is False:
+                        existing_by_id[vid]["no_oar2"] = True
+                    elif has_oar2 is True:
+                        existing_by_id[vid].pop("no_oar2", None)
 
     # Refresh creator_slug, avatar, clean URL slug, re-match older videos & refresh categories cleanly
     rematched_existing = 0
@@ -1363,6 +1387,7 @@ def main():
     # Check embeddability concurrently only for newly discovered IDs (skip already-verified IDs)
     new_ids = list({it["id"] for it in raw_items if it["id"] not in existing_by_id})
     embeddable_new: set[str] = set()
+    new_no_oar2: set[str] = set()
     if new_ids:
         with ThreadPoolExecutor(max_workers=12) as ex:
             futs = {ex.submit(check_embeddable, vid): vid for vid in new_ids}
@@ -1370,6 +1395,12 @@ def main():
                 vid = futs[fut]
                 if fut.result() is True:
                     embeddable_new.add(vid)
+            if embeddable_new:
+                oar_futs = {ex.submit(check_oar2_available, vid): vid for vid in embeddable_new}
+                for fut in as_completed(oar_futs):
+                    vid = oar_futs[fut]
+                    if fut.result() is False:
+                        new_no_oar2.add(vid)
 
     merged: dict[str, dict] = dict(existing_by_id)
     direct_matches = 0
@@ -1442,6 +1473,8 @@ def main():
             record["views"] = views
         if likes > 0:
             record["likes"] = likes
+        if vid in new_no_oar2 or prev_rec.get("no_oar2"):
+            record["no_oar2"] = True
 
         merged[vid] = record
 
@@ -1674,7 +1707,7 @@ def write_watch_rss_feed(videos: list[dict], out_path: str) -> None:
         slug = (v.get("slug") or make_video_slug(title, vid)).strip()
         link = f"https://searchveg.com/watch/{urllib.parse.quote(slug, safe='-')}/"
         og_img = f"https://searchveg.com/api/watch/og?v={urllib.parse.quote(vid, safe='')}"
-        poster = f"https://i.ytimg.com/vi/{vid}/oar2.jpg"
+        poster = (v.get("thumb") or f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg") if v.get("no_oar2") else f"https://i.ytimg.com/vi/{vid}/oar2.jpg"
         embed_url = f"https://www.youtube.com/embed/{vid}"
         pub_rfc = _iso_to_rfc2822(v.get("published") or "")
         desc = (

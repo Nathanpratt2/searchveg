@@ -2065,7 +2065,7 @@ function buildWatchTrendingCardItem(video, combinedScore) {
         title: video.title || 'Vegan Recipe Short',
         blog_name: video.creator || 'SearchVeg Creator',
         link: `/watch/?v=${encodeURIComponent(vid)}`,
-        image: `https://i.ytimg.com/vi/${vid}/oar2.jpg`,
+        image: video.no_oar2 ? (video.thumb || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`) : `https://i.ytimg.com/vi/${vid}/oar2.jpg`,
         _fallbackImage: video.thumb || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
         date: video.published || new Date().toISOString(),
         special_tags: specialTags,
@@ -4418,6 +4418,12 @@ function loadSpotlightStrip() {
         fetch('/videos-initial.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
     ])
         .then(([data, videosPayload]) => {
+            const cueEl = document.getElementById('creatorSpotlightCue');
+            const cueNameEl = document.getElementById('creatorSpotlightCueName');
+            if (cueEl && data && data.creator && data.creator.slug && data.creator.name) {
+                cueEl.href = `/creators/${encodeURIComponent(data.creator.slug)}/`;
+                if (cueNameEl) cueNameEl.textContent = data.creator.name;
+            }
             const watchVids = (videosPayload && Array.isArray(videosPayload.videos)) ? videosPayload.videos.slice(0, 6) : [];
             const hasSpot = data && (data.creator || (data.top_trending && data.top_trending.length > 0));
             if (!hasSpot && watchVids.length === 0) return;
@@ -4429,12 +4435,12 @@ function loadSpotlightStrip() {
                     const href = v.id
                         ? `/watch/?v=${encodeURIComponent(v.id)}`
                         : `/watch/?slug=${encodeURIComponent(slug)}`;
-                    const poster = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
-                    const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+                    const fallback = v.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+                    const poster = v.no_oar2 ? fallback : `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
                     return `
                         <a href="${href}" class="home-watch-card" aria-label="Watch ${escapeHtmlText(v.title)}">
                             <div class="home-watch-thumb">
-                                <img src="${poster}" alt="${escapeHtmlText(v.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}';this.style.transform='scale(1.36)';">
+                                <img src="${poster}" alt="${escapeHtmlText(v.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}';">
                                 <span class="home-watch-play" aria-hidden="true">▶</span>
                             </div>
                             <span class="home-watch-title">${escapeHtmlText(v.title)}</span>

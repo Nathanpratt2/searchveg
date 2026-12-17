@@ -753,6 +753,36 @@
         syncThemeRow();
         syncMoreInstallRow();
         syncBottomNav();
+        wireShortThumbFallbacks();
+    }
+
+    function wireShortThumbFallbacks() {
+        const recoverImg = (img) => {
+            if (!img || img.dataset.svThumbRecovered === '1') return;
+            const src = img.getAttribute('src') || '';
+            const m = src.match(/\/vi\/([^/]+)\/oar2\.jpg/i);
+            if (!m) return;
+            img.dataset.svThumbRecovered = '1';
+            img.referrerPolicy = 'no-referrer';
+            img.style.transform = '';
+            img.src = `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`;
+        };
+        document.addEventListener(
+            'error',
+            (ev) => {
+                const t = ev.target;
+                if (t && t.tagName === 'IMG' && (t.closest('.creator-short-thumb') || t.closest('.home-watch-thumb'))) {
+                    recoverImg(t);
+                }
+            },
+            true
+        );
+        document.querySelectorAll('.creator-short-thumb img, .home-watch-thumb img').forEach((img) => {
+            if (img.getAttribute('loading') === 'lazy') img.removeAttribute('loading');
+            if (img.complete && img.naturalWidth <= 1) {
+                recoverImg(img);
+            }
+        });
     }
 
     window.svSyncBottomNav = syncBottomNav;

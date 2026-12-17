@@ -772,6 +772,25 @@ function pickPreviewRecipe(query) {
   );
 }
 
+let cachedSpotlight = { mtime: 0, creator: null };
+function getSpotlightCreatorForMeta() {
+  try {
+    const spPath = path.join(__dirname, 'spotlight.json');
+    if (!fs.existsSync(spPath)) return null;
+    const stat = fs.statSync(spPath);
+    if (stat.mtimeMs !== cachedSpotlight.mtime) {
+      const payload = JSON.parse(fs.readFileSync(spPath, 'utf-8'));
+      cachedSpotlight = {
+        mtime: stat.mtimeMs,
+        creator: payload && payload.creator && payload.creator.slug && payload.creator.name ? payload.creator : null,
+      };
+    }
+    return cachedSpotlight.creator;
+  } catch {
+    return null;
+  }
+}
+
 // Serve homepage with dynamic OpenGraph / Twitter preview tags when filtered or shared
 app.get(['/', '/index.html'], (req, res, next) => {
   try {
@@ -781,6 +800,18 @@ app.get(['/', '/index.html'], (req, res, next) => {
       return res.redirect(302, target);
     }
     let html = getIndexHtmlTemplate();
+    const spotCreator = getSpotlightCreatorForMeta();
+    if (spotCreator) {
+      html = html
+        .replace(
+          /(<a\s+href=")[^"]*("\s+id="creatorSpotlightCue")/,
+          (_, pre, post) => `${pre}/creators/${encodeURIComponent(spotCreator.slug)}/${post}`
+        )
+        .replace(
+          /(<span[^>]*\sid="creatorSpotlightCueName"[^>]*>)[^<]*(<\/span>)/,
+          (_, pre, post) => `${pre}${escHtmlAttr(spotCreator.name)}${post}`
+        );
+    }
     const hasFilter = Boolean(type || tag || cuisine || mood || diet || creator || q || collection || fridge || season || similar);
 
     if (hasFilter) {
@@ -1900,12 +1931,12 @@ function buildShortsStripHtml({ heading, ctaHref, ctaLabel, shorts, ariaLabel })
     .slice(0, 12)
     .map((v) => {
       const href = `/watch/?v=${encodeURIComponent(v.id)}`;
-      const poster = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
-      const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+      const fallback = v.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+      const poster = v.no_oar2 ? fallback : `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/oar2.jpg`;
       return `
             <a href="${href}" class="creator-short-card" aria-label="Watch ${escHtmlAttr(v.title)}">
                 <div class="creator-short-thumb">
-                    <img src="${poster}" alt="${escHtmlAttr(v.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}';this.style.transform='scale(1.36)';">
+                    <img src="${poster}" alt="${escHtmlAttr(v.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallback}';">
                     <span class="creator-short-play" aria-hidden="true">▶</span>
                 </div>
                 <span class="creator-short-title">${escHtmlAttr(v.title)}</span>
@@ -1933,8 +1964,9 @@ app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (
     if (!fs.existsSync(pagePath)) return next();
 
     let html = fs.readFileSync(pagePath, 'utf-8');
+    const allVideos = getVideosForMeta();
     if (!html.includes('class="creator-shorts-strip"')) {
-      const creatorShorts = getVideosForMeta()
+      const creatorShorts = allVideos
         .filter((v) => v.creator_slug === slug)
         .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
 
@@ -1954,6 +1986,18 @@ app.get(['/creators/:slug', '/creators/:slug/', '/creators/:slug/index.html'], (
         });
         html = html.replace('<main class="gallery">', () => `${strip}\n<div class="creator-written-head"><h2>Written Recipes</h2></div>\n<main class="gallery">`);
       }
+    } else {
+      const noOarIds = new Set(allVideos.filter((v) => v.no_oar2 && v.id).map((v) => String(v.id)));
+      html = html.replace(
+        /<div class="creator-short-thumb">\s*<img\s+([^>]*?)src="https:\/\/i\.ytimg\.com\/vi\/([^/]+)\/oar2\.jpg"([^>]*)>/g,
+        (full, pre, vid, post) => {
+          const nextSrc = noOarIds.has(vid)
+            ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`
+            : `https://i.ytimg.com/vi/${vid}/oar2.jpg`;
+          const attrs = `${pre}src="${nextSrc}"${post}`.replace(/\sloading="lazy"/gi, '');
+          return `<div class="creator-short-thumb">\n                    <img ${attrs}>`;
+        }
+      );
     }
 
     res.type('html').send(injectMobileNavScript(html));

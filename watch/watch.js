@@ -758,7 +758,10 @@
         filteredVideos.splice(startIdx, tail.length, ...rerankedTail);
     }
 
-    function getVerticalPosterUrl(videoId) {
+    function getVerticalPosterUrl(videoId, video) {
+        if (video && video.no_oar2) {
+            return video.thumb || `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+        }
         return `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/oar2.jpg`;
     }
 
@@ -1416,7 +1419,7 @@
         const v = filteredVideos[index];
         if (!v || !v.id) return;
         const img = new Image();
-        img.src = getVerticalPosterUrl(v.id);
+        img.src = getVerticalPosterUrl(v.id, v);
     }
 
     function activateSlide(index) {
@@ -2174,7 +2177,7 @@
         const avatarHtml = video.avatar
             ? `<img src="${esc(video.avatar)}" alt="" class="watch-avatar-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
             : esc(initials);
-        const verticalPoster = getVerticalPosterUrl(video.id);
+        const verticalPoster = getVerticalPosterUrl(video.id, video);
 
         const slide = document.createElement('article');
         slide.className = 'watch-slide';

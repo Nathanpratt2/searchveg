@@ -532,7 +532,7 @@
             title: String(v.title).trim(),
             blog_name: v.creator || 'SearchVeg Watch',
             link: watchPath,
-            image: `https://i.ytimg.com/vi/${vid}/oar2.jpg`,
+            image: v.no_oar2 ? (v.thumb || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`) : `https://i.ytimg.com/vi/${vid}/oar2.jpg`,
             _fallbackImage: v.thumb || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
             ing: cleanNotes,
             special_tags: specialTags,

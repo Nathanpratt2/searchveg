@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v69';
+const CACHE_NAME = 'searchveg-shell-v71';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

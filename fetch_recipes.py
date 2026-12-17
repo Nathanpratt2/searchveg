@@ -1949,13 +1949,13 @@ def generate_creator_directory(recipes):
             for sv in creator_shorts[:12]:
                 sv_id = quote(str(sv["id"]), safe="")
                 sv_href = f"/watch/?v={sv_id}"
-                sv_poster = f"https://i.ytimg.com/vi/{sv_id}/oar2.jpg"
-                sv_fallback = f"https://i.ytimg.com/vi/{sv_id}/hqdefault.jpg"
+                sv_fallback = sv.get("thumb") or f"https://i.ytimg.com/vi/{sv_id}/hqdefault.jpg"
+                sv_poster = sv_fallback if sv.get("no_oar2") else f"https://i.ytimg.com/vi/{sv_id}/oar2.jpg"
                 sv_title = html_esc(sv.get("title") or "")
                 sv_creator = html_esc(sv.get("creator") or c["display"])
                 short_cards.append(f"""            <a href="{sv_href}" class="creator-short-card" aria-label="Watch {sv_title}">
                 <div class="creator-short-thumb">
-                    <img src="{sv_poster}" alt="{sv_title}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{sv_fallback}';this.style.transform='scale(1.36)';">
+                    <img src="{sv_poster}" alt="{sv_title}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{sv_fallback}';">
                     <span class="creator-short-play" aria-hidden="true">▶</span>
                 </div>
                 <span class="creator-short-title">{sv_title}</span>
@@ -2858,6 +2858,30 @@ def generate_weekly_digest_page(recipes, now_dt=None, schedule_path="spotlight_s
     }
     with open("spotlight.json", "w", encoding="utf-8") as f:
         json.dump(spotlight_payload, f, separators=(",", ":"))
+
+    if featured_creator and os.path.exists("index.html"):
+        try:
+            with open("index.html", "r", encoding="utf-8") as f:
+                idx_html = f.read()
+            new_href = f'/creators/{featured_creator["slug"]}/'
+            new_name = html_esc(featured_creator["display"])
+            updated_idx = re.sub(
+                r'(<a\s+href=")[^"]*("\s+id="creatorSpotlightCue")',
+                lambda m: f"{m.group(1)}{new_href}{m.group(2)}",
+                idx_html,
+                count=1,
+            )
+            updated_idx = re.sub(
+                r'(<span[^>]*\sid="creatorSpotlightCueName"[^>]*>)[^<]*(</span>)',
+                lambda m: f"{m.group(1)}{new_name}{m.group(2)}",
+                updated_idx,
+                count=1,
+            )
+            if updated_idx != idx_html:
+                with open("index.html", "w", encoding="utf-8") as f:
+                    f.write(updated_idx)
+        except Exception as e:
+            print(f"⚠️ Could not sync Creator of the Week cue in index.html: {e}")
 
     cards_html = []
     for idx, r in enumerate(top_10, start=1):

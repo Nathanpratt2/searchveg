@@ -36,7 +36,14 @@ assert.ok(indexHtml.includes('id="similarSheetOverlay"'), 'index.html must inclu
 assert.ok(indexHtml.includes('id="searchSuggestions"'), 'index.html must include autocomplete container');
 assert.ok(indexHtml.includes('id="spotlightSection"'), 'index.html must include spotlight section');
 assert.ok(indexHtml.includes('id="themeToggleBtn"'), 'index.html must include visible theme toggle button');
-assert.ok(indexHtml.includes('class="watch-subtle-cue"') && !indexHtml.includes('class="mobile-watch-link"'), 'index.html must include subtle Watch discovery cue and omit dead mobile-watch-link markup');
+assert.ok(
+  indexHtml.includes('id="creatorSpotlightCue"') &&
+    indexHtml.includes('Creator of the Week') &&
+    indexHtml.includes('href="/creators/') &&
+    appJs.includes('creatorSpotlightCue') &&
+    !indexHtml.includes('class="mobile-watch-link"'),
+  'index.html must replace the header Watch cue with the Creator of the Week link synced by app.js'
+);
 const styleCssSrc = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf-8');
 assert.ok(styleCssSrc.includes('header.site-header > .search-row'), 'style.css must elevate .search-row stacking context above filter chips');
 assert.ok(styleCssSrc.includes('.watch-subtle-cue:visited') && !styleCssSrc.includes('.mobile-watch-link'), 'style.css must style visited Watch cue and omit dead mobile-watch-link rules');
@@ -603,8 +610,18 @@ assert.ok(sampleVideo && sampleVideo.id && sampleVideo.slug && sampleVideo.creat
 const popScoredCount = videosPayload.videos.filter((v) => typeof v.pop === 'number' && v.pop >= 0 && v.pop <= 1).length;
 assert.ok(popScoredCount / videosPayload.videos.length >= 0.85, `Expected >=85% of videos.json to carry normalized backend pop score, got ${popScoredCount}/${videosPayload.videos.length}`);
 assert.ok(videosInitPayload.videos.every((v) => typeof v.pop === 'number' && v.pop >= 0 && v.pop <= 1), 'videos-initial.json items must carry normalized backend pop score');
+assert.ok(mobileNavJsSrc.includes('wireShortThumbFallbacks') && styleCssSrc.includes('position: absolute;\n    inset: 0;'), 'mobile-nav.js must include wireShortThumbFallbacks and style.css must lock Short thumb imgs absolutely inside aspect-ratio boxes');
 assert.ok(!watchJsSrc.includes('v.views') && !watchHtml.includes('watch-view-count'), 'Watch UI must keep popularity signals strictly backend-only');
 assert.ok(watchJsSrc.includes('fetchFeedJson') && watchJsSrc.includes('tryBootstrapInitialSlice') && watchJsSrc.includes('allowSeenFallback'), 'Watch feed loader must include retry backoff and initial-slice fallback resilience');
+
+const rhianCreatorRes = await fetch(`${BASE}/creators/rhian-s-recipes/`);
+assert.equal(rhianCreatorRes.status, 200, 'Expected 200 for /creators/rhian-s-recipes/');
+const rhianCreatorHtml = await rhianCreatorRes.text();
+assert.ok(
+  rhianCreatorHtml.includes('https://i.ytimg.com/vi/WtPcCegUZFI/hqdefault.jpg') &&
+    !rhianCreatorHtml.includes('src="https://i.ytimg.com/vi/WtPcCegUZFI/oar2.jpg"'),
+  '/creators/rhian-s-recipes/ must serve verified hqdefault.jpg directly when oar2.jpg is unavailable'
+);
 
 const expectedCanonicalSlugUrl = `https://searchveg.com/watch/${sampleVideo.slug}/`;
 const watchOgRes = await fetch(`${BASE}/watch/?v=${encodeURIComponent(sampleVideo.id)}`);
