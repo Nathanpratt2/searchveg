@@ -1024,10 +1024,46 @@
         if (readout) readout.textContent = String(val);
     }
 
+    function formatSetupFilterSummary(items, fallback) {
+        if (!items.length) return fallback;
+        if (items.length <= 2) return items.join(', ');
+        return `${items.slice(0, 2).join(', ')} +${items.length - 2}`;
+    }
+
+    function syncSetupDisclosureSummaries() {
+        const cuisineBox = document.getElementById('dmCuisineBox');
+        const cuisineSummary = document.getElementById('dmCuisineSummary');
+        const cuisineList = Array.from(setupState.cuisines);
+        if (cuisineBox) cuisineBox.classList.toggle('has-active', cuisineList.length > 0);
+        if (cuisineSummary) cuisineSummary.textContent = formatSetupFilterSummary(cuisineList, 'Any cuisine');
+
+        const tagLabelMap = {
+            Easy: 'Quick & Easy',
+            Protein: 'High Protein',
+            GF: 'Gluten Free',
+            Travel: 'Travel-Friendly',
+        };
+        const tagBox = document.getElementById('dmTagBox');
+        const tagSummary = document.getElementById('dmTagSummary');
+        const tagList = [...setupState.tags, ...setupState.diets, ...setupState.moods]
+            .map((val) => tagLabelMap[val] || val);
+        if (tagBox) tagBox.classList.toggle('has-active', tagList.length > 0);
+        if (tagSummary) tagSummary.textContent = formatSetupFilterSummary(tagList, 'Optional');
+    }
+
+    function setSetupDisclosureOpen(toggleId, panelId, isOpen) {
+        const toggle = document.getElementById(toggleId);
+        const panel = document.getElementById(panelId);
+        if (!toggle || !panel) return;
+        toggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+        panel.hidden = !isOpen;
+    }
+
     function updateSetupPoolUi() {
         const statusEl = document.getElementById('dmPoolStatus');
         const startBtn = document.getElementById('dmStartBtn');
         const resetBtn = document.getElementById('dmResetFiltersBtn');
+        syncSetupDisclosureSummaries();
         if (!statusEl || !startBtn) return;
 
         const hasCustom =
@@ -1100,6 +1136,22 @@
             setupScreen.addEventListener('pointerdown', dismissOnOtherControl, { passive: true });
             setupScreen.addEventListener('touchstart', dismissOnOtherControl, { passive: true });
         }
+
+        // Collapsible optional filters (Cuisines, Diet & Vibe)
+        [
+            ['dmCuisineToggle', 'dmCuisinePanel'],
+            ['dmTagToggle', 'dmTagPanel'],
+        ].forEach(([toggleId, panelId]) => {
+            const toggle = document.getElementById(toggleId);
+            const panel = document.getElementById(panelId);
+            if (!toggle || !panel) return;
+            toggle.addEventListener('click', (ev) => {
+                blurActiveTextInput();
+                const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+                setSetupDisclosureOpen(toggleId, panelId, !isOpen);
+                if (ev.detail > 0) toggle.blur();
+            });
+        });
 
         // Count slider (5–50, default 20)
         const slider = document.getElementById('dmCountSlider');
@@ -1202,6 +1254,8 @@
                 b.classList.remove('is-selected');
                 b.setAttribute('aria-pressed', 'false');
             });
+            setSetupDisclosureOpen('dmCuisineToggle', 'dmCuisinePanel', false);
+            setSetupDisclosureOpen('dmTagToggle', 'dmTagPanel', false);
             updateSetupPoolUi();
         });
 

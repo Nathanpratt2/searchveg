@@ -34,7 +34,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/style.css?v=4.2">
-    <link rel="stylesheet" href="/match/match.css?v=1.8">
+    <link rel="stylesheet" href="/match/match.css?v=1.9">
 </head>
 <body class="match-page">
 <a href="#matchMain" class="skip-link">Skip to Meal Match</a>
@@ -133,37 +133,51 @@
                 </div>
             </div>
 
-            <div class="dm-setup-row">
-                <div class="dm-label-row">
-                    <span class="dm-label">Cuisines <span class="dm-label-opt">(pick any or leave open)</span></span>
+            <div class="dm-optional-filters" aria-label="Optional filters">
+                <div class="dm-collapse-box" id="dmCuisineBox">
+                    <button type="button" class="dm-collapse-trigger" id="dmCuisineToggle" aria-expanded="false" aria-controls="dmCuisinePanel">
+                        <span class="dm-collapse-title">Cuisines</span>
+                        <span class="dm-collapse-meta">
+                            <span class="dm-collapse-summary" id="dmCuisineSummary">Any cuisine</span>
+                            <svg class="dm-collapse-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </button>
+                    <div class="dm-collapse-panel" id="dmCuisinePanel" hidden>
+                        <div class="dm-chip-row" id="dmCuisineGroup" role="group" aria-label="Cuisine filters">
+                            <button type="button" class="dm-chip" data-cuisine="Italian" aria-pressed="false">Italian</button>
+                            <button type="button" class="dm-chip" data-cuisine="Mexican" aria-pressed="false">Mexican</button>
+                            <button type="button" class="dm-chip" data-cuisine="Asian" aria-pressed="false">Asian</button>
+                            <button type="button" class="dm-chip" data-cuisine="Indian" aria-pressed="false">Indian</button>
+                            <button type="button" class="dm-chip" data-cuisine="Mediterranean" aria-pressed="false">Mediterranean</button>
+                            <button type="button" class="dm-chip" data-cuisine="Middle Eastern" aria-pressed="false">Middle Eastern</button>
+                            <button type="button" class="dm-chip" data-cuisine="American" aria-pressed="false">American</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="dm-chip-row" id="dmCuisineGroup" role="group" aria-label="Cuisine filters">
-                    <button type="button" class="dm-chip" data-cuisine="Italian" aria-pressed="false">Italian</button>
-                    <button type="button" class="dm-chip" data-cuisine="Mexican" aria-pressed="false">Mexican</button>
-                    <button type="button" class="dm-chip" data-cuisine="Asian" aria-pressed="false">Asian</button>
-                    <button type="button" class="dm-chip" data-cuisine="Indian" aria-pressed="false">Indian</button>
-                    <button type="button" class="dm-chip" data-cuisine="Mediterranean" aria-pressed="false">Mediterranean</button>
-                    <button type="button" class="dm-chip" data-cuisine="Middle Eastern" aria-pressed="false">Middle Eastern</button>
-                    <button type="button" class="dm-chip" data-cuisine="American" aria-pressed="false">American</button>
-                </div>
-            </div>
 
-            <div class="dm-setup-row">
-                <div class="dm-label-row">
-                    <span class="dm-label">Diet &amp; Vibe <span class="dm-label-opt">(optional)</span></span>
-                </div>
-                <div class="dm-chip-row" id="dmTagGroup" role="group" aria-label="Diet and mood filters">
-                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Easy" aria-pressed="false">⚡ Quick &amp; Easy</button>
-                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Protein" aria-pressed="false">⬆️ High Protein</button>
-                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Budget" aria-pressed="false">💸 Budget</button>
-                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="GF" aria-pressed="false">🌾 Gluten Free</button>
-                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="WFPB" aria-pressed="false">🥗 WFPB</button>
-                    <button type="button" class="dm-chip" data-filter-type="diet" data-val="Nut Free" aria-pressed="false">🥜 Nut Free</button>
-                    <button type="button" class="dm-chip" data-filter-type="diet" data-val="Soy Free" aria-pressed="false">🌱 Soy Free</button>
-                    <button type="button" class="dm-chip" data-filter-type="mood" data-val="Comfort" aria-pressed="false">🍔 Comfort</button>
-                    <button type="button" class="dm-chip" data-filter-type="mood" data-val="Cozy" aria-pressed="false">🍲 Cozy</button>
-                    <button type="button" class="dm-chip" data-filter-type="mood" data-val="Fresh" aria-pressed="false">🍋 Fresh</button>
-                    <button type="button" class="dm-chip" data-filter-type="tag" data-val="Travel" aria-pressed="false">🧳 Travel-Friendly</button>
+                <div class="dm-collapse-box" id="dmTagBox">
+                    <button type="button" class="dm-collapse-trigger" id="dmTagToggle" aria-expanded="false" aria-controls="dmTagPanel">
+                        <span class="dm-collapse-title">Diet &amp; Vibe</span>
+                        <span class="dm-collapse-meta">
+                            <span class="dm-collapse-summary" id="dmTagSummary">Optional</span>
+                            <svg class="dm-collapse-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </span>
+                    </button>
+                    <div class="dm-collapse-panel" id="dmTagPanel" hidden>
+                        <div class="dm-chip-row" id="dmTagGroup" role="group" aria-label="Diet and mood filters">
+                            <button type="button" class="dm-chip" data-filter-type="tag" data-val="Easy" aria-pressed="false">⚡ Quick &amp; Easy</button>
+                            <button type="button" class="dm-chip" data-filter-type="tag" data-val="Protein" aria-pressed="false">⬆️ High Protein</button>
+                            <button type="button" class="dm-chip" data-filter-type="tag" data-val="Budget" aria-pressed="false">💸 Budget</button>
+                            <button type="button" class="dm-chip" data-filter-type="tag" data-val="GF" aria-pressed="false">🌾 Gluten Free</button>
+                            <button type="button" class="dm-chip" data-filter-type="tag" data-val="WFPB" aria-pressed="false">🥗 WFPB</button>
+                            <button type="button" class="dm-chip" data-filter-type="diet" data-val="Nut Free" aria-pressed="false">🥜 Nut Free</button>
+                            <button type="button" class="dm-chip" data-filter-type="diet" data-val="Soy Free" aria-pressed="false">🌱 Soy Free</button>
+                            <button type="button" class="dm-chip" data-filter-type="mood" data-val="Comfort" aria-pressed="false">🍔 Comfort</button>
+                            <button type="button" class="dm-chip" data-filter-type="mood" data-val="Cozy" aria-pressed="false">🍲 Cozy</button>
+                            <button type="button" class="dm-chip" data-filter-type="mood" data-val="Fresh" aria-pressed="false">🍋 Fresh</button>
+                            <button type="button" class="dm-chip" data-filter-type="tag" data-val="Travel" aria-pressed="false">🧳 Travel-Friendly</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -352,7 +366,7 @@
 </footer>
 
 <script src="/capacitor-bridge.js?v=1.0"></script>
-<script src="/match/match.js?v=2.4"></script>
+<script src="/match/match.js?v=2.5"></script>
 <script src="/mobile-nav.js?v=1.3" defer></script>
 </body>
 </html>

@@ -73,7 +73,7 @@ const matchJsSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.js'), 'utf-8'
 const mobileNavJsSrc = fs.readFileSync(path.join(ROOT, 'mobile-nav.js'), 'utf-8');
 assert.ok(mealPlanJsSrc.includes('sv_meal_plan') && mealPlanJsSrc.includes('sv_grocery_checked'), 'meal-plan.js must include local weekly meal planner and grocery list persistence');
 const matchCssSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.css'), 'utf-8');
-assert.ok(!matchCssSrc.includes('--accent-green') && matchCssSrc.includes('--accent-color') && matchCssSrc.includes('.dm-slider-fill'), 'match.css must use defined --accent-color tokens (never undefined --accent-green) and style .dm-slider-fill');
+assert.ok(!matchCssSrc.includes('--accent-green') && matchCssSrc.includes('--accent-color') && matchCssSrc.includes('.dm-slider-fill') && matchCssSrc.includes('.dm-collapse-panel[hidden]'), 'match.css must use defined --accent-color tokens, style .dm-slider-fill, and hide collapsed panels');
 assert.ok(
   matchJsSrc.includes('sv_meal_plan') &&
     matchJsSrc.includes('sv_match_my_decks') &&
@@ -87,6 +87,7 @@ assert.ok(
     matchJsSrc.includes('mountActiveCardVideo') &&
     matchJsSrc.includes('teardownActiveCardVideo') &&
     matchJsSrc.includes('blurActiveTextInput') &&
+    matchJsSrc.includes('syncSetupDisclosureSummaries') &&
     !matchJsSrc.includes('swiped through ${total} vegan recipes') &&
     matchJsSrc.includes('dmPassModal') &&
     matchJsSrc.includes('see what you match on') &&
@@ -95,7 +96,7 @@ assert.ok(
     !matchJsSrc.includes('dm-share-preview') &&
     !/partner/i.test(matchJsSrc) &&
     !/tonight/i.test(matchJsSrc),
-  'match.js must include BigInt 50-card tokens, local deck tracking, results rendering, link merging, blurActiveTextInput, pass-the-phone, meal plan sync, no redundant invite lead sentence, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
+  'match.js must include BigInt 50-card tokens, local deck tracking, results rendering, link merging, blurActiveTextInput, syncSetupDisclosureSummaries, pass-the-phone, meal plan sync, no redundant invite lead sentence, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
 );
 assert.ok(
   mobileNavJsSrc.includes('data-sv-tab="plan"') &&
@@ -799,8 +800,12 @@ assert.ok(
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
     matchHtml.includes('id="dmIncludeVideosToggle" role="switch" aria-checked="true" checked') &&
-    matchHtml.includes('/match/match.css?v=1.8') &&
-    matchHtml.includes('/match/match.js?v=2.4') &&
+    matchHtml.includes('id="dmCuisineToggle" aria-expanded="false" aria-controls="dmCuisinePanel"') &&
+    matchHtml.includes('id="dmCuisinePanel" hidden') &&
+    matchHtml.includes('id="dmTagToggle" aria-expanded="false" aria-controls="dmTagPanel"') &&
+    matchHtml.includes('id="dmTagPanel" hidden') &&
+    matchHtml.includes('/match/match.css?v=1.9') &&
+    matchHtml.includes('/match/match.js?v=2.5') &&
     matchHtml.includes('id="dmMoreCardsModal"') &&
     matchHtml.includes('Meal Match') &&
     !matchHtml.includes('Dinner Match') &&
@@ -809,7 +814,7 @@ assert.ok(
     !matchHtml.includes('id="dmSoundBtn"') &&
     !/partner/i.test(matchHtml) &&
     !/tonight/i.test(matchHtml),
-  '/match/ must render Meal Match with 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v1.6 assets, and omit Deck Source & sound toggle'
+  '/match/ must render Meal Match with 5–50 slider (default 20), collapsed Cuisines & Diet/Vibe filters, View Results & Combine Link controls, family wording, no "tonight", v1.9/v2.5 assets, and omit Deck Source & sound toggle'
 );
 
 // Dynamic OG preview for shared Dinner Match link (?g=<token>) — including 40-card BigInt/base36 mask (>32 bits!)
