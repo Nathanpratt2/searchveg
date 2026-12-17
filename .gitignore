@@ -5,3 +5,5 @@ ios/
 __pycache__/
 *.pyc
 .env
+.match_rooms.json
+.match_vapid.json

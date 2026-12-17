@@ -4308,4 +4308,86 @@ body.theme-veganuary .seasonal-mote {
     cursor: pointer;
 }
 
+/* Cross-site Meal Match Results Ready Prompt Banner */
+.sv-match-ready-banner {
+    position: fixed;
+    right: 18px;
+    bottom: 20px;
+    z-index: 1250;
+    max-width: 400px;
+    width: calc(100vw - 28px);
+    background: var(--card-bg);
+    color: var(--text-color);
+    border: 1.5px solid var(--accent-color);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sv-match-ready-banner[hidden] {
+    display: none !important;
+}
+
+.sv-match-ready-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.85rem;
+    line-height: 1.38;
+}
+
+.sv-match-ready-copy strong {
+    display: block;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.sv-match-ready-copy span {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.sv-match-ready-cta {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--accent-color);
+    color: var(--accent-on-fill, #fff);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.sv-match-ready-close {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--input-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 900px) {
+    .sv-match-ready-banner {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 

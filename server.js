@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import sharp from 'sharp';
+import * as webpush from 'web-push';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1071,14 +1072,390 @@ function replacePageOgTags(html, { title, desc, image, url, robots }) {
   return out;
 }
 
-// Serve Meal Match with rich dynamic OpenGraph preview cards when ?g=<token> is shared
+// ==========================================================================
+// Meal Match Live Rooms & Web Push Notifications
+// ==========================================================================
+const MATCH_ROOMS_FILE = path.join(__dirname, '.match_rooms.json');
+const MATCH_VAPID_FILE = path.join(__dirname, '.match_vapid.json');
+const MATCH_ROOM_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const MATCH_MAX_ROOMS = 1000;
+const matchRoomRateMap = new Map();
+let matchRoomsCache = null;
+
+function initMatchVapidKeys() {
+  const subject = String(process.env.VAPID_SUBJECT || 'mailto:hello@searchveg.com').trim();
+  const envPub = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+  const envPriv = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+  let keys = null;
+
+  if (envPub && envPriv) {
+    keys = { publicKey: envPub, privateKey: envPriv };
+  } else {
+    try {
+      if (fs.existsSync(MATCH_VAPID_FILE)) {
+        const parsed = JSON.parse(fs.readFileSync(MATCH_VAPID_FILE, 'utf-8'));
+        if (parsed && typeof parsed.publicKey === 'string' && typeof parsed.privateKey === 'string') {
+          keys = { publicKey: parsed.publicKey, privateKey: parsed.privateKey };
+        }
+      }
+    } catch {}
+    if (!keys) {
+      keys = webpush.generateVAPIDKeys();
+      try {
+        fs.writeFileSync(MATCH_VAPID_FILE, JSON.stringify(keys), { mode: 0o600 });
+      } catch {}
+    }
+  }
+  try {
+    webpush.setVapidDetails(subject, keys.publicKey, keys.privateKey);
+  } catch (err) {
+    console.warn('Web Push VAPID init warning:', err && err.message ? err.message : err);
+  }
+  return keys;
+}
+
+const MATCH_VAPID_KEYS = initMatchVapidKeys();
+
+function checkMatchRateLimit(req, bucket, limitPerMin) {
+  const now = Date.now();
+  const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+  const key = `${bucket}:${ip}`;
+  const recent = (matchRoomRateMap.get(key) || []).filter((ts) => now - ts < 60 * 1000);
+  if (recent.length >= limitPerMin) return false;
+  recent.push(now);
+  matchRoomRateMap.set(key, recent);
+  if (matchRoomRateMap.size > 2000) {
+    for (const [k, arr] of matchRoomRateMap.entries()) {
+      const kept = arr.filter((ts) => now - ts < 60 * 1000);
+      if (kept.length) matchRoomRateMap.set(k, kept);
+      else matchRoomRateMap.delete(k);
+    }
+  }
+  return true;
+}
+
+function loadMatchRoomsMap() {
+  if (matchRoomsCache) return matchRoomsCache;
+  const map = new Map();
+  const now = Date.now();
+  try {
+    if (fs.existsSync(MATCH_ROOMS_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(MATCH_ROOMS_FILE, 'utf-8'));
+      const list = Array.isArray(raw) ? raw : [];
+      for (const room of list) {
+        if (!room || typeof room.id !== 'string' || !/^[A-Za-z0-9_-]{6,24}$/.test(room.id)) continue;
+        if (now - Number(room.updatedAt || room.createdAt || 0) > MATCH_ROOM_TTL_MS) continue;
+        map.set(room.id, room);
+      }
+    }
+  } catch {}
+  matchRoomsCache = map;
+  return map;
+}
+
+function persistMatchRoomsMap() {
+  const map = loadMatchRoomsMap();
+  const now = Date.now();
+  const entries = [];
+  for (const [id, room] of map.entries()) {
+    if (now - Number(room.updatedAt || room.createdAt || 0) > MATCH_ROOM_TTL_MS) {
+      map.delete(id);
+      continue;
+    }
+    entries.push(room);
+  }
+  entries.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  if (entries.length > MATCH_MAX_ROOMS) {
+    for (const drop of entries.slice(MATCH_MAX_ROOMS)) {
+      map.delete(drop.id);
+    }
+  }
+  try {
+    fs.writeFileSync(MATCH_ROOMS_FILE, JSON.stringify(entries.slice(0, MATCH_MAX_ROOMS)), { mode: 0o600 });
+  } catch {}
+}
+
+function getPublicMatchRoomView(room) {
+  return {
+    id: room.id,
+    filterLabel: room.filterLabel,
+    hashes: room.hashes,
+    players: room.players.map((p) => ({ name: p.name, mask: p.mask })),
+    updatedAt: room.updatedAt,
+  };
+}
+
+function computeRoomSharedCount(room) {
+  const total = Array.isArray(room.hashes) ? room.hashes.length : 0;
+  if (!total || !Array.isArray(room.players) || room.players.length < 2) return 0;
+  const fullMask = (1n << BigInt(total)) - 1n;
+  const sharedMask = room.players.reduce((acc, p) => acc & parseMatchMaskBigInt(p.mask), fullMask);
+  return countMatchBits(sharedMask, total);
+}
+
+function isValidPushSubscription(sub) {
+  if (!sub || typeof sub !== 'object') return false;
+  const endpoint = typeof sub.endpoint === 'string' ? sub.endpoint.trim() : '';
+  if (!endpoint || endpoint.length > 2048) return false;
+  try {
+    const u = new URL(endpoint);
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    if (
+      h === 'localhost' ||
+      h === '127.0.0.1' ||
+      h === '::1' ||
+      h === '169.254.169.254' ||
+      /^10\./.test(h) ||
+      /^192\.168\./.test(h) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(h)
+    ) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  const keys = sub.keys && typeof sub.keys === 'object' ? sub.keys : null;
+  if (!keys) return false;
+  const p256dh = typeof keys.p256dh === 'string' ? keys.p256dh.trim() : '';
+  const auth = typeof keys.auth === 'string' ? keys.auth.trim() : '';
+  return p256dh.length >= 16 && p256dh.length <= 256 && auth.length >= 8 && auth.length <= 128;
+}
+
+app.get('/api/match/push-key', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ publicKey: MATCH_VAPID_KEYS.publicKey });
+});
+
+app.post('/api/match/rooms', (req, res) => {
+  if (!checkMatchRateLimit(req, 'create', 20)) {
+    return res.status(429).json({ error: 'Too many rooms created recently. Please wait a moment.' });
+  }
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const rawHashes = Array.isArray(body.hashes) ? body.hashes : [];
+  if (!rawHashes.length || rawHashes.length > 80) {
+    return res.status(400).json({ error: 'Deck hashes must have between 1 and 80 recipes.' });
+  }
+  const hashes = [];
+  for (const h of rawHashes) {
+    const clean = String(h || '').trim().toLowerCase();
+    if (!/^[0-9a-z]{4,12}$/.test(clean)) {
+      return res.status(400).json({ error: 'Invalid recipe hash in deck.' });
+    }
+    hashes.push(clean);
+  }
+  const playerName = String(body.playerName || 'Player 1').trim().slice(0, 24) || 'Player 1';
+  const rawMask = String(body.mask || '0').trim().toLowerCase();
+  if (!/^[0-9a-z]{1,20}$/.test(rawMask)) {
+    return res.status(400).json({ error: 'Invalid vote mask.' });
+  }
+  const mask = parseMatchMaskBigInt(rawMask).toString(36);
+  const filterLabel = String(body.filterLabel || 'All Vegan').trim().slice(0, 60) || 'All Vegan';
+
+  const map = loadMatchRoomsMap();
+  let roomId = '';
+  for (let i = 0; i < 6; i++) {
+    const candidate = crypto.randomBytes(6).toString('base64url');
+    if (!map.has(candidate)) {
+      roomId = candidate;
+      break;
+    }
+  }
+  if (!roomId) return res.status(500).json({ error: 'Unable to allocate room ID.' });
+
+  const hostSecret = crypto.randomBytes(16).toString('base64url');
+  const hostSecretHash = crypto.createHash('sha256').update(hostSecret).digest('hex');
+  const now = Date.now();
+  const room = {
+    id: roomId,
+    hostSecretHash,
+    filterLabel,
+    hashes,
+    players: [{ name: playerName, mask }],
+    subscriptions: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  map.set(roomId, room);
+  persistMatchRoomsMap();
+
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(201).json({
+    ...getPublicMatchRoomView(room),
+    hostSecret,
+  });
+});
+
+app.get('/api/match/rooms/status', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const rawIds = String(req.query && req.query.ids ? req.query.ids : '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^[A-Za-z0-9_-]{6,24}$/.test(s))
+    .slice(0, 10);
+  const map = loadMatchRoomsMap();
+  const out = [];
+  for (const id of rawIds) {
+    const room = map.get(id);
+    if (!room) continue;
+    out.push({
+      id: room.id,
+      playerCount: room.players.length,
+      names: room.players.map((p) => p.name),
+      sharedCount: computeRoomSharedCount(room),
+      updatedAt: room.updatedAt,
+    });
+  }
+  return res.json({ rooms: out });
+});
+
+app.get('/api/match/rooms/:id', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const id = String(req.params.id || '').trim();
+  if (!/^[A-Za-z0-9_-]{6,24}$/.test(id)) {
+    return res.status(400).json({ error: 'Invalid room ID.' });
+  }
+  const map = loadMatchRoomsMap();
+  const room = map.get(id);
+  if (!room) {
+    return res.status(404).json({ error: 'Meal Match room not found or expired.' });
+  }
+  return res.json(getPublicMatchRoomView(room));
+});
+
+app.post('/api/match/rooms/:id/subscribe', (req, res) => {
+  if (!checkMatchRateLimit(req, 'sub', 40)) {
+    return res.status(429).json({ error: 'Too many requests.' });
+  }
+  const id = String(req.params.id || '').trim();
+  if (!/^[A-Za-z0-9_-]{6,24}$/.test(id)) {
+    return res.status(400).json({ error: 'Invalid room ID.' });
+  }
+  const map = loadMatchRoomsMap();
+  const room = map.get(id);
+  if (!room) {
+    return res.status(404).json({ error: 'Meal Match room not found.' });
+  }
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const hostSecret = typeof body.hostSecret === 'string' ? body.hostSecret.trim() : '';
+  if (!hostSecret) {
+    return res.status(403).json({ error: 'Missing host verification.' });
+  }
+  const providedBuf = Buffer.from(crypto.createHash('sha256').update(hostSecret).digest('hex'), 'utf-8');
+  const expectedBuf = Buffer.from(String(room.hostSecretHash || ''), 'utf-8');
+  if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
+    return res.status(403).json({ error: 'Invalid host verification.' });
+  }
+  const sub = body.subscription;
+  if (!isValidPushSubscription(sub)) {
+    return res.status(400).json({ error: 'Invalid push subscription.' });
+  }
+  const cleanSub = {
+    endpoint: sub.endpoint.trim(),
+    expirationTime: sub.expirationTime ?? null,
+    keys: {
+      p256dh: sub.keys.p256dh.trim(),
+      auth: sub.keys.auth.trim(),
+    },
+  };
+  room.subscriptions = (Array.isArray(room.subscriptions) ? room.subscriptions : [])
+    .filter((s) => s && s.endpoint !== cleanSub.endpoint)
+    .slice(0, 4);
+  room.subscriptions.push(cleanSub);
+  room.updatedAt = Date.now();
+  persistMatchRoomsMap();
+  return res.json({ ok: true });
+});
+
+app.post('/api/match/rooms/:id/votes', async (req, res) => {
+  if (!checkMatchRateLimit(req, 'votes', 40)) {
+    return res.status(429).json({ error: 'Too many requests.' });
+  }
+  const id = String(req.params.id || '').trim();
+  if (!/^[A-Za-z0-9_-]{6,24}$/.test(id)) {
+    return res.status(400).json({ error: 'Invalid room ID.' });
+  }
+  const map = loadMatchRoomsMap();
+  const room = map.get(id);
+  if (!room) {
+    return res.status(404).json({ error: 'Meal Match room not found.' });
+  }
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const playerName = String(body.playerName || `Player ${room.players.length + 1}`).trim().slice(0, 24) || `Player ${room.players.length + 1}`;
+  const rawMask = String(body.mask || '0').trim().toLowerCase();
+  if (!/^[0-9a-z]{1,20}$/.test(rawMask)) {
+    return res.status(400).json({ error: 'Invalid vote mask.' });
+  }
+  const mask = parseMatchMaskBigInt(rawMask).toString(36);
+
+  const already = room.players.some(
+    (p) => p.name.toLowerCase() === playerName.toLowerCase() && p.mask === mask
+  );
+  let added = false;
+  if (!already && room.players.length < 25) {
+    room.players.push({ name: playerName, mask });
+    room.updatedAt = Date.now();
+    added = true;
+    persistMatchRoomsMap();
+  }
+
+  const sharedCount = computeRoomSharedCount(room);
+
+  if (added && room.players.length >= 2 && Array.isArray(room.subscriptions) && room.subscriptions.length > 0) {
+    const pushPayload = JSON.stringify({
+      title: '🍽️ Meal Match ready!',
+      body:
+        sharedCount > 0
+          ? `${playerName} finished swiping — ${sharedCount} ${sharedCount === 1 ? 'match' : 'matches'} ready! Tap to review.`
+          : `${playerName} finished swiping Meal Match! Tap to review picks.`,
+      url: `/match/?r=${encodeURIComponent(room.id)}`,
+      roomId: room.id,
+    });
+    const deadEndpoints = new Set();
+    await Promise.allSettled(
+      room.subscriptions.map(async (sub) => {
+        try {
+          await webpush.sendNotification(sub, pushPayload, { TTL: 86400 });
+        } catch (err) {
+          if (err && (err.statusCode === 404 || err.statusCode === 410)) {
+            deadEndpoints.add(sub.endpoint);
+          }
+        }
+      })
+    );
+    if (deadEndpoints.size > 0) {
+      room.subscriptions = room.subscriptions.filter((s) => s && !deadEndpoints.has(s.endpoint));
+      persistMatchRoomsMap();
+    }
+  }
+
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({
+    ...getPublicMatchRoomView(room),
+    added,
+    sharedCount,
+  });
+});
+
+// Serve Meal Match with rich dynamic OpenGraph preview cards when ?g=<token> or ?r=<roomId> is shared
 app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
   try {
     const filePath = path.join(__dirname, 'match', 'index.html');
     if (!fs.existsSync(filePath)) return next();
     let html = fs.readFileSync(filePath, 'utf-8');
     const token = req.query && req.query.g ? String(req.query.g) : '';
-    const decoded = token ? decodeDinnerMatchToken(token) : null;
+    const roomId = req.query && req.query.r ? String(req.query.r).trim() : '';
+    const room = /^[A-Za-z0-9_-]{6,24}$/.test(roomId) ? loadMatchRoomsMap().get(roomId) : null;
+    let decoded = token ? decodeDinnerMatchToken(token) : null;
+    if (room && (!decoded || room.players.length > decoded.p.length)) {
+      decoded = {
+        v: 1,
+        n: room.players.map((p) => p.name),
+        f: room.filterLabel,
+        d: room.hashes,
+        p: room.players.map((p) => parseMatchMaskBigInt(p.mask)),
+      };
+    }
     if (decoded) {
       const total = decoded.d.length;
       const rawFilterParts = String(decoded.f || '')
@@ -1164,11 +1541,14 @@ app.get(['/match', '/match/', '/match/index.html'], (req, res, next) => {
           }
         }
       }
+      const shareMetaUrl = token
+        ? `https://searchveg.com/match/?g=${encodeURIComponent(token)}${room ? `&r=${encodeURIComponent(room.id)}` : ''}`
+        : `https://searchveg.com/match/?r=${encodeURIComponent(room.id)}`;
       html = replacePageOgTags(html, {
         title,
         desc,
         image: previewImg,
-        url: `https://searchveg.com/match/?g=${encodeURIComponent(token)}`,
+        url: shareMetaUrl,
         robots: 'noindex, follow',
       });
     }

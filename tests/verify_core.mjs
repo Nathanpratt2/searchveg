@@ -73,10 +73,11 @@ const matchJsSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.js'), 'utf-8'
 const mobileNavJsSrc = fs.readFileSync(path.join(ROOT, 'mobile-nav.js'), 'utf-8');
 assert.ok(mealPlanJsSrc.includes('sv_meal_plan') && mealPlanJsSrc.includes('sv_grocery_checked'), 'meal-plan.js must include local weekly meal planner and grocery list persistence');
 const matchCssSrc = fs.readFileSync(path.join(ROOT, 'match', 'match.css'), 'utf-8');
-assert.ok(!matchCssSrc.includes('--accent-green') && matchCssSrc.includes('--accent-color') && matchCssSrc.includes('.dm-slider-fill') && matchCssSrc.includes('.dm-collapse-panel[hidden]'), 'match.css must use defined --accent-color tokens, style .dm-slider-fill, and hide collapsed panels');
+assert.ok(!matchCssSrc.includes('--accent-green') && matchCssSrc.includes('--accent-color') && matchCssSrc.includes('.dm-slider-fill') && matchCssSrc.includes('.dm-collapse-panel[hidden]') && matchCssSrc.includes('.dm-pool-status[hidden]'), 'match.css must use defined --accent-color tokens, style .dm-slider-fill, and hide collapsed panels & pool status');
 assert.ok(
   matchJsSrc.includes('sv_meal_plan') &&
     matchJsSrc.includes('sv_match_my_decks') &&
+    matchJsSrc.includes('sv_match_rooms') &&
     matchJsSrc.includes('encodeGameToken') &&
     matchJsSrc.includes('parseMaskBigInt') &&
     matchJsSrc.includes('renderResultsScreen') &&
@@ -88,6 +89,10 @@ assert.ok(
     matchJsSrc.includes('teardownActiveCardVideo') &&
     matchJsSrc.includes('blurActiveTextInput') &&
     matchJsSrc.includes('syncSetupDisclosureSummaries') &&
+    matchJsSrc.includes('createLiveMatchRoom') &&
+    matchJsSrc.includes('submitVotesToLiveRoom') &&
+    matchJsSrc.includes('enableHostPushNotifications') &&
+    matchJsSrc.includes('startHostRoomPolling') &&
     !matchJsSrc.includes('swiped through ${total} vegan recipes') &&
     matchJsSrc.includes('dmPassModal') &&
     matchJsSrc.includes('see what you match on') &&
@@ -96,15 +101,20 @@ assert.ok(
     !matchJsSrc.includes('dm-share-preview') &&
     !/partner/i.test(matchJsSrc) &&
     !/tonight/i.test(matchJsSrc),
-  'match.js must include BigInt 50-card tokens, local deck tracking, results rendering, link merging, blurActiveTextInput, syncSetupDisclosureSummaries, pass-the-phone, meal plan sync, no redundant invite lead sentence, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
+  'match.js must include BigInt 50-card tokens, live rooms, push notifications, host polling, local deck tracking, results rendering, link merging, blurActiveTextInput, syncSetupDisclosureSummaries, pass-the-phone, meal plan sync, no redundant invite lead sentence, "you match on" share text, family wording, no sound effects, no "tonight", and no share preview box'
 );
 assert.ok(
   mobileNavJsSrc.includes('data-sv-tab="plan"') &&
     mobileNavJsSrc.indexOf('data-sv-tab="saved"') < mobileNavJsSrc.indexOf('data-sv-tab="plan"') &&
     mobileNavJsSrc.indexOf('data-sv-tab="plan"') < mobileNavJsSrc.indexOf('data-sv-tab="more"') &&
-    mobileNavJsSrc.includes("href: '/match/'"),
-  'mobile-nav.js must place Plan tab between Saved and More and include Meal Match in More sheet'
+    mobileNavJsSrc.includes("href: '/match/'") &&
+    mobileNavJsSrc.includes('checkMatchRoomUpdates') &&
+    mobileNavJsSrc.includes('svMatchReadyBanner') &&
+    mobileNavJsSrc.includes('/api/match/rooms/status'),
+  'mobile-nav.js must place Plan tab between Saved and More, include Meal Match in More sheet, and poll match rooms for cross-site prompt banner'
 );
+assert.ok(styleCssSrc.includes('.sv-match-ready-banner'), 'style.css must style cross-site .sv-match-ready-banner');
+assert.ok(swJs.includes("addEventListener('push'") && swJs.includes("addEventListener('notificationclick'"), 'sw.js must handle Web Push and notificationclick events');
 assert.ok(appJs.includes('optimizeCardImageUrl'), 'app.js must include responsive card image URL optimizer');
 assert.ok(appJs.includes('findSimilarRecipes'), 'app.js must include cross-creator similar recipe matcher');
 assert.ok(appJs.includes('DEFAULT_SEASONAL_CALENDAR'), 'app.js must include 12-month seasonal produce calendar');
@@ -799,13 +809,18 @@ assert.ok(
     matchHtml.includes('id="dmCountSlider"') &&
     matchHtml.includes('id="dmSliderFill"') &&
     matchHtml.includes('min="5" max="50" step="1" value="20"') &&
+    matchHtml.includes('to see what everyone agrees on.') &&
     matchHtml.includes('id="dmIncludeVideosToggle" role="switch" aria-checked="true" checked') &&
+    matchHtml.includes('id="dmVideosToggle" aria-expanded="false" aria-controls="dmVideosPanel"') &&
+    matchHtml.includes('id="dmVideosPanel" hidden') &&
+    matchHtml.includes('id="dmPoolStatus" role="status" aria-live="polite" hidden') &&
+    !matchHtml.includes('Loading 20,000+ vegan recipes') &&
     matchHtml.includes('id="dmCuisineToggle" aria-expanded="false" aria-controls="dmCuisinePanel"') &&
     matchHtml.includes('id="dmCuisinePanel" hidden') &&
     matchHtml.includes('id="dmTagToggle" aria-expanded="false" aria-controls="dmTagPanel"') &&
     matchHtml.includes('id="dmTagPanel" hidden') &&
-    matchHtml.includes('/match/match.css?v=1.9') &&
-    matchHtml.includes('/match/match.js?v=2.5') &&
+    matchHtml.includes('/match/match.css?v=2.0') &&
+    matchHtml.includes('/match/match.js?v=2.6') &&
     matchHtml.includes('id="dmMoreCardsModal"') &&
     matchHtml.includes('Meal Match') &&
     !matchHtml.includes('Dinner Match') &&
@@ -814,7 +829,7 @@ assert.ok(
     !matchHtml.includes('id="dmSoundBtn"') &&
     !/partner/i.test(matchHtml) &&
     !/tonight/i.test(matchHtml),
-  '/match/ must render Meal Match with 5–50 slider (default 20), collapsed Cuisines & Diet/Vibe filters, View Results & Combine Link controls, family wording, no "tonight", v1.9/v2.5 assets, and omit Deck Source & sound toggle'
+  '/match/ must render Meal Match with updated subtitle, collapsed Watch Videos, Cuisines & Diet/Vibe filters, hidden pool status, 5–50 slider (default 20), View Results & Combine Link controls, family wording, no "tonight", v2.0/v2.6 assets, and omit Deck Source & sound toggle'
 );
 
 // Dynamic OG preview for shared Dinner Match link (?g=<token>) — including 40-card BigInt/base36 mask (>32 bits!)
@@ -859,11 +874,86 @@ assert.ok(
   '2-player /match/?g=<token> must render consolidated Meal Match OG title and Meal Plan description'
 );
 
-for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/_layouts/blog_layout.html']) {
+// Live Meal Match Room API, Web Push VAPID key, authorization checks, and ?r= dynamic OG preview
+const pushKeyRes = await fetch(`${BASE}/api/match/push-key`);
+assert.equal(pushKeyRes.status, 200, 'Expected 200 for GET /api/match/push-key');
+const pushKeyData = await pushKeyRes.json();
+assert.ok(typeof pushKeyData.publicKey === 'string' && pushKeyData.publicKey.length > 20, 'GET /api/match/push-key must return a VAPID publicKey');
+
+const createRoomRes = await fetch(`${BASE}/api/match/rooms`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    playerName: 'Alex',
+    filterLabel: 'Dinners · Easy',
+    hashes: fortyHashes,
+    mask: mask40.toString(36),
+  }),
+});
+assert.equal(createRoomRes.status, 201, 'Expected 201 for POST /api/match/rooms');
+const createdRoom = await createRoomRes.json();
+assert.ok(createdRoom.id && createdRoom.hostSecret && createdRoom.players.length === 1, 'POST /api/match/rooms must return room id, hostSecret, and 1 player');
+
+const badAuthSubRes = await fetch(`${BASE}/api/match/rooms/${encodeURIComponent(createdRoom.id)}/subscribe`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    hostSecret: 'wrong-secret',
+    subscription: {
+      endpoint: 'https://fcm.googleapis.com/fcm/send/test-endpoint',
+      keys: { p256dh: 'B'.repeat(40), auth: 'A'.repeat(20) },
+    },
+  }),
+});
+assert.equal(badAuthSubRes.status, 403, 'Subscribe endpoint must reject invalid hostSecret with 403');
+
+const badEndpointSubRes = await fetch(`${BASE}/api/match/rooms/${encodeURIComponent(createdRoom.id)}/subscribe`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    hostSecret: createdRoom.hostSecret,
+    subscription: {
+      endpoint: 'http://127.0.0.1:8080/internal-hook',
+      keys: { p256dh: 'B'.repeat(40), auth: 'A'.repeat(20) },
+    },
+  }),
+});
+assert.equal(badEndpointSubRes.status, 400, 'Subscribe endpoint must reject non-HTTPS / loopback push endpoints with 400');
+
+const addVoteRes = await fetch(`${BASE}/api/match/rooms/${encodeURIComponent(createdRoom.id)}/votes`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    playerName: 'Sam',
+    mask: mask40P2.toString(36),
+  }),
+});
+assert.equal(addVoteRes.status, 200, 'Expected 200 for POST /api/match/rooms/:id/votes');
+const addedVoteData = await addVoteRes.json();
+assert.equal(addedVoteData.players.length, 2, 'Live room must update to 2 players after recipient votes');
+assert.equal(addedVoteData.sharedCount, 2, 'Live room must compute 2 shared matches');
+
+const statusRes = await fetch(`${BASE}/api/match/rooms/status?ids=${encodeURIComponent(createdRoom.id)}`);
+assert.equal(statusRes.status, 200, 'Expected 200 for GET /api/match/rooms/status');
+const statusData = await statusRes.json();
+assert.ok(
+  Array.isArray(statusData.rooms) && statusData.rooms.length === 1 && statusData.rooms[0].playerCount === 2 && statusData.rooms[0].sharedCount === 2,
+  'Live room status endpoint must report playerCount=2 and sharedCount=2'
+);
+
+const roomOgRes = await fetch(`${BASE}/match/?r=${encodeURIComponent(createdRoom.id)}`);
+assert.equal(roomOgRes.status, 200, 'Expected 200 for /match/?r=<roomId>');
+const roomOgHtml = await roomOgRes.text();
+assert.ok(
+  roomOgHtml.includes('Meal Match: Alex &amp; Sam (2 Matches) | SearchVeg'),
+  '/match/?r=<roomId> must render dynamic OG title from live room state'
+);
+
+for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/.match_rooms.json', '/.match_vapid.json', '/_layouts/blog_layout.html']) {
   const blockedRes = await fetch(`${BASE}${blockedPath}`);
   assert.equal(blockedRes.status, 404, `Expected 404 for internal path ${blockedPath}, got ${blockedRes.status}`);
 }
 
 console.log(
-  `✓ Live Express endpoints, Meal Plan (/meal-plan/), Dinner Match (/match/ & ?g= OG cards), Watch Shorts (${videosPayload.videos.length} videos across ${videosPayload.channels_active} channels, initial slice ${videosInitPayload.videos.length}, Clean Slug URLs, 10 Topic Hubs, 1200x630 OG PNG Cards, WebApplication Schema, Watch Video RSS ${watchRssItems} items, IndexNow key, Video Sitemap ${videoSitemapCount}, Contextual Hub Strips, Watch Blog Guide, Local Taste Tuning, Pre-Buffering, Avatars, Shuffle, & Peek API), Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
+  `✓ Live Express endpoints, Meal Plan (/meal-plan/), Meal Match (/match/, live rooms, Web Push API, ?g= & ?r= OG cards), Watch Shorts (${videosPayload.videos.length} videos across ${videosPayload.channels_active} channels, initial slice ${videosInitPayload.videos.length}, Clean Slug URLs, 10 Topic Hubs, 1200x630 OG PNG Cards, WebApplication Schema, Watch Video RSS ${watchRssItems} items, IndexNow key, Video Sitemap ${videoSitemapCount}, Contextual Hub Strips, Watch Blog Guide, Local Taste Tuning, Pre-Buffering, Avatars, Shuffle, & Peek API), Fridge API (${fridgeApiData.total}), Snacks API (${snackApiData.total}), Similar API (${simData.recipes.length}), Seasonal API (${seasonalApiData.total}), Event Themes (Holiday ${holidayApiData.total}, Thanksgiving ${thanksApiData.total}, Veganuary ${veganuaryApiData.total}), & search relevance verified`
 );

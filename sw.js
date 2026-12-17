@@ -1,4 +1,4 @@
-const CACHE_NAME = 'searchveg-shell-v72';
+const CACHE_NAME = 'searchveg-shell-v73';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -21,8 +21,8 @@ const SHELL_ASSETS = [
   '/meal-plan/meal-plan.css?v=1.0',
   '/meal-plan/meal-plan.js?v=1.1',
   '/match/',
-  '/match/match.css?v=1.9',
-  '/match/match.js?v=2.5',
+  '/match/match.css?v=2.0',
+  '/match/match.js?v=2.6',
   '/videos-initial.json',
   '/vegan/in-season/',
   '/vegan/ingredients/',
@@ -114,3 +114,50 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || '🍽️ Meal Match ready!';
+  const body = data.body || 'Someone finished swiping your Meal Match — tap to view results.';
+  const targetUrl = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/match/';
+  const tag = data.roomId ? `sv-match-${data.roomId}` : 'sv-match-ready';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/pwa-192x192.png',
+      badge: '/pwa-192x192.png',
+      tag,
+      renotify: true,
+      data: { url: targetUrl },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl =
+    (event.notification && event.notification.data && event.notification.data.url) || '/match/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          if (typeof client.navigate === 'function') {
+            return client.navigate(targetUrl).then(() => client.focus()).catch(() => client.focus());
+          }
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
+});
+

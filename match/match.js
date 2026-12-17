@@ -5,6 +5,7 @@
     const MEAL_PLAN_KEY = 'sv_meal_plan';
     const NAME_KEY = 'sv_match_name';
     const MY_DECKS_KEY = 'sv_match_my_decks';
+    const ACTIVE_ROOMS_KEY = 'sv_match_rooms';
     const PLAN_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const MIN_CARDS = 5;
     const MAX_CARDS = 50;
@@ -80,6 +81,10 @@
         canExtendDeck: false, // True only for OG player creating a new deck
         bonusRounds: 0,       // Count of extra batches dealt to reach 3+ YES picks
         goalCelebrated: false,
+        roomId: '',           // Server room ID for automatic sync & host notifications
+        hostSecret: '',       // Local host secret for Web Push opt-in (never put in URL)
+        pushSubscribed: false,
+        autoSentToRoom: false,
     };
 
     // Live Tinder-style DOM stack references (zero innerHTML swaps on swipe)
@@ -907,6 +912,10 @@
         game.currentIdx = game.deck.length;
         game.players = [];
         game.viewerIndex = -1;
+        game.roomId = '';
+        game.hostSecret = '';
+        game.pushSubscribed = false;
+        game.autoSentToRoom = false;
         game.goalCelebrated = restoredVotes.filter(Boolean).length >= MIN_RECOMMENDED_YES;
         appendBonusBatchAndResume();
     }
@@ -988,6 +997,9 @@
         if (name !== 'PLAYING') {
             teardownActiveCardVideo();
         }
+        if (name !== 'RESULTS') {
+            stopHostRoomPolling();
+        }
         document.getElementById('dmSetupScreen').hidden = name !== 'SETUP';
         document.getElementById('dmInviteScreen').hidden = name !== 'INVITE';
         document.getElementById('dmPlayScreen').hidden = name !== 'PLAYING';
@@ -1049,6 +1061,11 @@
             .map((val) => tagLabelMap[val] || val);
         if (tagBox) tagBox.classList.toggle('has-active', tagList.length > 0);
         if (tagSummary) tagSummary.textContent = formatSetupFilterSummary(tagList, 'Optional');
+
+        const videosBox = document.getElementById('dmVideosBox');
+        const videosSummary = document.getElementById('dmVideosSummary');
+        if (videosBox) videosBox.classList.toggle('has-active', !setupState.includeVideos);
+        if (videosSummary) videosSummary.textContent = setupState.includeVideos ? 'On' : 'Off';
     }
 
     function setSetupDisclosureOpen(toggleId, panelId, isOpen) {
@@ -1076,7 +1093,9 @@
         if (resetBtn) resetBtn.hidden = !hasCustom;
 
         if (!isLoaded) {
-            statusEl.textContent = 'Loading vegan recipes…';
+            statusEl.textContent = '';
+            statusEl.hidden = true;
+            statusEl.classList.remove('is-warn');
             startBtn.disabled = true;
             return;
         }
@@ -1087,22 +1106,13 @@
         if (totalMatching === 0) {
             statusEl.textContent = 'No recipes match that combo — try removing a filter.';
             statusEl.classList.add('is-warn');
+            statusEl.hidden = false;
             startBtn.disabled = true;
             startBtn.textContent = 'Deal the Cards →';
-        } else if (totalMatching < setupState.count) {
-            const label = setupState.includeVideos && videos.length > 0
-                ? `${recipes.length} recipes + ${videos.length} videos`
-                : `${totalMatching} matching recipes`;
-            statusEl.textContent = `${label} — we’ll deal all ${actualCount}!`;
-            statusEl.classList.remove('is-warn');
-            startBtn.disabled = false;
-            startBtn.textContent = `Deal ${actualCount} Cards →`;
         } else {
-            const label = setupState.includeVideos && videos.length > 0
-                ? `${recipes.length.toLocaleString()} recipes + ${videos.length.toLocaleString()} Watch videos ready`
-                : `${recipes.length.toLocaleString()} matching recipes ready`;
-            statusEl.textContent = `${label} · dealing ${actualCount}`;
+            statusEl.textContent = '';
             statusEl.classList.remove('is-warn');
+            statusEl.hidden = true;
             startBtn.disabled = false;
             startBtn.textContent = `Deal ${actualCount} Cards →`;
         }
@@ -1137,10 +1147,11 @@
             setupScreen.addEventListener('touchstart', dismissOnOtherControl, { passive: true });
         }
 
-        // Collapsible optional filters (Cuisines, Diet & Vibe)
+        // Collapsible optional filters (Cuisines, Diet & Vibe, Include Watch Videos)
         [
             ['dmCuisineToggle', 'dmCuisinePanel'],
             ['dmTagToggle', 'dmTagPanel'],
+            ['dmVideosToggle', 'dmVideosPanel'],
         ].forEach(([toggleId, panelId]) => {
             const toggle = document.getElementById(toggleId);
             const panel = document.getElementById(panelId);
@@ -1256,6 +1267,7 @@
             });
             setSetupDisclosureOpen('dmCuisineToggle', 'dmCuisinePanel', false);
             setSetupDisclosureOpen('dmTagToggle', 'dmTagPanel', false);
+            setSetupDisclosureOpen('dmVideosToggle', 'dmVideosPanel', false);
             updateSetupPoolUi();
         });
 
@@ -1280,6 +1292,10 @@
             game.canExtendDeck = true;
             game.bonusRounds = 0;
             game.goalCelebrated = false;
+            game.roomId = '';
+            game.hostSecret = '';
+            game.pushSubscribed = false;
+            game.autoSentToRoom = false;
 
             if (window.location.search) {
                 window.history.replaceState({}, '', '/match/');
@@ -1958,6 +1974,302 @@
     }
 
     // ==========================================================================
+    // Live Rooms & Automatic Review Notifications
+    // ==========================================================================
+    let roomPollTimer = null;
+    let roomVisibilityHandler = null;
+
+    function stopHostRoomPolling() {
+        clearInterval(roomPollTimer);
+        roomPollTimer = null;
+        if (roomVisibilityHandler) {
+            document.removeEventListener('visibilitychange', roomVisibilityHandler);
+            window.removeEventListener('focus', roomVisibilityHandler);
+            roomVisibilityHandler = null;
+        }
+    }
+
+    function matchApiUrl(apiPath) {
+        if (window.SearchVegNative && typeof window.SearchVegNative.buildApiUrl === 'function') {
+            return window.SearchVegNative.buildApiUrl(apiPath);
+        }
+        return apiPath;
+    }
+
+    function loadSavedRooms() {
+        try {
+            const raw = localStorage.getItem(ACTIVE_ROOMS_KEY);
+            const list = raw ? JSON.parse(raw) : [];
+            const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
+            return Array.isArray(list)
+                ? list.filter((x) => x && x.id && (!x.createdAt || x.createdAt >= cutoff))
+                : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function upsertSavedRoom(entry) {
+        if (!entry || !entry.id) return;
+        try {
+            const list = loadSavedRooms().filter((r) => r.id !== entry.id);
+            list.unshift(entry);
+            localStorage.setItem(ACTIVE_ROOMS_KEY, JSON.stringify(list.slice(0, 15)));
+        } catch {}
+    }
+
+    function findSavedRoom(roomId) {
+        if (!roomId) return null;
+        return loadSavedRooms().find((r) => r.id === roomId) || null;
+    }
+
+    function markRoomReviewedLocally(roomId, playerCount) {
+        if (!roomId) return;
+        try {
+            const list = loadSavedRooms();
+            let changed = false;
+            for (const item of list) {
+                if (item.id === roomId && Number(item.reviewedCount || 0) < playerCount) {
+                    item.reviewedCount = playerCount;
+                    item.playerCount = Math.max(Number(item.playerCount || 0), playerCount);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                localStorage.setItem(ACTIVE_ROOMS_KEY, JSON.stringify(list));
+            }
+        } catch {}
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; i++) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    function supportsWebPush() {
+        return (
+            typeof window !== 'undefined' &&
+            'Notification' in window &&
+            'serviceWorker' in navigator &&
+            'PushManager' in window
+        );
+    }
+
+    async function createLiveMatchRoom() {
+        if (!game.hashes.length || game.players.length !== 1) return false;
+        const url = matchApiUrl('/api/match/rooms');
+        if (!url) return false;
+        try {
+            const p1 = game.players[0];
+            const fetchFn =
+                window.SearchVegNative && typeof window.SearchVegNative.fetchWithTimeout === 'function'
+                    ? (u, o) => window.SearchVegNative.fetchWithTimeout(u, o, 4500)
+                    : fetch;
+            const resp = await fetchFn(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hashes: game.hashes,
+                    filterLabel: game.filterLabel,
+                    playerName: p1.name,
+                    mask: encodeMaskBigInt(p1.mask),
+                }),
+            });
+            if (!resp.ok) return false;
+            const data = await resp.json();
+            if (!data || !data.id || !data.hostSecret) return false;
+            game.roomId = data.id;
+            game.hostSecret = data.hostSecret;
+            game.pushSubscribed = false;
+            upsertSavedRoom({
+                id: data.id,
+                hostSecret: data.hostSecret,
+                filterLabel: game.filterLabel,
+                hostName: p1.name,
+                total: game.hashes.length,
+                playerCount: 1,
+                reviewedCount: 1,
+                pushSubscribed: false,
+                createdAt: Date.now(),
+            });
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function fetchLiveMatchRoom(roomId) {
+        const clean = String(roomId || '').trim();
+        if (!/^[A-Za-z0-9_-]{6,24}$/.test(clean)) return null;
+        const url = matchApiUrl(`/api/match/rooms/${encodeURIComponent(clean)}`);
+        if (!url) return null;
+        try {
+            const fetchFn =
+                window.SearchVegNative && typeof window.SearchVegNative.fetchWithTimeout === 'function'
+                    ? (u, o) => window.SearchVegNative.fetchWithTimeout(u, o, 4500)
+                    : fetch;
+            const resp = await fetchFn(url, { cache: 'no-store' });
+            if (!resp.ok) return null;
+            const data = await resp.json();
+            if (!data || !Array.isArray(data.hashes) || !Array.isArray(data.players)) return null;
+            return {
+                id: data.id || clean,
+                filterLabel: String(data.filterLabel || 'Vegan Recipes'),
+                hashes: data.hashes,
+                players: data.players.map((p) => ({
+                    name: String(p.name || 'Player'),
+                    mask: parseMaskBigInt(p.mask),
+                })),
+            };
+        } catch {
+            return null;
+        }
+    }
+
+    async function submitVotesToLiveRoom(playerName, mask) {
+        if (!game.roomId) return false;
+        const url = matchApiUrl(`/api/match/rooms/${encodeURIComponent(game.roomId)}/votes`);
+        if (!url) return false;
+        try {
+            const fetchFn =
+                window.SearchVegNative && typeof window.SearchVegNative.fetchWithTimeout === 'function'
+                    ? (u, o) => window.SearchVegNative.fetchWithTimeout(u, o, 4500)
+                    : fetch;
+            const resp = await fetchFn(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    playerName,
+                    mask: encodeMaskBigInt(mask),
+                }),
+            });
+            if (!resp.ok) return false;
+            const data = await resp.json();
+            if (data && Array.isArray(data.players) && data.players.length >= game.players.length) {
+                game.players = data.players.map((p) => ({
+                    name: String(p.name || 'Player'),
+                    mask: parseMaskBigInt(p.mask),
+                }));
+                game.viewerIndex = resolveViewerIndex();
+            }
+            game.autoSentToRoom = Boolean(data && data.added);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function enableHostPushNotifications() {
+        if (!game.roomId || !game.hostSecret) {
+            showToast('Unable to enable alerts for this round.');
+            return false;
+        }
+        const ios = typeof window.svIsIOSDevice === 'function' && window.svIsIOSDevice();
+        const standalone = typeof window.svIsStandaloneApp === 'function' && window.svIsStandaloneApp();
+        if (ios && !standalone && typeof window.svOpenIOSInstallGuide === 'function') {
+            window.svOpenIOSInstallGuide();
+            showToast('Add SearchVeg to your Home Screen to enable iPhone push alerts!');
+            return false;
+        }
+        if (!supportsWebPush()) {
+            showToast('Push alerts aren’t supported in this browser — leave this tab open for live updates.');
+            return false;
+        }
+
+        const keyUrl = matchApiUrl('/api/match/push-key');
+        const subUrl = matchApiUrl(`/api/match/rooms/${encodeURIComponent(game.roomId)}/subscribe`);
+        if (!keyUrl || !subUrl) return false;
+
+        try {
+            const perm = await Notification.requestPermission();
+            if (perm !== 'granted') {
+                showToast('Notifications blocked in browser settings. Leave this tab open for automatic updates.');
+                return false;
+            }
+            const keyRes = await fetch(keyUrl, { cache: 'no-store' });
+            if (!keyRes.ok) throw new Error('push key unavailable');
+            const keyData = await keyRes.json();
+            if (!keyData || !keyData.publicKey) throw new Error('missing key');
+
+            const reg = await navigator.serviceWorker.ready;
+            let subscription = await reg.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
+                });
+            }
+            const subRes = await fetch(subUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hostSecret: game.hostSecret,
+                    subscription: subscription.toJSON ? subscription.toJSON() : subscription,
+                }),
+            });
+            if (!subRes.ok) throw new Error('subscribe rejected');
+
+            game.pushSubscribed = true;
+            const saved = findSavedRoom(game.roomId);
+            if (saved) {
+                saved.pushSubscribed = true;
+                upsertSavedRoom(saved);
+            }
+            showToast('Alerts on! We’ll notify you right when they finish swiping.');
+            return true;
+        } catch {
+            showToast('Couldn’t turn on push alerts right now — live auto-sync is still active here.');
+            return false;
+        }
+    }
+
+    function startHostRoomPolling() {
+        stopHostRoomPolling();
+        if (!game.roomId || activeScreen !== 'RESULTS' || game.players.length !== 1) return;
+
+        const pollOnce = async () => {
+            if (activeScreen !== 'RESULTS' || game.players.length !== 1 || !game.roomId) {
+                stopHostRoomPolling();
+                return;
+            }
+            if (document.visibilityState === 'hidden') return;
+            const room = await fetchLiveMatchRoom(game.roomId);
+            if (!room || room.players.length <= game.players.length) return;
+
+            const existingSigs = new Set(game.players.map((p) => `${p.name.toLowerCase()}:${encodeMaskBigInt(p.mask)}`));
+            const newNames = [];
+            const nextPlayers = [];
+            room.players.forEach((p) => {
+                const sig = `${p.name.toLowerCase()}:${encodeMaskBigInt(p.mask)}`;
+                nextPlayers.push(p);
+                if (!existingSigs.has(sig)) newNames.push(p.name);
+            });
+            if (newNames.length > 0 && nextPlayers.length > game.players.length) {
+                stopHostRoomPolling();
+                game.players = nextPlayers;
+                markRoomReviewedLocally(game.roomId, game.players.length);
+                showToast(`🎉 ${newNames.join(' & ')} finished swiping — matches ready!`);
+                renderResultsScreen({ celebrate: true });
+            }
+        };
+
+        roomVisibilityHandler = () => {
+            if (document.visibilityState !== 'hidden') {
+                pollOnce();
+            }
+        };
+        document.addEventListener('visibilitychange', roomVisibilityHandler);
+        window.addEventListener('focus', roomVisibilityHandler);
+        roomPollTimer = setInterval(pollOnce, 5000);
+    }
+
+    // ==========================================================================
     // Results, Share Text & Multi-Person Match Reveal
     // ==========================================================================
     function buildSharePayloadAndCopy() {
@@ -1968,7 +2280,8 @@
             d: game.hashes,
             p: game.players.map((p) => encodeMaskBigInt(p.mask)),
         });
-        const shareUrl = `${window.location.origin}/match/?g=${token}`;
+        const roomParam = game.roomId ? `&r=${encodeURIComponent(game.roomId)}` : '';
+        const shareUrl = `${window.location.origin}/match/?g=${token}${roomParam}`;
         const total = game.deck.length;
         const deckPhrase = formatDeckPhrase(total, game.filterLabel);
 
@@ -2122,8 +2435,10 @@
 
     function renderResultsScreen(opts) {
         const celebrate = !opts || opts.celebrate !== false;
+        stopHostRoomPolling();
         const { token, shareUrl, message } = buildSharePayloadAndCopy();
-        window.history.replaceState({}, '', `/match/?g=${token}`);
+        const roomParam = game.roomId ? `&r=${encodeURIComponent(game.roomId)}` : '';
+        window.history.replaceState({}, '', `/match/?g=${token}${roomParam}`);
 
         const total = game.deck.length;
         const body = document.getElementById('dmResultsBody');
@@ -2142,7 +2457,7 @@
                     : `Tough crowd, ${escapeHtml(p1.name)}!`;
             const heroSub =
                 yesIndices.length > 0
-                    ? `You said YES to <strong>${yesIndices.length} of ${total}</strong> vegan recipes. Send your link to family or friends—when they text theirs back, you’ll see all your matches right here.`
+                    ? `You said YES to <strong>${yesIndices.length} of ${total}</strong> vegan recipes. Send your link to family or friends—when they finish swiping, results update automatically here.`
                     : `You passed on all ${total} recipes! Try tweaking your filters or deal a fresh deck.`;
 
             const picksGridHtml = yesIndices.length
@@ -2171,6 +2486,31 @@
                       `</div>`
                     : '';
 
+            const canNotify = Boolean(game.roomId && game.hostSecret && yesIndices.length > 0);
+            const isSubscribed = Boolean(game.pushSubscribed);
+            const iosBrowserOnly =
+                typeof window.svIsIOSDevice === 'function' &&
+                window.svIsIOSDevice() &&
+                !(typeof window.svIsStandaloneApp === 'function' && window.svIsStandaloneApp());
+            const notifyTitleText = isSubscribed
+                ? '🔔 Alerts on for this round'
+                : 'Get alerted when they finish';
+            const notifyNoteText = isSubscribed
+                ? 'We’ll ping your device as soon as someone completes your link.'
+                : iosBrowserOnly
+                    ? 'On iPhone, add SearchVeg to your Home Screen for lock-screen alerts—or keep this tab open.'
+                    : 'Get a browser notification the moment someone finishes your deck.';
+            const notifyBtnLabel = isSubscribed ? '✓ Alerts Enabled' : (iosBrowserOnly ? '🔔 Set Up iPhone Alerts' : '🔔 Notify Me');
+            const notifyPanelHtml = canNotify
+                ? `<div class="dm-notify-panel${isSubscribed ? ' is-subscribed' : ''}" id="dmNotifyPanel">` +
+                  `  <div class="dm-notify-copy">` +
+                  `    <span class="dm-notify-title" id="dmNotifyTitle">${notifyTitleText}</span>` +
+                  `    <span class="dm-notify-note" id="dmNotifyNote">${notifyNoteText}</span>` +
+                  `  </div>` +
+                  `  <button type="button" class="dm-btn dm-btn--sm${isSubscribed ? '' : ' dm-btn--primary'}" id="dmNotifyHostBtn"${isSubscribed ? ' disabled' : ''}>${notifyBtnLabel}</button>` +
+                  `</div>`
+                : '';
+
             body.innerHTML =
                 `<div class="dm-results-hero">` +
                 `  <div class="dm-results-emoji" aria-hidden="true">${heroEmoji}</div>` +
@@ -2183,7 +2523,8 @@
                       `  <button type="button" class="dm-btn" id="dmPassPhoneBtn">${getSameDeviceLabel()}</button>` +
                       `  <button type="button" class="dm-btn" id="dmMergeLinkBtn">Combine Returned Link</button>` +
                       `  <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
-                      `</div>`
+                      `</div>` +
+                      notifyPanelHtml
                     : `<div class="dm-results-cta-row">` +
                       (showLowYesBoost && boostCount > 0
                           ? `  <button type="button" class="dm-btn dm-btn--primary dm-btn--lg" id="dmSwipeMoreFromResultsBtn">Swipe ${boostCount} More Recipes →</button>` +
@@ -2194,6 +2535,9 @@
                 picksGridHtml;
         } else {
             // 2+ Players Match Reveal!
+            if (game.roomId) {
+                markRoomReviewedLocally(game.roomId, game.players.length);
+            }
             const numPlayers = game.players.length;
             const viewerIdx = resolveViewerIndex();
             game.viewerIndex = viewerIdx;
@@ -2352,6 +2696,10 @@
                 );
             });
 
+            const autoSentNoteHtml = game.autoSentToRoom && game.players[0]
+                ? `<p class="dm-auto-sent-note">✓ Saved to ${escapeHtml(game.players[0].name)}’s live Meal Match — or share results below anytime.</p>`
+                : '';
+
             body.innerHTML =
                 `<div class="dm-results-hero${hasMatch ? ' dm-results-hero--match' : ''}">` +
                 `  <div class="dm-results-emoji" aria-hidden="true">${heroEmoji}</div>` +
@@ -2365,11 +2713,28 @@
                 `    <button type="button" class="dm-btn" id="dmPassPhoneBtn">${getSameDeviceLabel()}</button>` +
                 `    <button type="button" class="dm-btn dm-btn--ghost" id="dmPlayAgainBtn">New Deck</button>` +
                 `  </div>` +
+                autoSentNoteHtml +
                 `</div>` +
                 sectionsHtml.join('');
         }
 
         // Bind result buttons
+        document.getElementById('dmNotifyHostBtn')?.addEventListener('click', async () => {
+            const btn = document.getElementById('dmNotifyHostBtn');
+            const panel = document.getElementById('dmNotifyPanel');
+            const titleEl = document.getElementById('dmNotifyTitle');
+            const noteEl = document.getElementById('dmNotifyNote');
+            if (btn) btn.disabled = true;
+            const ok = await enableHostPushNotifications();
+            if (ok) {
+                if (panel) panel.classList.add('is-subscribed');
+                if (titleEl) titleEl.textContent = '🔔 Alerts on for this round';
+                if (noteEl) noteEl.textContent = 'We’ll ping your device as soon as someone completes your link.';
+                if (btn) btn.textContent = '✓ Alerts Enabled';
+            } else if (btn) {
+                btn.disabled = false;
+            }
+        });
         const handleShareLink = async () => {
             const fullShareText = `${message}\n\n${shareUrl}`;
             if (navigator.share) {
@@ -2448,9 +2813,12 @@
         });
 
         showScreen('RESULTS');
+        if (game.players.length === 1 && game.roomId) {
+            startHostRoomPolling();
+        }
     }
 
-    function finishCurrentPlayerTurn(opts) {
+    async function finishCurrentPlayerTurn(opts) {
         const moreModal = document.getElementById('dmMoreCardsModal');
         if (moreModal) moreModal.hidden = true;
 
@@ -2475,6 +2843,13 @@
         });
         game.viewerIndex = game.players.length - 1;
         markDeckSwipedLocally(game.hashes, playerName, mask);
+
+        if (game.players.length === 1 && yesCount > 0 && !game.roomId) {
+            await createLiveMatchRoom();
+        } else if (game.roomId && game.players.length >= 2) {
+            await submitVotesToLiveRoom(playerName, mask);
+        }
+
         renderResultsScreen({ celebrate: true });
     }
 
@@ -2616,12 +2991,33 @@
 
         const params = new URLSearchParams(window.location.search);
         const token = params.get('g');
-        if (token) {
-            const decoded = decodeGameToken(token);
-            if (decoded) {
-                openInviteScreen(decoded);
-                return;
+        const roomIdParam = (params.get('r') || '').trim();
+        let decoded = token ? decodeGameToken(token) : null;
+
+        if (roomIdParam) {
+            const liveRoom = await fetchLiveMatchRoom(roomIdParam);
+            if (liveRoom) {
+                game.roomId = liveRoom.id;
+                const savedHost = findSavedRoom(liveRoom.id);
+                if (savedHost) {
+                    game.hostSecret = savedHost.hostSecret || '';
+                    game.pushSubscribed = Boolean(savedHost.pushSubscribed);
+                }
+                if (!decoded || liveRoom.players.length >= decoded.p.length) {
+                    decoded = {
+                        v: 1,
+                        n: liveRoom.players.map((p) => p.name),
+                        f: liveRoom.filterLabel,
+                        d: liveRoom.hashes,
+                        p: liveRoom.players.map((p) => p.mask),
+                    };
+                }
             }
+        }
+
+        if (decoded) {
+            openInviteScreen(decoded);
+            return;
         }
         showScreen('SETUP', { skipScroll: true });
     }

@@ -754,6 +754,108 @@
         syncMoreInstallRow();
         syncBottomNav();
         wireShortThumbFallbacks();
+        checkMatchRoomUpdates();
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                checkMatchRoomUpdates();
+            }
+        });
+    }
+
+    let lastMatchCheckTs = 0;
+    function dismissMatchReadyBanner(roomId, playerCount) {
+        const banner = document.getElementById('svMatchReadyBanner');
+        if (banner) banner.hidden = true;
+        if (!roomId) return;
+        try {
+            const raw = localStorage.getItem('sv_match_rooms');
+            const list = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(list)) {
+                let changed = false;
+                for (const item of list) {
+                    if (item && item.id === roomId && Number(item.reviewedCount || 0) < playerCount) {
+                        item.reviewedCount = playerCount;
+                        changed = true;
+                    }
+                }
+                if (changed) localStorage.setItem('sv_match_rooms', JSON.stringify(list));
+            }
+        } catch {}
+    }
+
+    async function checkMatchRoomUpdates() {
+        try {
+            const path = (window.location.pathname || '/').toLowerCase();
+            if (path.startsWith('/match')) return;
+            const now = Date.now();
+            if (now - lastMatchCheckTs < 20000) return;
+
+            const raw = localStorage.getItem('sv_match_rooms');
+            if (!raw) return;
+            const rooms = JSON.parse(raw);
+            const cutoff = now - 14 * 24 * 60 * 60 * 1000;
+            const active = Array.isArray(rooms)
+                ? rooms.filter((r) => r && r.id && (!r.createdAt || r.createdAt >= cutoff)).slice(0, 8)
+                : [];
+            if (!active.length) return;
+
+            const apiUrl = window.SearchVegNative && typeof window.SearchVegNative.buildApiUrl === 'function'
+                ? window.SearchVegNative.buildApiUrl(`/api/match/rooms/status?ids=${encodeURIComponent(active.map((r) => r.id).join(','))}`)
+                : `/api/match/rooms/status?ids=${encodeURIComponent(active.map((r) => r.id).join(','))}`;
+            if (!apiUrl) return;
+
+            lastMatchCheckTs = now;
+            const resp = await fetch(apiUrl, { cache: 'no-store' });
+            if (!resp.ok) return;
+            const payload = await resp.json();
+            const liveList = Array.isArray(payload && payload.rooms) ? payload.rooms : [];
+
+            const readyRoom = liveList.find((live) => {
+                const local = active.find((r) => r.id === live.id);
+                return local && live.playerCount >= 2 && live.playerCount > Number(local.reviewedCount || 1);
+            });
+            if (!readyRoom) return;
+
+            let banner = document.getElementById('svMatchReadyBanner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'svMatchReadyBanner';
+                banner.className = 'sv-match-ready-banner';
+                banner.setAttribute('role', 'status');
+                banner.setAttribute('aria-live', 'polite');
+                banner.innerHTML =
+                    '<div class="sv-match-ready-copy">' +
+                    '  <strong id="svMatchReadyTitle"></strong>' +
+                    '  <span id="svMatchReadySub"></span>' +
+                    '</div>' +
+                    '<a id="svMatchReadyCta" class="sv-match-ready-cta" href="/match/">Review Results →</a>' +
+                    '<button type="button" id="svMatchReadyClose" class="sv-match-ready-close" aria-label="Dismiss notification">×</button>';
+                document.body.appendChild(banner);
+            }
+
+            const others = Array.isArray(readyRoom.names) && readyRoom.names.length > 1
+                ? readyRoom.names.slice(1).join(' & ')
+                : 'Your group';
+            const titleEl = document.getElementById('svMatchReadyTitle');
+            const subEl = document.getElementById('svMatchReadySub');
+            const ctaEl = document.getElementById('svMatchReadyCta');
+            const closeBtn = document.getElementById('svMatchReadyClose');
+
+            if (titleEl) titleEl.textContent = `🎉 ${others} finished Meal Match!`;
+            if (subEl) {
+                subEl.textContent = readyRoom.sharedCount > 0
+                    ? `${readyRoom.sharedCount} ${readyRoom.sharedCount === 1 ? 'match' : 'matches'} ready to view`
+                    : 'Tap to see everyone’s picks';
+            }
+            if (ctaEl) {
+                ctaEl.href = `/match/?r=${encodeURIComponent(readyRoom.id)}`;
+                ctaEl.onclick = () => dismissMatchReadyBanner(readyRoom.id, readyRoom.playerCount);
+            }
+            if (closeBtn) {
+                closeBtn.onclick = () => dismissMatchReadyBanner(readyRoom.id, readyRoom.playerCount);
+            }
+            banner.hidden = false;
+        } catch {}
     }
 
     function wireShortThumbFallbacks() {
