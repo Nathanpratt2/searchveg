@@ -3,7 +3,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-14"
+    "latest": "2026-12-17"
   },
   "Ambitious Kitchen": {
     "fail_streak": 0,
@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-17"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -27,7 +27,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-15"
+    "latest": "2026-12-17"
   },
   "Namely Marly": {
     "fail_streak": 0,
@@ -105,7 +105,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-17"
   },
   "School Night Vegan": {
     "fail_streak": 0,
@@ -399,7 +399,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-09"
+    "latest": "2026-12-17"
   },
   "Lazy Cat Kitchen": {
     "fail_streak": 0,
@@ -452,13 +452,13 @@
   "Ann Arbor Vegan Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-17",
-    "last_status": "\u2705 OK (13)",
+    "last_status": "\u2705 OK",
     "latest": "2026-12-16"
   },
   "The Whole Food Plant Based Cooking Show": {
     "fail_streak": 0,
     "last_ok": "2026-12-17",
-    "last_status": "\u2705 OK (1)",
+    "last_status": "\u2705 OK",
     "latest": "2026-12-17"
   },
   "Cadry's Kitchen": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 14,
+    "fail_streak": 15,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -591,13 +591,13 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-14"
+    "latest": "2026-12-17"
   },
   "The Post-Punk Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-14"
+    "latest": "2026-12-17"
   },
   "Plant Power Couple": {
     "fail_streak": 0,
@@ -609,7 +609,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-17"
   },
   "Running on Real Food": {
     "fail_streak": 0,
@@ -717,7 +717,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-15"
+    "latest": "2026-12-17"
   },
   "The Vegan Larder": {
     "fail_streak": 0,

@@ -595,7 +595,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/unconventional-baker/</loc>
+      <loc>https://searchveg.com/creators/healthy-little-vittles/</loc>
+      <lastmod>2026-12-17</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/a-virtual-vegan/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -607,13 +613,7 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/my-darling-vegan/</loc>
-      <lastmod>2026-12-17</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/the-little-blog-of-vegan/</loc>
+      <loc>https://searchveg.com/creators/minimalist-baker-vegan-recipes/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -661,19 +661,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/it-doesn-t-taste-like-chicken/</loc>
-      <lastmod>2026-12-17</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/vegan-richa/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/healthy-little-vittles/</loc>
+      <loc>https://searchveg.com/creators/it-doesn-t-taste-like-chicken/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -727,13 +721,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/a-virtual-vegan/</loc>
+      <loc>https://searchveg.com/creators/messy-vegan-cook/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/messy-vegan-cook/</loc>
+      <loc>https://searchveg.com/creators/unconventional-baker/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -775,6 +769,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/my-darling-vegan/</loc>
+      <lastmod>2026-12-17</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/hot-for-food/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
@@ -805,13 +805,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/choosing-chia-vegan-recipes/</loc>
+      <loc>https://searchveg.com/creators/healthier-steps/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/healthier-steps/</loc>
+      <loc>https://searchveg.com/creators/choosing-chia-vegan-recipes/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -842,6 +842,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/vegan-yack-attack/</loc>
+      <lastmod>2026-12-17</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/the-little-blog-of-vegan/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -913,12 +919,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/minimalist-baker-vegan-recipes/</loc>
-      <lastmod>2026-12-17</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/forks-over-knives/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
@@ -985,13 +985,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/my-vegan-minimalist/</loc>
+      <loc>https://searchveg.com/creators/dreena-burton/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/dreena-burton/</loc>
+      <loc>https://searchveg.com/creators/my-vegan-minimalist/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1273,13 +1273,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-vegan-larder/</loc>
+      <loc>https://searchveg.com/creators/a-couple-cooks-vegan-recipes/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/a-couple-cooks-vegan-recipes/</loc>
+      <loc>https://searchveg.com/creators/the-vegan-larder/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
