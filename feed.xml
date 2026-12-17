@@ -6,7 +6,23 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 17 Dec 2026 02:04:00 +0000</lastBuildDate>
+   <lastBuildDate>Thu, 17 Dec 2026 13:47:39 +0000</lastBuildDate>
+   <item>
+      <title>Hong Kong Black Sesame Cake</title>
+      <link>https://plantbasedcookingshow.com/2026/12/17/hong-kong-black-sesame-cake/</link>
+      <guid isPermaLink="true">https://plantbasedcookingshow.com/2026/12/17/hong-kong-black-sesame-cake/</guid>
+      <pubDate>Thu, 17 Dec 2026 12:50:17 +0000</pubDate>
+      <description>Recipe by The Whole Food Plant Based Cooking Show. Tags: WFPB. Key ingredients: apple, cashew, chocolate, corn, lemon, oat, sesame, soy.</description>
+      <enclosure url="https://plantbasedcookingshow.com/wp-content/uploads/2026/12/Black-Sesame-Cake-2.jpeg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Gluten-Free Mini Sprinkle Sugar Cookie Bites</title>
+      <link>https://healthylittlevittles.com/gluten-free-mini-sprinkle-sugar-cookie-bites/</link>
+      <guid isPermaLink="true">https://healthylittlevittles.com/gluten-free-mini-sprinkle-sugar-cookie-bites/</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Recipe by Healthy Little Vittles. Tags: GF. Key ingredients: almond.</description>
+      <enclosure url="https://healthylittlevittles.com/wp-content/uploads/2026/12/Mini-Sprinkle-Sugar-Cookie-Bites-2.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Hot Chocolate Cookies</title>
       <link>https://sweetsimplevegan.com/vegan-hot-chocolate-cookies/</link>
@@ -14,6 +30,14 @@
       <pubDate>Wed, 16 Dec 2026 20:54:28 +0000</pubDate>
       <description>Recipe by Sweet Simple Vegan. Tags: Budget. Key ingredients: chocolate, coconut, oat.</description>
       <enclosure url="https://sweetsimplevegan.com/wp-content/uploads/2026/12/hot-chocolate-cookies-sweet-simple-vegan-7-1200x800.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Creamy Caramelized Onion Orzo with Roasted Mushrooms (Vegan)</title>
+      <link>https://thefirstmess.com/2026/12/16/caramelized-onion-orzo-roasted-mushrooms-vegan/</link>
+      <guid isPermaLink="true">https://thefirstmess.com/2026/12/16/caramelized-onion-orzo-roasted-mushrooms-vegan/</guid>
+      <pubDate>Wed, 16 Dec 2026 20:48:27 +0000</pubDate>
+      <description>Recipe by The First Mess. Key ingredients: cashew, garlic, lemon, mushroom, onion, pasta.</description>
+      <enclosure url="https://thefirstmess.com/wp-content/uploads/2026/12/creamy-caramelized-onion-orzo-roasted-mushrooms-vegan-02.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Chocolate Crinkle Cookies</title>
@@ -260,7 +284,7 @@
       <link>https://simpleveganblog.com/chickpea-tikka-masala/</link>
       <guid isPermaLink="true">https://simpleveganblog.com/chickpea-tikka-masala/</guid>
       <pubDate>Mon, 14 Dec 2026 14:50:01 +0000</pubDate>
-      <description>Recipe by Simple Vegan Blog. Tags: Easy, GF. Key ingredients: chickpea, tofu, tomato.</description>
+      <description>Recipe by Simple Vegan Blog. Tags: GF, Easy. Key ingredients: chickpea, tofu, tomato.</description>
       <enclosure url="https://simpleveganblog.com/wp-content/uploads/2026/12/chickpea-tikka-masala-social.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -348,7 +372,7 @@
       <link>https://veggiekinsblog.com/2026/12/12/cold-avocado-tofu/</link>
       <guid isPermaLink="true">https://veggiekinsblog.com/2026/12/12/cold-avocado-tofu/</guid>
       <pubDate>Sun, 13 Dec 2026 01:33:02 +0000</pubDate>
-      <description>Recipe by Veggiekins. Tags: Easy, GF. Key ingredients: avocado, garlic, kale, maple, pasta, rice, sesame, soy.</description>
+      <description>Recipe by Veggiekins. Tags: GF, Easy. Key ingredients: avocado, garlic, kale, maple, pasta, rice, sesame, soy.</description>
       <enclosure url="https://veggiekinsblog.com/wp-content/uploads/2026/12/CZ5A2161-1200x1799.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -356,7 +380,7 @@
       <link>https://veggiekinsblog.com/2026/12/12/matcha-button-cookies/</link>
       <guid isPermaLink="true">https://veggiekinsblog.com/2026/12/12/matcha-button-cookies/</guid>
       <pubDate>Sun, 13 Dec 2026 01:29:38 +0000</pubDate>
-      <description>Recipe by Veggiekins. Tags: Easy, GF. Key ingredients: apple, chocolate, matcha, miso.</description>
+      <description>Recipe by Veggiekins. Tags: GF, Easy. Key ingredients: apple, chocolate, matcha, miso.</description>
       <enclosure url="https://veggiekinsblog.com/wp-content/uploads/2026/12/CZ5A2078-1200x1799.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -382,30 +406,6 @@
       <pubDate>Sat, 12 Dec 2026 21:22:41 +0000</pubDate>
       <description>Recipe by Eat Figs, Not Pigs. Key ingredients: chocolate.</description>
       <enclosure url="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/12/Rocky-Road_2110-1024x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Red Velvet Cake With Candied Cranberries and Vanilla Buttercream</title>
-      <link>https://vegnews.com/recipes/vegan-red-velvet-cake</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-red-velvet-cake</guid>
-      <pubDate>Sat, 12 Dec 2026 18:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwOTcxL1ZlZ05ld3MuUmVkVmVsdmV0Q2FrZS5qcGVnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.RedVelvetCake.jpg?sha=cc00df6de77d8a2b" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Filipino Rice Noodles With Mushroom Gravy</title>
-      <link>https://vegnews.com/recipes/vegan-filipinx-palabok-rice-noodles-with-gravy</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-filipinx-palabok-rice-noodles-with-gravy</guid>
-      <pubDate>Sat, 12 Dec 2026 17:50:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: mushroom, noodle, rice, tofu.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIzNzkyL1ZlZ05ld3MuUGFsYWJvay5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Palabok.jpg?sha=d3e5c9611eac457f" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan British Fudgy Chocolate Pudding</title>
-      <link>https://vegnews.com/recipes/vegan-british-chocolate-pudding</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-british-chocolate-pudding</guid>
-      <pubDate>Sat, 12 Dec 2026 17:35:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjM3MTQ0L1ZlZ05ld3MuU2VsZlNhdWNpbmdQdWRkaW5nLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SelfSaucingPudding.jpg?sha=1439aeaa76be82cd" type="image/jpeg" />
    </item>
 </channel>
 </rss>

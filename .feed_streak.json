@@ -357,7 +357,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-10"
+    "latest": "2026-12-17"
   },
   "Yup It's Vegan": {
     "fail_streak": 0,
@@ -369,7 +369,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-17",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-02"
+    "latest": "2026-12-16"
   },
   "Steamy Vegan": {
     "fail_streak": 0,
@@ -458,8 +458,8 @@
   "The Whole Food Plant Based Cooking Show": {
     "fail_streak": 0,
     "last_ok": "2026-12-17",
-    "last_status": "\u2705 OK",
-    "latest": "2026-11-24"
+    "last_status": "\u2705 OK (1)",
+    "latest": "2026-12-17"
   },
   "Cadry's Kitchen": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 13,
+    "fail_streak": 14,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"

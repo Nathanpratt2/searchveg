@@ -685,13 +685,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-plant-based-rd/</loc>
+      <loc>https://searchveg.com/creators/the-whole-food-plant-based-cooking-show/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-whole-food-plant-based-cooking-show/</loc>
+      <loc>https://searchveg.com/creators/the-plant-based-rd/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -823,13 +823,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/gaz-oakley/</loc>
+      <loc>https://searchveg.com/creators/the-first-mess/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-first-mess/</loc>
+      <loc>https://searchveg.com/creators/gaz-oakley/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1009,12 +1009,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/flora-vino/</loc>
-      <lastmod>2026-12-17</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/holistic-chef-academy/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
@@ -1022,6 +1016,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/the-stingy-vegan/</loc>
+      <lastmod>2026-12-17</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/flora-vino/</loc>
       <lastmod>2026-12-17</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
