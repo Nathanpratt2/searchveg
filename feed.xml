@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Wed, 16 Dec 2026 20:34:40 +0000</lastBuildDate>
+   <lastBuildDate>Thu, 17 Dec 2026 02:04:00 +0000</lastBuildDate>
+   <item>
+      <title>Vegan Hot Chocolate Cookies</title>
+      <link>https://sweetsimplevegan.com/vegan-hot-chocolate-cookies/</link>
+      <guid isPermaLink="true">https://sweetsimplevegan.com/vegan-hot-chocolate-cookies/</guid>
+      <pubDate>Wed, 16 Dec 2026 20:54:28 +0000</pubDate>
+      <description>Recipe by Sweet Simple Vegan. Tags: Budget. Key ingredients: chocolate, coconut, oat.</description>
+      <enclosure url="https://sweetsimplevegan.com/wp-content/uploads/2026/12/hot-chocolate-cookies-sweet-simple-vegan-7-1200x800.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Chocolate Crinkle Cookies</title>
       <link>https://veganhuggs.com/vegan-chocolate-crinkle-cookies/</link>
@@ -102,6 +110,14 @@
       <pubDate>Wed, 16 Dec 2026 03:20:14 +0000</pubDate>
       <description>Recipe by The Foodie Takes Flight. Tags: Easy. Key ingredients: basil, chickpea, garlic, lemon, miso, mushroom, noodle, oat.</description>
       <enclosure url="https://thefoodietakesflight.com/wp-content/uploads/2026/12/Cheesy-Roasted-Red-Pepper-Pasta-25-683x1024.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Easy Vegan Sticky Toffee Pudding</title>
+      <link>https://www.mydarlingvegan.com/easy-vegan-sticky-toffee-pudding/</link>
+      <guid isPermaLink="true">https://www.mydarlingvegan.com/easy-vegan-sticky-toffee-pudding/</guid>
+      <pubDate>Wed, 16 Dec 2026 01:11:24 +0000</pubDate>
+      <description>Recipe by My Darling Vegan. Tags: Easy. Key ingredients: pecan.</description>
+      <enclosure url="https://www.mydarlingvegan.com/wp-content/uploads/2026/12/toffee-pudding-closeup.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Breakfast Strata (Overnight Breakfast Casserole)</title>
@@ -390,22 +406,6 @@
       <pubDate>Sat, 12 Dec 2026 17:35:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: chocolate.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjM3MTQ0L1ZlZ05ld3MuU2VsZlNhdWNpbmdQdWRkaW5nLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SelfSaucingPudding.jpg?sha=1439aeaa76be82cd" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Rainbow Veggie Wraps With Soy Ginger Dipping Sauce</title>
-      <link>https://vegnews.com/recipes/vegan-rainbow-wraps</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-rainbow-wraps</guid>
-      <pubDate>Sat, 12 Dec 2026 17:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: ginger, soy.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE1MzYwL1ZlZ05ld3MuUmFpbmJvd1JvbGxzLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.RainbowRolls.jpg?sha=0e8b460af530b360" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Turkey Roast</title>
-      <link>https://fullofplants.com/vegan-turkey-roast/?adt_ei=%7B%24email%7D</link>
-      <guid isPermaLink="true">https://fullofplants.com/vegan-turkey-roast/?adt_ei=%7B%24email%7D</guid>
-      <pubDate>Sat, 12 Dec 2026 08:00:00 +0000</pubDate>
-      <description>Recipe by Full of Plants. Key ingredients: carrot, cashew, chestnut, mushroom, potato, tofu.</description>
-      <enclosure url="https://fullofplants.com/wp-content/uploads/2026/12/homemade-stuffed-vegan-tofurky-roast-2-720x900.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
