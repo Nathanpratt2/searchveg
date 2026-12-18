@@ -6,7 +6,23 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 17 Dec 2026 20:51:49 +0000</lastBuildDate>
+   <lastBuildDate>Fri, 18 Dec 2026 01:09:32 +0000</lastBuildDate>
+   <item>
+      <title>Date Chocolate Orange Cake (No Eggs, No Dairy)</title>
+      <link>https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</link>
+      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</guid>
+      <pubDate>Thu, 17 Dec 2026 23:46:40 +0000</pubDate>
+      <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, chocolate, coconut, oat, pineapple, soy.</description>
+      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/12/Date-Chocolate-Orange-Cake-2-768x768.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Cranberry Meatballs</title>
+      <link>https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/</link>
+      <guid isPermaLink="true">https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/</guid>
+      <pubDate>Thu, 17 Dec 2026 23:17:51 +0000</pubDate>
+      <description>Recipe by Plant Power Couple. Tags: Easy. Key ingredients: chia seed, chickpea, coconut, flax, garlic, onion, potato, rice.</description>
+      <enclosure url="https://www.plantpowercouple.com/wp-content/uploads/2026/12/vegan-cranberry-meatballs-9-683x1024.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Cheesy Vegan Garlic Pull-Apart Bread</title>
       <link>https://sweetsimplevegan.com/cheesy-vegan-garlic-pull-apart-bread/</link>
@@ -102,6 +118,22 @@
       <pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
       <description>Recipe by Healthy Little Vittles. Tags: GF. Key ingredients: almond.</description>
       <enclosure url="https://healthylittlevittles.com/wp-content/uploads/2026/12/Mini-Sprinkle-Sugar-Cookie-Bites-2.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Spanish Chickpeas and Spinach</title>
+      <link>https://thestingyvegan.com/spanish-chickpeas-and-spinach/</link>
+      <guid isPermaLink="true">https://thestingyvegan.com/spanish-chickpeas-and-spinach/</guid>
+      <pubDate>Thu, 17 Dec 2026 09:34:43 +0000</pubDate>
+      <description>Recipe by The Stingy Vegan. Tags: Easy, Budget. Key ingredients: chickpea, lentil, rice, spinach.</description>
+      <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/Spanish-chickpeas-and-spinach-picture.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Gingerbread Smoothie</title>
+      <link>https://avirtualvegan.com/gingerbread-smoothie/</link>
+      <guid isPermaLink="true">https://avirtualvegan.com/gingerbread-smoothie/</guid>
+      <pubDate>Thu, 17 Dec 2026 04:28:07 +0000</pubDate>
+      <description>Recipe by A Virtual Vegan. Key ingredients: ginger, oat.</description>
+      <enclosure url="https://avirtualvegan.com/wp-content/uploads/2026/12/Gingerbread-Smoothie.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Hot Chocolate Cookies</title>
@@ -364,7 +396,7 @@
       <link>https://simpleveganblog.com/chickpea-tikka-masala/</link>
       <guid isPermaLink="true">https://simpleveganblog.com/chickpea-tikka-masala/</guid>
       <pubDate>Mon, 14 Dec 2026 14:50:01 +0000</pubDate>
-      <description>Recipe by Simple Vegan Blog. Tags: GF, Easy. Key ingredients: chickpea, tofu, tomato.</description>
+      <description>Recipe by Simple Vegan Blog. Tags: Easy, GF. Key ingredients: chickpea, tofu, tomato.</description>
       <enclosure url="https://simpleveganblog.com/wp-content/uploads/2026/12/chickpea-tikka-masala-social.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -374,38 +406,6 @@
       <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
       <description>Recipe by Connoisseurus Veg. Key ingredients: broccoli, carrot, cauliflower, chestnut, corn, garlic, ginger, mushroom.</description>
       <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/chinese-vegetable-soup-9-of-10.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Spiced Orange Shortbread (vegan)</title>
-      <link>https://domesticgothess.com/blog/2026/12/14/spiced-orange-shortbread/</link>
-      <guid isPermaLink="true">https://domesticgothess.com/blog/2026/12/14/spiced-orange-shortbread/</guid>
-      <pubDate>Mon, 14 Dec 2026 09:37:37 +0000</pubDate>
-      <description>Recipe by Domestic Gothess. Key ingredients: corn, lemon.</description>
-      <enclosure url="https://domesticgothess.com/wp-content/uploads/2026/12/spiced-orange-shortbread-featured-image.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Chocolate Peppermint Buttercream Buttons</title>
-      <link>https://vegnews.com/recipes/chocolate-peppermint-buttons</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/chocolate-peppermint-buttons</guid>
-      <pubDate>Sun, 13 Dec 2026 17:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjEzNjU2L1ZlZ05ld3MgLSBDaG9jb2xhdGUgUGVwcGVybWludCBCdXR0b25zLmpwZyJdLFsicCIsImNyb3BfcmVzaXplZCIsIjU3NjB4MzAyNCswKzQwOCIsIjEyMDB4NjMwXiJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl0sWyJwIiwic3JnYl9zdHJpcCJdXQ/VegNews%20-%20Chocolate%20Peppermint%20Buttons.jpg?sha=bedb27cc21041abe" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Buttermilk Pancakes With Almond Butter Caramel</title>
-      <link>https://vegnews.com/recipes/vegan-buttermilk-buckwheat-pancakes-with-almond-butter-caramel</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-buttermilk-buckwheat-pancakes-with-almond-butter-caramel</guid>
-      <pubDate>Sun, 13 Dec 2026 16:50:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: almond, banana, chia seed, coconut, rice.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIyMTE5L1ZlZ05ld3MuQnV0dGVybV9sa0J1Y2t3aGVhdFBhbmNha2Vzd2l0aEFsbW9uZEJ1dHRlckNhcmFtZWwuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.Butterm_lkBuckwheatPancakeswithAlmondButterCaramel.jpg?sha=834f8a2d63042fc7" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Buttery Broccoli Rabe Almondine</title>
-      <link>https://vegnews.com/recipes/gluten-free-broccoli-rabe-almondine</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/gluten-free-broccoli-rabe-almondine</guid>
-      <pubDate>Sun, 13 Dec 2026 16:48:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: almond, broccoli.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjU4Mzk5L2Jyb2Njb2xpcmFhYi5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/broccoliraab.jpg?sha=51fe2931fc2d9c07" type="image/jpeg" />
    </item>
 </channel>
 </rss>
