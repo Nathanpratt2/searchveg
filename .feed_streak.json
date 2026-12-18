@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-18",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-18"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -189,7 +189,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-18",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-18"
   },
   "Choosing Chia (Vegan Recipes)": {
     "fail_streak": 0,
@@ -291,7 +291,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-18",
     "last_status": "\u2705 OK",
-    "latest": "2026-10-14"
+    "latest": "2026-12-18"
   },
   "Rhian's Recipes": {
     "fail_streak": 0,
@@ -345,7 +345,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-18",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-12"
+    "latest": "2026-12-18"
   },
   "The Foodie Takes Flight": {
     "fail_streak": 0,
@@ -375,7 +375,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-18",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-15"
+    "latest": "2026-12-18"
   },
   "Rainbow Nourishments": {
     "fail_streak": 0,
@@ -387,7 +387,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-18",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-11"
+    "latest": "2026-12-18"
   },
   "My Goodness Kitchen": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 17,
+    "fail_streak": 18,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
