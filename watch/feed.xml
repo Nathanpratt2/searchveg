@@ -6,7 +6,7 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 01:09:54 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 07:08:56 +0000</lastBuildDate>
     <item>
       <title>One ingredient, 4 days, and this pasta hits completely different. 🌱 — Turnip Vegan</title>
       <link>https://searchveg.com/watch/one-ingredient-4-days-and-this-pasta-hits-completely-08HG0M2cWxE/</link>
@@ -16,7 +16,7 @@
       <enclosure url="https://searchveg.com/api/watch/og?v=08HG0M2cWxE" type="image/png" length="0" />
       <media:content url="https://www.youtube.com/embed/08HG0M2cWxE" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/08HG0M2cWxE/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>meal</category><category>protein</category><category>quick</category>
+      <category>vegan</category><category>shorts</category><category>meal</category>
     </item>
     <item>
       <title>I can't stop making this...please help 😅 — Sarah's Vegan Kitchen</title>
@@ -265,7 +265,7 @@
       <link>https://searchveg.com/watch/vegan-gingerbread-cookies-soft-cutout-christmas-cookies-gA6PUR2t9A8/</link>
       <guid isPermaLink="true">https://searchveg.com/watch/vegan-gingerbread-cookies-soft-cutout-christmas-cookies-gA6PUR2t9A8/</guid>
       <pubDate>Wed, 16 Dec 2026 20:56:53 +0000</pubDate>
-      <description>Watch Plant-Based on a Budget make Vegan Gingerbread Cookies | Soft Cutout Christmas Cookies — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <description>Watch Plant-Based on a Budget make Vegan Gingerbread Cookies | Soft Cutout Christmas Cookies — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://plantbasedonabudget.com/gingerbread-crinkle-cookies-eggless/</description>
       <enclosure url="https://searchveg.com/api/watch/og?v=gA6PUR2t9A8" type="image/png" length="0" />
       <media:content url="https://www.youtube.com/embed/gA6PUR2t9A8" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/gA6PUR2t9A8/oar2.jpg" />
@@ -368,7 +368,7 @@
       <enclosure url="https://searchveg.com/api/watch/og?v=qNE8vLMjNj8" type="image/png" length="0" />
       <media:content url="https://www.youtube.com/embed/qNE8vLMjNj8" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/qNE8vLMjNj8/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category>
+      <category>vegan</category><category>shorts</category><category>snack</category><category>protein</category>
     </item>
     <item>
       <title>Easy 1 Pot Peanut Gochujang Ramen I make every week! — Vegan Richa</title>

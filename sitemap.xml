@@ -589,12 +589,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/connoisseurus-veg/</loc>
-      <lastmod>2026-12-18</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/healthy-little-vittles/</loc>
       <lastmod>2026-12-18</lastmod>
       <changefreq>daily</changefreq>
@@ -608,6 +602,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/veggiekins/</loc>
+      <lastmod>2026-12-18</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/plant-power-couple/</loc>
       <lastmod>2026-12-18</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -644,6 +644,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/reddit/</loc>
+      <lastmod>2026-12-18</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/connoisseurus-veg/</loc>
       <lastmod>2026-12-18</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -806,12 +812,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/healthier-steps/</loc>
-      <lastmod>2026-12-18</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/plant-power-couple/</loc>
       <lastmod>2026-12-18</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>

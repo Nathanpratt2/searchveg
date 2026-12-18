@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 16,
+      "fail_streak": 17,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -276,7 +276,7 @@
       "name": "WoonHeng",
       "days_since_post": 180,
       "latest": "2026-06-21",
-      "total": 18
+      "total": 11
     }
   ]
 }
