@@ -405,7 +405,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-19",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-05"
+    "latest": "2026-12-19"
   },
   "Earth to Veg": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 21,
+    "fail_streak": 22,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
