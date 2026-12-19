@@ -6,7 +6,39 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Fri, 18 Dec 2026 17:05:55 +0000</lastBuildDate>
+   <lastBuildDate>Sat, 19 Dec 2026 00:58:19 +0000</lastBuildDate>
+   <item>
+      <title>Healthy Orange Donuts (No Eggs, No Dairy, Baked)</title>
+      <link>https://www.theconsciousplantkitchen.com/healthy-orange-donuts/</link>
+      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/healthy-orange-donuts/</guid>
+      <pubDate>Fri, 18 Dec 2026 23:21:58 +0000</pubDate>
+      <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, coconut, maple, oat, pistachio, pumpkin.</description>
+      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/09/Orange-Donuts-768x768.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>tempeh swedish meatballs with creamy brown gravy</title>
+      <link>https://www.hotforfoodblog.com/recipes/mains/2026/12/18/tempeh-swedish-meatballs-with-creamy-brown-gravy/</link>
+      <guid isPermaLink="true">https://www.hotforfoodblog.com/recipes/mains/2026/12/18/tempeh-swedish-meatballs-with-creamy-brown-gravy/</guid>
+      <pubDate>Fri, 18 Dec 2026 20:36:43 +0000</pubDate>
+      <description>Recipe by Hot For Food. Key ingredients: coconut, flax, garlic, noodle, nutritional yeast, oat, onion, potato.</description>
+      <enclosure url="https://www.hotforfoodblog.com/wp-content/uploads/2026/12/tempeh-swedish-meatballs-hot-for-food-4.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>General Tso’s Tofu</title>
+      <link>https://theeburgerdude.com/general-tsos-tofu/</link>
+      <guid isPermaLink="true">https://theeburgerdude.com/general-tsos-tofu/</guid>
+      <pubDate>Fri, 18 Dec 2026 19:39:00 +0000</pubDate>
+      <description>Recipe by The Burger Dude. Key ingredients: avocado, broccoli, garlic, ginger, noodle, nutritional yeast, onion, potato.</description>
+      <enclosure url="https://theeburgerdude.com/wp-content/uploads/2026/12/General-Tso-Tofu-1-1024x1024.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Baked Mac and Cheese</title>
+      <link>https://theeburgerdude.com/vegan-baked-mac-and-cheese/</link>
+      <guid isPermaLink="true">https://theeburgerdude.com/vegan-baked-mac-and-cheese/</guid>
+      <pubDate>Fri, 18 Dec 2026 19:00:58 +0000</pubDate>
+      <description>Recipe by The Burger Dude. Key ingredients: garlic, miso, onion, pasta, soy, tofu.</description>
+      <enclosure url="https://theeburgerdude.com/wp-content/uploads/2026/12/Baked-Mac-1-1024x1024.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Easy Vegan Banoffee Date Caramel Pots</title>
       <link>https://vegnews.com/recipes/vegan-banoffee-pots</link>
@@ -156,7 +188,7 @@
       <link>https://dreenaburton.com/vegan-black-bean-soup/</link>
       <guid isPermaLink="true">https://dreenaburton.com/vegan-black-bean-soup/</guid>
       <pubDate>Thu, 17 Dec 2026 13:48:36 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
+      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
       <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/Black_Bean_Soup-6-scaled.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -374,38 +406,6 @@
       <pubDate>Tue, 15 Dec 2026 11:00:00 +0000</pubDate>
       <description>Recipe by From My Bowl. Tags: Easy. Key ingredients: noodle, pasta, tofu.</description>
       <enclosure url="https://frommybowl.com/wp-content/uploads/2026/09/Silken_Tofu_Pasta_Sauce_High_Protein_FromMyBowl-11.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>20+ Vegan Christmas Cookies</title>
-      <link>https://domesticgothess.com/blog/2026/12/15/20-vegan-christmas-cookies/</link>
-      <guid isPermaLink="true">https://domesticgothess.com/blog/2026/12/15/20-vegan-christmas-cookies/</guid>
-      <pubDate>Tue, 15 Dec 2026 10:10:14 +0000</pubDate>
-      <description>Recipe by Domestic Gothess. Key ingredients: chocolate.</description>
-      <enclosure url="https://domesticgothess.com/wp-content/uploads/2026/12/20-vegan-christmas-cookies.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>3-Ingredient Cocoa Dusted Almonds</title>
-      <link>https://minimalistbaker.com/cocoa-dusted-almonds/</link>
-      <guid isPermaLink="true">https://minimalistbaker.com/cocoa-dusted-almonds/</guid>
-      <pubDate>Tue, 15 Dec 2026 09:00:00 +0000</pubDate>
-      <description>Recipe by Minimalist Baker (Vegan Recipes). Key ingredients: almond, chocolate.</description>
-      <enclosure url="https://minimalistbaker.com/wp-content/uploads/2023/12/Cocoa-Dusted-Chocolate-Covered-Almonds-8_1.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>My Favorite Vegan Christmas Cookies</title>
-      <link>https://sarahsvegankitchen.com/guides/christmas-cookies/</link>
-      <guid isPermaLink="true">https://sarahsvegankitchen.com/guides/christmas-cookies/</guid>
-      <pubDate>Mon, 14 Dec 2026 22:16:36 +0000</pubDate>
-      <description>Recipe by Sarah&#039;s Vegan Kitchen.</description>
-      <enclosure url="https://sarahsvegankitchen.com/wp-content/uploads/2026/12/My-Favorite-Christmas-Cookies.jpeg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Roast Seitan Turki</title>
-      <link>https://www.theppk.com/2026/12/roast-seitan-turkey/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/roast-seitan-turkey/</guid>
-      <pubDate>Mon, 14 Dec 2026 19:30:50 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: apple, avocado, chickpea, mushroom, nutritional yeast, onion, potato, rice.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Roast_Turki_slices-819x1024.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
