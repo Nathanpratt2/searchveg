@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-19",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-18"
+    "latest": "2026-12-19"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -171,7 +171,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-19",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-06"
+    "latest": "2026-12-18"
   },
   "PlantYou": {
     "fail_streak": 0,
@@ -429,7 +429,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-19",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-13"
+    "latest": "2026-12-11"
   },
   "Elsa's Wholesome Life": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 20,
+    "fail_streak": 21,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -597,7 +597,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-19",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-19"
   },
   "Plant Power Couple": {
     "fail_streak": 0,

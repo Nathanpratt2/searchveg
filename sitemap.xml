@@ -583,7 +583,13 @@
       <priority>0.85</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/the-post-punk-kitchen/</loc>
+      <loc>https://searchveg.com/creators/vegnews/</loc>
+      <lastmod>2026-12-19</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/connoisseurus-veg/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -595,7 +601,7 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/a-virtual-vegan/</loc>
+      <loc>https://searchveg.com/creators/sweet-simple-vegan/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -613,25 +619,19 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/domestic-gothess/</loc>
+      <loc>https://searchveg.com/creators/dr-vegan/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/plant-based-folk/</loc>
+      <loc>https://searchveg.com/creators/the-post-punk-kitchen/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
       <loc>https://searchveg.com/creators/the-conscious-plant-kitchen/</loc>
-      <lastmod>2026-12-19</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -644,12 +644,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/reddit/</loc>
-      <lastmod>2026-12-19</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/connoisseurus-veg/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -722,6 +716,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/make-it-dairy-free/</loc>
+      <lastmod>2026-12-19</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/a-virtual-vegan/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -800,12 +800,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/pick-up-limes/</loc>
-      <lastmod>2026-12-19</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/sweet-simple-vegan/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1129,12 +1123,6 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/dr-vegan/</loc>
-      <lastmod>2026-12-19</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/plantyou/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
@@ -1201,6 +1189,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/domestic-gothess/</loc>
+      <lastmod>2026-12-19</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/mary-s-test-kitchen/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
@@ -1208,6 +1202,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/vegan-huggs/</loc>
+      <lastmod>2026-12-19</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/plant-based-folk/</loc>
       <lastmod>2026-12-19</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
