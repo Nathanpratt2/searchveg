@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Sat, 19 Dec 2026 20:03:05 +0000</lastBuildDate>
+   <lastBuildDate>Sun, 20 Dec 2026 00:04:48 +0000</lastBuildDate>
+   <item>
+      <title>Shaved Brussels Sprouts Salad</title>
+      <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
+      <guid isPermaLink="true">https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</guid>
+      <pubDate>Sat, 19 Dec 2026 23:29:27 +0000</pubDate>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: brussels sprout, cashew, maple.</description>
+      <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Brussels-Sprouts-Salad-Cranberries.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan sticky toffee pudding</title>
       <link>https://www.lazycatkitchen.com/vegan-sticky-toffee-pudding/</link>
@@ -398,14 +406,6 @@
       <pubDate>Wed, 16 Dec 2026 04:20:35 +0000</pubDate>
       <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, banana, coconut, ginger, maple, pumpkin.</description>
       <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/09/Gingerbread-Donuts-768x768.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Cheesy Roasted Red Pepper Pasta</title>
-      <link>https://thefoodietakesflight.com/cheesy-roasted-red-pepper-pasta/</link>
-      <guid isPermaLink="true">https://thefoodietakesflight.com/cheesy-roasted-red-pepper-pasta/</guid>
-      <pubDate>Wed, 16 Dec 2026 03:20:14 +0000</pubDate>
-      <description>Recipe by The Foodie Takes Flight. Tags: Easy. Key ingredients: basil, chickpea, garlic, lemon, miso, mushroom, noodle, oat.</description>
-      <enclosure url="https://thefoodietakesflight.com/wp-content/uploads/2026/12/Cheesy-Roasted-Red-Pepper-Pasta-25-683x1024.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>

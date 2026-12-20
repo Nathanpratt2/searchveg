@@ -6,7 +6,18 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 20:03:28 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 00:05:06 +0000</lastBuildDate>
+    <item>
+      <title>🥒 Stop paying $8 for fancy pickles and make these instead! — Plant Power Couple</title>
+      <link>https://searchveg.com/watch/stop-paying-8-for-fancy-pickles-and-make-these-instead-3JqDPLwkKNo/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/stop-paying-8-for-fancy-pickles-and-make-these-instead-3JqDPLwkKNo/</guid>
+      <pubDate>Sat, 19 Dec 2026 22:10:50 +0000</pubDate>
+      <description>Watch Plant Power Couple make 🥒 Stop paying $8 for fancy pickles and make these instead! — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://www.plantpowercouple.com/recipes/spicy-pickles-recipe/</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=3JqDPLwkKNo" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/3JqDPLwkKNo" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/3JqDPLwkKNo/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>snack</category>
+    </item>
     <item>
       <title>Mint Chocolate Chip Cheesecake With an Oreo Crust! — Addicted to Dates</title>
       <link>https://searchveg.com/watch/mint-chocolate-chip-cheesecake-with-an-oreo-crust-7GamVPKETMs/</link>
@@ -545,17 +556,6 @@
       <media:content url="https://www.youtube.com/embed/kjB9ydFzmfg" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/kjB9ydFzmfg/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>snack</category>
-    </item>
-    <item>
-      <title>Mushroom &amp; butter bean pie 💚 BUY 1 GET 1 FREE on all digital gift vouchers! — The Happy Pear</title>
-      <link>https://searchveg.com/watch/mushroom-butter-bean-pie-buy-1-get-1-free-on-all-6Z6zs_x0ps0/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/mushroom-butter-bean-pie-buy-1-get-1-free-on-all-6Z6zs_x0ps0/</guid>
-      <pubDate>Wed, 16 Dec 2026 17:54:44 +0000</pubDate>
-      <description>Watch The Happy Pear make Mushroom &amp; butter bean pie 💚 BUY 1 GET 1 FREE on all digital gift vouchers! — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=6Z6zs_x0ps0" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/6Z6zs_x0ps0" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/6Z6zs_x0ps0/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category><category>protein</category>
     </item>
   </channel>
 </rss>
