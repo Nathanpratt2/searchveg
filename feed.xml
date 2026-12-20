@@ -6,7 +6,47 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Sun, 20 Dec 2026 16:25:30 +0000</lastBuildDate>
+   <lastBuildDate>Sun, 20 Dec 2026 20:22:19 +0000</lastBuildDate>
+   <item>
+      <title>Vegan Cheeseburger Wraps</title>
+      <link>https://drveganblog.com/vegan-cheeseburger-wraps/</link>
+      <guid isPermaLink="true">https://drveganblog.com/vegan-cheeseburger-wraps/</guid>
+      <pubDate>Sun, 20 Dec 2026 18:06:10 +0000</pubDate>
+      <description>Recipe by Dr. Vegan. Tags: Easy. Key ingredients: corn, garlic, onion, pasta, potato, soy, tofu.</description>
+      <enclosure url="https://drveganblog.com/wp-content/uploads/2026/12/burger-wrap-cross.webp" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan White Chocolate Chip Sugar Cookie Bars</title>
+      <link>https://vegnews.com/recipes/vegan-gluten-free-sugar-cookie-bars</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-gluten-free-sugar-cookie-bars</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjI3Nzg1L1ZlZ05ld3MuU3VnYXJDb29raWVCYXJzLmpwZWciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.SugarCookieBars.jpg?sha=98a89612e2848507" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Baked French Toast Sticks</title>
+      <link>https://vegnews.com/recipes/vegan-baked-french-toast-sticks</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-baked-french-toast-sticks</guid>
+      <pubDate>Sun, 20 Dec 2026 15:55:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIyMzY2L1ZlZ05ld3MuQmFrZWRGcmVuY2hUb2FzdFN0aWNrcy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.BakedFrenchToastSticks.jpg?sha=f12611ee539c3d29" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Sausage and Ricotta Stuffed Shells With Vodka Sauce</title>
+      <link>https://vegnews.com/recipes/vegan-sausage-stuffed-shells-vodka-sauce</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-sausage-stuffed-shells-vodka-sauce</guid>
+      <pubDate>Sun, 20 Dec 2026 15:50:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: pasta, tomato.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjM0NTI4L1ZlZ05ld3MuU3R1ZmZlZFNoZWxscy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.StuffedShells.jpg?sha=c69083ff99631472" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Sweet Buttery Vegan Italian Almond Twist Biscuits</title>
+      <link>https://vegnews.com/recipes/vegan-italian-almond-twist-biscuits</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-italian-almond-twist-biscuits</guid>
+      <pubDate>Sun, 20 Dec 2026 15:45:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: almond.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjI3ODgzL1ZlZ05ld3MuQWxtb25kQmlzY3VpdHMuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.AlmondBiscuits.jpg?sha=e85a2b2fe35d6942" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Lemon Tiramisu (Gluten-Free)</title>
       <link>https://www.rhiansrecipes.com/lemon-tiramisu/</link>
@@ -308,7 +348,7 @@
       <link>https://dreenaburton.com/vegan-black-bean-soup/</link>
       <guid isPermaLink="true">https://dreenaburton.com/vegan-black-bean-soup/</guid>
       <pubDate>Thu, 17 Dec 2026 13:48:36 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
+      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
       <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/Black_Bean_Soup-6-scaled.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -366,46 +406,6 @@
       <pubDate>Wed, 16 Dec 2026 20:48:27 +0000</pubDate>
       <description>Recipe by The First Mess. Key ingredients: cashew, garlic, lemon, mushroom, onion, pasta.</description>
       <enclosure url="https://thefirstmess.com/wp-content/uploads/2026/12/creamy-caramelized-onion-orzo-roasted-mushrooms-vegan-02.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Chocolate Crinkle Cookies</title>
-      <link>https://veganhuggs.com/vegan-chocolate-crinkle-cookies/</link>
-      <guid isPermaLink="true">https://veganhuggs.com/vegan-chocolate-crinkle-cookies/</guid>
-      <pubDate>Wed, 16 Dec 2026 20:04:49 +0000</pubDate>
-      <description>Recipe by Vegan Huggs. Key ingredients: chocolate.</description>
-      <enclosure url="https://veganhuggs.com/wp-content/uploads/2022/12/vegan-chocolate-crinkle-cookies-square-crop.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Lemon Poppyseed Pancakes with Blueberry Sauce</title>
-      <link>https://monkeyandmekitchenadventures.com/vegan-lemon-poppyseed-pancakes-with-blueberry-sauce/</link>
-      <guid isPermaLink="true">https://monkeyandmekitchenadventures.com/vegan-lemon-poppyseed-pancakes-with-blueberry-sauce/</guid>
-      <pubDate>Wed, 16 Dec 2026 18:19:22 +0000</pubDate>
-      <description>Recipe by Monkey &amp; Me Kitchen Adventures. Key ingredients: blueberry, lemon, maple, potato.</description>
-      <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2023/02/Vegan-Lemon-Poppy-Seed-Pancakes-with-Blueberry-Sauce_08.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Gingerbread Fudge Buttons</title>
-      <link>https://vegnews.com/recipes/gingerbread-fudge-buttons</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/gingerbread-fudge-buttons</guid>
-      <pubDate>Wed, 16 Dec 2026 17:15:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate, ginger.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjEzNDM5L0dpbmdlcmJyZWFkIEZ1ZGdlIEJ1dHRvbnMuanBnIl0sWyJwIiwiY3JvcF9yZXNpemVkIiwiNTYyNXgyOTUzKzEyKzI4NyIsIjEyMDB4NjMwXiJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl0sWyJwIiwic3JnYl9zdHJpcCJdXQ/Gingerbread%20Fudge%20Buttons.jpg?sha=c48f7d70f072bb0c" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Decadent Vegan Chocolate Peanut Butter Maple Bars</title>
-      <link>https://vegnews.com/recipes/chocolate-peanut-maple-bars</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/chocolate-peanut-maple-bars</guid>
-      <pubDate>Wed, 16 Dec 2026 17:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate, maple, peanut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjM4ODkvTnV0R29vZGllQmFycy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/NutGoodieBars.jpg?sha=d677ee2292474306" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Indian Spicy Pea Croquettes</title>
-      <link>https://vegnews.com/recipes/vegan-indian-spicy-croquettes-kachori</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-indian-spicy-croquettes-kachori</guid>
-      <pubDate>Wed, 16 Dec 2026 16:55:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: cilantro, coconut, lime.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjM1MjczL1ZlZ05ld3MuQ3JvcXVldHRlcy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Croquettes.jpg?sha=0529495d413cb736" type="image/jpeg" />
    </item>
 </channel>
 </rss>
