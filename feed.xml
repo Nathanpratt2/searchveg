@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Sun, 20 Dec 2026 00:04:48 +0000</lastBuildDate>
+   <lastBuildDate>Sun, 20 Dec 2026 06:57:05 +0000</lastBuildDate>
+   <item>
+      <title>Air Fryer Smashed Potatoes</title>
+      <link>https://veganinthefreezer.com/air-fryer-smashed-potatoes/</link>
+      <guid isPermaLink="true">https://veganinthefreezer.com/air-fryer-smashed-potatoes/</guid>
+      <pubDate>Sun, 20 Dec 2026 01:18:54 +0000</pubDate>
+      <description>Recipe by Vegan in the Freezer. Tags: Easy. Key ingredients: garlic, potato.</description>
+      <enclosure url="https://veganinthefreezer.com/wp-content/uploads/2026/07/Air-Fryer-Smashed-Potatoes-10.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Shaved Brussels Sprouts Salad</title>
       <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
@@ -260,7 +268,7 @@
       <link>https://dreenaburton.com/vegan-black-bean-soup/</link>
       <guid isPermaLink="true">https://dreenaburton.com/vegan-black-bean-soup/</guid>
       <pubDate>Thu, 17 Dec 2026 13:48:36 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
+      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
       <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/Black_Bean_Soup-6-scaled.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -398,14 +406,6 @@
       <pubDate>Wed, 16 Dec 2026 09:00:38 +0000</pubDate>
       <description>Recipe by Ann Arbor Vegan Kitchen. Tags: WFPB.</description>
       <enclosure url="https://i0.wp.com/annarborvegankitchen.com/wp-content/uploads/2026/12/81828073337__9806F5FA-48F9-46AA-8648-7286635FC2FC-1.jpeg?fit=1200%2C900&amp;ssl=1" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Gingerbread Donuts (No Eggs, No Dairy, Baked)</title>
-      <link>https://www.theconsciousplantkitchen.com/gingerbread-donuts/</link>
-      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/gingerbread-donuts/</guid>
-      <pubDate>Wed, 16 Dec 2026 04:20:35 +0000</pubDate>
-      <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, banana, coconut, ginger, maple, pumpkin.</description>
-      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/09/Gingerbread-Donuts-768x768.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>

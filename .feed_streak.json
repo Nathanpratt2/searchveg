@@ -45,7 +45,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-20",
     "last_status": "\u2705 OK",
-    "latest": "2026-09-21"
+    "latest": "2026-12-20"
   },
   "Sweet Potato Soul": {
     "fail_streak": 0,
@@ -452,7 +452,7 @@
   "Ann Arbor Vegan Kitchen": {
     "fail_streak": 0,
     "last_ok": "2026-12-20",
-    "last_status": "\u2705 OK",
+    "last_status": "\u2705 OK (13)",
     "latest": "2026-12-16"
   },
   "The Whole Food Plant Based Cooking Show": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 23,
+    "fail_streak": 24,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -698,7 +698,7 @@
   "The Cheap Lazy Vegan": {
     "fail_streak": 0,
     "last_ok": "2026-12-20",
-    "last_status": "\u2705 OK (1)",
+    "last_status": "\u2705 OK",
     "latest": "2026-12-19"
   },
   "Eat Figs, Not Pigs": {
