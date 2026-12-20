@@ -27,7 +27,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-20",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-20"
   },
   "Namely Marly": {
     "fail_streak": 0,
@@ -201,7 +201,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-20",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-13"
+    "latest": "2026-12-20"
   },
   "Pinch of Yum (Vegan Recipes)": {
     "fail_streak": 0,
@@ -297,7 +297,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-20",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-20"
   },
   "Pinch of Yum": {
     "fail_streak": 0,
@@ -351,7 +351,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-20",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-20"
   },
   "Healthy Little Vittles": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 24,
+    "fail_streak": 25,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
