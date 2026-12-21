@@ -6,7 +6,55 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Mon, 21 Dec 2026 07:43:09 +0000</lastBuildDate>
+   <lastBuildDate>Mon, 21 Dec 2026 20:32:01 +0000</lastBuildDate>
+   <item>
+      <title>Vegan Peppermint Mocha Crunch Chocolate Chip Cookies</title>
+      <link>https://vegnews.com/recipes/vegan-peppermint-mocha-chocolate-chip-cookies</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-peppermint-mocha-chocolate-chip-cookies</guid>
+      <pubDate>Mon, 21 Dec 2026 16:45:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjI3MjEwL1ZlZ05ld3MtSG9saWRheUNvb2tpZUNvbnRlc3QtUGVwcGVybWludC02LmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews-HolidayCookieContest-Peppermint-6.jpg?sha=2c1d827afcc88947" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Italian Sugar-Dusted Zeppole</title>
+      <link>https://vegnews.com/recipes/vegan-italian-zeppole</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-italian-zeppole</guid>
+      <pubDate>Mon, 21 Dec 2026 16:40:00 +0000</pubDate>
+      <description>Recipe by VegNews.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjMzMjY5L1ZlZ05ld3MuWmVwcG9sZS5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Zeppole.jpg?sha=2851e7fd0c3e93e1" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Chocolate Peanut Butter Rice Krispy Bars</title>
+      <link>https://vegnews.com/recipes/vegan-chocolate-peanut-butter-rice-bars</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-peanut-butter-rice-bars</guid>
+      <pubDate>Mon, 21 Dec 2026 16:30:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate, peanut, rice.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjE3MDcxL1ZlZ05ld3MuQ2hvY29sYXRlUEJSaWNlQmFycy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.ChocolatePBRiceBars.jpg?sha=eed308d2faf7af89" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Butternut Squash Pasta Bake</title>
+      <link>https://jessicainthekitchen.com/butternut-squash-pasta-bake/</link>
+      <guid isPermaLink="true">https://jessicainthekitchen.com/butternut-squash-pasta-bake/</guid>
+      <pubDate>Mon, 21 Dec 2026 15:00:00 +0000</pubDate>
+      <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, apple, avocado, basil, broccoli, brussels sprout, cashew, cauliflower.</description>
+      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/11/Butternut-Squash-Pasta-Bake5749-267x400.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Gingerbread Snowglobe Cake</title>
+      <link>https://www.thelittleblogofvegan.com/2026/12/vegan-gingerbread-snowglobe-cake.html</link>
+      <guid isPermaLink="true">https://www.thelittleblogofvegan.com/2026/12/vegan-gingerbread-snowglobe-cake.html</guid>
+      <pubDate>Mon, 21 Dec 2026 13:44:31 +0000</pubDate>
+      <description>Recipe by The Little Blog of Vegan. Key ingredients: coconut.</description>
+      <enclosure url="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/12/vegan-gingerbread-man-snowglobe-cake-1440x2158.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Chicken Wild Rice Soup</title>
+      <link>https://www.connoisseurusveg.com/vegan-chicken-wild-rice-soup/</link>
+      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-chicken-wild-rice-soup/</guid>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Recipe by Connoisseurus Veg. Key ingredients: cabbage, cannellini, carrot, cashew, chickpea, coconut, garlic, kale.</description>
+      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/vegan-chicken-wild-rice-soup-7-of-8.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Healthy Vegan Potato Leek Bean Soup</title>
       <link>https://monkeyandmekitchenadventures.com/healthy-vegan-potato-leek-bean-soup/</link>
@@ -280,14 +328,6 @@
       <enclosure url="https://fullofplants.com/wp-content/uploads/2026/11/red-curry-pasta-bake-with-broccoli-17-720x900.jpg" type="image/jpeg" />
    </item>
    <item>
-      <title>Tiramisu Cupcakes</title>
-      <link>https://www.gretchensveganbakery.com/tiramisu-cupcakes/</link>
-      <guid isPermaLink="true">https://www.gretchensveganbakery.com/tiramisu-cupcakes/</guid>
-      <pubDate>Fri, 18 Dec 2026 02:00:44 +0000</pubDate>
-      <description>Recipe by Gretchen&#039;s Vegan Bakery. Key ingredients: chocolate.</description>
-      <enclosure url="https://www.gretchensveganbakery.com/wp-content/uploads/2017/01/tiramisu-cupcakes-resized.jpg" type="image/jpeg" />
-   </item>
-   <item>
       <title>Date Chocolate Orange Cake (No Eggs, No Dairy)</title>
       <link>https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</link>
       <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</guid>
@@ -366,46 +406,6 @@
       <pubDate>Thu, 17 Dec 2026 15:00:00 +0000</pubDate>
       <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, apple, carrot, cashew, maple, pecan, pumpkin, soy.</description>
       <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/10/Vegan-Maple-Pecan-Sticky-Buns-27-267x400.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Shiitake Mushroom Lettuce Cups With Ginger-Lime Dressing</title>
-      <link>https://vegnews.com/recipes/shiitake-lime-lettuce-cups</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/shiitake-lime-lettuce-cups</guid>
-      <pubDate>Thu, 17 Dec 2026 14:50:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: cilantro, ginger, lime, mushroom.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjk4ODIvc2hpaXRha2VsZXR0dWNlY3VwdmVnbmV3cy5wbmciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/shiitakelettucecupvegnews.jpg?sha=96aad9913cca6629" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Black Bean Soup</title>
-      <link>https://dreenaburton.com/vegan-black-bean-soup/</link>
-      <guid isPermaLink="true">https://dreenaburton.com/vegan-black-bean-soup/</guid>
-      <pubDate>Thu, 17 Dec 2026 13:48:36 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: avocado, black bean, carrot, corn, garlic, lime, onion, tomato.</description>
-      <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/Black_Bean_Soup-6-scaled.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Easy Vegetable Soup</title>
-      <link>https://www.acouplecooks.com/vegetable-soup-recipe/</link>
-      <guid isPermaLink="true">https://www.acouplecooks.com/vegetable-soup-recipe/</guid>
-      <pubDate>Thu, 17 Dec 2026 13:00:00 +0000</pubDate>
-      <description>Recipe by A Couple Cooks (Vegan Recipes). Tags: Easy. Key ingredients: basil, cabbage, cannellini, carrot, chickpea, garlic, kale, kidney bean.</description>
-      <enclosure url="https://www.acouplecooks.com/wp-content/uploads/2019/02/Vegetable-Soup-007.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Hong Kong Black Sesame Cake</title>
-      <link>https://plantbasedcookingshow.com/2026/12/17/hong-kong-black-sesame-cake/</link>
-      <guid isPermaLink="true">https://plantbasedcookingshow.com/2026/12/17/hong-kong-black-sesame-cake/</guid>
-      <pubDate>Thu, 17 Dec 2026 12:50:17 +0000</pubDate>
-      <description>Recipe by The Whole Food Plant Based Cooking Show. Tags: WFPB. Key ingredients: apple, cashew, chocolate, corn, lemon, oat, sesame, soy.</description>
-      <enclosure url="https://plantbasedcookingshow.com/wp-content/uploads/2026/12/Black-Sesame-Cake-2.jpeg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Gluten-Free Mini Sprinkle Sugar Cookie Bites</title>
-      <link>https://healthylittlevittles.com/gluten-free-mini-sprinkle-sugar-cookie-bites/</link>
-      <guid isPermaLink="true">https://healthylittlevittles.com/gluten-free-mini-sprinkle-sugar-cookie-bites/</guid>
-      <pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Healthy Little Vittles. Tags: GF. Key ingredients: almond.</description>
-      <enclosure url="https://healthylittlevittles.com/wp-content/uploads/2026/12/Mini-Sprinkle-Sugar-Cookie-Bites-2.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
