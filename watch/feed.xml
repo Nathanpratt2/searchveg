@@ -6,7 +6,29 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 20:22:39 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:43:04 +0000</lastBuildDate>
+    <item>
+      <title>Mouthwash &amp; beets or leafy greens🙅🏽‍♀️Recipes COOKINGFORPEANUTS.com RAW BEET SALAD &amp; BEET HUMMUS — CookingForPeanuts</title>
+      <link>https://searchveg.com/watch/mouthwash-beets-or-leafy-greens-recipes-kzWP7cF5EQM/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/mouthwash-beets-or-leafy-greens-recipes-kzWP7cF5EQM/</guid>
+      <pubDate>Sun, 20 Dec 2026 22:56:37 +0000</pubDate>
+      <description>Watch CookingForPeanuts make Mouthwash &amp; beets or leafy greens🙅🏽‍♀️Recipes COOKINGFORPEANUTS.com RAW BEET SALAD &amp; BEET HUMMUS — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://cookingforpeanuts.com/raw-beet-salad/</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=kzWP7cF5EQM" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/kzWP7cF5EQM" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/kzWP7cF5EQM/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>meal</category><category>protein</category>
+    </item>
+    <item>
+      <title>You requested this one... 🎄🍝 — Plant Power Couple</title>
+      <link>https://searchveg.com/watch/you-requested-this-one-muSjoclKhhY/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/you-requested-this-one-muSjoclKhhY/</guid>
+      <pubDate>Sun, 20 Dec 2026 22:53:12 +0000</pubDate>
+      <description>Watch Plant Power Couple make You requested this one... 🎄🍝 — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://www.plantpowercouple.com/recipes/vegan-cranberry-meatballs/</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=muSjoclKhhY" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/muSjoclKhhY" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/muSjoclKhhY/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>meal</category><category>protein</category>
+    </item>
     <item>
       <title>Vegan Rajas con Queso — Dora's Table</title>
       <link>https://searchveg.com/watch/vegan-rajas-con-queso-MPTVFOe0IVM/</link>
@@ -534,28 +556,6 @@
       <media:content url="https://www.youtube.com/embed/ppwpvFcimUE" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/ppwpvFcimUE/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>sweet</category><category>protein</category>
-    </item>
-    <item>
-      <title>Chocolate Amaranth Skulls — Dora's Table</title>
-      <link>https://searchveg.com/watch/chocolate-amaranth-skulls-c8Ypyxhf06o/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/chocolate-amaranth-skulls-c8Ypyxhf06o/</guid>
-      <pubDate>Thu, 17 Dec 2026 19:05:58 +0000</pubDate>
-      <description>Watch Dora's Table make Chocolate Amaranth Skulls — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=c8Ypyxhf06o" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/c8Ypyxhf06o" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/c8Ypyxhf06o/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>sweet</category>
-    </item>
-    <item>
-      <title>Easy One-Pan Tofu Dumplings With Chili Crisp — World of Vegan</title>
-      <link>https://searchveg.com/watch/easy-one-pan-tofu-dumplings-with-chili-crisp-uep0OGY7tkw/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/easy-one-pan-tofu-dumplings-with-chili-crisp-uep0OGY7tkw/</guid>
-      <pubDate>Thu, 17 Dec 2026 18:03:19 +0000</pubDate>
-      <description>Watch World of Vegan make Easy One-Pan Tofu Dumplings With Chili Crisp — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://www.worldofvegan.com/vegan-tofu-dumplings/</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=uep0OGY7tkw" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/uep0OGY7tkw" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/uep0OGY7tkw/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>meal</category><category>protein</category><category>quick</category>
     </item>
   </channel>
 </rss>

@@ -6,7 +6,23 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Sun, 20 Dec 2026 20:22:19 +0000</lastBuildDate>
+   <lastBuildDate>Mon, 21 Dec 2026 00:42:48 +0000</lastBuildDate>
+   <item>
+      <title>3-Ingredient Pecan Crunch Clusters (No Bake)</title>
+      <link>https://www.theconsciousplantkitchen.com/3-ingredient-pecan-crunch-clusters/</link>
+      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/3-ingredient-pecan-crunch-clusters/</guid>
+      <pubDate>Sun, 20 Dec 2026 22:05:17 +0000</pubDate>
+      <description>Recipe by The Conscious Plant Kitchen. Tags: Easy. Key ingredients: almond, chocolate, coconut, pecan, pistachio, quinoa, rice, soy.</description>
+      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/12/3-Ingredient-Pecan-Crunch-Clusters-1-768x768.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Avocado Curry Noodles With Sweet Potatoes</title>
+      <link>https://www.theppk.com/2026/12/avocado-curry-noodles/</link>
+      <guid isPermaLink="true">https://www.theppk.com/2026/12/avocado-curry-noodles/</guid>
+      <pubDate>Sun, 20 Dec 2026 21:36:34 +0000</pubDate>
+      <description>Recipe by The Post-Punk Kitchen. Key ingredients: avocado, basil, black bean, broccoli, chickpea, cilantro, coconut, garlic.</description>
+      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/AvocadoCurryNoodles-819x1024.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Cheeseburger Wraps</title>
       <link>https://drveganblog.com/vegan-cheeseburger-wraps/</link>
@@ -100,7 +116,7 @@
       <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</guid>
       <pubDate>Sat, 19 Dec 2026 23:29:27 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: brussels sprout, cashew, maple.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: brussels sprout, cashew, maple.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Brussels-Sprouts-Salad-Cranberries.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -120,20 +136,20 @@
       <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaSkillet-819x1024.jpg" type="image/jpeg" />
    </item>
    <item>
-      <title>Smoky Seitan Kielbasa</title>
-      <link>https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</guid>
-      <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: beet, brussels sprout, cabbage, cannellini, cauliflower, chickpea, garlic, miso.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaPan-819x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
       <title>Vegan Sticky Toffee Cake</title>
       <link>https://vegnews.com/recipes/sticky-toffee-cake</link>
       <guid isPermaLink="true">https://vegnews.com/recipes/sticky-toffee-cake</guid>
       <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: corn, ginger, soy, walnut.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjExNDcwL1ZlZ05ld3MuU3RpY2t5VG9mZmVlQ2FrZTIucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.StickyToffeeCake2.jpg?sha=533a653ae33bbe56" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Smoky Seitan Kielbasa</title>
+      <link>https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</link>
+      <guid isPermaLink="true">https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</guid>
+      <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
+      <description>Recipe by The Post-Punk Kitchen. Key ingredients: beet, brussels sprout, cabbage, cannellini, cauliflower, chickpea, garlic, miso.</description>
+      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaPan-819x1024.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Orange Chocolate Linzer Cookies</title>
@@ -256,14 +272,6 @@
       <enclosure url="https://fullofplants.com/wp-content/uploads/2026/11/red-curry-pasta-bake-with-broccoli-17-720x900.jpg" type="image/jpeg" />
    </item>
    <item>
-      <title>Tiramisu Cupcakes</title>
-      <link>https://www.gretchensveganbakery.com/tiramisu-cupcakes/</link>
-      <guid isPermaLink="true">https://www.gretchensveganbakery.com/tiramisu-cupcakes/</guid>
-      <pubDate>Fri, 18 Dec 2026 02:00:44 +0000</pubDate>
-      <description>Recipe by Gretchen&#039;s Vegan Bakery. Key ingredients: chocolate.</description>
-      <enclosure url="https://www.gretchensveganbakery.com/wp-content/uploads/2017/01/tiramisu-cupcakes-resized.jpg" type="image/jpeg" />
-   </item>
-   <item>
       <title>Date Chocolate Orange Cake (No Eggs, No Dairy)</title>
       <link>https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</link>
       <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</guid>
@@ -374,14 +382,6 @@
       <pubDate>Thu, 17 Dec 2026 12:00:00 +0000</pubDate>
       <description>Recipe by Healthy Little Vittles. Tags: GF. Key ingredients: almond.</description>
       <enclosure url="https://healthylittlevittles.com/wp-content/uploads/2026/12/Mini-Sprinkle-Sugar-Cookie-Bites-2.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Spanish Chickpeas and Spinach</title>
-      <link>https://thestingyvegan.com/spanish-chickpeas-and-spinach/</link>
-      <guid isPermaLink="true">https://thestingyvegan.com/spanish-chickpeas-and-spinach/</guid>
-      <pubDate>Thu, 17 Dec 2026 09:34:43 +0000</pubDate>
-      <description>Recipe by The Stingy Vegan. Tags: Budget, Easy. Key ingredients: chickpea, lentil, rice, spinach.</description>
-      <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/Spanish-chickpeas-and-spinach-picture.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Gingerbread Smoothie</title>
