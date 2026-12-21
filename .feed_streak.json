@@ -171,7 +171,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-21",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-19"
+    "latest": "2026-12-18"
   },
   "PlantYou": {
     "fail_streak": 0,
@@ -225,7 +225,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-21",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-21"
   },
   "The Burger Dude": {
     "fail_streak": 0,
@@ -243,7 +243,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-21",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-15"
+    "latest": "2026-12-17"
   },
   "Bianca Zapatka": {
     "fail_streak": 0,
@@ -417,7 +417,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-21",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-20"
+    "latest": "2026-12-17"
   },
   "Rachel Ama": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 27,
+    "fail_streak": 28,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -576,9 +576,9 @@
     "latest": "2024-11-14"
   },
   "Holistic Chef Academy": {
-    "fail_streak": 1,
-    "last_ok": "2026-12-20",
-    "last_status": "\u274c Blocked/ConnErr",
+    "fail_streak": 0,
+    "last_ok": "2026-12-21",
+    "last_status": "\u2705 OK",
     "latest": "2026-11-19"
   },
   "Pick Up Limes": {
