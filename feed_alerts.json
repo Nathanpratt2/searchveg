@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 31,
+      "fail_streak": 32,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -168,7 +168,7 @@
       "name": "Ambitious Kitchen",
       "days_since_post": 369,
       "latest": "2025-12-18",
-      "total": 151
+      "total": 150
     },
     {
       "name": "NutritionFacts.org",
@@ -252,7 +252,7 @@
       "name": "Dora's Table",
       "days_since_post": 290,
       "latest": "2026-03-07",
-      "total": 22
+      "total": 18
     },
     {
       "name": "The Viet Vegan",
@@ -276,7 +276,7 @@
       "name": "WoonHeng",
       "days_since_post": 184,
       "latest": "2026-06-21",
-      "total": 18
+      "total": 11
     }
   ]
 }

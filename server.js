@@ -429,7 +429,7 @@ function getCreatorWebsite(creatorName) {
   }
 }
 
-const PROMO_NOTE_NOISE_RE = /^(?:\*+|={3,}|-{3,}|★\s*website|✨\s*website|\*camera|\*lens|\*lighting|\*tripod|➡️\s*(?:vedge|vegan\b|organic greens|complement\b|daily greens)|ad-free and early access|bonus recipes and videos|our favorite non-toxic|the best aprons|our \$\d+ |cameras and products|video edited by|p\.?o\.?\s*box\b|portland,\s*or\b|for all business:|📚\s*books|rachel ama’s|rachel ama's|(?:recipes|jasmine|chris)$|@[\w.]+$)/i;
+const PROMO_NOTE_NOISE_RE = /^(?:\*{3,}|={3,}|-{3,}|★\s*website|✨\s*website|\*camera|\*lens|\*lighting|\*tripod|➡️\s*(?:vedge|vegan\b|organic greens|complement\b|daily greens)|ad-free and early access|bonus recipes and videos|our favorite non-toxic|the best aprons|our \$\d+ |cameras and products|video edited by|p\.?o\.?\s*box\b|portland,\s*or\b|for all business:|📚\s*books|rachel ama’s|rachel ama's|(?:recipes|jasmine|chris)$|@[\w.]+$)/i;
 const RECIPE_UNIT_RE = /\b\d+(?:\.\d+|\/\d+)?\s*(?:cups?|c\.|tbsp|tablespoons?|tsp|teaspoons?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|liters?|l|cloves?|cans?|packages?|pkgs?|bricks?|bunches?|stalks?|heads?|sprigs?|pinch(?:es)?|dash(?:es)?|handfuls?|slices?|pieces?|sheets?|drops?|sticks?|bars?)\b/i;
 const RECIPE_HEADER_OR_STEP_RE = /^(?:ingredients?|instructions?|directions?|method|preparation|for\s+the\s+[\w\s]+|\d+[.)]\s+\S+)/i;
 const FRACTION_RE = /(?:^|\s)[½⅓⅔¼¾⅛⅜⅝⅞]\s*[a-zA-Z]/;
