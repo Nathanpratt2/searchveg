@@ -6,7 +6,23 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Mon, 21 Dec 2026 20:32:01 +0000</lastBuildDate>
+   <lastBuildDate>Tue, 22 Dec 2026 02:56:53 +0000</lastBuildDate>
+   <item>
+      <title>Creamy Roasted Garlic Mashed Potatoes</title>
+      <link>https://sweetsimplevegan.com/creamy-roasted-garlic-mashed-potatoes/</link>
+      <guid isPermaLink="true">https://sweetsimplevegan.com/creamy-roasted-garlic-mashed-potatoes/</guid>
+      <pubDate>Mon, 21 Dec 2026 23:15:02 +0000</pubDate>
+      <description>Recipe by Sweet Simple Vegan. Key ingredients: brussels sprout, carrot, cashew, garlic, lentil, nutritional yeast, potato, rice.</description>
+      <enclosure url="https://sweetsimplevegan.com/wp-content/uploads/2026/12/creamy-roasted-garlic-mashed-potatoes-sweet-simple-vegan-10-1200x800.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Mexican Wedding Cookies</title>
+      <link>https://cookieandkate.com/mexican-wedding-cookies/?adt_ei=%2A%7CEMAIL%7C%2A</link>
+      <guid isPermaLink="true">https://cookieandkate.com/mexican-wedding-cookies/?adt_ei=%2A%7CEMAIL%7C%2A</guid>
+      <pubDate>Mon, 21 Dec 2026 21:00:57 +0000</pubDate>
+      <description>Recipe by Cookie and Kate (Vegan Recipes). Tags: GF. Key ingredients: almond, pecan, tomato, walnut.</description>
+      <enclosure url="https://cookieandkate.com/images/2026/12/wedding-cookies.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Peppermint Mocha Crunch Chocolate Chip Cookies</title>
       <link>https://vegnews.com/recipes/vegan-peppermint-mocha-chocolate-chip-cookies</link>
@@ -62,6 +78,14 @@
       <pubDate>Mon, 21 Dec 2026 02:09:27 +0000</pubDate>
       <description>Recipe by Monkey &amp; Me Kitchen Adventures. Key ingredients: cannellini, cashew, garlic, nutritional yeast, onion, potato, tofu.</description>
       <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/12/Healthy-Vegan-Potato-Leek-Bean-Soup_04.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Garlic Herb Pull-Apart Bread</title>
+      <link>https://plantbasedonabudget.com/garlic-herb-pull-apart-bread/</link>
+      <guid isPermaLink="true">https://plantbasedonabudget.com/garlic-herb-pull-apart-bread/</guid>
+      <pubDate>Mon, 21 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Recipe by Plant-Based on a Budget. Tags: Budget. Key ingredients: garlic, pasta.</description>
+      <enclosure url="https://plantbasedonabudget.com/wp-content/uploads/2026/11/Garlic-Herb-Pull-Apart-Bread-PBOAB-20.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>3-Ingredient Pecan Crunch Clusters (No Bake)</title>
@@ -172,7 +196,7 @@
       <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</guid>
       <pubDate>Sat, 19 Dec 2026 23:29:27 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: brussels sprout, cashew, maple.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: brussels sprout, cashew, maple.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Brussels-Sprouts-Salad-Cranberries.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -192,20 +216,20 @@
       <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaSkillet-819x1024.jpg" type="image/jpeg" />
    </item>
    <item>
-      <title>Smoky Seitan Kielbasa</title>
-      <link>https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</guid>
-      <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: beet, brussels sprout, cabbage, cannellini, cauliflower, chickpea, garlic, miso.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaPan-819x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
       <title>Vegan Sticky Toffee Cake</title>
       <link>https://vegnews.com/recipes/sticky-toffee-cake</link>
       <guid isPermaLink="true">https://vegnews.com/recipes/sticky-toffee-cake</guid>
       <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: corn, ginger, soy, walnut.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjExNDcwL1ZlZ05ld3MuU3RpY2t5VG9mZmVlQ2FrZTIucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.StickyToffeeCake2.jpg?sha=533a653ae33bbe56" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Smoky Seitan Kielbasa</title>
+      <link>https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</link>
+      <guid isPermaLink="true">https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</guid>
+      <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
+      <description>Recipe by The Post-Punk Kitchen. Key ingredients: beet, brussels sprout, cabbage, cannellini, cauliflower, chickpea, garlic, miso.</description>
+      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaPan-819x1024.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Orange Chocolate Linzer Cookies</title>
@@ -328,6 +352,14 @@
       <enclosure url="https://fullofplants.com/wp-content/uploads/2026/11/red-curry-pasta-bake-with-broccoli-17-720x900.jpg" type="image/jpeg" />
    </item>
    <item>
+      <title>Tiramisu Cupcakes</title>
+      <link>https://www.gretchensveganbakery.com/tiramisu-cupcakes/</link>
+      <guid isPermaLink="true">https://www.gretchensveganbakery.com/tiramisu-cupcakes/</guid>
+      <pubDate>Fri, 18 Dec 2026 02:00:44 +0000</pubDate>
+      <description>Recipe by Gretchen&#039;s Vegan Bakery. Key ingredients: chocolate.</description>
+      <enclosure url="https://www.gretchensveganbakery.com/wp-content/uploads/2017/01/tiramisu-cupcakes-resized.jpg" type="image/jpeg" />
+   </item>
+   <item>
       <title>Date Chocolate Orange Cake (No Eggs, No Dairy)</title>
       <link>https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</link>
       <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/date-chocolate-orange-cake/</guid>
@@ -374,38 +406,6 @@
       <pubDate>Thu, 17 Dec 2026 17:37:24 +0000</pubDate>
       <description>Recipe by The Post-Punk Kitchen. Key ingredients: asparagus, broccoli, cashew, garlic, mushroom, nutritional yeast, onion, spinach.</description>
       <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Tofu_Broccoli_Quiche-11-1024x682.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Pfeffernüsse (German pepper nut cookies)</title>
-      <link>https://domesticgothess.com/blog/2026/12/17/vegan-pfeffernusse/</link>
-      <guid isPermaLink="true">https://domesticgothess.com/blog/2026/12/17/vegan-pfeffernusse/</guid>
-      <pubDate>Thu, 17 Dec 2026 16:16:45 +0000</pubDate>
-      <description>Recipe by Domestic Gothess. Key ingredients: almond, ginger, lemon.</description>
-      <enclosure url="https://domesticgothess.com/wp-content/uploads/2026/12/Pfeffernusse-featured-image.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Boozy Holiday Profiteroles</title>
-      <link>https://vegnews.com/recipes/vegan-boozy-holiday-profiteroles</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-boozy-holiday-profiteroles</guid>
-      <pubDate>Thu, 17 Dec 2026 15:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE2MzA1L1ZlZ05ld3MuSG9saWRheVByb2ZpdGVyb2xlcy5wbmciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.HolidayProfiteroles.jpg?sha=c1dc5e265070cfe6" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Peppermint Chocolate Chunk Brownie Cookies</title>
-      <link>https://vegnews.com/recipes/vegan-peppermint-chocolate-brownie-cookies</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-peppermint-chocolate-brownie-cookies</guid>
-      <pubDate>Thu, 17 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate, oat.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwODc5L1ZlZ05ld3MuUGVwcGVybWludEJyb3duaWVDb29raWVzLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.PeppermintBrownieCookies.jpg?sha=9520210a67c89aa6" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Maple Pecan Sticky Buns</title>
-      <link>https://jessicainthekitchen.com/maple-pecan-sticky-buns/</link>
-      <guid isPermaLink="true">https://jessicainthekitchen.com/maple-pecan-sticky-buns/</guid>
-      <pubDate>Thu, 17 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, apple, carrot, cashew, maple, pecan, pumpkin, soy.</description>
-      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/10/Vegan-Maple-Pecan-Sticky-Buns-27-267x400.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
