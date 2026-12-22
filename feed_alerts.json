@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 30,
+      "fail_streak": 31,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -150,7 +150,7 @@
       "name": "Unconventional Baker",
       "days_since_post": 416,
       "latest": "2025-11-01",
-      "total": 273
+      "total": 272
     },
     {
       "name": "Snixy Kitchen (Vegan Recipes)",
@@ -276,7 +276,7 @@
       "name": "WoonHeng",
       "days_since_post": 184,
       "latest": "2026-06-21",
-      "total": 11
+      "total": 18
     }
   ]
 }
