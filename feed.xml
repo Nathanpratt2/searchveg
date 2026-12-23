@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Tue, 22 Dec 2026 21:47:12 +0000</lastBuildDate>
+   <lastBuildDate>Wed, 23 Dec 2026 07:43:46 +0000</lastBuildDate>
+   <item>
+      <title>Pineapple Coconut Tamales (Tamales de Piña y Coco)</title>
+      <link>https://dorastable.com/pineapple-coconut-tamales/</link>
+      <guid isPermaLink="true">https://dorastable.com/pineapple-coconut-tamales/</guid>
+      <pubDate>Wed, 23 Dec 2026 06:48:58 +0000</pubDate>
+      <description>Recipe by Dora&#039;s Table. Key ingredients: almond, chocolate, coconut, corn, oat, pineapple, pumpkin, rice.</description>
+      <enclosure url="https://dorastable.com/wp-content/uploads/2026/12/pineapple-coconut-tamales.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Peanut Butter Blossoms</title>
       <link>https://domesticgothess.com/blog/2026/12/22/vegan-peanut-butter-blossoms/</link>
@@ -398,14 +406,6 @@
       <pubDate>Fri, 18 Dec 2026 09:00:00 +0000</pubDate>
       <description>Recipe by Full of Plants. Key ingredients: broccoli, pasta.</description>
       <enclosure url="https://fullofplants.com/wp-content/uploads/2026/11/red-curry-pasta-bake-with-broccoli-17-720x900.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Tiramisu Cupcakes</title>
-      <link>https://www.gretchensveganbakery.com/tiramisu-cupcakes/</link>
-      <guid isPermaLink="true">https://www.gretchensveganbakery.com/tiramisu-cupcakes/</guid>
-      <pubDate>Fri, 18 Dec 2026 02:00:44 +0000</pubDate>
-      <description>Recipe by Gretchen&#039;s Vegan Bakery. Key ingredients: chocolate.</description>
-      <enclosure url="https://www.gretchensveganbakery.com/wp-content/uploads/2017/01/tiramisu-cupcakes-resized.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
