@@ -3,11 +3,11 @@
   "fail_threshold": 3,
   "stale_days": 180,
   "failing_count": 1,
-  "stale_count": 43,
+  "stale_count": 42,
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 33,
+      "fail_streak": 34,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -171,12 +171,6 @@
       "total": 150
     },
     {
-      "name": "NutritionFacts.org",
-      "days_since_post": 364,
-      "latest": "2025-12-24",
-      "total": 127
-    },
-    {
       "name": "It's Liv B",
       "days_since_post": 358,
       "latest": "2025-12-30",
@@ -270,7 +264,7 @@
       "name": "WoonHeng",
       "days_since_post": 185,
       "latest": "2026-06-21",
-      "total": 11
+      "total": 18
     }
   ]
 }

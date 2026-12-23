@@ -6,7 +6,63 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Wed, 23 Dec 2026 07:43:46 +0000</lastBuildDate>
+   <lastBuildDate>Wed, 23 Dec 2026 18:10:08 +0000</lastBuildDate>
+   <item>
+      <title>Cajun-Style Snack Mix (Vegan)</title>
+      <link>https://www.eatfigsnotpigs.com/cajun-style-snack-mix/</link>
+      <guid isPermaLink="true">https://www.eatfigsnotpigs.com/cajun-style-snack-mix/</guid>
+      <pubDate>Wed, 23 Dec 2026 17:15:51 +0000</pubDate>
+      <description>Recipe by Eat Figs, Not Pigs. Key ingredients: garlic, nutritional yeast, onion, rice.</description>
+      <enclosure url="https://www.eatfigsnotpigs.com/wp-content/uploads/2026/12/Cajun-Style-Snack-Mix_0029-e1797998618580-1024x683.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Dreamy Matcha White Hot Chocolate With Coconut Whip</title>
+      <link>https://vegnews.com/recipes/matcha-white-hot-chocolate-coconut-whip</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/matcha-white-hot-chocolate-coconut-whip</guid>
+      <pubDate>Wed, 23 Dec 2026 16:15:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate, coconut, matcha, oat.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjYwNjQwL1ZlZ05ld3MtTm93LU1hdGNoYS03MzE5LmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews-Now-Matcha-7319.jpg?sha=7babaef1e267dc44" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Chocolaty Vegan Molten Lava Cakes</title>
+      <link>https://vegnews.com/recipes/vegan-molten-chocolate-lava-cake</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-molten-chocolate-lava-cake</guid>
+      <pubDate>Wed, 23 Dec 2026 16:05:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwODk3L1ZlZ05ld3MuTW9sdGVuIExhdmEgQ2FrZS5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Molten%20Lava%20Cake.jpg?sha=7ad0fc2888381fdc" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Upside Down Onion Tarts</title>
+      <link>https://plantyou.com/upside-down-onion-tarts/</link>
+      <guid isPermaLink="true">https://plantyou.com/upside-down-onion-tarts/</guid>
+      <pubDate>Wed, 23 Dec 2026 16:03:36 +0000</pubDate>
+      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: onion.</description>
+      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/DSC06456-scaled.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan White Chocolate Crème Brûlée</title>
+      <link>https://vegnews.com/recipes/vegan-white-chocolate-creme-brulee</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-white-chocolate-creme-brulee</guid>
+      <pubDate>Wed, 23 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: cashew, chocolate, coconut.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjE3NDgxL1ZlZ05ld3MuQ3JlbWVCcnVsZWUuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.CremeBrulee.jpg?sha=02009c78b41efb6d" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Scrumptious Breakfast Recipes: Chocolate Cherry Oatmeal, Carrot Cake Baked Oats, and Groatnola</title>
+      <link>https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</link>
+      <guid isPermaLink="true">https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</guid>
+      <pubDate>Wed, 23 Dec 2026 12:50:45 +0000</pubDate>
+      <description>Recipe by NutritionFacts.org. Tags: Easy, WFPB. Key ingredients: carrot, chocolate, oat.</description>
+      <enclosure url="https://assets.nutritionfacts.org/2026/12/7-scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola-960x540.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Sheet Pan Breakfast Tacos</title>
+      <link>https://www.connoisseurusveg.com/breakfast-tacos/</link>
+      <guid isPermaLink="true">https://www.connoisseurusveg.com/breakfast-tacos/</guid>
+      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Recipe by Connoisseurus Veg. Tags: Easy. Key ingredients: avocado, black bean, cashew, chickpea, cilantro, corn, garlic, lime.</description>
+      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/breakfast-tacos-7-of-9.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Pineapple Coconut Tamales (Tamales de Piña y Coco)</title>
       <link>https://dorastable.com/pineapple-coconut-tamales/</link>
@@ -252,7 +308,7 @@
       <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</guid>
       <pubDate>Sat, 19 Dec 2026 23:29:27 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: brussels sprout, cashew, maple.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: brussels sprout, cashew, maple.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Brussels-Sprouts-Salad-Cranberries.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -350,62 +406,6 @@
       <pubDate>Fri, 18 Dec 2026 16:30:00 +0000</pubDate>
       <description>Recipe by VegNews. Tags: Easy. Key ingredients: banana, chocolate, coconut, oat.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjE3NDQxL1ZlZ05ld3MuQmFub2ZmZWUucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.Banoffee.jpg?sha=5040452cbd5d70c2" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Tuscan Red Pepper and White Bean Soup With Crispy Fried White Beans</title>
-      <link>https://vegnews.com/recipes/vegan-pepper-white-bean-soup</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-pepper-white-bean-soup</guid>
-      <pubDate>Fri, 18 Dec 2026 16:15:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: cannellini, tomato.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI2MTUwL1ZlZ05ld3MuVHVzY2FuUmVkUGVwcGVyVG9tYXRvJldoaXRlQmVhblNvdXAuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.TuscanRedPepperTomato%26WhiteBeanSoup.jpg?sha=967d18a8292a1ba2" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Chocolate-Dipped Almond Cranberry Shortbread Cookies</title>
-      <link>https://vegnews.com/recipes/chocolate-dipped-almond-cranberry-shortbread-cookies</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/chocolate-dipped-almond-cranberry-shortbread-cookies</guid>
-      <pubDate>Fri, 18 Dec 2026 16:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: almond, chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjExMzM2L1ZlZ05ld3NGaXJzdFBsYWNlLkNob2NvbGF0ZUFsbW9uZFNob3J0YnJlYWQuVkVSLnBuZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNewsFirstPlace.ChocolateAlmondShortbread.VER.jpg?sha=87706d74f9c86e40" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Creamy Garlic Brussels Sprouts Casserole</title>
-      <link>https://steamyvegan.com/creamy-garlic-brussels-sprouts-casserole/</link>
-      <guid isPermaLink="true">https://steamyvegan.com/creamy-garlic-brussels-sprouts-casserole/</guid>
-      <pubDate>Fri, 18 Dec 2026 15:37:44 +0000</pubDate>
-      <description>Recipe by Steamy Vegan. Key ingredients: brussels sprout, garlic.</description>
-      <enclosure url="https://steamyvegan.com/wp-content/uploads/2026/12/brussels-sprouts-casserole.png" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Mini Vegan Tree Stump Cakes</title>
-      <link>https://www.thelittleblogofvegan.com/2026/12/mini-vegan-tree-stump-cakes.html</link>
-      <guid isPermaLink="true">https://www.thelittleblogofvegan.com/2026/12/mini-vegan-tree-stump-cakes.html</guid>
-      <pubDate>Fri, 18 Dec 2026 13:57:25 +0000</pubDate>
-      <description>Recipe by The Little Blog of Vegan. Key ingredients: chocolate.</description>
-      <enclosure url="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/11/mini-tree-trunk-cakes-1440x2159.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Will Walnuts Cheese?</title>
-      <link>https://www.marystestkitchen.com/will-walnuts-cheese/</link>
-      <guid isPermaLink="true">https://www.marystestkitchen.com/will-walnuts-cheese/</guid>
-      <pubDate>Fri, 18 Dec 2026 13:32:27 +0000</pubDate>
-      <description>Recipe by Mary&#039;s Test Kitchen. Key ingredients: tofu, walnut.</description>
-      <enclosure url="https://www.marystestkitchen.com/wp-content/uploads/2026/12/ft-will-walnuts-cheese.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Cookies and Cream Cake</title>
-      <link>https://www.connoisseurusveg.com/vegan-cookies-and-cream-cake/</link>
-      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-cookies-and-cream-cake/</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Key ingredients: apple, banana, chocolate, coconut, corn, maple, strawberry, walnut.</description>
-      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/cookies-and-cream-cake-6-of-9-683x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Red Curry Pasta Bake with Broccoli &amp; Butter Beans</title>
-      <link>https://fullofplants.com/red-curry-pasta-bake-with-broccoli-butter-beans/?adt_ei=%7B%24email%7D</link>
-      <guid isPermaLink="true">https://fullofplants.com/red-curry-pasta-bake-with-broccoli-butter-beans/?adt_ei=%7B%24email%7D</guid>
-      <pubDate>Fri, 18 Dec 2026 09:00:00 +0000</pubDate>
-      <description>Recipe by Full of Plants. Key ingredients: broccoli, pasta.</description>
-      <enclosure url="https://fullofplants.com/wp-content/uploads/2026/11/red-curry-pasta-bake-with-broccoli-17-720x900.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
