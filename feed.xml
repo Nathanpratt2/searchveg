@@ -6,7 +6,47 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 24 Dec 2026 14:21:06 +0000</lastBuildDate>
+   <lastBuildDate>Thu, 24 Dec 2026 21:33:27 +0000</lastBuildDate>
+   <item>
+      <title>Pumpkin Cookies</title>
+      <link>https://thecheaplazyvegan.com/pumpkin-cookies/</link>
+      <guid isPermaLink="true">https://thecheaplazyvegan.com/pumpkin-cookies/</guid>
+      <pubDate>Thu, 24 Dec 2026 19:45:08 +0000</pubDate>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, pumpkin, sweet potato.</description>
+      <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Vegan-Pumpkin-Cookie-Holiday-Recipe-1024x819.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Black Forest Parfaits With Vanilla Cream</title>
+      <link>https://vegnews.com/recipes/vegan-black-forest-parfaits</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-black-forest-parfaits</guid>
+      <pubDate>Thu, 24 Dec 2026 16:30:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjY3MDYvVmVnTmV3cy5CbGFja0ZvcmVzdFBhcmZhaXRzLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.BlackForestParfaits.jpg?sha=fb683c7b244dd40b" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Simple 5-Ingredient Vegan Banana Bread</title>
+      <link>https://vegnews.com/recipes/simple-5-ingredient-vegan-banana-bread</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/simple-5-ingredient-vegan-banana-bread</guid>
+      <pubDate>Thu, 24 Dec 2026 16:20:00 +0000</pubDate>
+      <description>Recipe by VegNews. Tags: Easy. Key ingredients: banana, chocolate, peanut.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjM2NjM2L1ZlZ05ld3MuNUluZ3JlZGllbnRCcmVhZC5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.5IngredientBread.jpg?sha=2abc10cf7916eb55" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Caramelly 5-Ingredient Vegan Flan</title>
+      <link>https://vegnews.com/recipes/5-ingredient-vegan-flan</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/5-ingredient-vegan-flan</guid>
+      <pubDate>Thu, 24 Dec 2026 16:15:00 +0000</pubDate>
+      <description>Recipe by VegNews. Tags: Easy. Key ingredients: cashew, coconut.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjI4MDQ1L1ZlZ05ld3MuVmVnYW5GbGFuLlBDQmFpbGV5UnVza3VzLkpQRyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.VeganFlan.PCBaileyRuskus.jpg?sha=8c8701260aeaeb49" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Baked Apple Oatmeal</title>
+      <link>https://jessicainthekitchen.com/baked-apple-oatmeal/</link>
+      <guid isPermaLink="true">https://jessicainthekitchen.com/baked-apple-oatmeal/</guid>
+      <pubDate>Thu, 24 Dec 2026 15:00:00 +0000</pubDate>
+      <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, apple, avocado, blueberry, cashew, chocolate, coconut, flax.</description>
+      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/10/Vegan-Apple-Baked-Oatmeal-17-267x400.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Chocolate Cloud Cake</title>
       <link>https://www.thelittleblogofvegan.com/2026/12/vegan-chocolate-cloud-cake.html</link>
@@ -84,7 +124,7 @@
       <link>https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</link>
       <guid isPermaLink="true">https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</guid>
       <pubDate>Wed, 23 Dec 2026 12:50:45 +0000</pubDate>
-      <description>Recipe by NutritionFacts.org. Tags: Easy, WFPB. Key ingredients: carrot, chocolate, oat.</description>
+      <description>Recipe by NutritionFacts.org. Tags: WFPB, Easy. Key ingredients: carrot, chocolate, oat.</description>
       <enclosure url="https://assets.nutritionfacts.org/2026/12/7-scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola-960x540.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -364,48 +404,8 @@
       <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</guid>
       <pubDate>Sat, 19 Dec 2026 23:29:27 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: brussels sprout, cashew, maple.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: brussels sprout, cashew, maple.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Brussels-Sprouts-Salad-Cranberries.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan sticky toffee pudding</title>
-      <link>https://www.lazycatkitchen.com/vegan-sticky-toffee-pudding/</link>
-      <guid isPermaLink="true">https://www.lazycatkitchen.com/vegan-sticky-toffee-pudding/</guid>
-      <pubDate>Sat, 19 Dec 2026 19:06:21 +0000</pubDate>
-      <description>Recipe by Lazy Cat Kitchen. Key ingredients: apple.</description>
-      <enclosure url="https://cdn77-s3.lazycatkitchen.com/wp-content/uploads/2026/12/sticky-toffee-pudding-slice.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Kielbasa and Cabbage Skillet</title>
-      <link>https://www.theppk.com/2026/12/kielbasa-and-cabbage-skillet/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/kielbasa-and-cabbage-skillet/</guid>
-      <pubDate>Sat, 19 Dec 2026 15:34:30 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Tags: Easy. Key ingredients: cabbage, carrot, chickpea, garlic, noodle, onion, potato, rice.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaSkillet-819x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Sticky Toffee Cake</title>
-      <link>https://vegnews.com/recipes/sticky-toffee-cake</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/sticky-toffee-cake</guid>
-      <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: corn, ginger, soy, walnut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjExNDcwL1ZlZ05ld3MuU3RpY2t5VG9mZmVlQ2FrZTIucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.StickyToffeeCake2.jpg?sha=533a653ae33bbe56" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Smoky Seitan Kielbasa</title>
-      <link>https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/smoky-seitan-kielbasa/</guid>
-      <pubDate>Sat, 19 Dec 2026 15:15:00 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: beet, brussels sprout, cabbage, cannellini, cauliflower, chickpea, garlic, miso.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/KielbasaPan-819x1024.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Orange Chocolate Linzer Cookies</title>
-      <link>https://vegnews.com/recipes/orange-chocolate-linzer-cookies</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/orange-chocolate-linzer-cookies</guid>
-      <pubDate>Sat, 19 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjEzNTU5L09yYW5nZSBDaG9jb2xhdGUgTGluemVycy5wbmciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/Orange%20Chocolate%20Linzers.jpg?sha=5c9544d688ae361c" type="image/jpeg" />
    </item>
 </channel>
 </rss>

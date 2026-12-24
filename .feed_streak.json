@@ -3,7 +3,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-24",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-21"
+    "latest": "2026-12-24"
   },
   "Ambitious Kitchen": {
     "fail_streak": 0,
@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-24",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-23"
+    "latest": "2026-12-24"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 36,
+    "fail_streak": 37,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -594,9 +594,9 @@
     "latest": "2026-12-17"
   },
   "The Post-Punk Kitchen": {
-    "fail_streak": 0,
+    "fail_streak": 1,
     "last_ok": "2026-12-24",
-    "last_status": "\u2705 OK",
+    "last_status": "\u274c Blocked/ConnErr",
     "latest": "2026-12-20"
   },
   "Plant Power Couple": {
@@ -698,8 +698,8 @@
   "The Cheap Lazy Vegan": {
     "fail_streak": 0,
     "last_ok": "2026-12-24",
-    "last_status": "\u2705 OK",
-    "latest": "2026-12-19"
+    "last_status": "\u2705 OK (1)",
+    "latest": "2026-12-24"
   },
   "Eat Figs, Not Pigs": {
     "fail_streak": 0,
