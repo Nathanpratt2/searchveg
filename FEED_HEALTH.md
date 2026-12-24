@@ -1,19 +1,19 @@
 # Feed Health Report
-**Last Run:** 2026-12-23 18:10:08
-**Total Run Time:** 8m 45s
-**Longest Step:** RSS: From My Bowl (1m 5s)
+**Last Run:** 2026-12-24 01:47:51
+**Total Run Time:** 9m 33s
+**Longest Step:** RSS: From My Bowl (1m 16s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21588 | 160 new today |
+| **Total Database** | 21593 | 162 new today |
 | **Blogs Monitored** | 128 | 9 HTML / 94 RSS |
 | **Active Sources** | 126 | 5+ recipes |
-| **Trending Events** | 151 | Total engagement actions in last 21 days |
+| **Trending Events** | 152 | Total engagement actions in last 21 days |
 | **WFPB / GF** | 2647 / 2778 | 12% / 12% |
-| **Easy / Budget** | 5129 / 2094 | 23% / 9% |
-| **Link & Image Audit** | -0 pruned | 0 images repaired, 0 links fixed |
-| **Ingredient Coverage** | 18804 / 21588 (87.1%) | +4 backfilled today |
+| **Easy / Budget** | 5136 / 2095 | 23% / 9% |
+| **Link & Image Audit** | -0 pruned | 4 images repaired, 0 links fixed |
+| **Ingredient Coverage** | 18809 / 21593 (87.1%) | +5 backfilled today |
 
 ---
 
@@ -22,13 +22,13 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 |[Cheesy Vegan Garlic Pull-Apart Bread](https://sweetsimplevegan.com/cheesy-vegan-garlic-pull-apart-bread/) | Sweet Simple Vegan | **5.58** | *3.51* |
-| 2 |[Lentil Loaf](https://theeburgerdude.com/lentil-loaf/) | The Burger Dude | **4.88** | *3.08* |
-| 3 |[My Favorite Vegan Christmas Cookies](https://sarahsvegankitchen.com/guides/christmas-cookies/) | Sarah's Vegan Kitchen | **4.83** | *3.04* |
-| 4 |[Almond Flour Brownies (Small Batch, No Gluten, No Refined Sugar)](https://www.theconsciousplantkitchen.com/almond-flour-brownies/) | The Conscious Plant Kitchen | **4.81** | *3.03* |
-| 5 |[Easy Cashew Vanilla Bean Eggnog](https://vegnews.com/recipes/make-vegan-eggnog) | VegNews | **4.39** | *2.76* |
-| 6 |[Vegan Pot Roast](https://www.connoisseurusveg.com/vegan-pot-roast/) | Connoisseurus Veg | **4.39** | *2.76* |
-| 7 |[Vegan Baked Mac and Cheese](https://theeburgerdude.com/vegan-baked-mac-and-cheese/) | The Burger Dude | **4.00** | *2.52* |
+| 1 |[Cheesy Vegan Garlic Pull-Apart Bread](https://sweetsimplevegan.com/cheesy-vegan-garlic-pull-apart-bread/) | Sweet Simple Vegan | **5.18** | *3.26* |
+| 2 |[20+ Vegan Christmas Cookies](https://domesticgothess.com/blog/2026/12/15/20-vegan-christmas-cookies/) | Domestic Gothess | **4.80** | *3.03* |
+| 3 |[Cheesy Potato and Broccoli Soup (Vegan)](https://thefoodietakesflight.com/cheesy-potato-broccoli-soup/) | The Foodie Takes Flight | **4.75** | *2.99* |
+| 4 |[Lentil Loaf](https://theeburgerdude.com/lentil-loaf/) | The Burger Dude | **4.54** | *2.86* |
+| 5 |[Almond Flour Brownies (Small Batch, No Gluten, No Refined Sugar)](https://www.theconsciousplantkitchen.com/almond-flour-brownies/) | The Conscious Plant Kitchen | **4.47** | *2.81* |
+| 6 |[Easy Cashew Vanilla Bean Eggnog](https://vegnews.com/recipes/make-vegan-eggnog) | VegNews | **4.08** | *2.57* |
+| 7 |[Vegan Pot Roast](https://www.connoisseurusveg.com/vegan-pot-roast/) | Connoisseurus Veg | **4.08** | *2.57* |
 
 ---
 
@@ -37,7 +37,7 @@
 
 | Blog Name | Consecutive Failures | Status | Total Recipes | Latest |
 | :--- | :---: | :--- | :---: | :--- |
-| Reddit | **34** | ❌ Blocked/HTML Fail | 347 | 2026-11-17 |
+| Reddit | **35** | ❌ Blocked/HTML Fail | 347 | 2026-11-17 |
 
 **Dormant / Stale ≥180 days (42):** Gaz Oakley (2020-01-01), Zucker & Jagdwurst (2020-01-01), Mouthwatering Vegan (2021-04-06), What Jew You Want to Eat (2021-10-20), Veg Kit (2021-12-10), Elsa's Wholesome Life (2022-02-14), Pinch of Yum (Vegan Recipes) (2022-07-21), The Veg Space (2022-10-20), Yup It's Vegan (2023-04-05), Cupful of Kale (2023-10-11), Vegan Punks (2023-10-19), The Edgy Veg (2024-03-18), The Loopy Whisk (Vegan Recipes) (2024-06-07), Alison Roman (Vegan) (2024-11-14), School Night Vegan (2024-12-05), +27 more
 
@@ -68,14 +68,14 @@
 | Plant Baes | 2 | 54 | 3 | 8 | 2 | 7 | 2026-11-13 | ✅ OK |
 | Vegan Richa GF | 0 | 67 | 2 | 14 | 7 | 67 | 2026-12-17 | ✅ OK |
 | My Goodness Kitchen | 0 | 68 | 6 | 7 | 3 | 3 | 2026-11-28 | ✅ OK |
-| PlantYou | 1 | 71 | 71 | 7 | 2 | 0 | 2026-12-23 | ✅ OK |
-| Dr. Vegan | 0 | 75 | 4 | 75 | 8 | 0 | 2026-12-20 | ✅ OK |
-| The Korean Vegan | 2 | 100 | 8 | 62 | 10 | 5 | 2026-07-24 | ✅ OK |
+| PlantYou | 0 | 71 | 71 | 7 | 2 | 0 | 2026-12-23 | ✅ OK |
+| Dr. Vegan | 1 | 76 | 4 | 76 | 8 | 0 | 2026-12-23 | ✅ OK |
+| The Korean Vegan | 3 | 100 | 8 | 62 | 10 | 5 | 2026-07-24 | ✅ OK |
 | Pinch of Yum (Vegan Recipes) | 0 | 103 | 0 | 7 | 0 | 0 | 2022-07-21 | ✅ OK |
 | Jessica in the Kitchen | 0 | 110 | 2 | 9 | 2 | 4 | 2026-12-21 | ✅ OK |
 | One Arab Vegan | 0 | 127 | 3 | 20 | 10 | 8 | 2025-12-04 | ✅ OK |
-| NutritionFacts.org | 1 | 128 | 128 | 6 | 3 | 2 | 2026-12-23 | ✅ OK |
-| The Hidden Veggies | 2 | 130 | 1 | 14 | 130 | 0 | 2026-12-13 | ✅ OK |
+| NutritionFacts.org | 0 | 128 | 128 | 6 | 3 | 2 | 2026-12-23 | ✅ OK |
+| The Hidden Veggies | 3 | 131 | 1 | 14 | 131 | 0 | 2026-12-23 | ✅ OK |
 | Love and Lemons (Vegan Recipes) | 2 | 149 | 2 | 25 | 10 | 0 | 2026-12-16 | ✅ OK |
 | Sarah's Vegan Kitchen | 0 | 154 | 1 | 16 | 2 | 2 | 2026-12-14 | ✅ OK |
 | Earth to Veg | 1 | 162 | 6 | 26 | 16 | 0 | 2026-12-14 | ✅ OK |
@@ -121,7 +121,7 @@
 | Vegan Richa | 9 | 250 | 10 | 57 | 41 | 72 | 2026-12-17 | ✅ OK |
 | Sweet Simple Vegan | 2 | 253 | 4 | 49 | 19 | 2 | 2026-12-21 | ✅ OK |
 | Namely Marly | 0 | 254 | 11 | 27 | 15 | 2 | 2026-11-23 | ✅ OK |
-| My Darling Vegan | 1 | 255 | 1 | 32 | 4 | 9 | 2026-12-16 | ✅ OK |
+| My Darling Vegan | 0 | 255 | 1 | 32 | 4 | 9 | 2026-12-16 | ✅ OK |
 | Pick Up Limes | 2 | 255 | 22 | 28 | 28 | 1 | 2026-10-07 | ✅ OK (2) |
 | Hot For Food | 1 | 257 | 9 | 35 | 12 | 1 | 2026-12-18 | ✅ OK |
 | Veggiekins | 0 | 261 | 35 | 261 | 0 | 258 | 2026-12-13 | ✅ OK |
@@ -130,25 +130,25 @@
 | Bianca Zapatka | 1 | 269 | 22 | 121 | 43 | 4 | 2026-07-29 | ✅ OK |
 | HealthyGirl Kitchen | 10 | 270 | 30 | 63 | 0 | 62 | 2026-12-10 | ✅ OK |
 | Unconventional Baker | 0 | 272 | 1 | 19 | 0 | 272 | 2025-11-01 | ✅ OK |
-| A Virtual Vegan | 1 | 274 | 3 | 37 | 1 | 4 | 2026-12-17 | ✅ OK |
+| A Virtual Vegan | 3 | 275 | 3 | 37 | 1 | 4 | 2026-12-21 | ✅ OK |
 | Make It Dairy Free | 0 | 281 | 6 | 43 | 2 | 3 | 2026-12-20 | ✅ OK |
 | Ann Arbor Vegan Kitchen | 0 | 285 | 285 | 26 | 3 | 0 | 2026-12-16 | ✅ OK |
-| Eat Figs, Not Pigs | 3 | 288 | 1 | 36 | 2 | 0 | 2026-12-23 | ✅ OK |
+| Eat Figs, Not Pigs | 2 | 288 | 1 | 36 | 2 | 0 | 2026-12-23 | ✅ OK |
 | Plant-Based on a Budget | 0 | 289 | 15 | 71 | 289 | 1 | 2026-12-21 | ✅ OK |
 | The Whole Food Plant Based Cooking Show | 0 | 293 | 293 | 9 | 0 | 9 | 2026-12-17 | ✅ OK |
-| From My Bowl | 4 | 294 | 3 | 66 | 3 | 5 | 2026-12-17 | ✅ OK |
+| From My Bowl | 8 | 298 | 3 | 71 | 3 | 5 | 2026-12-22 | ✅ OK |
 | The Plant-Based RD | 10 | 302 | 4 | 17 | 1 | 0 | 2026-12-09 | ✅ OK |
 | Full of Plants | 6 | 304 | 0 | 43 | 0 | 15 | 2026-12-18 | ✅ OK |
 | Healthy Little Vittles | 2 | 306 | 10 | 49 | 2 | 303 | 2026-12-17 | ✅ OK |
-| It Doesn't Taste Like Chicken | 3 | 311 | 2 | 106 | 11 | 216 | 2026-12-11 | ✅ OK |
+| It Doesn't Taste Like Chicken | 4 | 312 | 2 | 107 | 11 | 216 | 2026-12-23 | ✅ OK |
 | Lazy Cat Kitchen | 0 | 315 | 3 | 15 | 3 | 5 | 2026-12-19 | ✅ OK |
 | Monkey & Me Kitchen Adventures | 0 | 329 | 39 | 91 | 3 | 0 | 2026-12-21 | ✅ OK |
-| Connoisseurus Veg | 2 | 337 | 0 | 35 | 1 | 1 | 2026-12-23 | ✅ OK |
+| Connoisseurus Veg | 1 | 337 | 0 | 35 | 1 | 1 | 2026-12-23 | ✅ OK |
 | Reddit | 0 | 347 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Blocked/HTML Fail |
 | Gretchen's Vegan Bakery | 1 | 349 | 3 | 23 | 1 | 1 | 2026-12-18 | ✅ OK |
 | The Conscious Plant Kitchen | 0 | 350 | 45 | 42 | 2 | 39 | 2026-12-20 | ✅ OK |
 | The Post-Punk Kitchen | 2 | 350 | 2 | 15 | 4 | 1 | 2026-12-20 | ✅ OK |
-| VegNews | 3 | 350 | 2 | 44 | 0 | 6 | 2026-12-23 | ✅ OK |
+| VegNews | 0 | 350 | 2 | 44 | 0 | 6 | 2026-12-23 | ✅ OK |
 | Veg Kit | 0 | 2 | 1 | 0 | 1 | 0 | 2021-12-10 | Skipped |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |

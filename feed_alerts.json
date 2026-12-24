@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "fail_threshold": 3,
   "stale_days": 180,
   "failing_count": 1,
@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 34,
+      "fail_streak": 35,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -16,253 +16,253 @@
   "stale_feeds": [
     {
       "name": "Gaz Oakley",
-      "days_since_post": 2548,
+      "days_since_post": 2549,
       "latest": "2020-01-01",
       "total": 246
     },
     {
       "name": "Zucker & Jagdwurst",
-      "days_since_post": 2548,
+      "days_since_post": 2549,
       "latest": "2020-01-01",
       "total": 18
     },
     {
       "name": "Mouthwatering Vegan",
-      "days_since_post": 2087,
+      "days_since_post": 2088,
       "latest": "2021-04-06",
       "total": 53
     },
     {
       "name": "What Jew You Want to Eat",
-      "days_since_post": 1890,
+      "days_since_post": 1891,
       "latest": "2021-10-20",
       "total": 28
     },
     {
       "name": "Veg Kit",
-      "days_since_post": 1839,
+      "days_since_post": 1840,
       "latest": "2021-12-10",
       "total": 2
     },
     {
       "name": "Elsa's Wholesome Life",
-      "days_since_post": 1773,
+      "days_since_post": 1774,
       "latest": "2022-02-14",
       "total": 16
     },
     {
       "name": "Pinch of Yum (Vegan Recipes)",
-      "days_since_post": 1616,
+      "days_since_post": 1617,
       "latest": "2022-07-21",
       "total": 103
     },
     {
       "name": "The Veg Space",
-      "days_since_post": 1525,
+      "days_since_post": 1526,
       "latest": "2022-10-20",
       "total": 128
     },
     {
       "name": "Yup It's Vegan",
-      "days_since_post": 1358,
+      "days_since_post": 1359,
       "latest": "2023-04-05",
       "total": 263
     },
     {
       "name": "Cupful of Kale",
-      "days_since_post": 1169,
+      "days_since_post": 1170,
       "latest": "2023-10-11",
       "total": 4
     },
     {
       "name": "Vegan Punks",
-      "days_since_post": 1161,
+      "days_since_post": 1162,
       "latest": "2023-10-19",
       "total": 204
     },
     {
       "name": "The Edgy Veg",
-      "days_since_post": 1010,
+      "days_since_post": 1011,
       "latest": "2024-03-18",
       "total": 240
     },
     {
       "name": "The Loopy Whisk (Vegan Recipes)",
-      "days_since_post": 929,
+      "days_since_post": 930,
       "latest": "2024-06-07",
       "total": 88
     },
     {
       "name": "Alison Roman (Vegan)",
-      "days_since_post": 769,
+      "days_since_post": 770,
       "latest": "2024-11-14",
       "total": 28
     },
     {
       "name": "School Night Vegan",
-      "days_since_post": 748,
+      "days_since_post": 749,
       "latest": "2024-12-05",
       "total": 162
     },
     {
       "name": "Chef Bai",
-      "days_since_post": 707,
+      "days_since_post": 708,
       "latest": "2025-01-15",
       "total": 230
     },
     {
       "name": "Rachel Ama",
-      "days_since_post": 685,
+      "days_since_post": 686,
       "latest": "2025-02-06",
       "total": 25
     },
     {
       "name": "Pinch of Yum",
-      "days_since_post": 650,
+      "days_since_post": 651,
       "latest": "2025-03-13",
       "total": 91
     },
     {
       "name": "Chef AJ",
-      "days_since_post": 608,
+      "days_since_post": 609,
       "latest": "2025-04-24",
       "total": 34
     },
     {
       "name": "Healthier Steps",
-      "days_since_post": 584,
+      "days_since_post": 585,
       "latest": "2025-05-18",
       "total": 249
     },
     {
       "name": "BOSH! TV",
-      "days_since_post": 491,
+      "days_since_post": 492,
       "latest": "2025-08-19",
       "total": 229
     },
     {
       "name": "Justine Snacks",
-      "days_since_post": 435,
+      "days_since_post": 436,
       "latest": "2025-10-14",
       "total": 45
     },
     {
       "name": "Unconventional Baker",
-      "days_since_post": 417,
+      "days_since_post": 418,
       "latest": "2025-11-01",
       "total": 272
     },
     {
       "name": "Snixy Kitchen (Vegan Recipes)",
-      "days_since_post": 397,
+      "days_since_post": 398,
       "latest": "2025-11-21",
       "total": 38
     },
     {
       "name": "One Arab Vegan",
-      "days_since_post": 384,
+      "days_since_post": 385,
       "latest": "2025-12-04",
       "total": 127
     },
     {
       "name": "Ambitious Kitchen",
-      "days_since_post": 370,
+      "days_since_post": 371,
       "latest": "2025-12-18",
       "total": 150
     },
     {
       "name": "It's Liv B",
-      "days_since_post": 358,
+      "days_since_post": 359,
       "latest": "2025-12-30",
       "total": 5
     },
     {
       "name": "Messy Vegan Cook",
-      "days_since_post": 355,
+      "days_since_post": 356,
       "latest": "2026-01-02",
       "total": 274
     },
     {
       "name": "Vegan Recipe Club",
-      "days_since_post": 352,
+      "days_since_post": 353,
       "latest": "2026-01-05",
       "total": 270
     },
     {
       "name": "Forks Over Knives",
-      "days_since_post": 316,
+      "days_since_post": 317,
       "latest": "2026-02-10",
       "total": 222
     },
     {
       "name": "High Carb Hannah",
-      "days_since_post": 314,
+      "days_since_post": 315,
       "latest": "2026-02-12",
       "total": 113
     },
     {
       "name": "Veggies Don't Bite",
-      "days_since_post": 313,
+      "days_since_post": 314,
       "latest": "2026-02-13",
       "total": 15
     },
     {
       "name": "The Happy Pear",
-      "days_since_post": 309,
+      "days_since_post": 310,
       "latest": "2026-02-17",
       "total": 19
     },
     {
       "name": "Nadia's Healthy Kitchen (Vegan Recipes)",
-      "days_since_post": 308,
+      "days_since_post": 309,
       "latest": "2026-02-18",
       "total": 48
     },
     {
       "name": "Baking Hermann",
-      "days_since_post": 307,
+      "days_since_post": 308,
       "latest": "2026-02-19",
       "total": 201
     },
     {
       "name": "Addicted to Dates",
-      "days_since_post": 306,
+      "days_since_post": 307,
       "latest": "2026-02-20",
       "total": 216
     },
     {
       "name": "Plantifully Based",
-      "days_since_post": 305,
+      "days_since_post": 306,
       "latest": "2026-02-21",
       "total": 13
     },
     {
       "name": "Watch Learn Eat",
-      "days_since_post": 299,
+      "days_since_post": 300,
       "latest": "2026-02-27",
       "total": 175
     },
     {
       "name": "The Viet Vegan",
-      "days_since_post": 209,
+      "days_since_post": 210,
       "latest": "2026-05-28",
       "total": 15
     },
     {
       "name": "Choosing Chia (Vegan Recipes)",
-      "days_since_post": 205,
+      "days_since_post": 206,
       "latest": "2026-06-01",
       "total": 248
     },
     {
       "name": "The Vegan 8",
-      "days_since_post": 188,
+      "days_since_post": 189,
       "latest": "2026-06-18",
       "total": 199
     },
     {
       "name": "WoonHeng",
-      "days_since_post": 185,
+      "days_since_post": 186,
       "latest": "2026-06-21",
       "total": 18
     }
