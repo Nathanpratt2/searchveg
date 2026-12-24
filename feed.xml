@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 24 Dec 2026 01:47:51 +0000</lastBuildDate>
+   <lastBuildDate>Thu, 24 Dec 2026 14:21:06 +0000</lastBuildDate>
+   <item>
+      <title>Vegan Chocolate Cloud Cake</title>
+      <link>https://www.thelittleblogofvegan.com/2026/12/vegan-chocolate-cloud-cake.html</link>
+      <guid isPermaLink="true">https://www.thelittleblogofvegan.com/2026/12/vegan-chocolate-cloud-cake.html</guid>
+      <pubDate>Thu, 24 Dec 2026 12:44:41 +0000</pubDate>
+      <description>Recipe by The Little Blog of Vegan. Key ingredients: chocolate.</description>
+      <enclosure url="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/12/vegan-cloud-cake-1440x2158.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Popcorn Balls</title>
       <link>https://thehiddenveggies.com/vegan-popcorn-balls/</link>
@@ -336,6 +344,14 @@
       <enclosure url="https://thefoodietakesflight.com/wp-content/uploads/2026/12/Creamy-Mushroom-Gravy-8-683x1024.jpg" type="image/jpeg" />
    </item>
    <item>
+      <title>Vegan Candy Cane Cookies</title>
+      <link>https://www.gretchensveganbakery.com/vegan-candy-cane-cookies/</link>
+      <guid isPermaLink="true">https://www.gretchensveganbakery.com/vegan-candy-cane-cookies/</guid>
+      <pubDate>Sun, 20 Dec 2026 01:30:48 +0000</pubDate>
+      <description>Recipe by Gretchen&#039;s Vegan Bakery. Key ingredients: almond.</description>
+      <enclosure url="https://www.gretchensveganbakery.com/wp-content/uploads/2026/12/candy-canes-resized-2026.jpg" type="image/jpeg" />
+   </item>
+   <item>
       <title>Air Fryer Smashed Potatoes</title>
       <link>https://veganinthefreezer.com/air-fryer-smashed-potatoes/</link>
       <guid isPermaLink="true">https://veganinthefreezer.com/air-fryer-smashed-potatoes/</guid>
@@ -390,22 +406,6 @@
       <pubDate>Sat, 19 Dec 2026 15:00:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: chocolate.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjEzNTU5L09yYW5nZSBDaG9jb2xhdGUgTGluemVycy5wbmciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/Orange%20Chocolate%20Linzers.jpg?sha=5c9544d688ae361c" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Macadamia Nut and Herb-Crusted Swiss Cheeseballs</title>
-      <link>https://vegnews.com/recipes/vegan-macadamia-nut-and-herb-crusted-swiss-cheeseballs</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-macadamia-nut-and-herb-crusted-swiss-cheeseballs</guid>
-      <pubDate>Sat, 19 Dec 2026 14:45:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: macadamia, pistachio.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIzODk4L1ZlZ05ld3MuU3dpc3NjaGVlc2ViYWxsLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.Swisscheeseball.jpg?sha=11804544c0ef7a88" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Skillet Breakfast Eggs and Potatoes</title>
-      <link>https://vegnews.com/recipes/vegan-skillet-breakfast-eggs-and-potatoes</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-skillet-breakfast-eggs-and-potatoes</guid>
-      <pubDate>Sat, 19 Dec 2026 14:40:00 +0000</pubDate>
-      <description>Recipe by VegNews. Tags: Easy. Key ingredients: potato.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI3ODM5L1ZFZ05ld3MuQnJlYWtmYXN0LlNoYW5pa2FHcmFoYW1XaGl0ZS5qcGVnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VEgNews.Breakfast.ShanikaGrahamWhite.jpg?sha=2b1b8af5b0807375" type="image/jpeg" />
    </item>
 </channel>
 </rss>
