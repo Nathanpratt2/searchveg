@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-25",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-24"
+    "latest": "2026-12-25"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -243,7 +243,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-25",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-27"
+    "latest": "2026-12-15"
   },
   "Bianca Zapatka": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 39,
+    "fail_streak": 40,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
