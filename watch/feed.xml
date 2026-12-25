@@ -6,7 +6,18 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 21:33:51 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 01:39:17 +0000</lastBuildDate>
+    <item>
+      <title>Peach Bourbon Vegan Ribs — Chef Joya</title>
+      <link>https://searchveg.com/watch/peach-bourbon-vegan-ribs-3EIuuMCjjxg/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/peach-bourbon-vegan-ribs-3EIuuMCjjxg/</guid>
+      <pubDate>Fri, 25 Dec 2026 00:46:02 +0000</pubDate>
+      <description>Watch Chef Joya make Peach Bourbon Vegan Ribs — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=3EIuuMCjjxg" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/3EIuuMCjjxg" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/3EIuuMCjjxg/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>meal</category>
+    </item>
     <item>
       <title>Calabaza en Tacha — Dora's Table</title>
       <link>https://searchveg.com/watch/calabaza-en-tacha-mp3clVALrTc/</link>
@@ -545,17 +556,6 @@
       <media:content url="https://www.youtube.com/embed/jkraHMw0XpM" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/jkraHMw0XpM/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>meal</category><category>protein</category>
-    </item>
-    <item>
-      <title>Ribbon Woven Stocking 🎄🎅🏻 — Vegan Bunny Chef</title>
-      <link>https://searchveg.com/watch/ribbon-woven-stocking-xkQ8gNVcVaw/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/ribbon-woven-stocking-xkQ8gNVcVaw/</guid>
-      <pubDate>Mon, 21 Dec 2026 17:58:49 +0000</pubDate>
-      <description>Watch Vegan Bunny Chef make Ribbon Woven Stocking 🎄🎅🏻 — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=xkQ8gNVcVaw" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/xkQ8gNVcVaw" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/xkQ8gNVcVaw/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category>
     </item>
   </channel>
 </rss>

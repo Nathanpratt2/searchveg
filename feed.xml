@@ -6,13 +6,21 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 24 Dec 2026 21:33:27 +0000</lastBuildDate>
+   <lastBuildDate>Fri, 25 Dec 2026 01:38:58 +0000</lastBuildDate>
+   <item>
+      <title>Impossible Chili</title>
+      <link>https://namelymarly.com/impossible-chili/</link>
+      <guid isPermaLink="true">https://namelymarly.com/impossible-chili/</guid>
+      <pubDate>Thu, 24 Dec 2026 21:58:22 +0000</pubDate>
+      <description>Recipe by Namely Marly. Key ingredients: tomato.</description>
+      <enclosure url="https://namelymarly.com/wp-content/uploads/2026/12/Impossible-Chili-1522-3x2-web.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Pumpkin Cookies</title>
       <link>https://thecheaplazyvegan.com/pumpkin-cookies/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/pumpkin-cookies/</guid>
       <pubDate>Thu, 24 Dec 2026 19:45:08 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, pumpkin, sweet potato.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: potato, pumpkin, sweet potato.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Vegan-Pumpkin-Cookie-Holiday-Recipe-1024x819.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -124,7 +132,7 @@
       <link>https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</link>
       <guid isPermaLink="true">https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</guid>
       <pubDate>Wed, 23 Dec 2026 12:50:45 +0000</pubDate>
-      <description>Recipe by NutritionFacts.org. Tags: WFPB, Easy. Key ingredients: carrot, chocolate, oat.</description>
+      <description>Recipe by NutritionFacts.org. Tags: Easy, WFPB. Key ingredients: carrot, chocolate, oat.</description>
       <enclosure url="https://assets.nutritionfacts.org/2026/12/7-scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola-960x540.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -398,14 +406,6 @@
       <pubDate>Sun, 20 Dec 2026 01:18:54 +0000</pubDate>
       <description>Recipe by Vegan in the Freezer. Tags: Easy. Key ingredients: garlic, potato.</description>
       <enclosure url="https://veganinthefreezer.com/wp-content/uploads/2026/07/Air-Fryer-Smashed-Potatoes-10.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Shaved Brussels Sprouts Salad</title>
-      <link>https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</link>
-      <guid isPermaLink="true">https://thecheaplazyvegan.com/shaved-brussels-sprouts-salad/</guid>
-      <pubDate>Sat, 19 Dec 2026 23:29:27 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: brussels sprout, cashew, maple.</description>
-      <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Brussels-Sprouts-Salad-Cranberries.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
