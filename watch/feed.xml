@@ -6,7 +6,18 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 01:39:16 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 13:43:07 +0000</lastBuildDate>
+    <item>
+      <title>What does a vegan eat on Christmas Eve? — Plantifully Based</title>
+      <link>https://searchveg.com/watch/what-does-a-vegan-eat-on-christmas-eve-1P76dx4hZKQ/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/what-does-a-vegan-eat-on-christmas-eve-1P76dx4hZKQ/</guid>
+      <pubDate>Sat, 26 Dec 2026 13:13:52 +0000</pubDate>
+      <description>Watch Plantifully Based make What does a vegan eat on Christmas Eve? — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=1P76dx4hZKQ" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/1P76dx4hZKQ" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/1P76dx4hZKQ/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>snack</category>
+    </item>
     <item>
       <title>I suck at baking but these are too easy to make 🎃 — Cheap Lazy Vegan</title>
       <link>https://searchveg.com/watch/i-suck-at-baking-but-these-are-too-easy-to-make-CXWWcnkl3lc/</link>
@@ -545,17 +556,6 @@
       <media:content url="https://www.youtube.com/embed/5Xjxvg9S9ZE" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/5Xjxvg9S9ZE/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>sweet</category><category>quick</category>
-    </item>
-    <item>
-      <title>Homemade jerk-infused tofu. They don't make it like this at the store! — Turnip Vegan</title>
-      <link>https://searchveg.com/watch/homemade-jerk-infused-tofu-they-don-t-make-it-like-this-X6Q1zL3Wwgw/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/homemade-jerk-infused-tofu-they-don-t-make-it-like-this-X6Q1zL3Wwgw/</guid>
-      <pubDate>Tue, 22 Dec 2026 01:11:51 +0000</pubDate>
-      <description>Watch Turnip Vegan make Homemade jerk-infused tofu. They don't make it like this at the store! — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=X6Q1zL3Wwgw" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/X6Q1zL3Wwgw" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/X6Q1zL3Wwgw/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category><category>protein</category>
     </item>
   </channel>
 </rss>

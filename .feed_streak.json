@@ -375,7 +375,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-26",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-18"
+    "latest": "2026-12-26"
   },
   "Rainbow Nourishments": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 41,
+    "fail_streak": 42,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
