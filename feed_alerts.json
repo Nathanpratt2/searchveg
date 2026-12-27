@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 44,
+      "fail_streak": 45,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -258,19 +258,19 @@
       "name": "The Vegan 8",
       "days_since_post": 192,
       "latest": "2026-06-18",
-      "total": 199
+      "total": 186
     },
     {
       "name": "WoonHeng",
       "days_since_post": 189,
       "latest": "2026-06-21",
-      "total": 18
+      "total": 11
     },
     {
       "name": "Strength and Sunshine",
       "days_since_post": 180,
       "latest": "2026-06-30",
-      "total": 243
+      "total": 233
     }
   ]
 }

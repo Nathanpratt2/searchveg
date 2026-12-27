@@ -171,7 +171,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-27",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-20"
+    "latest": "2026-11-19"
   },
   "PlantYou": {
     "fail_streak": 0,
@@ -417,7 +417,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-27",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-11-20"
   },
   "Rachel Ama": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 44,
+    "fail_streak": 45,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
