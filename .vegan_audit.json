@@ -11,6 +11,156 @@
       "last_audited": "2026-12-28",
       "checked_count": 24,
       "flagged_recipes": []
+    },
+    "PlantYou": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Mary's Test Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Jessica in the Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Justine Cooks Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 5,
+      "flagged_recipes": []
+    },
+    "Yup It's Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 5,
+      "flagged_recipes": []
+    },
+    "Gimme Some Oven (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "ZardyPlants": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Justine Snacks (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Sweet Potato Soul": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "A Couple Cooks (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Pinch of Yum (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Watch Learn Eat": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Dr. Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Make It Dairy Free": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Rainbow Nourishments": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
     }
   }
 }

@@ -3,7 +3,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-24"
+    "latest": "2026-12-28"
   },
   "Ambitious Kitchen": {
     "fail_streak": 0,
@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-27"
+    "latest": "2026-12-28"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -189,7 +189,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-23"
+    "latest": "2026-12-28"
   },
   "Choosing Chia (Vegan Recipes)": {
     "fail_streak": 0,
@@ -243,7 +243,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-22"
   },
   "Bianca Zapatka": {
     "fail_streak": 0,
@@ -291,7 +291,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-22"
+    "latest": "2026-12-28"
   },
   "Rhian's Recipes": {
     "fail_streak": 0,
@@ -350,7 +350,7 @@
   "The Foodie Takes Flight": {
     "fail_streak": 0,
     "last_ok": "2026-12-28",
-    "last_status": "\u2705 OK",
+    "last_status": "Skipped",
     "latest": "2026-12-20"
   },
   "Healthy Little Vittles": {
@@ -429,7 +429,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-23"
+    "latest": "2026-12-28"
   },
   "Elsa's Wholesome Life": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 48,
+    "fail_streak": 49,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -531,7 +531,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-21"
+    "latest": "2026-12-28"
   },
   "It's Liv B": {
     "fail_streak": 0,
@@ -681,7 +681,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-14"
+    "latest": "2026-12-22"
   },
   "Rainbow Plant Life GF": {
     "fail_streak": 0,
@@ -766,5 +766,17 @@
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
     "latest": "2026-06-21"
+  },
+  "Nourishing Amy": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-28",
+    "last_status": "\u2705 OK",
+    "latest": "2026-12-22"
+  },
+  "My Quiet Kitchen": {
+    "fail_streak": 0,
+    "last_ok": "2026-12-28",
+    "last_status": "\u2705 OK",
+    "latest": "2026-12-06"
   }
 }

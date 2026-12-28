@@ -6,7 +6,55 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Mon, 28 Dec 2026 08:55:41 +0000</lastBuildDate>
+   <lastBuildDate>Mon, 28 Dec 2026 21:50:06 +0000</lastBuildDate>
+   <item>
+      <title>5-Minute Vegan Parmesan (Cashew Parmesan)</title>
+      <link>https://itdoesnttastelikechicken.com/parmegan-vegan-parmesan/</link>
+      <guid isPermaLink="true">https://itdoesnttastelikechicken.com/parmegan-vegan-parmesan/</guid>
+      <pubDate>Mon, 28 Dec 2026 21:06:46 +0000</pubDate>
+      <description>Recipe by It Doesn&#039;t Taste Like Chicken. Key ingredients: cashew.</description>
+      <enclosure url="https://itdoesnttastelikechicken.com/wp-content/uploads/2013/06/horizontal-5-minute-vegan-parmesan-01.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Chocolate Hazelnut Chia Pudding</title>
+      <link>https://vegnews.com/recipes/vegan-chocolate-hazelnut-chia-pudding</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-hazelnut-chia-pudding</guid>
+      <pubDate>Mon, 28 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate, hazelnut.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjE3ODk4L1ZlZ05ld3MuSGF6ZWxudXRDaGlhLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.HazelnutChia.jpg?sha=542a6f376244a72e" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Chocolate Coffee Ganache Tart</title>
+      <link>https://vegnews.com/recipes/dairy-free-chocolate-ganache-tart</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/dairy-free-chocolate-ganache-tart</guid>
+      <pubDate>Mon, 28 Dec 2026 15:45:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjQ5MTEvV0MtY2hvY29sYXRlLXRhcnQtY3JlZGl0LUJlY2t5LVN0ZXJuLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/WC-chocolate-tart-credit-Becky-Stern.jpg?sha=74d273e98a3a21fe" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Nomato Sauce</title>
+      <link>https://jessicainthekitchen.com/nomato-sauce/</link>
+      <guid isPermaLink="true">https://jessicainthekitchen.com/nomato-sauce/</guid>
+      <pubDate>Mon, 28 Dec 2026 15:00:00 +0000</pubDate>
+      <description>Recipe by Jessica in the Kitchen. Key ingredients: apple, basil, beet, cannellini, carrot, garlic, nutritional yeast, onion.</description>
+      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/11/Nomato-Sauce4700-267x400.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Will Hazelnuts Cheese? Cultured Vegan Hazelnut Cheese</title>
+      <link>https://www.marystestkitchen.com/will-hazelnuts-cheese-cultured-vegan-hazelnut-cheese/</link>
+      <guid isPermaLink="true">https://www.marystestkitchen.com/will-hazelnuts-cheese-cultured-vegan-hazelnut-cheese/</guid>
+      <pubDate>Mon, 28 Dec 2026 14:32:53 +0000</pubDate>
+      <description>Recipe by Mary&#039;s Test Kitchen. Key ingredients: hazelnut, tofu.</description>
+      <enclosure url="https://www.marystestkitchen.com/wp-content/uploads/2026/12/ft-will-hazelnuts-cheese.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Pigs in a Blanket</title>
+      <link>https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</link>
+      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</guid>
+      <pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>
+      <description>Recipe by Connoisseurus Veg. Tags: Budget, WFPB. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
+      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/pigs-in-blanket-7-of-7.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>OMG Baked Onion Rings</title>
       <link>https://www.theppk.com/2026/12/baked-onion-rings/</link>
@@ -22,6 +70,14 @@
       <pubDate>Mon, 28 Dec 2026 01:29:12 +0000</pubDate>
       <description>Recipe by Monkey &amp; Me Kitchen Adventures. Tags: Easy. Key ingredients: asparagus, chickpea, coconut, garlic, ginger, maple, miso, onion.</description>
       <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/12/Easy-Ginger-Miso-Asparagus-Fried-Rice_08.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Creamy Lemon Smoothie</title>
+      <link>https://plantbasedonabudget.com/lemon-smoothie/</link>
+      <guid isPermaLink="true">https://plantbasedonabudget.com/lemon-smoothie/</guid>
+      <pubDate>Mon, 28 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Recipe by Plant-Based on a Budget. Tags: Budget. Key ingredients: banana, lemon.</description>
+      <enclosure url="https://plantbasedonabudget.com/wp-content/uploads/2025/12/Lemon-Smoothie-7.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Easy Vegan Poutine With Herby Gravy and Mozzarella</title>
@@ -156,7 +212,7 @@
       <link>https://thecheaplazyvegan.com/pumpkin-cookies/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/pumpkin-cookies/</guid>
       <pubDate>Thu, 24 Dec 2026 19:45:08 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: potato, pumpkin, sweet potato.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, pumpkin, sweet potato.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Vegan-Pumpkin-Cookie-Holiday-Recipe-1024x819.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -268,7 +324,7 @@
       <link>https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</link>
       <guid isPermaLink="true">https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</guid>
       <pubDate>Wed, 23 Dec 2026 12:50:45 +0000</pubDate>
-      <description>Recipe by NutritionFacts.org. Tags: Easy, WFPB. Key ingredients: carrot, chocolate, oat.</description>
+      <description>Recipe by NutritionFacts.org. Tags: WFPB, Easy. Key ingredients: carrot, chocolate, oat.</description>
       <enclosure url="https://assets.nutritionfacts.org/2026/12/7-scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola-960x540.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -286,6 +342,14 @@
       <pubDate>Wed, 23 Dec 2026 06:48:58 +0000</pubDate>
       <description>Recipe by Dora&#039;s Table. Key ingredients: almond, chocolate, coconut, corn, oat, pineapple, pumpkin, rice.</description>
       <enclosure url="https://dorastable.com/wp-content/uploads/2026/12/pineapple-coconut-tamales.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>My Favorite Christmas Sides &amp; Sweets</title>
+      <link>https://sarahsvegankitchen.com/guides/christmas-sides-sweets/</link>
+      <guid isPermaLink="true">https://sarahsvegankitchen.com/guides/christmas-sides-sweets/</guid>
+      <pubDate>Tue, 22 Dec 2026 21:08:50 +0000</pubDate>
+      <description>Recipe by Sarah&#039;s Vegan Kitchen. Key ingredients: chocolate, potato, pumpkin.</description>
+      <enclosure url="https://sarahsvegankitchen.com/wp-content/uploads/2026/12/Christmas-Sweets-Treats.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Vegan Peanut Butter Blossoms</title>
@@ -328,84 +392,20 @@
       <enclosure url="https://vegnews.com/media/W1siZiIsIjIyMTIxL1ZlZ05ld3MudmVnYW5jdXJyeS5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.vegancurry.jpg?sha=d750f2f2a8caf517" type="image/jpeg" />
    </item>
    <item>
-      <title>Creamy Roasted Garlic Mashed Potatoes</title>
-      <link>https://sweetsimplevegan.com/creamy-roasted-garlic-mashed-potatoes/</link>
-      <guid isPermaLink="true">https://sweetsimplevegan.com/creamy-roasted-garlic-mashed-potatoes/</guid>
-      <pubDate>Mon, 21 Dec 2026 23:15:02 +0000</pubDate>
-      <description>Recipe by Sweet Simple Vegan. Key ingredients: brussels sprout, carrot, cashew, garlic, lentil, nutritional yeast, potato, rice.</description>
-      <enclosure url="https://sweetsimplevegan.com/wp-content/uploads/2026/12/creamy-roasted-garlic-mashed-potatoes-sweet-simple-vegan-10-1200x800.jpg" type="image/jpeg" />
+      <title>Easy Coconut Noodle Soup with Tofu and Chili Crisp</title>
+      <link>https://frommybowl.com/spicy-coconut-noodle-soup-chili-crisp/</link>
+      <guid isPermaLink="true">https://frommybowl.com/spicy-coconut-noodle-soup-chili-crisp/</guid>
+      <pubDate>Tue, 22 Dec 2026 11:00:00 +0000</pubDate>
+      <description>Recipe by From My Bowl. Tags: Easy. Key ingredients: coconut, noodle, pasta, rice, tofu.</description>
+      <enclosure url="https://frommybowl.com/wp-content/uploads/2026/11/Coconut_Noodle_Soup_Chili_Crisp_Tofu_Vegan_FromMyBowl-15.jpg" type="image/jpeg" />
    </item>
    <item>
-      <title>Vegan Orange Biscotti</title>
-      <link>https://avirtualvegan.com/vegan-orange-biscotti/</link>
-      <guid isPermaLink="true">https://avirtualvegan.com/vegan-orange-biscotti/</guid>
-      <pubDate>Mon, 21 Dec 2026 22:32:18 +0000</pubDate>
-      <description>Recipe by A Virtual Vegan. Key ingredients: chocolate, lemon.</description>
-      <enclosure url="https://avirtualvegan.com/wp-content/uploads/2026/12/Vegan-Orange-Biscotti-2.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Mexican Wedding Cookies</title>
-      <link>https://cookieandkate.com/mexican-wedding-cookies/?adt_ei=%2A%7CEMAIL%7C%2A</link>
-      <guid isPermaLink="true">https://cookieandkate.com/mexican-wedding-cookies/?adt_ei=%2A%7CEMAIL%7C%2A</guid>
-      <pubDate>Mon, 21 Dec 2026 21:00:57 +0000</pubDate>
-      <description>Recipe by Cookie and Kate (Vegan Recipes). Tags: GF. Key ingredients: almond, pecan, tomato, walnut.</description>
-      <enclosure url="https://cookieandkate.com/images/2026/12/wedding-cookies.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Monique’s Naughty &amp; Nice Holiday Punch</title>
-      <link>https://www.ambitiouskitchen.com/holiday-punch/</link>
-      <guid isPermaLink="true">https://www.ambitiouskitchen.com/holiday-punch/</guid>
-      <pubDate>Mon, 21 Dec 2026 17:00:09 +0000</pubDate>
-      <description>Recipe by Ambitious Kitchen (Vegan Recipes). Key ingredients: lime.</description>
-      <enclosure url="https://www.ambitiouskitchen.com/wp-content/uploads/2021/11/Holiday-Punch-5-750x750.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Peppermint Mocha Crunch Chocolate Chip Cookies</title>
-      <link>https://vegnews.com/recipes/vegan-peppermint-mocha-chocolate-chip-cookies</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-peppermint-mocha-chocolate-chip-cookies</guid>
-      <pubDate>Mon, 21 Dec 2026 16:45:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI3MjEwL1ZlZ05ld3MtSG9saWRheUNvb2tpZUNvbnRlc3QtUGVwcGVybWludC02LmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews-HolidayCookieContest-Peppermint-6.jpg?sha=2c1d827afcc88947" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Italian Sugar-Dusted Zeppole</title>
-      <link>https://vegnews.com/recipes/vegan-italian-zeppole</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-italian-zeppole</guid>
-      <pubDate>Mon, 21 Dec 2026 16:40:00 +0000</pubDate>
-      <description>Recipe by VegNews.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjMzMjY5L1ZlZ05ld3MuWmVwcG9sZS5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.Zeppole.jpg?sha=2851e7fd0c3e93e1" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Chocolate Peanut Butter Rice Krispy Bars</title>
-      <link>https://vegnews.com/recipes/vegan-chocolate-peanut-butter-rice-bars</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-peanut-butter-rice-bars</guid>
-      <pubDate>Mon, 21 Dec 2026 16:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate, peanut, rice.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE3MDcxL1ZlZ05ld3MuQ2hvY29sYXRlUEJSaWNlQmFycy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.ChocolatePBRiceBars.jpg?sha=eed308d2faf7af89" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Butternut Squash Pasta Bake</title>
-      <link>https://jessicainthekitchen.com/butternut-squash-pasta-bake/</link>
-      <guid isPermaLink="true">https://jessicainthekitchen.com/butternut-squash-pasta-bake/</guid>
-      <pubDate>Mon, 21 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, apple, avocado, basil, broccoli, brussels sprout, cashew, cauliflower.</description>
-      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/11/Butternut-Squash-Pasta-Bake5749-267x400.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Gingerbread Snowglobe Cake</title>
-      <link>https://www.thelittleblogofvegan.com/2026/12/vegan-gingerbread-snowglobe-cake.html</link>
-      <guid isPermaLink="true">https://www.thelittleblogofvegan.com/2026/12/vegan-gingerbread-snowglobe-cake.html</guid>
-      <pubDate>Mon, 21 Dec 2026 13:44:31 +0000</pubDate>
-      <description>Recipe by The Little Blog of Vegan. Key ingredients: coconut.</description>
-      <enclosure url="https://www.thelittleblogofvegan.com/wp-content/uploads/2026/12/vegan-gingerbread-man-snowglobe-cake-1440x2158.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Chicken Wild Rice Soup</title>
-      <link>https://www.connoisseurusveg.com/vegan-chicken-wild-rice-soup/</link>
-      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-chicken-wild-rice-soup/</guid>
-      <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Key ingredients: cabbage, cannellini, carrot, cashew, chickpea, coconut, garlic, kale.</description>
-      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/vegan-chicken-wild-rice-soup-7-of-8.jpg" type="image/jpeg" />
+      <title>Sticky Gingerbread Sponge Pudding (Vegan)</title>
+      <link>https://nourishingamy.com/2026/12/22/sticky-gingerbread-sponge-pudding-vegan/</link>
+      <guid isPermaLink="true">https://nourishingamy.com/2026/12/22/sticky-gingerbread-sponge-pudding-vegan/</guid>
+      <pubDate>Tue, 22 Dec 2026 06:00:00 +0000</pubDate>
+      <description>Recipe by Nourishing Amy. Key ingredients: almond, apple, cashew, chestnut, chocolate, coconut, ginger, maple.</description>
+      <enclosure url="https://i0.wp.com/nourishingamy.com/wp-content/uploads/2026/12/Sticky-Gingerbread-Sponge-Pudding-5.jpg?resize=683%2C1024&amp;ssl=1" type="image/jpeg" />
    </item>
 </channel>
 </rss>

@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 48,
+      "fail_streak": 49,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -138,7 +138,7 @@
       "name": "BOSH! TV",
       "days_since_post": 496,
       "latest": "2025-08-19",
-      "total": 229
+      "total": 213
     },
     {
       "name": "Justine Snacks",
@@ -192,7 +192,7 @@
       "name": "Forks Over Knives",
       "days_since_post": 321,
       "latest": "2026-02-10",
-      "total": 222
+      "total": 213
     },
     {
       "name": "High Carb Hannah",
@@ -210,7 +210,7 @@
       "name": "The Happy Pear",
       "days_since_post": 314,
       "latest": "2026-02-17",
-      "total": 19
+      "total": 13
     },
     {
       "name": "Nadia's Healthy Kitchen (Vegan Recipes)",
@@ -264,7 +264,7 @@
       "name": "WoonHeng",
       "days_since_post": 190,
       "latest": "2026-06-21",
-      "total": 11
+      "total": 18
     },
     {
       "name": "Strength and Sunshine",
@@ -272,5 +272,23 @@
       "latest": "2026-06-30",
       "total": 212
     }
-  ]
+  ],
+  "vegan_audit": {
+    "updated": "2026-12-28",
+    "quarantined_count": 1,
+    "watch_count": 0,
+    "newly_quarantined": [],
+    "quarantined_bloggers": [
+      {
+        "name": "The Foodie Takes Flight",
+        "status": "quarantined",
+        "strikes": 1,
+        "reason": "Creator transitioned away from exclusively vegan recipes and has no maintained vegan-only RSS feed; existing 264 vegan recipes and Shorts preserved while future ingestion is paused.",
+        "last_audited": "2026-12-28",
+        "flagged_recipes": []
+      }
+    ],
+    "watch_bloggers": []
+  },
+  "vegan_blocked_this_run": 0
 }
