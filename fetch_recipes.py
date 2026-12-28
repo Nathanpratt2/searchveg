@@ -31,6 +31,10 @@ from recipe_classifier import (
     match_ingredient_term,
     optimize_image_url,
     pick_best_hero_image,
+    analyze_recipe_vegan_integrity,
+    detect_non_vegan_pivot_text,
+    evaluate_vegan_blogger_audit,
+    is_mixed_vegan_category_blog,
 )
 
 TAXONOMY = load_taxonomy()
@@ -87,7 +91,8 @@ TOP_BLOGGERS = [
     ("Lazy Cat Kitchen", "https://www.lazycatkitchen.com/feed/", []),
     ("Flora & Vino", "https://www.floraandvino.com/feed/", ["WFPB"]),
     ("Sarah's Vegan Kitchen", "https://sarahsvegankitchen.com/feed/", []),
-    ("The Foodie Takes Flight", "https://thefoodietakesflight.com/feed/", ["Easy"]),
+    # Paused going forward (2026-12-28): creator announced transition away from strictly vegan diet and has no maintained vegan-only feed; existing 264 vegan recipes remain preserved in data.json.
+    #("The Foodie Takes Flight", "https://thefoodietakesflight.com/feed/", ["Easy"]),
     ("Eat Figs, Not Pigs", "https://www.eatfigsnotpigs.com/feed/", []),
     ("Plant Power Couple", "https://www.plantpowercouple.com/feed/", ["Easy"]),
     #("Ann Arbor Vegan Kitchen", "https://annarborvegankitchen.com/feed/", ["WFPB"]),
@@ -155,6 +160,8 @@ TOP_BLOGGERS = [
     ("WoonHeng", "https://woonheng.com/feed/", []),
     ("The Viet Vegan", "https://thevietvegan.com/feed/", []),
     ("Dora's Table", "https://dorastable.com/feed/", []),
+    ("My Quiet Kitchen", "https://myquietkitchen.com/feed/", []),
+    ("Nourishing Amy", "https://nourishingamy.com/feed/", []),
 ]
 
 DISRUPTORS = []
@@ -527,10 +534,12 @@ def extract_ingredients_from_text(text):
             found.add(name)
     return sorted(found)
 
-def extract_ingredients_from_soup(soup):
+def extract_raw_recipe_schema_from_soup(soup):
+    """Returns (raw_ingredient_lines, suitable_diets) extracted from JSON-LD Recipe nodes or recipe card HTML."""
     if not soup:
-        return []
+        return [], []
     ing_lines = []
+    suitable_diets = []
     for script in soup.find_all('script', type='application/ld+json'):
         if not script.string:
             continue
@@ -546,8 +555,14 @@ def extract_ingredients_from_soup(soup):
                     continue
                 node_type = node.get('@type')
                 is_recipe = (node_type == 'Recipe') or (isinstance(node_type, list) and 'Recipe' in node_type)
-                if is_recipe and isinstance(node.get('recipeIngredient'), list):
-                    ing_lines.extend(str(item) for item in node['recipeIngredient'] if item)
+                if is_recipe:
+                    if isinstance(node.get('recipeIngredient'), list):
+                        ing_lines.extend(str(item) for item in node['recipeIngredient'] if item)
+                    diets = node.get('suitableForDiet')
+                    if isinstance(diets, str) and diets.strip():
+                        suitable_diets.append(diets.strip())
+                    elif isinstance(diets, list):
+                        suitable_diets.extend(str(d).strip() for d in diets if d)
         except Exception:
             continue
 
@@ -557,7 +572,32 @@ def extract_ingredients_from_soup(soup):
             if txt:
                 ing_lines.append(txt)
 
+    return ing_lines, suitable_diets
+
+def extract_ingredients_from_soup(soup):
+    ing_lines, _ = extract_raw_recipe_schema_from_soup(soup)
     return extract_ingredients_from_text(" ".join(ing_lines))
+
+def fetch_recipe_vegan_check(link, title="", categories=None, summary=""):
+    """Fetches a recipe page's JSON-LD ingredients and runs vegan integrity verification."""
+    ing_lines = []
+    suitable_diets = []
+    try:
+        headers = get_headers(referer="https://www.google.com/")
+        res = requests.get(link, headers=headers, timeout=7, allow_redirects=True)
+        if res.status_code == 200 and res.text:
+            soup = BeautifulSoup(res.text, 'lxml')
+            ing_lines, suitable_diets = extract_raw_recipe_schema_from_soup(soup)
+    except Exception:
+        pass
+    return analyze_recipe_vegan_integrity(
+        title=title,
+        categories=categories,
+        ingredient_lines=ing_lines,
+        summary=summary,
+        suitable_diets=suitable_diets,
+        url=link,
+    )
 
 def extract_ingredients_from_rss(entry):
     parts = []
@@ -3806,7 +3846,58 @@ existing_links = {(r['link'], r['blog_name']) for r in recipes}
 feed_stats = {}
 previous_domain = ""
 
-print(f"Fetching recipes from {len(ALL_FEEDS)} RSS feeds & {len(HTML_SOURCES)} HTML sources...", flush=True)
+# Load persistent vegan-integrity audit state (rolling 7-day blogger audit & auto-quarantine)
+VEGAN_AUDIT_PATH = ".vegan_audit.json"
+prev_vegan_audit = {}
+if os.path.exists(VEGAN_AUDIT_PATH):
+    try:
+        with open(VEGAN_AUDIT_PATH, "r", encoding="utf-8") as vaf:
+            prev_vegan_audit = json.load(vaf)
+    except Exception:
+        prev_vegan_audit = {}
+
+quarantined_bloggers_set = {
+    bname for bname, info in (prev_vegan_audit.get("bloggers") or {}).items()
+    if isinstance(info, dict) and info.get("quarantined")
+}
+vegan_run_findings = {}
+today_ymd = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+VEGAN_AUDIT_INTERVAL_DAYS = 7
+VEGAN_AUDIT_MAX_BLOGS_PER_RUN = 15
+vegan_audited_this_run = 0
+vegan_blocked_total = 0
+
+def _is_blog_due_for_vegan_audit(blog_name):
+    if vegan_audited_this_run >= VEGAN_AUDIT_MAX_BLOGS_PER_RUN:
+        return False
+    prev_info = (prev_vegan_audit.get("bloggers") or {}).get(blog_name) or {}
+    last_aud = prev_info.get("last_audited")
+    if not last_aud:
+        return True
+    try:
+        last_dt = datetime.strptime(str(last_aud)[:10], "%Y-%m-%d").date()
+        return (datetime.now(timezone.utc).date() - last_dt).days >= VEGAN_AUDIT_INTERVAL_DAYS
+    except Exception:
+        return True
+
+def _record_vegan_finding(blog_name, feed_url="", pivot_post=None, non_vegan_post=None, audited=False, checked_inc=0):
+    rec = vegan_run_findings.setdefault(blog_name, {
+        "audited": False,
+        "is_mixed": is_mixed_vegan_category_blog(blog_name, feed_url),
+        "pivot_posts": [],
+        "non_vegan_posts": [],
+        "checked_count": 0,
+    })
+    if audited:
+        rec["audited"] = True
+    if checked_inc:
+        rec["checked_count"] += checked_inc
+    if pivot_post:
+        rec["pivot_posts"].append(pivot_post)
+    if non_vegan_post:
+        rec["non_vegan_posts"].append(non_vegan_post)
+
+print(f"Fetching recipes from {len(ALL_FEEDS)} RSS feeds & {len(HTML_SOURCES)} HTML sources ({len(quarantined_bloggers_set)} quarantined)...", flush=True)
 
 # 3. Scrape RSS Feeds
 print("::group::📡 Scraping RSS Feeds", flush=True)
@@ -3817,7 +3908,13 @@ for i, item in enumerate(ALL_FEEDS, 1):
     if len(item) != 3: continue
     name, url, special_tags = item
 
+    if name in quarantined_bloggers_set:
+        print(f"[{i}/{total_rss}] 🛑 Skipping quarantined blogger: {name} (existing vegan catalog preserved)", flush=True)
+        feed_stats[name] = {'new': 0, 'status': '🛑 Quarantined (Non-Vegan)'}
+        continue
+
     new_count = 0
+    blocked_non_vegan = 0
     status = "✅ OK"
     
     current_domain = urlparse(url).netloc
@@ -3841,6 +3938,40 @@ for i, item in enumerate(ALL_FEEDS, 1):
         feed = feedparser.parse(xml_content)
         if not feed.entries:
             status = "⚠️ Parsed 0 items"
+
+        # Rolling periodic 7-day vegan-integrity audit on recent RSS entries (zero extra feed fetches)
+        do_periodic_audit = bool(feed.entries) and _is_blog_due_for_vegan_audit(name)
+        audit_page_checks = 0
+        if do_periodic_audit:
+            vegan_audited_this_run += 1
+            _record_vegan_finding(name, feed_url=url, audited=True)
+            for audit_entry in feed.entries[:6]:
+                try:
+                    a_title = str(audit_entry.get('title') or '').strip()
+                    a_link = str(audit_entry.get('link') or '').strip()
+                    a_cats = [t.get('term', '') for t in (audit_entry.get('tags') or []) if isinstance(t, dict) and t.get('term')]
+                    a_summary = str(audit_entry.get('summary') or audit_entry.get('description') or '')
+                    _record_vegan_finding(name, feed_url=url, checked_inc=1)
+                    verdict = analyze_recipe_vegan_integrity(title=a_title, categories=a_cats, summary=a_summary, url=a_link)
+                    if verdict["is_pivot_post"]:
+                        _record_vegan_finding(name, feed_url=url, pivot_post={"title": a_title, "link": a_link, "reason": "; ".join(verdict["reasons"])})
+                        print(f"   🚨 Pivot post detected on {name}: '{a_title}' ({verdict['reasons']})", flush=True)
+                        continue
+                    # Deep-check suspicious posts (or first 2 newest posts) via JSON-LD ingredients
+                    if a_link and (verdict["needs_page_verify"] or audit_page_checks < 2) and audit_page_checks < 3:
+                        audit_page_checks += 1
+                        verdict = fetch_recipe_vegan_check(a_link, title=a_title, categories=a_cats, summary=a_summary)
+                    if verdict["is_non_vegan"]:
+                        _record_vegan_finding(name, feed_url=url, non_vegan_post={"title": a_title, "link": a_link, "reasons": verdict["reasons"]})
+                        print(f"   ⚠️ Non-vegan recipe detected during audit of {name}: '{a_title}' ({verdict['reasons']})", flush=True)
+                except Exception:
+                    continue
+
+        # If periodic audit immediately detected a pivot post, skip ingesting new posts from this feed
+        if any(vegan_run_findings.get(name, {}).get("pivot_posts") or []):
+            quarantined_bloggers_set.add(name)
+            feed_stats[name] = {'new': 0, 'status': '🛑 Quarantined (Pivot Detected)'}
+            continue
         
         for entry in feed.entries:
             try:
@@ -3883,6 +4014,32 @@ for i, item in enumerate(ALL_FEEDS, 1):
                 if published_time > cutoff_date:
                     if (entry.link, name) not in existing_links:
                         if is_pet_recipe(entry.title): continue
+
+                        # Real-time non-vegan gatekeeper (prevents non-vegan posts & pivot announcements from entering data.json)
+                        entry_cats = [t.get('term', '') for t in (entry.get('tags') or []) if isinstance(t, dict) and t.get('term')]
+                        entry_summary = str(entry.get('summary') or entry.get('description') or '')
+                        nv_check = analyze_recipe_vegan_integrity(
+                            title=entry.title,
+                            categories=entry_cats,
+                            summary=entry_summary,
+                            url=entry.link,
+                        )
+                        if nv_check["is_pivot_post"]:
+                            _record_vegan_finding(name, feed_url=url, pivot_post={"title": entry.title, "link": entry.link, "reason": "; ".join(nv_check["reasons"])})
+                            quarantined_bloggers_set.add(name)
+                            blocked_non_vegan += 1
+                            vegan_blocked_total += 1
+                            print(f"   🚨 Blocked pivot post & quarantined {name}: '{entry.title}'", flush=True)
+                            break
+                        if nv_check["needs_page_verify"]:
+                            nv_check = fetch_recipe_vegan_check(entry.link, title=entry.title, categories=entry_cats, summary=entry_summary)
+                        if nv_check["is_non_vegan"]:
+                            _record_vegan_finding(name, feed_url=url, non_vegan_post={"title": entry.title, "link": entry.link, "reasons": nv_check["reasons"]})
+                            blocked_non_vegan += 1
+                            vegan_blocked_total += 1
+                            print(f"   🛡️ Blocked non-vegan post from {name}: '{entry.title}' ({nv_check['reasons']})", flush=True)
+                            continue
+
                         image_url = extract_image(entry, name, entry.link)
                         if not image_url: continue
                         if image_url.startswith('/'):
@@ -3907,6 +4064,8 @@ for i, item in enumerate(ALL_FEEDS, 1):
                         new_count += 1
             except Exception as e:
                 continue
+        if blocked_non_vegan and status == "✅ OK":
+            status = f"✅ OK (🛡️ {blocked_non_vegan} non-vegan blocked)"
         feed_stats[name] = {'new': new_count, 'status': status}
 
     except Exception as e:
@@ -3937,6 +4096,11 @@ for html_idx, item in enumerate(HTML_SOURCES, 1):
     
     if len(item) != 4: continue
     name, url_source, tags, mode = item
+
+    if name in quarantined_bloggers_set:
+        print(f"[{html_idx}/{total_html}] 🛑 Skipping quarantined HTML source: {name}", flush=True)
+        feed_stats[name] = {'new': 0, 'status': '🛑 Quarantined (Non-Vegan)'}
+        continue
     
     print(f"[{html_idx}/{total_html}] Starting HTML Scrape: {name}", flush=True)
     
@@ -3963,7 +4127,26 @@ for html_idx, item in enumerate(HTML_SOURCES, 1):
         try:
             print(f"   🔎 Page {i+1}/{total_pages} | HTML Scraping: {name} (Mode: {mode})...", flush=True)
             new_items, status = scrape_html_feed(name, single_url, mode, existing_links, recipes, tags)
-            all_new_items.extend(new_items)
+            # Gatekeep newly scraped HTML items against non-vegan drift
+            safe_html_items = []
+            for cand in new_items:
+                c_title = cand.get("title", "")
+                c_link = cand.get("link", "")
+                nv_check = analyze_recipe_vegan_integrity(title=c_title, url=c_link)
+                if nv_check["is_pivot_post"]:
+                    _record_vegan_finding(name, feed_url=str(single_url), pivot_post={"title": c_title, "link": c_link, "reason": "; ".join(nv_check["reasons"])})
+                    quarantined_bloggers_set.add(name)
+                    vegan_blocked_total += 1
+                    continue
+                if nv_check["needs_page_verify"] and c_link:
+                    nv_check = fetch_recipe_vegan_check(c_link, title=c_title)
+                if nv_check["is_non_vegan"]:
+                    _record_vegan_finding(name, feed_url=str(single_url), non_vegan_post={"title": c_title, "link": c_link, "reasons": nv_check["reasons"]})
+                    vegan_blocked_total += 1
+                    print(f"   🛡️ Blocked non-vegan HTML recipe from {name}: '{c_title}' ({nv_check['reasons']})", flush=True)
+                    continue
+                safe_html_items.append(cand)
+            all_new_items.extend(safe_html_items)
             last_status = status
             
             if "Blocked" in status or "Crash" in status or "Fail" in status:
@@ -4625,10 +4808,45 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
         fail_threshold=3,
         stale_days=180,
     )
+
+    updated_vegan_audit, vegan_audit_alerts = evaluate_vegan_blogger_audit(
+        prev_vegan_audit,
+        vegan_run_findings,
+        today_str=today_ymd,
+        strike_threshold=2,
+        mixed_strike_threshold=3,
+    )
+    with open(VEGAN_AUDIT_PATH, "w", encoding="utf-8") as vaf:
+        json.dump(updated_vegan_audit, vaf, indent=2)
+
+    feed_alerts["vegan_audit"] = vegan_audit_alerts
+    feed_alerts["vegan_blocked_this_run"] = vegan_blocked_total
+
     with open(streak_path, "w", encoding="utf-8") as sf:
         json.dump(updated_streaks, sf, indent=2)
     with open("feed_alerts.json", "w", encoding="utf-8") as af:
         json.dump(feed_alerts, af, indent=2)
+
+    if vegan_audit_alerts["quarantined_count"] > 0 or vegan_audit_alerts["watch_count"] > 0 or vegan_blocked_total > 0:
+        f.write("### 🛡️ Periodic Vegan-Integrity Audit\n")
+        f.write(
+            f"*Audited **{vegan_audited_this_run}** blogs this run (rolling {VEGAN_AUDIT_INTERVAL_DAYS}-day cycle) · "
+            f"**{vegan_blocked_total}** non-vegan posts blocked · "
+            f"**{vegan_audit_alerts['quarantined_count']}** quarantined · "
+            f"**{vegan_audit_alerts['watch_count']}** on watch.*\n\n"
+        )
+        if vegan_audit_alerts["quarantined_bloggers"]:
+            f.write("| Blogger | Status | Strikes | Reason | Last Audited |\n")
+            f.write("| :--- | :---: | :---: | :--- | :--- |\n")
+            for qb in vegan_audit_alerts["quarantined_bloggers"]:
+                f.write(f"| {qb['name']} | 🛑 Quarantined | {qb['strikes']} | {qb['reason']} | {qb['last_audited']} |\n")
+            f.write("\n")
+        for nq in vegan_audit_alerts["newly_quarantined"]:
+            print(f"::warning title=Non-Vegan Blogger Drift::{nq['name']} auto-quarantined ({nq['reason']})", flush=True)
+        if vegan_audit_alerts["watch_bloggers"]:
+            watch_preview = ", ".join(f"{wb['name']} ({wb['strikes']} strike)" for wb in vegan_audit_alerts["watch_bloggers"])
+            f.write(f"**Monitoring (Watchlist):** {watch_preview}\n\n")
+        f.write("---\n\n")
 
     if feed_alerts["failing_count"] > 0 or feed_alerts["stale_count"] > 0:
         f.write("### ⚠️ Stale & Failing Feed Alerts\n")
@@ -4657,5 +4875,5 @@ with open('FEED_HEALTH.md', 'w', encoding='utf-8') as f:
 
     f.write("\n---\n*Report generated automatically by searchveg.com Fetcher.*\n")
 
-print(f"Successfully generated FEED_HEALTH.md + feed_alerts.json (failing: {feed_alerts['failing_count']}, stale: {feed_alerts['stale_count']}). Database size: {len(final_pruned_list)}", flush=True)
+print(f"Successfully generated FEED_HEALTH.md + feed_alerts.json (failing: {feed_alerts['failing_count']}, stale: {feed_alerts['stale_count']}, vegan_quarantined: {vegan_audit_alerts['quarantined_count']}). Database size: {len(final_pruned_list)}", flush=True)
 print("::endgroup::", flush=True)

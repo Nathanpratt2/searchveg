@@ -1,0 +1,16 @@
+{
+  "updated": "2026-12-28",
+  "audit_interval_days": 7,
+  "bloggers": {
+    "The Foodie Takes Flight": {
+      "status": "quarantined",
+      "quarantined": true,
+      "is_mixed": false,
+      "strikes": 1,
+      "reason": "Creator transitioned away from exclusively vegan recipes and has no maintained vegan-only RSS feed; existing 264 vegan recipes and Shorts preserved while future ingestion is paused.",
+      "last_audited": "2026-12-28",
+      "checked_count": 24,
+      "flagged_recipes": []
+    }
+  }
+}

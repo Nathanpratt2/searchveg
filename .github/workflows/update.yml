@@ -101,13 +101,30 @@ jobs:
               raise SystemExit(0)
           with open("feed_alerts.json", "r", encoding="utf-8") as f:
               alerts = json.load(f)
+          vegan_audit = alerts.get("vegan_audit") or {}
           lines = [
               "## 🌿 SearchVeg Daily Feed Health Summary",
               f"- **Updated:** {alerts.get('updated', 'N/A')}",
               f"- **Failing feeds (≥{alerts.get('fail_threshold', 3)} runs):** {alerts.get('failing_count', 0)}",
               f"- **Stale feeds (≥{alerts.get('stale_days', 180)} days):** {alerts.get('stale_count', 0)}",
+              f"- **Vegan-integrity audit:** {alerts.get('vegan_blocked_this_run', 0)} blocked this run · {vegan_audit.get('quarantined_count', 0)} quarantined · {vegan_audit.get('watch_count', 0)} on watch",
               "",
           ]
+          if vegan_audit.get("newly_quarantined"):
+              lines.append("### 🛑 Newly Auto-Quarantined Bloggers (Non-Vegan Drift)")
+              for item in vegan_audit["newly_quarantined"]:
+                  lines.append(f"- **{item['name']}** — {item.get('reason') or 'auto-paused for non-vegan drift'} (existing vegan recipes preserved)")
+              lines.append("")
+          if vegan_audit.get("quarantined_bloggers"):
+              lines.append("### 🛡️ Quarantined Bloggers (Future Ingestion Paused)")
+              for item in vegan_audit["quarantined_bloggers"]:
+                  lines.append(f"- **{item['name']}** — {item.get('reason') or 'Non-vegan drift detected'}")
+              lines.append("")
+          if vegan_audit.get("watch_bloggers"):
+              lines.append("### 👀 Vegan-Integrity Watch List")
+              for item in vegan_audit["watch_bloggers"]:
+                  lines.append(f"- **{item['name']}** — {item.get('strikes', 0)} strike(s) ({item.get('reason') or 'flagged recipe'})")
+              lines.append("")
           if alerts.get("failing_feeds"):
               lines.append("### ⚠️ Failing Feeds Requiring Attention")
               for item in alerts["failing_feeds"]:

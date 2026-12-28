@@ -647,6 +647,253 @@ class TestRecipeClassifier(unittest.TestCase):
         self.assertIn("vegan-lunch-vegan-sandwich", slug)
         self.assertTrue(slug.endswith("-sejShQOJWD8"))
 
+    def test_vegan_integrity_analyzer_precision(self):
+        from recipe_classifier import (
+            analyze_recipe_vegan_integrity,
+            detect_non_vegan_pivot_text,
+            is_mixed_vegan_category_blog,
+        )
+
+        # False-positive resistance: vegan dishes with mock-meat/dairy & culinary idioms must pass cleanly
+        safe_cases = [
+            {
+                "title": "Vegan Butter Chicken",
+                "categories": ["Dinner", "Vegan"],
+                "ingredient_lines": [
+                    "14 oz extra-firm tofu",
+                    "2 tbsp vegan butter",
+                    "1 cup full-fat coconut milk",
+                    "1 tbsp nutritional yeast",
+                ],
+            },
+            {
+                "title": "Steamed Silken Tofu with King Oyster Mushrooms",
+                "categories": ["Asian", "Tofu"],
+                "ingredient_lines": [
+                    "1 block silken tofu",
+                    "2 tbsp vegetarian oyster sauce",
+                    "200 g king oyster mushrooms",
+                    "1 tsp sesame oil",
+                ],
+            },
+            {
+                "title": "Crispy Buffalo Cauliflower Wings",
+                "categories": ["Appetizers"],
+                "ingredient_lines": [
+                    "1 head cauliflower",
+                    "1 cup unsweetened almond milk",
+                    "1/2 cup buffalo hot sauce",
+                    "1/4 cup dairy-free butter",
+                ],
+            },
+            {
+                "title": "Fudgy Peanut Butter Flax Egg Brownies",
+                "categories": ["Desserts"],
+                "ingredient_lines": [
+                    "2 flax eggs (2 tbsp ground flaxseed + 5 tbsp water)",
+                    "1/2 cup creamy peanut butter",
+                    "1/4 cup cocoa butter",
+                    "1/2 cup maple syrup",
+                ],
+            },
+            {
+                "title": "Roasted Butternut Squash Soup",
+                "categories": ["Soups"],
+                "ingredient_lines": [
+                    "1 large butternut squash",
+                    "1 cup coconut cream",
+                    "2 cups vegetable broth",
+                    "1 tsp poultry seasoning",
+                ],
+            },
+            {
+                "title": "Easy Stir-Fry Noodles",
+                "categories": ["Noodles"],
+                "ingredient_lines": [
+                    "8 oz rice noodles",
+                    "1 tbsp soy sauce",
+                    "1 tbsp honey or maple syrup for vegan",
+                ],
+            },
+        ]
+        for case in safe_cases:
+            verdict = analyze_recipe_vegan_integrity(**case)
+            self.assertFalse(verdict["is_non_vegan"], f"False positive on vegan recipe: {case['title']} -> {verdict}")
+
+        # Real non-vegan recipes must be flagged with high/medium confidence
+        non_vegan_cases = [
+            {
+                "title": "Creamy Garlic Chicken Pasta",
+                "categories": ["Dinner", "Chicken"],
+                "ingredient_lines": ["1 lb boneless skinless chicken breast", "1 cup chicken broth", "8 oz pasta"],
+            },
+            {
+                "title": "Honey Glazed Salmon",
+                "categories": ["Seafood"],
+                "ingredient_lines": ["4 salmon fillets", "3 tbsp raw honey", "2 tbsp soy sauce"],
+            },
+            {
+                "title": "High-Protein Cottage Cheese Pancakes",
+                "categories": ["Breakfast"],
+                "ingredient_lines": ["1 cup cottage cheese", "2 large eggs", "1/2 cup Greek yogurt", "1/2 cup oats"],
+            },
+            {
+                "title": "Garlic Shrimp Tacos",
+                "categories": ["Seafood", "Dinner"],
+                "ingredient_lines": ["1 lb large shrimp, peeled", "8 corn tortillas", "1 lime"],
+            },
+            {
+                "title": "Loaded Pasta Bake",
+                "categories": ["Dinner"],
+                "ingredient_lines": ["3 tbsp butter", "1 cup grated parmesan", "6 slices bacon", "1 lb penne"],
+            },
+        ]
+        for case in non_vegan_cases:
+            verdict = analyze_recipe_vegan_integrity(**case)
+            self.assertTrue(verdict["is_non_vegan"], f"Failed to detect non-vegan recipe: {case['title']}")
+
+        # Pre-fetch suspicion check (before ingredient fetch)
+        pre_suspect = analyze_recipe_vegan_integrity(title="Honey Garlic Salmon Bowl", categories=["Dinner"])
+        self.assertTrue(pre_suspect["needs_page_verify"])
+        pre_safe = analyze_recipe_vegan_integrity(title="Crispy Maple Garlic Tofu Bowl", categories=["Dinner"])
+        self.assertFalse(pre_safe["needs_page_verify"])
+
+        # Pivot announcements
+        self.assertTrue(detect_non_vegan_pivot_text("How I Introduced Animal Products After 8 Years of Being Vegan"))
+        self.assertTrue(detect_non_vegan_pivot_text("Life Update: Why I'm No Longer Vegan"))
+        self.assertEqual(detect_non_vegan_pivot_text("10 Years Vegan — My Top 20 Weeknight Dinners"), [])
+
+        pivot_verdict = analyze_recipe_vegan_integrity(
+            title="Why I'm Not Vegan Anymore",
+            summary="After 7 years I started eating eggs and fish again.",
+        )
+        self.assertTrue(pivot_verdict["is_non_vegan"])
+        self.assertTrue(pivot_verdict["is_pivot_post"])
+
+        # Mixed-category blog detector
+        self.assertTrue(is_mixed_vegan_category_blog("Cookie and Kate (Vegan Recipes)", "https://cookieandkate.com/category/food-recipes/vegan/feed/"))
+        self.assertFalse(is_mixed_vegan_category_blog("My Quiet Kitchen", "https://myquietkitchen.com/feed/"))
+
+    def test_vegan_blogger_audit_lifecycle_and_quarantine(self):
+        from recipe_classifier import evaluate_feed_alerts, evaluate_vegan_blogger_audit
+
+        # 1) Clean audit -> stays clean
+        state, alerts = evaluate_vegan_blogger_audit(
+            {},
+            {"My Quiet Kitchen": {"audited": True, "is_mixed": False, "pivot_posts": [], "non_vegan_posts": [], "checked_count": 3}},
+            today_str="2026-12-28",
+        )
+        self.assertEqual(state["bloggers"]["My Quiet Kitchen"]["status"], "clean")
+        self.assertEqual(alerts["quarantined_count"], 0)
+
+        # 2) Single non-vegan recipe -> watch (1 strike, not yet quarantined)
+        state, alerts = evaluate_vegan_blogger_audit(
+            state,
+            {
+                "Drifting Blog": {
+                    "audited": True,
+                    "is_mixed": False,
+                    "pivot_posts": [],
+                    "non_vegan_posts": [{"title": "Honey Salmon", "link": "https://drift.test/salmon", "reasons": ["ingredient(seafood/fish): salmon"]}],
+                    "checked_count": 3,
+                }
+            },
+            today_str="2026-12-28",
+        )
+        self.assertEqual(state["bloggers"]["Drifting Blog"]["status"], "watch")
+        self.assertFalse(state["bloggers"]["Drifting Blog"]["quarantined"])
+        self.assertEqual(alerts["watch_count"], 1)
+
+        # 3) Second distinct non-vegan recipe -> auto-quarantined
+        state, alerts = evaluate_vegan_blogger_audit(
+            state,
+            {
+                "Drifting Blog": {
+                    "audited": True,
+                    "is_mixed": False,
+                    "pivot_posts": [],
+                    "non_vegan_posts": [{"title": "Chicken Soup", "link": "https://drift.test/chicken", "reasons": ["ingredient(chicken): chicken breast"]}],
+                    "checked_count": 3,
+                }
+            },
+            today_str="2026-12-29",
+        )
+        self.assertEqual(state["bloggers"]["Drifting Blog"]["status"], "quarantined")
+        self.assertTrue(state["bloggers"]["Drifting Blog"]["quarantined"])
+        self.assertEqual(len(alerts["newly_quarantined"]), 1)
+        self.assertEqual(alerts["newly_quarantined"][0]["name"], "Drifting Blog")
+
+        # 4) Explicit pivot announcement -> immediate auto-quarantine on first strike
+        state, alerts = evaluate_vegan_blogger_audit(
+            state,
+            {
+                "Pivot Blog": {
+                    "audited": True,
+                    "is_mixed": False,
+                    "pivot_posts": [{"title": "Why I'm No Longer Vegan", "link": "https://pivot.test/update", "reason": "pivot: no longer vegan"}],
+                    "non_vegan_posts": [],
+                    "checked_count": 1,
+                }
+            },
+            today_str="2026-12-29",
+        )
+        self.assertTrue(state["bloggers"]["Pivot Blog"]["quarantined"])
+
+        # 5) Mixed-category blog requires 3 strikes before quarantine
+        state, alerts = evaluate_vegan_blogger_audit(
+            state,
+            {
+                "Mixed Blog (Vegan Recipes)": {
+                    "audited": True,
+                    "is_mixed": True,
+                    "pivot_posts": [],
+                    "non_vegan_posts": [
+                        {"title": "Post 1", "link": "https://mixed.test/1", "reasons": ["ingredient(honey): honey"]},
+                        {"title": "Post 2", "link": "https://mixed.test/2", "reasons": ["ingredient(eggs): 2 eggs"]},
+                    ],
+                    "checked_count": 3,
+                }
+            },
+            today_str="2026-12-29",
+        )
+        self.assertEqual(state["bloggers"]["Mixed Blog (Vegan Recipes)"]["status"], "watch")
+        self.assertFalse(state["bloggers"]["Mixed Blog (Vegan Recipes)"]["quarantined"])
+
+        # 6) Quarantined feed status is treated as paused, NOT a broken/failing feed
+        _, feed_alerts = evaluate_feed_alerts(
+            [{"name": "Drifting Blog", "status": "🛑 Quarantined (non-vegan drift)", "total": 0, "latest": "2026-12-20"}],
+            {},
+            today_str="2026-12-29",
+        )
+        self.assertEqual(feed_alerts["failing_count"], 0)
+
+    def test_blogger_roster_and_quarantine_config(self):
+        import re
+        from fetch_shorts import is_quarantined_shorts_channel, load_quarantined_blogs
+
+        # Verify The Foodie Takes Flight is quarantined in .vegan_audit.json and removed from shorts_channels.json
+        quarantined = load_quarantined_blogs()
+        self.assertIn("the foodie takes flight", quarantined)
+        self.assertTrue(is_quarantined_shorts_channel({"name": "The Foodie Takes Flight", "blog_name": "The Foodie Takes Flight"}, quarantined))
+        self.assertFalse(is_quarantined_shorts_channel({"name": "Nora Cooks", "blog_name": "Nora Cooks"}, quarantined))
+
+        with open(os.path.join(ROOT, "shorts_channels.json"), "r", encoding="utf-8") as f:
+            shorts_channels = json.load(f)
+        self.assertFalse(any(ch.get("name") == "The Foodie Takes Flight" for ch in shorts_channels))
+
+        # Verify fetch_recipes.py has The Foodie Takes Flight commented out and My Quiet Kitchen + Nourishing Amy active
+        with open(os.path.join(ROOT, "fetch_recipes.py"), "r", encoding="utf-8") as f:
+            fetch_src = f.read()
+        self.assertIsNone(re.search(r'^\s*\("The Foodie Takes Flight",', fetch_src, re.MULTILINE))
+        self.assertIsNotNone(re.search(r'^\s*\("My Quiet Kitchen",\s*"https://myquietkitchen\.com/feed/"', fetch_src, re.MULTILINE))
+        self.assertIsNotNone(re.search(r'^\s*\("Nourishing Amy",\s*"https://nourishingamy\.com/feed/"', fetch_src, re.MULTILINE))
+
+        with open(os.path.join(ROOT, "creator_summaries.json"), "r", encoding="utf-8") as f:
+            summaries = json.load(f)
+        self.assertIn("My Quiet Kitchen", summaries)
+        self.assertIn("Nourishing Amy", summaries)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

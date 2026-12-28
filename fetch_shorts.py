@@ -23,10 +23,17 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from email.utils import format_datetime
 
+try:
+    from recipe_classifier import detect_non_vegan_pivot_text
+except Exception:
+    def detect_non_vegan_pivot_text(title="", summary=""):
+        return []
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CHANNELS_FILE = os.path.join(ROOT, "shorts_channels.json")
 TAXONOMY_FILE = os.path.join(ROOT, "taxonomy.json")
 DATA_FILE = os.path.join(ROOT, "data.json")
+VEGAN_AUDIT_FILE = os.path.join(ROOT, ".vegan_audit.json")
 OUTPUT_FILE = os.path.join(ROOT, "videos.json")
 OUTPUT_INITIAL_FILE = os.path.join(ROOT, "videos-initial.json")
 VIDEO_SITEMAP_FILE = os.path.join(ROOT, "video-sitemap.xml")
@@ -77,6 +84,36 @@ def is_excluded_shorts_entry(
         or c in EXCLUDED_SHORTS_CREATORS
         or slug in EXCLUDED_SHORTS_CREATORS
     )
+
+
+def load_quarantined_blogs(audit_path: str = VEGAN_AUDIT_FILE) -> set[str]:
+    """Loads lowercased blogger names quarantined in .vegan_audit.json (pauses future Shorts ingestion only)."""
+    if not os.path.exists(audit_path):
+        return set()
+    try:
+        with open(audit_path, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+        bloggers = payload.get("bloggers") if isinstance(payload, dict) else {}
+        if not isinstance(bloggers, dict):
+            return set()
+        return {
+            str(bname).strip().lower()
+            for bname, info in bloggers.items()
+            if isinstance(info, dict) and info.get("quarantined")
+        }
+    except Exception:
+        return set()
+
+
+def is_quarantined_shorts_channel(channel: dict, quarantined_blogs: set[str]) -> bool:
+    if not quarantined_blogs:
+        return False
+    names = {
+        str(channel.get("blog_name") or "").strip().lower(),
+        str(channel.get("name") or "").strip().lower(),
+    }
+    names.discard("")
+    return any(n in quarantined_blogs for n in names)
 
 # Skip obvious non-recipe shorts (vlogs, promos, giveaways, commentary, date-only uploads)
 NON_RECIPE_PATTERNS = [
@@ -1071,7 +1108,7 @@ def fetch_channel_shorts_tab(channel: dict) -> tuple[list[dict], bool]:
         if not vid or vid in seen_vids or not raw_title:
             continue
         seen_vids.add(vid)
-        if NON_RECIPE_RE.search(raw_title):
+        if NON_RECIPE_RE.search(raw_title) or detect_non_vegan_pivot_text(raw_title, ""):
             continue
         title = clean_title(raw_title)
         if len(title) < 4:
@@ -1124,7 +1161,7 @@ def fetch_channel_shorts(channel: dict) -> list[dict]:
         if not vid or not raw_title:
             continue
 
-        if NON_RECIPE_RE.search(raw_title):
+        if NON_RECIPE_RE.search(raw_title) or detect_non_vegan_pivot_text(raw_title, desc[:600]):
             continue
 
         title = clean_title(raw_title)
@@ -1320,10 +1357,19 @@ def main():
         existing_notes_txt = " ".join(v.get("recipe_notes") or [])
         v["categories"] = classify_video(v.get("title") or "", existing_notes_txt, taxonomy, matched_recipe=matched_meta)
 
+    quarantined_blogs = load_quarantined_blogs()
+    fetch_channels = [
+        ch for ch in channels
+        if not is_quarantined_shorts_channel(ch, quarantined_blogs)
+    ]
+    if len(fetch_channels) < len(channels):
+        skipped_q = [ch.get("name") for ch in channels if is_quarantined_shorts_channel(ch, quarantined_blogs)]
+        print(f"Skipping new Shorts ingestion for quarantined vegan-audit channels (existing videos preserved): {', '.join(skipped_q)}")
+
     rss_items: list[dict] = []
     rss_active_cids: set[str] = set()
     with ThreadPoolExecutor(max_workers=10) as ex:
-        futs = {ex.submit(fetch_channel_shorts, ch): ch for ch in channels}
+        futs = {ex.submit(fetch_channel_shorts, ch): ch for ch in fetch_channels}
         for fut in as_completed(futs):
             ch = futs[fut]
             res = fut.result()
@@ -1334,9 +1380,9 @@ def main():
     # Secondary /shorts-tab backfill & popularity refresh (full sweep on --backfill/--refresh-popularity; rotating slice otherwise)
     tab_targets: list[dict] = []
     if backfill_mode or refresh_pop_mode:
-        tab_targets = list(channels)
+        tab_targets = list(fetch_channels)
     else:
-        for idx, ch in enumerate(channels):
+        for idx, ch in enumerate(fetch_channels):
             if ch["channel_id"] not in rss_active_cids or (idx % 16 == (tm_yday % 16)):
                 tab_targets.append(ch)
 

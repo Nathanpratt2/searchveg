@@ -766,7 +766,11 @@ def evaluate_feed_alerts(report_rows, streak_state=None, today_str=None, fail_th
         total = int(row.get("total") or 0)
         latest = str(row.get("latest") or "N/A")
 
-        is_skipped = status.strip().lower() == "skipped"
+        is_skipped = (
+            status.strip().lower() == "skipped"
+            or "quarantined" in status.lower()
+            or status.strip().startswith("🛑")
+        )
         is_error = (
             any(tok in status for tok in ("❌", "Error", "Failed", "Timeout", "Empty", "403", "404", "500", "502", "503"))
             or (total == 0 and not is_skipped)
@@ -886,5 +890,451 @@ def filter_seasonal_recipes(recipes, taxonomy, month=None, produce=None):
             scored.append((len(hits), float(r.get("trending_score") or 0), -idx, r, hits))
     scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
     return season_info, [x[3] for x in scored]
+
+
+# =============================================================================
+# Non-Vegan Recipe Gatekeeper & Periodic Blogger Drift Auditor
+# =============================================================================
+
+NON_VEGAN_PIVOT_PATTERNS = [
+    re.compile(r"\b(?:no longer|not)\s+(?:strictly\s+)?vegan(?:\s+anymore)?\b", re.IGNORECASE),
+    re.compile(r"\b(?:stopped|quit|quitting|leaving|left)\s+(?:being\s+)?vegan(?:ism)?\b", re.IGNORECASE),
+    re.compile(r"\b(?:why\s+i(?:'m|\s+am)?\s+)?(?:not|no\s+longer)\s+vegan\b", re.IGNORECASE),
+    re.compile(r"\b(?:re-?introducing|introduced|adding\s+back|eating)\s+(?:animal\s+products|meat|eggs|fish|seafood|dairy)\s*(?:again|back)?\b", re.IGNORECASE),
+    re.compile(r"\bgoing\s+back\s+to\s+eating\s+(?:meat|eggs|fish|dairy|animal\s+products)\b", re.IGNORECASE),
+]
+
+# Plant-based qualifiers that neutralize animal-named mock/substitute ingredients on the SAME line
+PLANT_QUALIFIER_RE = re.compile(
+    r"\b(?:"
+    r"vegan|plant[- ]based|dairy[- ]free|egg[- ]free|eggless|meatless|non[- ]dairy|"
+    r"fish[- ]free|cruelty[- ]free|faux|mock|imitation|substitute|alternative|replacement|"
+    r"tofu|tempeh|seitan|tvp|soy|soya|soy\s+curls?|oat|almond|cashew|coconut|hemp|"
+    r"rice|pea|flax|flaxseed|chia|aquafaba|chickpea|lentil|bean|jackfruit|mushroom|"
+    r"shiitake|king\s+oyster|cauliflower|eggplant|aubergine|walnut|sunflower|pumpkin|"
+    r"peanut|cocoa|cacao|apple|shea|nut|seed|kombu|kelp|nori|wakame|vegetable|veggie|"
+    r"miyoko|violife|earth\s+balance|country\s+crock\s+plant|kite\s+hill|follow\s+your\s+heart|"
+    r"just\s+egg|beyond|impossible|gardein|daring|meati|tuno|quorn\s+vegan|"
+    r"nutritional\s+yeast|nooch|agar|pectin|maple|agave|date|dandelion|biscoff|annie'?s|"
+    r"vegetarian\s+oyster|mushroom\s+oyster|vegan\s+worcestershire"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Phrases that mention animal words in completely vegan culinary contexts
+SAFE_CULINARY_PHRASES_RE = re.compile(
+    r"\b(?:"
+    r"eggplant|butternut|butterhead|butter\s+lettuce|butter\s+beans?|buttercup\s+squash|"
+    r"peanut\s+butter|almond\s+butter|cashew\s+butter|sunflower(?:\s+seed)?\s+butter|"
+    r"sunbutter|pumpkin\s+seed\s+butter|cookie\s+butter|apple\s+butter|pumpkin\s+butter|"
+    r"cocoa\s+butter|cacao\s+butter|shea\s+butter|nut\s+butter|seed\s+butter|biscoff\s+butter|"
+    r"coconut\s+milk|almond\s+milk|oat\s+milk|soy\s+milk|soya\s+milk|rice\s+milk|"
+    r"cashew\s+milk|hemp\s+milk|pea\s+milk|hazelnut\s+milk|macadamia\s+milk|pistachio\s+milk|"
+    r"flax\s+milk|walnut\s+milk|plant\s+milk|non[- ]dairy\s+milk|dairy[- ]free\s+milk|"
+    r"coconut\s+cream|cashew\s+cream|oat\s+cream|soy\s+cream|cream\s+of\s+tartar|"
+    r"creamed\s+corn|creamed\s+coconut|cream\s+of\s+coconut|"
+    r"oyster\s+mushrooms?|king\s+oyster(?:\s+mushrooms?)?|chicken\s+of\s+the\s+woods|"
+    r"hen\s+of\s+the\s+woods|lobster\s+mushrooms?|beefsteak\s+tomato(?:es)?|lamb'?s\s+lettuce|"
+    r"honeydew|honeynut|honeycrisp|honey\s+crisp|milkweed|milk\s+thistle|"
+    r"poultry\s+seasoning|steak\s+seasoning|seafood\s+seasoning|chicken\s+seasoning|"
+    r"chicken[- ]style|beef[- ]style|pork[- ]style|fish[- ]style|cheese[- ]style|cheddar[- ]style|"
+    r"parmesan[- ]style|mayo[- ]style|beefless|chickenless|fishless|meatless|eggless|"
+    r"chick'?n|chik'?n|ch\*cken|ch!cken|bac'?n|be'?f|cheeze|cheez|egg\s+replacer|"
+    r"coconut\s+meat|nut\s*meat|avocado\s+meat|vegetarian\s+oyster\s+sauce|mushroom\s+oyster\s+sauce|"
+    r"kombu\s+dashi|shiitake\s+dashi|kelp\s+dashi|mushroom\s+dashi"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Optional swap phrasing like "or vegan butter" / "or egg-free version" / "or maple syrup"
+OPTIONAL_VEGAN_SWAP_RE = re.compile(
+    r"\bor\s+(?:a\s+)?(?:vegan|plant[- ]based|dairy[- ]free|egg[- ]free|eggless|vegetarian|meatless|maple\s+syrup|agave)",
+    re.IGNORECASE,
+)
+
+# Tier 1: Unambiguous animal ingredients that 100%-vegan blogs do NOT write unqualified
+HARD_ANIMAL_INGREDIENT_PATTERNS = [
+    ("chicken", re.compile(r"\b(?:chicken\s+(?:breast|thighs?|wings?|drumsticks?|tenders?|cutlets?|fillets?|broth|stock|bouillon|fat|skin|legs?|carcass)|rotisserie\s+chicken|ground\s+chicken|shredded\s+chicken|diced\s+chicken|cooked\s+chicken|boneless\s+(?:skinless\s+)?chicken)\b", re.IGNORECASE)),
+    ("turkey", re.compile(r"\b(?:ground\s+turkey|turkey\s+(?:breast|thighs?|legs?|broth|stock|bacon|sausage|mince))\b", re.IGNORECASE)),
+    ("beef", re.compile(r"\b(?:ground\s+beef|beef\s+(?:chuck|brisket|sirloin|tenderloin|short\s+ribs?|roast|stew\s+meat|mince|strips?|broth|stock|bouillon|tallow|fat)|ribeye|filet\s+mignon|flank\s+steak|skirt\s+steak|sirloin\s+steak)\b", re.IGNORECASE)),
+    ("pork", re.compile(r"\b(?:pork\s+(?:belly|chops?|tenderloin|shoulder|loin|ribs?|butt|mince|fat)|ground\s+pork|pulled\s+pork|prosciutto|pancetta|guanciale|salami|pepperoni|mortadella|jamon|lard|schmaltz|tallow|suet)\b", re.IGNORECASE)),
+    ("lamb/veal/duck", re.compile(r"\b(?:ground\s+lamb|lamb\s+(?:chops?|shanks?|shoulder|leg|mince)|veal|venison|bison|duck\s+(?:breast|legs?|fat|confit)|goose\s+fat)\b", re.IGNORECASE)),
+    ("seafood/fish", re.compile(r"\b(?:salmon(?:\s+fillets?)?|tuna\s+(?:steaks?|fillets?|in\s+(?:oil|water)|cans?)|canned\s+tuna|cod\s+fillets?|tilapia|halibut|trout|mackerel|sardines?|anchov(?:y|ies)|anchovy\s+paste|shrimp|prawns?|langoustines?|crab\s+meat|lump\s+crab|lobster\s+tail|scallops?|clams?|mussels?|raw\s+oysters?|squid|calamari|octopus|fish\s+fillets?|white\s+fish|bonito\s+flakes?|katsuobushi|fish\s+sauce|oyster\s+sauce|shrimp\s+paste|belacan)\b", re.IGNORECASE)),
+    ("eggs", re.compile(r"\b(?:(?:\d+(?:[./-]\d+)?|one|two|three|four|five|six|large|medium|small|extra[- ]large|whole|beaten|whisked|lightly\s+beaten|hard[- ]boiled|soft[- ]boiled|poached|fried|scrambled|organic|free[- ]range|pasture[- ]raised)\s+(?:(?:large|medium|small|whole|organic|free[- ]range|pasture[- ]raised|room[- ]temperature)\s+)*eggs?|egg\s+yolks?|egg\s+whites?|liquid\s+eggs?)\b", re.IGNORECASE)),
+    ("gelatin/bone/whey", re.compile(r"\b(?:gelatin(?:e)?|collagen(?:\s+peptides?)?|bone\s+broth|whey(?:\s+protein)?|casein|ghee|clarified\s+butter|beeswax)\b", re.IGNORECASE)),
+    ("dairy (explicit)", re.compile(r"\b(?:heavy\s+(?:whipping\s+)?cream|whipping\s+cream|double\s+cream|half[- ]and[- ]half|whole\s+milk|skim\s+milk|2%\s+milk|cow'?s?\s+milk|sweetened\s+condensed\s+milk|evaporated\s+milk|buttermilk|greek\s+yogh?urt|skyr|cottage\s+cheese|halloumi|burrata|paneer|pecorino(?:\s+romano)?|parmigiano[- ]reggiano|gruy[eè]re|camembert|brie\s+cheese|roquefort|gorgonzola|mascarpone|cr[eè]me\s+fra[iî]che|unsalted\s+butter|salted\s+butter|kewpie\s+mayo(?:nnaise)?)\b", re.IGNORECASE)),
+    ("honey", re.compile(r"\b(?:raw\s+honey|wildflower\s+honey|manuka\s+honey|clover\s+honey|local\s+honey|hot\s+honey|honey)\b", re.IGNORECASE)),
+]
+
+# Tier 2: Ambiguous animal/dairy terms that some vegan bloggers use in shorthand (e.g. "1 tbsp butter")
+SOFT_ANIMAL_INGREDIENT_PATTERNS = [
+    ("butter", re.compile(r"\bbutter\b", re.IGNORECASE)),
+    ("milk", re.compile(r"\bmilk\b", re.IGNORECASE)),
+    ("cream cheese", re.compile(r"\bcream\s+cheese\b", re.IGNORECASE)),
+    ("sour cream", re.compile(r"\bsour\s+cream\b", re.IGNORECASE)),
+    ("cheese", re.compile(r"\b(?:parmesan|mozzarella|cheddar|feta|ricotta|monterey\s+jack|pepper\s+jack|gouda|swiss\s+cheese|goat\s+cheese|blue\s+cheese)\b", re.IGNORECASE)),
+    ("yogurt", re.compile(r"\byogh?urt\b", re.IGNORECASE)),
+    ("mayonnaise", re.compile(r"\bmayo(?:nnaise)?\b", re.IGNORECASE)),
+    ("bacon/sausage/ham", re.compile(r"\b(?:bacon|sausage|ham|chorizo)\b", re.IGNORECASE)),
+]
+
+# Explicit non-vegan WordPress category/tag names (exact match after lowercasing)
+NON_VEGAN_CATEGORY_TERMS = frozenset({
+    "chicken", "chicken recipes", "poultry", "beef", "beef recipes", "pork", "pork recipes",
+    "seafood", "seafood recipes", "fish", "fish recipes", "salmon", "shrimp", "shellfish",
+    "turkey", "lamb", "duck", "meat", "meat recipes", "eggs", "egg recipes",
+    "pescatarian", "non-vegan", "omnivore", "carnivore",
+})
+
+# Pre-fetch title keywords that warrant checking JSON-LD ingredients before admitting a post
+SUSPICIOUS_TITLE_RE = re.compile(
+    r"\b(?:"
+    r"chicken|turkey|beef|steak|pork|bacon|ham|prosciutto|pancetta|salami|pepperoni|"
+    r"lamb|veal|venison|duck|salmon|tuna|cod|tilapia|halibut|trout|mackerel|sardines?|"
+    r"anchov(?:y|ies)|shrimp|prawns?|crab|lobster|scallops?|clams?|mussels?|oysters?|"
+    r"squid|calamari|octopus|seafood|fish|eggs?|omelette?|frittata|quiche|shakshuka|"
+    r"honey|greek\s+yogh?urt|cottage\s+cheese|halloumi|burrata|paneer|pecorino|parmigiano|"
+    r"gruy[eè]re|brie|mascarpone|buttermilk|heavy\s+cream|brown\s+butter|bone\s+broth|"
+    r"collagen|whey|ghee|kewpie"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def detect_non_vegan_pivot_text(title="", summary=""):
+    """Detects explicit blogger posts/announcements about leaving a vegan diet."""
+    blob = f"{title or ''} {summary or ''}".strip()
+    if not blob:
+        return []
+    hits = []
+    for pat in NON_VEGAN_PIVOT_PATTERNS:
+        m = pat.search(blob)
+        if m:
+            hits.append(m.group(0).strip())
+    return hits
+
+
+def _strip_safe_phrases(text):
+    return SAFE_CULINARY_PHRASES_RE.sub(" ", str(text or ""))
+
+
+def analyze_recipe_vegan_integrity(
+    title="",
+    categories=None,
+    ingredient_lines=None,
+    summary="",
+    suitable_diets=None,
+    url="",
+):
+    """
+    Analyzes a recipe's title, RSS categories, JSON-LD ingredient lines, and diet metadata
+    to detect non-vegan content while resisting false positives on vegan mock-meat/dairy blogs.
+
+    Returns:
+      {
+        "is_non_vegan": bool,
+        "needs_page_verify": bool,
+        "is_pivot_post": bool,
+        "confidence": "high" | "medium" | "none",
+        "reasons": list[str],
+      }
+    """
+    title_str = str(title or "").strip()
+    summary_str = re.sub(r"<[^>]+>", " ", str(summary or "")).strip()
+    cats = [str(c).strip() for c in (categories or []) if str(c).strip()]
+    cats_lower = [c.lower() for c in cats]
+    diets_lower = [str(d).strip().lower() for d in (suitable_diets or []) if str(d).strip()]
+    ing_list = [str(x).strip() for x in (ingredient_lines or []) if str(x).strip()]
+
+    reasons = []
+
+    # 1. Explicit creator pivot announcement ("Why I'm No Longer Vegan", etc.)
+    pivot_hits = detect_non_vegan_pivot_text(title_str, summary_str[:600])
+    if pivot_hits:
+        return {
+            "is_non_vegan": True,
+            "needs_page_verify": False,
+            "is_pivot_post": True,
+            "confidence": "high",
+            "reasons": [f"pivot: {pivot_hits[0]}"],
+        }
+
+    # Check whether the recipe itself declares vegan/plant-based status in title, tags, URL, or schema
+    has_vegan_title = bool(re.search(r"\b(?:vegan|plant[- ]based|dairy[- ]free|egg[- ]free)\b", title_str, re.IGNORECASE))
+    has_vegan_cat = any(re.search(r"\b(?:vegan|plant[- ]based)\b", c) for c in cats_lower)
+    has_vegan_schema = any("vegandiet" in d or d == "vegan" for d in diets_lower)
+    has_vegan_url = bool(re.search(r"\bvegan\b", str(url or "").replace("-", " ").replace("/", " "), re.IGNORECASE))
+    has_plant_anchor_in_title = bool(PLANT_QUALIFIER_RE.search(title_str))
+    is_explicitly_marked_vegan = has_vegan_title or has_vegan_cat or has_vegan_schema or has_vegan_url
+
+    # 2. Check explicit non-vegan categories/tags (e.g. "Chicken", "Seafood", "Pork")
+    bad_cats = []
+    if not has_vegan_cat:
+        for c, cl in zip(cats, cats_lower):
+            if cl in NON_VEGAN_CATEGORY_TERMS and not PLANT_QUALIFIER_RE.search(cl):
+                bad_cats.append(c)
+
+    # 3. Inspect real ingredient lines (highest precision signal)
+    hard_hits = []
+    soft_hits = []
+    optional_swap_hits = []
+    if ing_list:
+        for raw_line in ing_list:
+            line = re.sub(r"<[^>]+>", " ", raw_line).strip()
+            if not line:
+                continue
+            # If the line offers "X or vegan/egg-free version", record as soft mixed signal rather than immediate hard fail
+            if OPTIONAL_VEGAN_SWAP_RE.search(line):
+                optional_swap_hits.append(line[:80])
+                continue
+            # If the ingredient line itself is plant-qualified (e.g. "vegan butter", "tofu", "almond milk"), it's safe
+            if PLANT_QUALIFIER_RE.search(line):
+                continue
+            cleaned = _strip_safe_phrases(line)
+            matched_hard = False
+            for label, pat in HARD_ANIMAL_INGREDIENT_PATTERNS:
+                m = pat.search(cleaned)
+                if m:
+                    hard_hits.append(f"ingredient({label}): {m.group(0).strip()}")
+                    matched_hard = True
+                    break
+            if not matched_hard:
+                for label, pat in SOFT_ANIMAL_INGREDIENT_PATTERNS:
+                    m = pat.search(cleaned)
+                    if m:
+                        soft_hits.append(f"dairy/meat({label}): {m.group(0).strip()}")
+                        break
+
+        if hard_hits:
+            reasons.extend(hard_hits[:4])
+            if bad_cats:
+                reasons.append(f"category: {', '.join(bad_cats[:2])}")
+            return {
+                "is_non_vegan": True,
+                "needs_page_verify": False,
+                "is_pivot_post": False,
+                "confidence": "high",
+                "reasons": reasons,
+            }
+
+        # Multiple unqualified soft animal/dairy ingredients when recipe isn't marked vegan
+        if len(soft_hits) >= 2 and not is_explicitly_marked_vegan:
+            reasons.extend(soft_hits[:4])
+            if bad_cats:
+                reasons.append(f"category: {', '.join(bad_cats[:2])}")
+            return {
+                "is_non_vegan": True,
+                "needs_page_verify": False,
+                "is_pivot_post": False,
+                "confidence": "medium",
+                "reasons": reasons,
+            }
+
+        # Explicit non-vegan category + at least 1 unqualified soft hit (or optional swap)
+        if bad_cats and (soft_hits or optional_swap_hits):
+            reasons.append(f"category: {', '.join(bad_cats[:2])}")
+            reasons.extend((soft_hits or optional_swap_hits)[:2])
+            return {
+                "is_non_vegan": True,
+                "needs_page_verify": False,
+                "is_pivot_post": False,
+                "confidence": "high",
+                "reasons": reasons,
+            }
+
+        # Ingredients were inspected and came back clean!
+        return {
+            "is_non_vegan": False,
+            "needs_page_verify": False,
+            "is_pivot_post": False,
+            "confidence": "none",
+            "reasons": [],
+        }
+
+    # 4. Pre-fetch RSS / metadata-only check (no ingredient lines yet)
+    cleaned_title = _strip_safe_phrases(title_str)
+    title_suspect = bool(SUSPICIOUS_TITLE_RE.search(cleaned_title)) and not has_plant_anchor_in_title
+
+    if bad_cats and title_suspect and not has_vegan_title:
+        return {
+            "is_non_vegan": True,
+            "needs_page_verify": True,
+            "is_pivot_post": False,
+            "confidence": "medium",
+            "reasons": [f"category: {', '.join(bad_cats[:2])}", f"title: {title_str[:80]}"],
+        }
+
+    if bad_cats or title_suspect:
+        if bad_cats:
+            reasons.append(f"category: {', '.join(bad_cats[:2])}")
+        if title_suspect:
+            reasons.append(f"suspicious_title: {title_str[:80]}")
+        return {
+            "is_non_vegan": False,
+            "needs_page_verify": True,
+            "is_pivot_post": False,
+            "confidence": "none",
+            "reasons": reasons,
+        }
+
+    return {
+        "is_non_vegan": False,
+        "needs_page_verify": False,
+        "is_pivot_post": False,
+        "confidence": "none",
+        "reasons": [],
+    }
+
+
+def is_mixed_vegan_category_blog(blog_name="", feed_url=""):
+    """Returns True for non-exclusive blogs that we ingest specifically via a vegan category/tag feed."""
+    bn = str(blog_name or "").lower()
+    u = str(feed_url or "").lower()
+    if "(vegan recipes)" in bn or "(vegan)" in bn:
+        return True
+    if any(tok in u for tok in ("/vegan/", "/vegan-recipes/", "diettypes=vegan", "/tag/vegan", "/dietary/vegan")):
+        return True
+    return False
+
+
+def evaluate_vegan_blogger_audit(
+    audit_state,
+    run_findings,
+    today_str=None,
+    strike_threshold=2,
+    mixed_strike_threshold=3,
+):
+    """
+    Merges per-run non-vegan recipe/pivot audit findings into persistent blogger audit state
+    and automatically quarantines bloggers exhibiting non-vegan drift.
+
+    Parameters:
+      audit_state: existing dict loaded from .vegan_audit.json (or None)
+      run_findings: dict[blog_name -> {
+          "audited": bool,
+          "is_mixed": bool,
+          "pivot_posts": [{"title": str, "link": str, "reason": str}],
+          "non_vegan_posts": [{"title": str, "link": str, "reasons": list[str]}],
+          "checked_count": int,
+      }]
+    Returns (updated_audit_state, vegan_audit_alerts_dict).
+    """
+    from datetime import datetime as _dt
+
+    today_label = today_str or _dt.utcnow().strftime("%Y-%m-%d")
+    prev_bloggers = dict((audit_state or {}).get("bloggers") or {})
+    bloggers = {}
+    for bname, info in prev_bloggers.items():
+        if isinstance(info, dict):
+            bloggers[bname] = dict(info)
+
+    newly_quarantined = []
+
+    for bname, finding in (run_findings or {}).items():
+        if not bname or not isinstance(finding, dict):
+            continue
+        prev = dict(bloggers.get(bname) or {})
+        was_quarantined = bool(prev.get("quarantined"))
+        is_mixed = bool(finding.get("is_mixed") or prev.get("is_mixed"))
+
+        prev_flagged = list(prev.get("flagged_recipes") or [])
+        flagged_by_link = {item.get("link"): item for item in prev_flagged if isinstance(item, dict) and item.get("link")}
+
+        pivot_posts = list(finding.get("pivot_posts") or [])
+        non_vegan_posts = list(finding.get("non_vegan_posts") or [])
+
+        for p in pivot_posts:
+            lnk = p.get("link") or p.get("title") or today_label
+            flagged_by_link[lnk] = {
+                "title": str(p.get("title") or "")[:140],
+                "link": str(p.get("link") or ""),
+                "reasons": [str(p.get("reason") or "pivot announcement")],
+                "detected": today_label,
+                "pivot": True,
+            }
+
+        for nv in non_vegan_posts:
+            lnk = nv.get("link") or nv.get("title") or today_label
+            flagged_by_link[lnk] = {
+                "title": str(nv.get("title") or "")[:140],
+                "link": str(nv.get("link") or ""),
+                "reasons": list(nv.get("reasons") or [])[:4],
+                "detected": today_label,
+                "pivot": False,
+            }
+
+        # Keep most recent 10 flagged items per blogger
+        merged_flagged = list(flagged_by_link.values())[-10:]
+        has_pivot = any(item.get("pivot") for item in merged_flagged) or bool(pivot_posts)
+        strikes = len(merged_flagged)
+        threshold = mixed_strike_threshold if is_mixed else strike_threshold
+
+        quarantined = was_quarantined
+        reason = prev.get("reason") or ""
+
+        if has_pivot:
+            quarantined = True
+            reason = f"Creator pivot announcement detected ({(pivot_posts[0].get('title') if pivot_posts else merged_flagged[-1].get('title')) or 'non-vegan update'})."
+        elif strikes >= threshold:
+            quarantined = True
+            reason = f"Detected {strikes} non-vegan recipes across recent feed audits."
+        elif strikes > 0:
+            reason = f"{strikes} suspicious/non-vegan recipe blocked; monitoring."
+        elif finding.get("audited") and not was_quarantined:
+            reason = "Verified vegan on latest periodic audit."
+
+        status = "quarantined" if quarantined else ("watch" if strikes > 0 else "clean")
+
+        entry = {
+            "status": status,
+            "quarantined": quarantined,
+            "is_mixed": is_mixed,
+            "strikes": strikes,
+            "reason": reason,
+            "last_audited": today_label if finding.get("audited") else (prev.get("last_audited") or today_label),
+            "checked_count": int(finding.get("checked_count") or prev.get("checked_count") or 0),
+            "flagged_recipes": merged_flagged,
+        }
+        bloggers[bname] = entry
+
+        if quarantined and not was_quarantined:
+            newly_quarantined.append({
+                "name": bname,
+                "strikes": strikes,
+                "reason": reason,
+                "flagged_recipes": merged_flagged[-3:],
+            })
+
+    quarantined_list = []
+    watch_list = []
+    for bname, info in sorted(bloggers.items()):
+        row = {
+            "name": bname,
+            "status": info.get("status", "clean"),
+            "strikes": int(info.get("strikes") or 0),
+            "reason": info.get("reason") or "",
+            "last_audited": info.get("last_audited") or "",
+            "flagged_recipes": (info.get("flagged_recipes") or [])[-3:],
+        }
+        if info.get("quarantined"):
+            quarantined_list.append(row)
+        elif info.get("status") == "watch":
+            watch_list.append(row)
+
+    updated_state = {
+        "updated": today_label,
+        "audit_interval_days": 7,
+        "bloggers": bloggers,
+    }
+    alerts_summary = {
+        "updated": today_label,
+        "quarantined_count": len(quarantined_list),
+        "watch_count": len(watch_list),
+        "newly_quarantined": newly_quarantined,
+        "quarantined_bloggers": quarantined_list,
+        "watch_bloggers": watch_list,
+    }
+    return updated_state, alerts_summary
+
 
 

@@ -949,7 +949,7 @@ assert.ok(
   '/match/?r=<roomId> must render dynamic OG title from live room state'
 );
 
-for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/.match_rooms.json', '/.match_vapid.json', '/_layouts/blog_layout.html']) {
+for (const blockedPath of ['/server.js', '/package.json', '/fetch_shorts.py', '/shorts_channels.json', '/tests/verify_core.mjs', '/.env.example', '/.match_rooms.json', '/.match_vapid.json', '/.vegan_audit.json', '/_layouts/blog_layout.html']) {
   const blockedRes = await fetch(`${BASE}${blockedPath}`);
   assert.equal(blockedRes.status, 404, `Expected 404 for internal path ${blockedPath}, got ${blockedRes.status}`);
 }
