@@ -6,7 +6,18 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 01:37:25 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 08:56:04 +0000</lastBuildDate>
+    <item>
+      <title>My Morning Gut Routine Before Coffee | Clean Daily Gut Synbiotic — PlantbasedBrandon</title>
+      <link>https://searchveg.com/watch/my-morning-gut-routine-before-coffee-clean-daily-gut-Z9lNJk3EIyk/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/my-morning-gut-routine-before-coffee-clean-daily-gut-Z9lNJk3EIyk/</guid>
+      <pubDate>Mon, 28 Dec 2026 05:00:24 +0000</pubDate>
+      <description>Watch PlantbasedBrandon make My Morning Gut Routine Before Coffee | Clean Daily Gut Synbiotic — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=Z9lNJk3EIyk" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/Z9lNJk3EIyk" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/Z9lNJk3EIyk/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>drink</category>
+    </item>
     <item>
       <title>Vegan Menudo — Dora's Table</title>
       <link>https://searchveg.com/watch/vegan-menudo-R6ofeFCyJIs/</link>
@@ -545,17 +556,6 @@
       <media:content url="https://www.youtube.com/embed/mIIvP8mACmQ" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/mIIvP8mACmQ/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>sweet</category><category>protein</category><category>quick</category>
-    </item>
-    <item>
-      <title>Low or Normal Ferritin? Everyone can benefit from my chocolate amaranth porridge. ⬆️iron + magnesium — CookingForPeanuts</title>
-      <link>https://searchveg.com/watch/low-or-normal-ferritin-everyone-can-benefit-from-my-tB3DpHc-O78/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/low-or-normal-ferritin-everyone-can-benefit-from-my-tB3DpHc-O78/</guid>
-      <pubDate>Wed, 23 Dec 2026 13:02:55 +0000</pubDate>
-      <description>Watch CookingForPeanuts make Low or Normal Ferritin? Everyone can benefit from my chocolate amaranth porridge. ⬆️iron + magnesium — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://cookingforpeanuts.com/amaranth-porridge-chocolate/</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=tB3DpHc-O78" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/tB3DpHc-O78" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/tB3DpHc-O78/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>sweet</category><category>quick</category>
     </item>
   </channel>
 </rss>

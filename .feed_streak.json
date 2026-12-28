@@ -171,7 +171,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-19"
+    "latest": "2026-12-20"
   },
   "PlantYou": {
     "fail_streak": 0,
@@ -417,7 +417,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-11-20"
+    "latest": "2026-12-27"
   },
   "Rachel Ama": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 47,
+    "fail_streak": 48,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -576,9 +576,9 @@
     "latest": "2024-11-14"
   },
   "Holistic Chef Academy": {
-    "fail_streak": 2,
-    "last_ok": "2026-12-27",
-    "last_status": "\u274c Blocked/ConnErr",
+    "fail_streak": 0,
+    "last_ok": "2026-12-28",
+    "last_status": "\u2705 OK",
     "latest": "2026-11-19"
   },
   "Pick Up Limes": {
@@ -597,7 +597,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-28",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-20"
+    "latest": "2026-12-28"
   },
   "Plant Power Couple": {
     "fail_streak": 0,

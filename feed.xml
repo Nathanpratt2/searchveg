@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Mon, 28 Dec 2026 01:37:04 +0000</lastBuildDate>
+   <lastBuildDate>Mon, 28 Dec 2026 08:55:41 +0000</lastBuildDate>
+   <item>
+      <title>OMG Baked Onion Rings</title>
+      <link>https://www.theppk.com/2026/12/baked-onion-rings/</link>
+      <guid isPermaLink="true">https://www.theppk.com/2026/12/baked-onion-rings/</guid>
+      <pubDate>Mon, 28 Dec 2026 05:29:25 +0000</pubDate>
+      <description>Recipe by The Post-Punk Kitchen. Key ingredients: almond, apple, lentil, oat, onion, pasta, seitan, soy.</description>
+      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Baked_Onion_Rings-13-1024x683.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Easy Ginger Miso Asparagus Fried Rice</title>
       <link>https://monkeyandmekitchenadventures.com/easy-ginger-miso-asparagus-fried-rice/</link>
@@ -54,6 +62,14 @@
       <pubDate>Sun, 27 Dec 2026 12:58:06 +0000</pubDate>
       <description>Recipe by Elavegan. Tags: GF. Key ingredients: asparagus, broccoli, carrot, cauliflower, chickpea, corn, eggplant, garlic.</description>
       <enclosure url="https://elavegan.com/wp-content/uploads/2018/09/Gluten-free-stuffed-potato-cakes-with-vegan-cheese-sauce.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Gochujang Tofu</title>
+      <link>https://thestingyvegan.com/gochujang-tofu/</link>
+      <guid isPermaLink="true">https://thestingyvegan.com/gochujang-tofu/</guid>
+      <pubDate>Sun, 27 Dec 2026 10:35:45 +0000</pubDate>
+      <description>Recipe by The Stingy Vegan. Tags: Budget, Easy. Key ingredients: tofu.</description>
+      <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/gochujang-tofu-photo.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Six-Ingredient Eggplant Meatballs in Homemade Marinara</title>
@@ -390,22 +406,6 @@
       <pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
       <description>Recipe by Connoisseurus Veg. Key ingredients: cabbage, cannellini, carrot, cashew, chickpea, coconut, garlic, kale.</description>
       <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/vegan-chicken-wild-rice-soup-7-of-8.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Healthy Vegan Potato Leek Bean Soup</title>
-      <link>https://monkeyandmekitchenadventures.com/healthy-vegan-potato-leek-bean-soup/</link>
-      <guid isPermaLink="true">https://monkeyandmekitchenadventures.com/healthy-vegan-potato-leek-bean-soup/</guid>
-      <pubDate>Mon, 21 Dec 2026 02:09:27 +0000</pubDate>
-      <description>Recipe by Monkey &amp; Me Kitchen Adventures. Key ingredients: cannellini, cashew, garlic, nutritional yeast, onion, potato, tofu.</description>
-      <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/12/Healthy-Vegan-Potato-Leek-Bean-Soup_04.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Garlic Herb Pull-Apart Bread</title>
-      <link>https://plantbasedonabudget.com/garlic-herb-pull-apart-bread/</link>
-      <guid isPermaLink="true">https://plantbasedonabudget.com/garlic-herb-pull-apart-bread/</guid>
-      <pubDate>Mon, 21 Dec 2026 01:00:00 +0000</pubDate>
-      <description>Recipe by Plant-Based on a Budget. Tags: Budget. Key ingredients: garlic, pasta.</description>
-      <enclosure url="https://plantbasedonabudget.com/wp-content/uploads/2026/11/Garlic-Herb-Pull-Apart-Bread-PBOAB-20.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
