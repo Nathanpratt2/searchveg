@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 50,
+      "fail_streak": 51,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -136,9 +136,9 @@
     },
     {
       "name": "BOSH! TV",
-      "days_since_post": 497,
-      "latest": "2025-08-19",
-      "total": 213
+      "days_since_post": 489,
+      "latest": "2025-08-27",
+      "total": 237
     },
     {
       "name": "Justine Snacks",
@@ -264,7 +264,7 @@
       "name": "WoonHeng",
       "days_since_post": 191,
       "latest": "2026-06-21",
-      "total": 18
+      "total": 11
     },
     {
       "name": "Strength and Sunshine",

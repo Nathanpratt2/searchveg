@@ -889,6 +889,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/bosh-tv/</loc>
+      <lastmod>2026-12-29</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/chef-bai/</loc>
       <lastmod>2026-12-29</lastmod>
       <changefreq>daily</changefreq>
@@ -914,12 +920,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/forks-over-knives/</loc>
-      <lastmod>2026-12-29</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/bosh-tv/</loc>
       <lastmod>2026-12-29</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1321,6 +1321,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/my-quiet-kitchen/</loc>
+      <lastmod>2026-12-29</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/the-full-helping-vegan-recipes/</loc>
       <lastmod>2026-12-29</lastmod>
       <changefreq>daily</changefreq>
@@ -1328,12 +1334,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/it-s-liv-b/</loc>
-      <lastmod>2026-12-29</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/my-quiet-kitchen/</loc>
       <lastmod>2026-12-29</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
