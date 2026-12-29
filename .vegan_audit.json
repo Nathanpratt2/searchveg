@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "audit_interval_days": 7,
   "bloggers": {
     "The Foodie Takes Flight": {
@@ -159,6 +159,156 @@
       "strikes": 0,
       "reason": "Verified vegan on latest periodic audit.",
       "last_audited": "2026-12-28",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Forks Over Knives": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Connoisseurus Veg": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Little Blog of Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Holistic Chef Academy": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Banana Diaries": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Full of Plants": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Ambitious Kitchen (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "My Darling Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "From My Bowl": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The First Mess": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "A Virtual Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Hidden Veggies": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Full Helping (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Lazy Cat Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Flora & Vino": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-29",
       "checked_count": 6,
       "flagged_recipes": []
     }

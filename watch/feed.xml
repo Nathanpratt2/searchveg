@@ -6,7 +6,18 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 21:50:29 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 08:47:43 +0000</lastBuildDate>
+    <item>
+      <title>￼ This is how I'm starting off 2027. — Turnip Vegan</title>
+      <link>https://searchveg.com/watch/this-is-how-i-m-starting-off-2027-0TAJnoD4WlE/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/this-is-how-i-m-starting-off-2027-0TAJnoD4WlE/</guid>
+      <pubDate>Mon, 28 Dec 2026 23:10:59 +0000</pubDate>
+      <description>Watch Turnip Vegan make ￼ This is how I'm starting off 2027. — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=0TAJnoD4WlE" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/0TAJnoD4WlE" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/0TAJnoD4WlE/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>meal</category>
+    </item>
     <item>
       <title>“No new wars” huh — The Korean Vegan</title>
       <link>https://searchveg.com/watch/no-new-wars-huh-LE30Ra47dac/</link>
@@ -545,17 +556,6 @@
       <media:content url="https://www.youtube.com/embed/GEkYlQsaZag" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/GEkYlQsaZag/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>sweet</category><category>protein</category>
-    </item>
-    <item>
-      <title>Onion Tart Recipe — PlantYou</title>
-      <link>https://searchveg.com/watch/onion-tart-recipe-KCpnGOekFTo/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/onion-tart-recipe-KCpnGOekFTo/</guid>
-      <pubDate>Wed, 23 Dec 2026 17:02:55 +0000</pubDate>
-      <description>Watch PlantYou make Onion Tart Recipe — 100% vegan recipe Short on SearchVeg Watch. Written recipe: https://plantyou.com/upside-down-onion-tarts/</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=KCpnGOekFTo" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/KCpnGOekFTo" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/KCpnGOekFTo/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category>
     </item>
   </channel>
 </rss>
