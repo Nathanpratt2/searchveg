@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "audit_interval_days": 7,
   "bloggers": {
     "The Foodie Takes Flight": {
@@ -459,6 +459,156 @@
       "strikes": 0,
       "reason": "Verified vegan on latest periodic audit.",
       "last_audited": "2026-12-29",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Monkey & Me Kitchen Adventures": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Vegan in the Freezer": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 1,
+      "flagged_recipes": []
+    },
+    "Running on Real Food": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Elavegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Earth to Veg": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Unconventional Baker": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Love and Lemons (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Healthy Little Vittles": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Korean Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Vegan Richa": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Rainbow Plant Life GF": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Rainbow Plant Life": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Dreena Burton": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 3,
+      "flagged_recipes": []
+    },
+    "Nora Cooks": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Vegan Richa GF": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
       "checked_count": 6,
       "flagged_recipes": []
     }

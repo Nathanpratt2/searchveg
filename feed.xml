@@ -6,7 +6,39 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Tue, 29 Dec 2026 19:10:52 +0000</lastBuildDate>
+   <lastBuildDate>Wed, 30 Dec 2026 02:11:03 +0000</lastBuildDate>
+   <item>
+      <title>Easy French Lentil Soup</title>
+      <link>https://dreenaburton.com/easy-french-lentil-soup/</link>
+      <guid isPermaLink="true">https://dreenaburton.com/easy-french-lentil-soup/</guid>
+      <pubDate>Wed, 30 Dec 2026 01:37:56 +0000</pubDate>
+      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
+      <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/French_Lentil_Soup_with_Smoked_Paprika-1.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Raspberry Chocolate Bread (Dairy-Free, Egg-Free)</title>
+      <link>https://www.theconsciousplantkitchen.com/raspberry-chocolate-bread/</link>
+      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/raspberry-chocolate-bread/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:55:00 +0000</pubDate>
+      <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, chocolate, coconut, raspberry, soy.</description>
+      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/11/Raspberry-Chocolate-Bread-2-768x768.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Cheese Dip</title>
+      <link>https://dreenaburton.com/vegan-cheese-dip/</link>
+      <guid isPermaLink="true">https://dreenaburton.com/vegan-cheese-dip/</guid>
+      <pubDate>Wed, 30 Dec 2026 00:40:00 +0000</pubDate>
+      <description>Recipe by Dreena Burton. Tags: WFPB. Key ingredients: almond, apple, broccoli, carrot, cashew, cauliflower, cilantro, lemon.</description>
+      <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/media-generation-can-you-take-one-of-these-and-0-4019493d-195a-4bb2-af6a-03f78bfad213.webp" type="image/jpeg" />
+   </item>
+   <item>
+      <title>How to Cook Tofu</title>
+      <link>https://theeburgerdude.com/how-to-cook-tofu/</link>
+      <guid isPermaLink="true">https://theeburgerdude.com/how-to-cook-tofu/</guid>
+      <pubDate>Tue, 29 Dec 2026 22:21:34 +0000</pubDate>
+      <description>Recipe by The Burger Dude. Key ingredients: onion, pasta, potato, soy, tofu.</description>
+      <enclosure url="https://theeburgerdude.com/wp-content/uploads/2025/10/Chipotle-Tofu-1-1024x1024.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Sticky Orange Sesame Tofu</title>
       <link>https://vegnews.com/recipes/vegan-sticky-orange-sesame-tofu</link>
@@ -92,7 +124,7 @@
       <link>https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</link>
       <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</guid>
       <pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Tags: WFPB, Budget. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
+      <description>Recipe by Connoisseurus Veg. Tags: Budget, WFPB. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
       <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/pigs-in-blanket-7-of-7.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -164,7 +196,7 @@
       <link>https://thestingyvegan.com/gochujang-tofu/</link>
       <guid isPermaLink="true">https://thestingyvegan.com/gochujang-tofu/</guid>
       <pubDate>Sun, 27 Dec 2026 10:35:45 +0000</pubDate>
-      <description>Recipe by The Stingy Vegan. Tags: Easy, Budget. Key ingredients: tofu.</description>
+      <description>Recipe by The Stingy Vegan. Tags: Budget, Easy. Key ingredients: tofu.</description>
       <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/gochujang-tofu-photo.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -260,7 +292,7 @@
       <link>https://thecheaplazyvegan.com/pumpkin-cookies/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/pumpkin-cookies/</guid>
       <pubDate>Thu, 24 Dec 2026 19:45:08 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: potato, pumpkin, sweet potato.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, pumpkin, sweet potato.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Vegan-Pumpkin-Cookie-Holiday-Recipe-1024x819.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -372,40 +404,8 @@
       <link>https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</link>
       <guid isPermaLink="true">https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</guid>
       <pubDate>Wed, 23 Dec 2026 12:50:45 +0000</pubDate>
-      <description>Recipe by NutritionFacts.org. Tags: Easy, WFPB. Key ingredients: carrot, chocolate, oat.</description>
+      <description>Recipe by NutritionFacts.org. Tags: WFPB, Easy. Key ingredients: carrot, chocolate, oat.</description>
       <enclosure url="https://assets.nutritionfacts.org/2026/12/7-scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola-960x540.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Sheet Pan Breakfast Tacos</title>
-      <link>https://www.connoisseurusveg.com/breakfast-tacos/</link>
-      <guid isPermaLink="true">https://www.connoisseurusveg.com/breakfast-tacos/</guid>
-      <pubDate>Wed, 23 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Tags: Easy. Key ingredients: avocado, black bean, cashew, chickpea, cilantro, corn, garlic, lime.</description>
-      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/breakfast-tacos-7-of-9.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Pineapple Coconut Tamales (Tamales de Piña y Coco)</title>
-      <link>https://dorastable.com/pineapple-coconut-tamales/</link>
-      <guid isPermaLink="true">https://dorastable.com/pineapple-coconut-tamales/</guid>
-      <pubDate>Wed, 23 Dec 2026 06:48:58 +0000</pubDate>
-      <description>Recipe by Dora&#039;s Table. Key ingredients: almond, chocolate, coconut, corn, oat, pineapple, pumpkin, rice.</description>
-      <enclosure url="https://dorastable.com/wp-content/uploads/2026/12/pineapple-coconut-tamales.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>My Favorite Christmas Sides &amp; Sweets</title>
-      <link>https://sarahsvegankitchen.com/guides/christmas-sides-sweets/</link>
-      <guid isPermaLink="true">https://sarahsvegankitchen.com/guides/christmas-sides-sweets/</guid>
-      <pubDate>Tue, 22 Dec 2026 21:08:50 +0000</pubDate>
-      <description>Recipe by Sarah&#039;s Vegan Kitchen. Key ingredients: chocolate, potato, pumpkin.</description>
-      <enclosure url="https://sarahsvegankitchen.com/wp-content/uploads/2026/12/Christmas-Sweets-Treats.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Peanut Butter Blossoms</title>
-      <link>https://domesticgothess.com/blog/2026/12/22/vegan-peanut-butter-blossoms/</link>
-      <guid isPermaLink="true">https://domesticgothess.com/blog/2026/12/22/vegan-peanut-butter-blossoms/</guid>
-      <pubDate>Tue, 22 Dec 2026 17:56:27 +0000</pubDate>
-      <description>Recipe by Domestic Gothess. Key ingredients: chocolate, peanut.</description>
-      <enclosure url="https://domesticgothess.com/wp-content/uploads/2026/12/vegan-peanut-butter-blossoms-featured-image.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
