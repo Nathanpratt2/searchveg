@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-29"
+    "latest": "2026-12-30"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -105,7 +105,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-30"
   },
   "School Night Vegan": {
     "fail_streak": 0,
@@ -225,13 +225,13 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-28"
+    "latest": "2026-12-30"
   },
   "The Burger Dude": {
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-29"
+    "latest": "2026-12-30"
   },
   "The Banana Diaries": {
     "fail_streak": 0,
@@ -399,7 +399,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-30"
   },
   "Lazy Cat Kitchen": {
     "fail_streak": 0,
@@ -482,7 +482,7 @@
   "The Edgy Veg": {
     "fail_streak": 0,
     "last_ok": "2026-12-30",
-    "last_status": "\ud83d\uded1 Quarantined (Pivot Detected)",
+    "last_status": "\ud83d\uded1 Quarantined (Non-Vegan)",
     "latest": "2024-03-18"
   },
   "Simple Vegan Blog": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 53,
+    "fail_streak": 54,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -597,7 +597,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-29"
+    "latest": "2026-12-30"
   },
   "Plant Power Couple": {
     "fail_streak": 0,

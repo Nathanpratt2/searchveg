@@ -771,6 +771,156 @@
       "last_audited": "2026-12-30",
       "checked_count": 6,
       "flagged_recipes": []
+    },
+    "Namely Marly": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Gretchen's Vegan Bakery": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Vegan Yack Attack": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Burger Dude": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "My Vegan Minimalist": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Rhian's Recipes": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Domestic Gothess": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Vegan Huggs": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Shane & Simple": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Vegan Cocotte": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 4,
+      "flagged_recipes": []
+    },
+    "Plant-Based Folk": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Vegan Larder": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Veggie Inspired": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Viet Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 3,
+      "flagged_recipes": []
+    },
+    "Dora's Table": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 5,
+      "flagged_recipes": []
     }
   }
 }

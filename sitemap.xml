@@ -583,12 +583,6 @@
       <priority>0.85</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegnews/</loc>
-      <lastmod>2026-12-30</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
       <loc>https://searchveg.com/creators/the-whole-food-plant-based-cooking-show/</loc>
       <lastmod>2026-12-30</lastmod>
       <changefreq>daily</changefreq>
@@ -619,6 +613,12 @@
       <priority>0.8</priority>
    </url>
    <url>
+      <loc>https://searchveg.com/creators/earth-to-veg/</loc>
+      <lastmod>2026-12-30</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
       <loc>https://searchveg.com/creators/sarah-s-vegan-kitchen/</loc>
       <lastmod>2026-12-30</lastmod>
       <changefreq>daily</changefreq>
@@ -626,6 +626,12 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/the-conscious-plant-kitchen/</loc>
+      <lastmod>2026-12-30</lastmod>
+      <changefreq>daily</changefreq>
+      <priority>0.8</priority>
+   </url>
+   <url>
+      <loc>https://searchveg.com/creators/vegnews/</loc>
       <lastmod>2026-12-30</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -667,13 +673,13 @@
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/it-doesn-t-taste-like-chicken/</loc>
+      <loc>https://searchveg.com/creators/vegan-richa/</loc>
       <lastmod>2026-12-30</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
    </url>
    <url>
-      <loc>https://searchveg.com/creators/vegan-richa/</loc>
+      <loc>https://searchveg.com/creators/it-doesn-t-taste-like-chicken/</loc>
       <lastmod>2026-12-30</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>
@@ -1016,12 +1022,6 @@
    </url>
    <url>
       <loc>https://searchveg.com/creators/rabbit-and-wolves/</loc>
-      <lastmod>2026-12-30</lastmod>
-      <changefreq>daily</changefreq>
-      <priority>0.8</priority>
-   </url>
-   <url>
-      <loc>https://searchveg.com/creators/earth-to-veg/</loc>
       <lastmod>2026-12-30</lastmod>
       <changefreq>daily</changefreq>
       <priority>0.8</priority>

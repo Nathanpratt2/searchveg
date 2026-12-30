@@ -7,7 +7,7 @@
   "failing_feeds": [
     {
       "name": "Reddit",
-      "fail_streak": 53,
+      "fail_streak": 54,
       "status": "\u274c Blocked/HTML Fail",
       "total": 347,
       "latest": "2026-11-17"
@@ -277,24 +277,7 @@
     "updated": "2026-12-30",
     "quarantined_count": 2,
     "watch_count": 0,
-    "newly_quarantined": [
-      {
-        "name": "The Edgy Veg",
-        "strikes": 1,
-        "reason": "Creator pivot announcement detected (Vegan Empire Cookies).",
-        "flagged_recipes": [
-          {
-            "title": "Vegan Empire Cookies",
-            "link": "https://www.theedgyveg.com/2024/01/29/vegan-empire-cookies/?utm_source=rss&utm_medium=rss&utm_campaign=vegan-empire-cookies",
-            "reasons": [
-              "pivot: not vegan"
-            ],
-            "detected": "2026-12-30",
-            "pivot": true
-          }
-        ]
-      }
-    ],
+    "newly_quarantined": [],
     "quarantined_bloggers": [
       {
         "name": "The Edgy Veg",
