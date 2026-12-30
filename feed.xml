@@ -6,13 +6,21 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Wed, 30 Dec 2026 02:11:03 +0000</lastBuildDate>
+   <lastBuildDate>Wed, 30 Dec 2026 14:46:33 +0000</lastBuildDate>
+   <item>
+      <title>Foolproof Stovetop Quinoa (How to Boil Quinoa)</title>
+      <link>https://earthtoveg.com/stovetop-quinoa/</link>
+      <guid isPermaLink="true">https://earthtoveg.com/stovetop-quinoa/</guid>
+      <pubDate>Wed, 30 Dec 2026 04:08:36 +0000</pubDate>
+      <description>Recipe by Earth to Veg. Key ingredients: quinoa.</description>
+      <enclosure url="https://earthtoveg.com/wp-content/uploads/2026/12/stovetop-quinoa-hero.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Easy French Lentil Soup</title>
       <link>https://dreenaburton.com/easy-french-lentil-soup/</link>
       <guid isPermaLink="true">https://dreenaburton.com/easy-french-lentil-soup/</guid>
       <pubDate>Wed, 30 Dec 2026 01:37:56 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
+      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
       <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/French_Lentil_Soup_with_Smoked_Paprika-1.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -38,6 +46,14 @@
       <pubDate>Tue, 29 Dec 2026 22:21:34 +0000</pubDate>
       <description>Recipe by The Burger Dude. Key ingredients: onion, pasta, potato, soy, tofu.</description>
       <enclosure url="https://theeburgerdude.com/wp-content/uploads/2025/10/Chipotle-Tofu-1-1024x1024.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>25 Easy New Year’s Eve Appetizers</title>
+      <link>https://www.loveandlemons.com/new-years-eve-appetizers/</link>
+      <guid isPermaLink="true">https://www.loveandlemons.com/new-years-eve-appetizers/</guid>
+      <pubDate>Tue, 29 Dec 2026 16:54:42 +0000</pubDate>
+      <description>Recipe by Love and Lemons (Vegan Recipes). Tags: Easy. Key ingredients: mushroom.</description>
+      <enclosure url="https://cdn.loveandlemons.com/wp-content/uploads/2026/12/new-years-eve-appetizers.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Sticky Orange Sesame Tofu</title>
@@ -124,7 +140,7 @@
       <link>https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</link>
       <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</guid>
       <pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Tags: Budget, WFPB. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
+      <description>Recipe by Connoisseurus Veg. Tags: WFPB, Budget. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
       <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/pigs-in-blanket-7-of-7.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -196,7 +212,7 @@
       <link>https://thestingyvegan.com/gochujang-tofu/</link>
       <guid isPermaLink="true">https://thestingyvegan.com/gochujang-tofu/</guid>
       <pubDate>Sun, 27 Dec 2026 10:35:45 +0000</pubDate>
-      <description>Recipe by The Stingy Vegan. Tags: Budget, Easy. Key ingredients: tofu.</description>
+      <description>Recipe by The Stingy Vegan. Tags: Easy, Budget. Key ingredients: tofu.</description>
       <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/gochujang-tofu-photo.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -292,7 +308,7 @@
       <link>https://thecheaplazyvegan.com/pumpkin-cookies/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/pumpkin-cookies/</guid>
       <pubDate>Thu, 24 Dec 2026 19:45:08 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, pumpkin, sweet potato.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: potato, pumpkin, sweet potato.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Vegan-Pumpkin-Cookie-Holiday-Recipe-1024x819.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -390,22 +406,6 @@
       <pubDate>Wed, 23 Dec 2026 16:00:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: cashew, chocolate, coconut.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjE3NDgxL1ZlZ05ld3MuQ3JlbWVCcnVsZWUuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.CremeBrulee.jpg?sha=02009c78b41efb6d" type="image/jpeg" />
-   </item>
-   <item>
-      <title>90+ Easy Tofu Recipes</title>
-      <link>https://itdoesnttastelikechicken.com/quick-easy-tofu-recipes/</link>
-      <guid isPermaLink="true">https://itdoesnttastelikechicken.com/quick-easy-tofu-recipes/</guid>
-      <pubDate>Wed, 23 Dec 2026 15:35:55 +0000</pubDate>
-      <description>Recipe by It Doesn&#039;t Taste Like Chicken. Tags: Easy. Key ingredients: chocolate, pasta, tofu.</description>
-      <enclosure url="https://itdoesnttastelikechicken.com/wp-content/uploads/2025/03/Marinated-Tofu-08.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Scrumptious Breakfast Recipes: Chocolate Cherry Oatmeal, Carrot Cake Baked Oats, and Groatnola</title>
-      <link>https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</link>
-      <guid isPermaLink="true">https://nutritionfacts.org/video/scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola/</guid>
-      <pubDate>Wed, 23 Dec 2026 12:50:45 +0000</pubDate>
-      <description>Recipe by NutritionFacts.org. Tags: WFPB, Easy. Key ingredients: carrot, chocolate, oat.</description>
-      <enclosure url="https://assets.nutritionfacts.org/2026/12/7-scrumptious-breakfast-recipes-chocolate-cherry-oatmeal-carrot-cake-baked-oats-and-groatnola-960x540.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>

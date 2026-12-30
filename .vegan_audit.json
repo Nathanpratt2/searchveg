@@ -611,6 +611,166 @@
       "last_audited": "2026-12-30",
       "checked_count": 6,
       "flagged_recipes": []
+    },
+    "The Edgy Veg": {
+      "status": "quarantined",
+      "quarantined": true,
+      "is_mixed": false,
+      "strikes": 1,
+      "reason": "Creator pivot announcement detected (Vegan Empire Cookies).",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": [
+        {
+          "title": "Vegan Empire Cookies",
+          "link": "https://www.theedgyveg.com/2024/01/29/vegan-empire-cookies/?utm_source=rss&utm_medium=rss&utm_campaign=vegan-empire-cookies",
+          "reasons": [
+            "pivot: not vegan"
+          ],
+          "detected": "2026-12-30",
+          "pivot": true
+        }
+      ]
+    },
+    "Cookie and Kate (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Simple Vegan Blog": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 5,
+      "flagged_recipes": []
+    },
+    "Hot For Food": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "My Goodness Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "VegNews": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Sweet Simple Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 5,
+      "flagged_recipes": []
+    },
+    "Bianca Zapatka": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 1,
+      "flagged_recipes": []
+    },
+    "It Doesn't Taste Like Chicken": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "The Post-Punk Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Steamy Vegan": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Healthier Steps": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Choosing Chia (Vegan Recipes)": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": true,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Cadry's Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Plant-Based on a Budget": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-30",
+      "checked_count": 6,
+      "flagged_recipes": []
     }
   }
 }

@@ -117,7 +117,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-16"
+    "latest": "2026-12-29"
   },
   "Healthier Steps": {
     "fail_streak": 0,
@@ -411,7 +411,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-30",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-14"
+    "latest": "2026-12-30"
   },
   "The Stingy Vegan": {
     "fail_streak": 0,
@@ -482,7 +482,7 @@
   "The Edgy Veg": {
     "fail_streak": 0,
     "last_ok": "2026-12-30",
-    "last_status": "\u2705 OK",
+    "last_status": "\ud83d\uded1 Quarantined (Pivot Detected)",
     "latest": "2024-03-18"
   },
   "Simple Vegan Blog": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 52,
+    "fail_streak": 53,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
