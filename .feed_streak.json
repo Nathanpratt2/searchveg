@@ -3,7 +3,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-31",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-28"
+    "latest": "2026-12-31"
   },
   "Ambitious Kitchen": {
     "fail_streak": 0,
@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-31",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-30"
+    "latest": "2026-12-31"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -315,7 +315,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-31",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-27"
+    "latest": "2026-12-31"
   },
   "My Vegan Minimalist": {
     "fail_streak": 0,
@@ -357,7 +357,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-31",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-17"
+    "latest": "2026-12-31"
   },
   "Yup It's Vegan": {
     "fail_streak": 0,
@@ -458,7 +458,7 @@
   "The Whole Food Plant Based Cooking Show": {
     "fail_streak": 0,
     "last_ok": "2026-12-31",
-    "last_status": "\u2705 OK (1)",
+    "last_status": "\u2705 OK",
     "latest": "2026-12-31"
   },
   "Cadry's Kitchen": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 55,
+    "fail_streak": 56,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -771,7 +771,7 @@
     "fail_streak": 0,
     "last_ok": "2026-12-31",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-31"
+    "latest": "2026-12-22"
   },
   "My Quiet Kitchen": {
     "fail_streak": 0,
