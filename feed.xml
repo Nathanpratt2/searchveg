@@ -6,7 +6,31 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Wed, 30 Dec 2026 22:26:33 +0000</lastBuildDate>
+   <lastBuildDate>Thu, 31 Dec 2026 08:24:03 +0000</lastBuildDate>
+   <item>
+      <title>Roasted Beet and Tempeh Tartare</title>
+      <link>https://plantbasedcookingshow.com/2026/12/31/roasted-beet-and-tempeh-tartare/</link>
+      <guid isPermaLink="true">https://plantbasedcookingshow.com/2026/12/31/roasted-beet-and-tempeh-tartare/</guid>
+      <pubDate>Thu, 31 Dec 2026 06:31:22 +0000</pubDate>
+      <description>Recipe by The Whole Food Plant Based Cooking Show. Tags: WFPB. Key ingredients: almond, apple, beet, cashew, lemon, nutritional yeast, onion, soy.</description>
+      <enclosure url="https://plantbasedcookingshow.com/wp-content/uploads/2026/12/Roasted-Beet-and-Tempeh-Tartare-1200x800.jpeg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Dark Chocolate Peppermint Ganache Tart (Vegan)</title>
+      <link>https://nourishingamy.com/2026/12/31/dark-chocolate-peppermint-ganache-tart-vegan/</link>
+      <guid isPermaLink="true">https://nourishingamy.com/2026/12/31/dark-chocolate-peppermint-ganache-tart-vegan/</guid>
+      <pubDate>Thu, 31 Dec 2026 06:00:00 +0000</pubDate>
+      <description>Recipe by Nourishing Amy. Key ingredients: almond, cashew, chestnut, chocolate, coconut, sunflower seed, tahini, tofu.</description>
+      <enclosure url="https://i0.wp.com/nourishingamy.com/wp-content/uploads/2026/12/Dark-Chocolate-Peppermint-Ganache-Tart-4.jpg?resize=683%2C1024&amp;ssl=1" type="image/jpeg" />
+   </item>
+   <item>
+      <title>My Favorite Tofu Recipes</title>
+      <link>https://sarahsvegankitchen.com/guides/tofu-recipes/</link>
+      <guid isPermaLink="true">https://sarahsvegankitchen.com/guides/tofu-recipes/</guid>
+      <pubDate>Wed, 30 Dec 2026 23:25:12 +0000</pubDate>
+      <description>Recipe by Sarah&#039;s Vegan Kitchen. Key ingredients: chocolate, garlic, sesame, tofu.</description>
+      <enclosure url="https://sarahsvegankitchen.com/wp-content/uploads/2025/05/Crispy-Tofu-Photos-4.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Vegan Dolly Parton Chickpea Pecan Salad</title>
       <link>https://monkeyandmekitchenadventures.com/vegan-dolly-parton-chickpea-pecan-salad/</link>
@@ -204,7 +228,7 @@
       <link>https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</link>
       <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</guid>
       <pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Tags: WFPB, Budget. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
+      <description>Recipe by Connoisseurus Veg. Tags: Budget, WFPB. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
       <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/pigs-in-blanket-7-of-7.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -276,7 +300,7 @@
       <link>https://thestingyvegan.com/gochujang-tofu/</link>
       <guid isPermaLink="true">https://thestingyvegan.com/gochujang-tofu/</guid>
       <pubDate>Sun, 27 Dec 2026 10:35:45 +0000</pubDate>
-      <description>Recipe by The Stingy Vegan. Tags: Easy, Budget. Key ingredients: tofu.</description>
+      <description>Recipe by The Stingy Vegan. Tags: Budget, Easy. Key ingredients: tofu.</description>
       <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/gochujang-tofu-photo.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -372,7 +396,7 @@
       <link>https://thecheaplazyvegan.com/pumpkin-cookies/</link>
       <guid isPermaLink="true">https://thecheaplazyvegan.com/pumpkin-cookies/</guid>
       <pubDate>Thu, 24 Dec 2026 19:45:08 +0000</pubDate>
-      <description>Recipe by The Cheap Lazy Vegan. Tags: Easy, Budget. Key ingredients: potato, pumpkin, sweet potato.</description>
+      <description>Recipe by The Cheap Lazy Vegan. Tags: Budget, Easy. Key ingredients: potato, pumpkin, sweet potato.</description>
       <enclosure url="https://thecheaplazyvegan.com/wp-content/uploads/2026/12/Vegan-Pumpkin-Cookie-Holiday-Recipe-1024x819.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -382,30 +406,6 @@
       <pubDate>Thu, 24 Dec 2026 16:30:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: chocolate.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjY3MDYvVmVnTmV3cy5CbGFja0ZvcmVzdFBhcmZhaXRzLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.BlackForestParfaits.jpg?sha=fb683c7b244dd40b" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Simple 5-Ingredient Vegan Banana Bread</title>
-      <link>https://vegnews.com/recipes/simple-5-ingredient-vegan-banana-bread</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/simple-5-ingredient-vegan-banana-bread</guid>
-      <pubDate>Thu, 24 Dec 2026 16:20:00 +0000</pubDate>
-      <description>Recipe by VegNews. Tags: Easy. Key ingredients: banana, chocolate, peanut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjM2NjM2L1ZlZ05ld3MuNUluZ3JlZGllbnRCcmVhZC5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.5IngredientBread.jpg?sha=2abc10cf7916eb55" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Caramelly 5-Ingredient Vegan Flan</title>
-      <link>https://vegnews.com/recipes/5-ingredient-vegan-flan</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/5-ingredient-vegan-flan</guid>
-      <pubDate>Thu, 24 Dec 2026 16:15:00 +0000</pubDate>
-      <description>Recipe by VegNews. Tags: Easy. Key ingredients: cashew, coconut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI4MDQ1L1ZlZ05ld3MuVmVnYW5GbGFuLlBDQmFpbGV5UnVza3VzLkpQRyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.VeganFlan.PCBaileyRuskus.jpg?sha=8c8701260aeaeb49" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Baked Apple Oatmeal</title>
-      <link>https://jessicainthekitchen.com/baked-apple-oatmeal/</link>
-      <guid isPermaLink="true">https://jessicainthekitchen.com/baked-apple-oatmeal/</guid>
-      <pubDate>Thu, 24 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by Jessica in the Kitchen. Key ingredients: almond, apple, avocado, blueberry, cashew, chocolate, coconut, flax.</description>
-      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/10/Vegan-Apple-Baked-Oatmeal-17-267x400.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>

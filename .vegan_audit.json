@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "audit_interval_days": 7,
   "bloggers": {
     "The Foodie Takes Flight": {
@@ -920,6 +920,26 @@
       "reason": "Verified vegan on latest periodic audit.",
       "last_audited": "2026-12-30",
       "checked_count": 5,
+      "flagged_recipes": []
+    },
+    "My Quiet Kitchen": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-31",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "Nourishing Amy": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2026-12-31",
+      "checked_count": 6,
       "flagged_recipes": []
     }
   }
