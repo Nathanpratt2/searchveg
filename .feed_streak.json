@@ -99,7 +99,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-30"
+    "latest": "2027-01-01"
   },
   "Vegan Richa GF": {
     "fail_streak": 0,
@@ -117,7 +117,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-29"
+    "latest": "2026-12-31"
   },
   "Healthier Steps": {
     "fail_streak": 0,
@@ -153,7 +153,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-10-07"
+    "latest": "2026-09-14"
   },
   "High Carb Hannah": {
     "fail_streak": 0,
@@ -171,7 +171,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-20"
+    "latest": "2026-11-19"
   },
   "PlantYou": {
     "fail_streak": 0,
@@ -417,7 +417,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-27"
+    "latest": "2026-11-20"
   },
   "Rachel Ama": {
     "fail_streak": 0,
@@ -465,7 +465,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-10-19"
+    "latest": "2026-07-28"
   },
   "Zucker & Jagdwurst": {
     "fail_streak": 0,
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 57,
+    "fail_streak": 58,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"
@@ -669,7 +669,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-01",
     "last_status": "\u2705 OK",
-    "latest": "2026-10-27"
+    "latest": "2026-09-30"
   },
   "Minimalist Baker (Vegan Recipes)": {
     "fail_streak": 0,

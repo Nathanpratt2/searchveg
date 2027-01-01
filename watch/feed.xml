@@ -6,7 +6,18 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 01 Jan 2027 02:08:34 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 15:22:49 +0000</lastBuildDate>
+    <item>
+      <title>Ultra CREAMY Pumpkin Mac &amp; Cheese made with BUTTER BEANS! — Romy London</title>
+      <link>https://searchveg.com/watch/ultra-creamy-pumpkin-mac-cheese-made-with-butter-beans-cSLqD8fbj-8/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/ultra-creamy-pumpkin-mac-cheese-made-with-butter-beans-cSLqD8fbj-8/</guid>
+      <pubDate>Fri, 01 Jan 2027 10:33:36 +0000</pubDate>
+      <description>Watch Romy London make Ultra CREAMY Pumpkin Mac &amp; Cheese made with BUTTER BEANS! — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=cSLqD8fbj-8" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/cSLqD8fbj-8" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/cSLqD8fbj-8/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>meal</category><category>protein</category>
+    </item>
     <item>
       <title>The Easiest New Year’s Good Luck Dish — Shane &amp; Simple</title>
       <link>https://searchveg.com/watch/the-easiest-new-year-s-good-luck-dish-CoZV9ziA8E0/</link>
@@ -544,17 +555,6 @@
       <enclosure url="https://searchveg.com/api/watch/og?v=nSixgHHWcOA" type="image/png" length="0" />
       <media:content url="https://www.youtube.com/embed/nSixgHHWcOA" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/nSixgHHWcOA/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category>
-    </item>
-    <item>
-      <title>My favorite food for gut health — Healthy Vegan Eating</title>
-      <link>https://searchveg.com/watch/my-favorite-food-for-gut-health-Xj5Qd41LMjI/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/my-favorite-food-for-gut-health-Xj5Qd41LMjI/</guid>
-      <pubDate>Sat, 26 Dec 2026 19:22:03 +0000</pubDate>
-      <description>Watch Healthy Vegan Eating make My favorite food for gut health — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=Xj5Qd41LMjI" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/Xj5Qd41LMjI" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/Xj5Qd41LMjI/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>snack</category>
     </item>
   </channel>

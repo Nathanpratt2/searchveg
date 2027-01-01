@@ -6,7 +6,15 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Fri, 01 Jan 2027 02:08:13 +0000</lastBuildDate>
+   <lastBuildDate>Fri, 01 Jan 2027 15:22:26 +0000</lastBuildDate>
+   <item>
+      <title>Cinnamon Roll Pancakes (Dairy-Free, Egg-Free)</title>
+      <link>https://www.theconsciousplantkitchen.com/cinnamon-roll-pancakes/</link>
+      <guid isPermaLink="true">https://www.theconsciousplantkitchen.com/cinnamon-roll-pancakes/</guid>
+      <pubDate>Fri, 01 Jan 2027 02:43:21 +0000</pubDate>
+      <description>Recipe by The Conscious Plant Kitchen. Key ingredients: almond, banana, blueberry, coconut, maple, oat, peanut, soy.</description>
+      <enclosure url="https://www.theconsciousplantkitchen.com/wp-content/uploads/2026/11/Cinnamon-Roll-Pancakes-2-768x768.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>15-Minute Golden Chickpea Quinoa Salad with Green Tahini Sauce</title>
       <link>https://justinecooksvegan.com/15-minute-golden-chickpea-quinoa-salad-with-green-tahini-sauce/</link>
@@ -78,6 +86,14 @@
       <pubDate>Thu, 31 Dec 2026 14:05:11 +0000</pubDate>
       <description>Recipe by Elavegan. Tags: GF. Key ingredients: almond, banana, chickpea, chocolate, flax, garlic, hemp seed, lentil.</description>
       <enclosure url="https://elavegan.com/wp-content/uploads/2026/12/Homemade-protein-powder-in-a-labeled-glass-jar-topped-with-a-spoonful-of-powder-and-scattered-red-lentils.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Dirty Martini</title>
+      <link>https://www.loveandlemons.com/dirty-martini-recipe/</link>
+      <guid isPermaLink="true">https://www.loveandlemons.com/dirty-martini-recipe/</guid>
+      <pubDate>Thu, 31 Dec 2026 13:14:52 +0000</pubDate>
+      <description>Recipe by Love and Lemons (Vegan Recipes).</description>
+      <enclosure url="https://cdn.loveandlemons.com/wp-content/uploads/2026/12/dirty-martini.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Dairy-Free Ambrosia Marshmallow Salad</title>
@@ -316,7 +332,7 @@
       <link>https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</link>
       <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</guid>
       <pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Tags: WFPB, Budget. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
+      <description>Recipe by Connoisseurus Veg. Tags: Budget, WFPB. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
       <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/pigs-in-blanket-7-of-7.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -384,28 +400,12 @@
       <enclosure url="https://elavegan.com/wp-content/uploads/2018/09/Gluten-free-stuffed-potato-cakes-with-vegan-cheese-sauce.jpg" type="image/jpeg" />
    </item>
    <item>
-      <title>Gochujang Tofu</title>
-      <link>https://thestingyvegan.com/gochujang-tofu/</link>
-      <guid isPermaLink="true">https://thestingyvegan.com/gochujang-tofu/</guid>
-      <pubDate>Sun, 27 Dec 2026 10:35:45 +0000</pubDate>
-      <description>Recipe by The Stingy Vegan. Tags: Easy, Budget. Key ingredients: tofu.</description>
-      <enclosure url="https://thestingyvegan.com/wp-content/uploads/2026/12/gochujang-tofu-photo.jpg" type="image/jpeg" />
-   </item>
-   <item>
       <title>Vegan Collard Greens</title>
       <link>https://myquietkitchen.com/vegan-collard-greens/</link>
       <guid isPermaLink="true">https://myquietkitchen.com/vegan-collard-greens/</guid>
       <pubDate>Sat, 26 Dec 2026 20:12:46 +0000</pubDate>
       <description>Recipe by My Quiet Kitchen. Key ingredients: apple, avocado, garlic, mushroom, onion.</description>
       <enclosure url="https://myquietkitchen.com/wp-content/uploads/2026/12/vegan-collard-greens-1.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Six-Ingredient Eggplant Meatballs in Homemade Marinara</title>
-      <link>https://vegnews.com/recipes/six-ingredient-eggplant-meatballs-in-homemade-marinara</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/six-ingredient-eggplant-meatballs-in-homemade-marinara</guid>
-      <pubDate>Sat, 26 Dec 2026 16:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: eggplant, pasta.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIyMzY4L1ZlZ05ld3MuTm9NZWF0YmFsbHMuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.NoMeatballs.jpg?sha=2e895af01cd4be8b" type="image/jpeg" />
    </item>
 </channel>
 </rss>
