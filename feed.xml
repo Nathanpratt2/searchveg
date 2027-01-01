@@ -6,7 +6,55 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Fri, 01 Jan 2027 15:22:26 +0000</lastBuildDate>
+   <lastBuildDate>Fri, 01 Jan 2027 22:32:41 +0000</lastBuildDate>
+   <item>
+      <title>Cook With Sam Challenge: January</title>
+      <link>https://itdoesnttastelikechicken.com/cook-with-sam-challenge-january/</link>
+      <guid isPermaLink="true">https://itdoesnttastelikechicken.com/cook-with-sam-challenge-january/</guid>
+      <pubDate>Fri, 01 Jan 2027 19:05:56 +0000</pubDate>
+      <description>Recipe by It Doesn&#039;t Taste Like Chicken. Key ingredients: noodle, peanut.</description>
+      <enclosure url="https://itdoesnttastelikechicken.com/wp-content/uploads/2026/12/cook-with-sam-club-january-peanut-butter-noodles.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>New Year&#039;s Smothered Vegan Black-Eyed Peas</title>
+      <link>https://vegnews.com/recipes/smothered-black-eyed-peas</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/smothered-black-eyed-peas</guid>
+      <pubDate>Fri, 01 Jan 2027 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: rice, seitan, tofu.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjg1MjQvVmVnTmV3cy5TbW90aGVyZWRCbGFja0V5ZWRQZWFzLkhhbm5haEthbWlua3N5LmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SmotheredBlackEyedPeas.HannahKaminksy.jpg?sha=c65315144aff2281" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Strawberry Chia Oat Snack Bites</title>
+      <link>https://vegnews.com/recipes/healthy-vegan-strawberry-chia-oat-bites</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/healthy-vegan-strawberry-chia-oat-bites</guid>
+      <pubDate>Fri, 01 Jan 2027 15:58:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: banana, chocolate, oat, strawberry.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjI5NTI0L1ZlZ05ld3MuU3RyYXdiZXJyeU9hdEJpdGVzLmpwZWciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.StrawberryOatBites.jpg?sha=92520b03ef193c99" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Sweet Potato Salad With Tempeh and Maple-Mustard Dressing</title>
+      <link>https://vegnews.com/recipes/sweet-potato-salad-tempeh-dressing</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/sweet-potato-salad-tempeh-dressing</guid>
+      <pubDate>Fri, 01 Jan 2027 15:55:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: maple, potato, sweet potato, tempeh.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjEyNDk2L1ZlZ05ld3MuU3dlZXRQb3RhdG9TYWxhZFdpdGhUZW1wZWguR2VuYUhhbXNoYXcuODAwLnBuZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.SweetPotatoSaladWithTempeh.GenaHamshaw.800.jpg?sha=31e5a21c635853a5" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan (and Gluten-Free!) Banana Cream Cupcakes</title>
+      <link>https://vegnews.com/recipes/vegan-and-gluten-free-banana-cream-cupcakes</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-and-gluten-free-banana-cream-cupcakes</guid>
+      <pubDate>Fri, 01 Jan 2027 15:50:00 +0000</pubDate>
+      <description>Recipe by VegNews. Tags: GF. Key ingredients: banana.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIyMTk3L1ZlZ05ld3MuQmFuYW5hQ3JlYW1DdXBjYWtlcy5qcGVnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.BananaCreamCupcakes.jpg?sha=e197bb43391cac1a" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Spicy Tuna Bowl</title>
+      <link>https://itdoesnttastelikechicken.com/vegan-spicy-tuna-bowl/</link>
+      <guid isPermaLink="true">https://itdoesnttastelikechicken.com/vegan-spicy-tuna-bowl/</guid>
+      <pubDate>Fri, 01 Jan 2027 11:00:00 +0000</pubDate>
+      <description>Recipe by It Doesn&#039;t Taste Like Chicken. Key ingredients: avocado, chickpea, rice.</description>
+      <enclosure url="https://itdoesnttastelikechicken.com/wp-content/uploads/2026/11/Spicy-Tuna-Chickpea-Bowl-12.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Cinnamon Roll Pancakes (Dairy-Free, Egg-Free)</title>
       <link>https://www.theconsciousplantkitchen.com/cinnamon-roll-pancakes/</link>
@@ -38,6 +86,14 @@
       <pubDate>Thu, 31 Dec 2026 20:39:42 +0000</pubDate>
       <description>Recipe by Vegan Cocotte. Tags: Easy. Key ingredients: chickpea, lemon, potato, sweet potato, tahini, tofu, zucchini.</description>
       <enclosure url="https://vegancocotte.com/wp-content/uploads/2026/12/Sheet-Pan-Tofu-and-Veggies-0.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Lofthouse Cookies</title>
+      <link>https://sarahsvegankitchen.com/recipes/lofthouse-cookies/</link>
+      <guid isPermaLink="true">https://sarahsvegankitchen.com/recipes/lofthouse-cookies/</guid>
+      <pubDate>Thu, 31 Dec 2026 17:51:32 +0000</pubDate>
+      <description>Recipe by Sarah&#039;s Vegan Kitchen. Key ingredients: almond.</description>
+      <enclosure url="https://sarahsvegankitchen.com/wp-content/uploads/2026/12/Vegan-Lofthouse-Cookies-temp.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>Dreamy Vegan Oreo Cream Chocolate Pudding Pie</title>
@@ -350,62 +406,6 @@
       <pubDate>Mon, 28 Dec 2026 01:29:12 +0000</pubDate>
       <description>Recipe by Monkey &amp; Me Kitchen Adventures. Tags: Easy. Key ingredients: asparagus, chickpea, coconut, garlic, ginger, maple, miso, onion.</description>
       <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/12/Easy-Ginger-Miso-Asparagus-Fried-Rice_08.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Creamy Lemon Smoothie</title>
-      <link>https://plantbasedonabudget.com/lemon-smoothie/</link>
-      <guid isPermaLink="true">https://plantbasedonabudget.com/lemon-smoothie/</guid>
-      <pubDate>Mon, 28 Dec 2026 01:00:00 +0000</pubDate>
-      <description>Recipe by Plant-Based on a Budget. Tags: Budget. Key ingredients: banana, lemon.</description>
-      <enclosure url="https://plantbasedonabudget.com/wp-content/uploads/2025/12/Lemon-Smoothie-7.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Easy Vegan Poutine With Herby Gravy and Mozzarella</title>
-      <link>https://vegnews.com/recipes/easy-vegan-poutine</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/easy-vegan-poutine</guid>
-      <pubDate>Sun, 27 Dec 2026 14:45:00 +0000</pubDate>
-      <description>Recipe by VegNews. Tags: Easy. Key ingredients: garlic, soy.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIxNjcxL1ZlZ05ld3NQb3V0aW5lLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNewsPoutine.jpg?sha=08f49ce3e3aedc8d" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Carrot Lox Toast With Herbed Cheese</title>
-      <link>https://vegnews.com/recipes/vegan-lox-toast-with-cheese</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-lox-toast-with-cheese</guid>
-      <pubDate>Sun, 27 Dec 2026 14:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: carrot, rice.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI0ODI2L1ZlZ05ld3MuQ2Fycm90TG94VG9hc3QuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.CarrotLoxToast.jpg?sha=170b1f2fe9a58cea" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Creamy Garlicky Pistachio Pasta</title>
-      <link>https://vegnews.com/recipes/vegan-creamy-garlic-pistachio-pasta</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-creamy-garlic-pistachio-pasta</guid>
-      <pubDate>Sun, 27 Dec 2026 14:15:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: pasta, pistachio.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI5ODQ5L1ZlZ05ld3MuQ3JlYW15UGlzdGFjaGlvUGFzdGEuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.CreamyPistachioPasta.jpg?sha=78306d6ae8739fee" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Easy Vegan Chocolate Chip Banana Muffins</title>
-      <link>https://vegnews.com/recipes/vegan-chocolate-chip-muffins</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-chip-muffins</guid>
-      <pubDate>Sun, 27 Dec 2026 14:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Tags: Easy. Key ingredients: banana, chocolate, nut butter, pecan, pistachio, walnut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjIxODc4L1ZlZ05ld3MuQ2hvY29sYXRlQ2hpcE11ZmZpbnMuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.ChocolateChipMuffins.jpg?sha=a94a04c4bb9bd0d4" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Stuffed Potato Cakes (Gluten-Free)</title>
-      <link>https://elavegan.com/stuffed-potato-cakes-vegan-gluten-free/</link>
-      <guid isPermaLink="true">https://elavegan.com/stuffed-potato-cakes-vegan-gluten-free/</guid>
-      <pubDate>Sun, 27 Dec 2026 12:58:06 +0000</pubDate>
-      <description>Recipe by Elavegan. Tags: GF. Key ingredients: asparagus, broccoli, carrot, cauliflower, chickpea, corn, eggplant, garlic.</description>
-      <enclosure url="https://elavegan.com/wp-content/uploads/2018/09/Gluten-free-stuffed-potato-cakes-with-vegan-cheese-sauce.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Collard Greens</title>
-      <link>https://myquietkitchen.com/vegan-collard-greens/</link>
-      <guid isPermaLink="true">https://myquietkitchen.com/vegan-collard-greens/</guid>
-      <pubDate>Sat, 26 Dec 2026 20:12:46 +0000</pubDate>
-      <description>Recipe by My Quiet Kitchen. Key ingredients: apple, avocado, garlic, mushroom, onion.</description>
-      <enclosure url="https://myquietkitchen.com/wp-content/uploads/2026/12/vegan-collard-greens-1.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>
