@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "audit_interval_days": 7,
   "bloggers": {
     "The Foodie Takes Flight": {
@@ -939,6 +939,16 @@
       "strikes": 0,
       "reason": "Verified vegan on latest periodic audit.",
       "last_audited": "2026-12-31",
+      "checked_count": 6,
+      "flagged_recipes": []
+    },
+    "WoonHeng": {
+      "status": "clean",
+      "quarantined": false,
+      "is_mixed": false,
+      "strikes": 0,
+      "reason": "Verified vegan on latest periodic audit.",
+      "last_audited": "2027-01-01",
       "checked_count": 6,
       "flagged_recipes": []
     }

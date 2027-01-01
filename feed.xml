@@ -6,7 +6,31 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Thu, 31 Dec 2026 19:05:09 +0000</lastBuildDate>
+   <lastBuildDate>Fri, 01 Jan 2027 02:08:13 +0000</lastBuildDate>
+   <item>
+      <title>15-Minute Golden Chickpea Quinoa Salad with Green Tahini Sauce</title>
+      <link>https://justinecooksvegan.com/15-minute-golden-chickpea-quinoa-salad-with-green-tahini-sauce/</link>
+      <guid isPermaLink="true">https://justinecooksvegan.com/15-minute-golden-chickpea-quinoa-salad-with-green-tahini-sauce/</guid>
+      <pubDate>Fri, 01 Jan 2027 01:29:40 +0000</pubDate>
+      <description>Recipe by Justine Cooks Vegan. Tags: Easy. Key ingredients: asparagus, avocado, cashew, cauliflower, chickpea, cilantro, coconut, garlic.</description>
+      <enclosure url="https://i0.wp.com/justinecooksvegan.com/wp-content/uploads/2026/12/IMG_8103.jpg?resize=610%2C1084&amp;ssl=1" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Earl Grey Cookies</title>
+      <link>https://www.noracooks.com/earl-grey-cookies/</link>
+      <guid isPermaLink="true">https://www.noracooks.com/earl-grey-cookies/</guid>
+      <pubDate>Thu, 31 Dec 2026 21:52:19 +0000</pubDate>
+      <description>Recipe by Nora Cooks. Key ingredients: coconut, lemon, oat, soy.</description>
+      <enclosure url="https://www.noracooks.com/wp-content/uploads/2026/12/earl-grey-cookies-1-2-1200x1200.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Sheet Pan Tofu and Veggies</title>
+      <link>https://vegancocotte.com/sheet-pan-tofu/</link>
+      <guid isPermaLink="true">https://vegancocotte.com/sheet-pan-tofu/</guid>
+      <pubDate>Thu, 31 Dec 2026 20:39:42 +0000</pubDate>
+      <description>Recipe by Vegan Cocotte. Tags: Easy. Key ingredients: chickpea, lemon, potato, sweet potato, tahini, tofu, zucchini.</description>
+      <enclosure url="https://vegancocotte.com/wp-content/uploads/2026/12/Sheet-Pan-Tofu-and-Veggies-0.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Dreamy Vegan Oreo Cream Chocolate Pudding Pie</title>
       <link>https://vegnews.com/recipes/chocolate-almond-butter-pudding-pie</link>
@@ -156,7 +180,7 @@
       <link>https://dreenaburton.com/easy-french-lentil-soup/</link>
       <guid isPermaLink="true">https://dreenaburton.com/easy-french-lentil-soup/</guid>
       <pubDate>Wed, 30 Dec 2026 01:37:56 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
+      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
       <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/French_Lentil_Soup_with_Smoked_Paprika-1.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -230,6 +254,22 @@
       <pubDate>Tue, 29 Dec 2026 14:56:20 +0000</pubDate>
       <description>Recipe by Steamy Vegan. Tags: Easy. Key ingredients: cannellini, pasta, spinach.</description>
       <enclosure url="https://steamyvegan.com/wp-content/uploads/2026/12/alfredo-soup.png" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Spicy Coconut Noodle Soup (Easy Meal-Prep Jar Option)</title>
+      <link>https://frommybowl.com/spicy-coconut-noodle-soup/</link>
+      <guid isPermaLink="true">https://frommybowl.com/spicy-coconut-noodle-soup/</guid>
+      <pubDate>Tue, 29 Dec 2026 11:00:00 +0000</pubDate>
+      <description>Recipe by From My Bowl. Tags: Easy. Key ingredients: coconut, noodle, rice, tofu.</description>
+      <enclosure url="https://frommybowl.com/wp-content/uploads/2026/09/Coconut_Chili_Crisp_Soup_Jars_FromMyBowl-1.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Vegan Winter Couscous Salad</title>
+      <link>https://www.mydarlingvegan.com/vegan-winter-couscous-salad/</link>
+      <guid isPermaLink="true">https://www.mydarlingvegan.com/vegan-winter-couscous-salad/</guid>
+      <pubDate>Mon, 28 Dec 2026 21:42:16 +0000</pubDate>
+      <description>Recipe by My Darling Vegan. Key ingredients: cabbage, maple, pistachio, squash.</description>
+      <enclosure url="https://www.mydarlingvegan.com/wp-content/uploads/2026/12/winter-couscous-salad-served.jpg" type="image/jpeg" />
    </item>
    <item>
       <title>5-Minute Vegan Parmesan (Cashew Parmesan)</title>
@@ -366,46 +406,6 @@
       <pubDate>Sat, 26 Dec 2026 16:30:00 +0000</pubDate>
       <description>Recipe by VegNews. Key ingredients: eggplant, pasta.</description>
       <enclosure url="https://vegnews.com/media/W1siZiIsIjIyMzY4L1ZlZ05ld3MuTm9NZWF0YmFsbHMuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.NoMeatballs.jpg?sha=2e895af01cd4be8b" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Plant-Based Unicorn French Bread Pizza</title>
-      <link>https://vegnews.com/recipes/unicorn-french-bread-pizza</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/unicorn-french-bread-pizza</guid>
-      <pubDate>Sat, 26 Dec 2026 16:05:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: basil.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE1MjI5L1ZlZ05ld3NVbmljb3JuLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNewsUnicorn.jpg?sha=326ec43cc2a6cd4d" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Peanut Butter Banana Bread Blondies</title>
-      <link>https://vegnews.com/recipes/vegan-banana-bread-blondies</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-banana-bread-blondies</guid>
-      <pubDate>Sat, 26 Dec 2026 16:03:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: almond, banana, chocolate, oat, peanut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE1NTUzL1ZlZ05ld3MuQmFuYW5hUGVhbnV0QnV0dGVyQmxvbmRpZXMucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.BananaPeanutButterBlondies.jpg?sha=c68a8fbe47aed88a" type="image/jpeg" />
-   </item>
-   <item>
-      <title>The Korean Vegan&#039;s Beloved Twisted Sugar Doughnuts (Kkwabaegi)</title>
-      <link>https://vegnews.com/recipes/vegan-korean-kkwabaegi-sugar-doughnuts</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-korean-kkwabaegi-sugar-doughnuts</guid>
-      <pubDate>Sat, 26 Dec 2026 16:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: soy.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjI1MzYyL1ZlZ05ld3MuS0tXQUJBRUdJLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.KKWABAEGI.jpg?sha=55a89a9bff9ad11d" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Honey Garlic Tofu</title>
-      <link>https://steamyvegan.com/vegan-honey-garlic-tofu/</link>
-      <guid isPermaLink="true">https://steamyvegan.com/vegan-honey-garlic-tofu/</guid>
-      <pubDate>Sat, 26 Dec 2026 05:25:36 +0000</pubDate>
-      <description>Recipe by Steamy Vegan. Key ingredients: garlic, tofu.</description>
-      <enclosure url="https://steamyvegan.com/wp-content/uploads/2026/12/honey-garlic-tofu.png" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Christmas Morning Vegan Cinnamon Buns</title>
-      <link>https://vegnews.com/recipes/christmas-morning-cinnamon-buns</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/christmas-morning-cinnamon-buns</guid>
-      <pubDate>Fri, 25 Dec 2026 16:30:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: rice, soy, walnut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjExMzU4L1ZlZ05ld3MuQ2hyaXN0bWFzTW9ybmluZ0J1bnMucG5nIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.ChristmasMorningBuns.jpg?sha=a3d4bb4f38432f5c" type="image/jpeg" />
    </item>
 </channel>
 </rss>
