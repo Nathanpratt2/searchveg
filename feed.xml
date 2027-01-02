@@ -6,7 +6,63 @@
    <atom:link href="https://searchveg.com/feed.xml" rel="self" type="application/rss+xml" />
    <description>Fresh daily vegan recipes curated from 100+ plant-based creators.</description>
    <language>en-us</language>
-   <lastBuildDate>Sat, 02 Jan 2027 08:09:33 +0000</lastBuildDate>
+   <lastBuildDate>Sat, 02 Jan 2027 17:39:50 +0000</lastBuildDate>
+   <item>
+      <title>Ikarian Longevity Soup</title>
+      <link>https://plantyou.com/ikarian-longevity-soup/</link>
+      <guid isPermaLink="true">https://plantyou.com/ikarian-longevity-soup/</guid>
+      <pubDate>Sat, 02 Jan 2027 17:09:02 +0000</pubDate>
+      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: cannellini.</description>
+      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/7-2-scaled.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Easy Vegan Chocolate Coconut Overnight Oats</title>
+      <link>https://vegnews.com/recipes/vegan-chocolate-coconut-overnight-oats</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-coconut-overnight-oats</guid>
+      <pubDate>Sat, 02 Jan 2027 16:15:00 +0000</pubDate>
+      <description>Recipe by VegNews. Tags: Easy. Key ingredients: chia seed, chocolate, coconut, oat, peanut.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjM2MzE0L1ZlZ05ld3MuQ2hvY1BCT2F0cy5qcGciXSxbInAiLCJ0aHVtYiIsIjE2MDB4OTQ2IyJdLFsicCIsImVuY29kZSIsImpwZyIsIiJdLFsicCIsIm9wdGltaXplIl1d/VegNews.ChocPBOats.jpg?sha=6bd195d1f2ce1215" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Zesty Vegan Almond Orange Cardamom Cake</title>
+      <link>https://vegnews.com/recipes/vegan-almond-orange-cardamom-cake</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-almond-orange-cardamom-cake</guid>
+      <pubDate>Sat, 02 Jan 2027 16:00:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: almond.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjE3NjczL1ZlZ05ld3MuQWxtb25kT3JhbmdlQ2FyZGFtb21DYWtlLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.AlmondOrangeCardamomCake.jpg?sha=918843c104311069" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Plant-Based Mexican Pozole With Oyster Mushrooms</title>
+      <link>https://vegnews.com/recipes/vegan-pozole</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-pozole</guid>
+      <pubDate>Sat, 02 Jan 2027 15:45:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: mushroom.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjIwNzc4L1ZlZ05ld3MuUG96b2xlLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.Pozole.jpg?sha=feb0d83980fb7cf0" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Seed Crackers</title>
+      <link>https://plantyou.com/seed-crackers/</link>
+      <guid isPermaLink="true">https://plantyou.com/seed-crackers/</guid>
+      <pubDate>Sat, 02 Jan 2027 15:32:38 +0000</pubDate>
+      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: chia seed.</description>
+      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/DSC07391-scaled.jpg" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Blue Masa Gorditas With Homemade Refried Pinto Beans</title>
+      <link>https://vegnews.com/recipes/vegan-gorditas-with-refried-pinto-beans</link>
+      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-gorditas-with-refried-pinto-beans</guid>
+      <pubDate>Sat, 02 Jan 2027 15:30:00 +0000</pubDate>
+      <description>Recipe by VegNews. Key ingredients: pinto bean.</description>
+      <enclosure url="https://vegnews.com/media/W1siZiIsIjI1NzcyL1ZlZ05ld3MuR29yZGl0YXMuanBnIl0sWyJwIiwidGh1bWIiLCIxNjAweDk0NiMiXSxbInAiLCJlbmNvZGUiLCJqcGciLCIiXSxbInAiLCJvcHRpbWl6ZSJdXQ/VegNews.Gorditas.jpg?sha=ffc1e502df7969fd" type="image/jpeg" />
+   </item>
+   <item>
+      <title>Red Lentil Bread</title>
+      <link>https://plantyou.com/red-lentil-bread/</link>
+      <guid isPermaLink="true">https://plantyou.com/red-lentil-bread/</guid>
+      <pubDate>Sat, 02 Jan 2027 14:15:55 +0000</pubDate>
+      <description>Recipe by PlantYou. Tags: WFPB. Key ingredients: lentil.</description>
+      <enclosure url="https://plantyou.com/wp-content/uploads/2026/12/DSC07441-scaled.jpg" type="image/jpeg" />
+   </item>
    <item>
       <title>Cook With Sam Challenge: January</title>
       <link>https://itdoesnttastelikechicken.com/cook-with-sam-challenge-january/</link>
@@ -252,7 +308,7 @@
       <link>https://dreenaburton.com/easy-french-lentil-soup/</link>
       <guid isPermaLink="true">https://dreenaburton.com/easy-french-lentil-soup/</guid>
       <pubDate>Wed, 30 Dec 2026 01:37:56 +0000</pubDate>
-      <description>Recipe by Dreena Burton. Tags: WFPB, Easy. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
+      <description>Recipe by Dreena Burton. Tags: Easy, WFPB. Key ingredients: carrot, garlic, kale, lemon, lentil, onion, spinach, tomato.</description>
       <enclosure url="https://dreenaburton.com/wp-content/uploads/2026/12/French_Lentil_Soup_with_Smoked_Paprika-1.jpg" type="image/jpeg" />
    </item>
    <item>
@@ -350,62 +406,6 @@
       <pubDate>Mon, 28 Dec 2026 21:06:46 +0000</pubDate>
       <description>Recipe by It Doesn&#039;t Taste Like Chicken. Key ingredients: cashew.</description>
       <enclosure url="https://itdoesnttastelikechicken.com/wp-content/uploads/2013/06/horizontal-5-minute-vegan-parmesan-01.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Chocolate Hazelnut Chia Pudding</title>
-      <link>https://vegnews.com/recipes/vegan-chocolate-hazelnut-chia-pudding</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/vegan-chocolate-hazelnut-chia-pudding</guid>
-      <pubDate>Mon, 28 Dec 2026 16:00:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate, hazelnut.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjE3ODk4L1ZlZ05ld3MuSGF6ZWxudXRDaGlhLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/VegNews.HazelnutChia.jpg?sha=542a6f376244a72e" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Chocolate Coffee Ganache Tart</title>
-      <link>https://vegnews.com/recipes/dairy-free-chocolate-ganache-tart</link>
-      <guid isPermaLink="true">https://vegnews.com/recipes/dairy-free-chocolate-ganache-tart</guid>
-      <pubDate>Mon, 28 Dec 2026 15:45:00 +0000</pubDate>
-      <description>Recipe by VegNews. Key ingredients: chocolate.</description>
-      <enclosure url="https://vegnews.com/media/W1siZiIsIjQ5MTEvV0MtY2hvY29sYXRlLXRhcnQtY3JlZGl0LUJlY2t5LVN0ZXJuLmpwZyJdLFsicCIsInRodW1iIiwiMTYwMHg5NDYjIl0sWyJwIiwiZW5jb2RlIiwianBnIiwiIl0sWyJwIiwib3B0aW1pemUiXV0/WC-chocolate-tart-credit-Becky-Stern.jpg?sha=74d273e98a3a21fe" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Nomato Sauce</title>
-      <link>https://jessicainthekitchen.com/nomato-sauce/</link>
-      <guid isPermaLink="true">https://jessicainthekitchen.com/nomato-sauce/</guid>
-      <pubDate>Mon, 28 Dec 2026 15:00:00 +0000</pubDate>
-      <description>Recipe by Jessica in the Kitchen. Key ingredients: apple, basil, beet, cannellini, carrot, garlic, nutritional yeast, onion.</description>
-      <enclosure url="https://jessicainthekitchen.com/wp-content/uploads/2026/11/Nomato-Sauce4700-267x400.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Will Hazelnuts Cheese? Cultured Vegan Hazelnut Cheese</title>
-      <link>https://www.marystestkitchen.com/will-hazelnuts-cheese-cultured-vegan-hazelnut-cheese/</link>
-      <guid isPermaLink="true">https://www.marystestkitchen.com/will-hazelnuts-cheese-cultured-vegan-hazelnut-cheese/</guid>
-      <pubDate>Mon, 28 Dec 2026 14:32:53 +0000</pubDate>
-      <description>Recipe by Mary&#039;s Test Kitchen. Key ingredients: hazelnut, tofu.</description>
-      <enclosure url="https://www.marystestkitchen.com/wp-content/uploads/2026/12/ft-will-hazelnuts-cheese.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Vegan Pigs in a Blanket</title>
-      <link>https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</link>
-      <guid isPermaLink="true">https://www.connoisseurusveg.com/vegan-pigs-in-a-blanket/</guid>
-      <pubDate>Mon, 28 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Recipe by Connoisseurus Veg. Tags: WFPB, Budget. Key ingredients: apple, chickpea, garlic, maple, mushroom, onion, sesame, soy.</description>
-      <enclosure url="https://www.connoisseurusveg.com/wp-content/uploads/2026/11/pigs-in-blanket-7-of-7.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>OMG Baked Onion Rings</title>
-      <link>https://www.theppk.com/2026/12/baked-onion-rings/</link>
-      <guid isPermaLink="true">https://www.theppk.com/2026/12/baked-onion-rings/</guid>
-      <pubDate>Mon, 28 Dec 2026 05:29:25 +0000</pubDate>
-      <description>Recipe by The Post-Punk Kitchen. Key ingredients: almond, apple, lentil, oat, onion, pasta, seitan, soy.</description>
-      <enclosure url="https://www.theppk.com/wp-content/uploads/2026/12/Baked_Onion_Rings-13-1024x683.jpg" type="image/jpeg" />
-   </item>
-   <item>
-      <title>Easy Ginger Miso Asparagus Fried Rice</title>
-      <link>https://monkeyandmekitchenadventures.com/easy-ginger-miso-asparagus-fried-rice/</link>
-      <guid isPermaLink="true">https://monkeyandmekitchenadventures.com/easy-ginger-miso-asparagus-fried-rice/</guid>
-      <pubDate>Mon, 28 Dec 2026 01:29:12 +0000</pubDate>
-      <description>Recipe by Monkey &amp; Me Kitchen Adventures. Tags: Easy. Key ingredients: asparagus, chickpea, coconut, garlic, ginger, maple, miso, onion.</description>
-      <enclosure url="https://monkeyandmekitchenadventures.com/wp-content/uploads/2026/12/Easy-Ginger-Miso-Asparagus-Fried-Rice_08.jpg" type="image/jpeg" />
    </item>
 </channel>
 </rss>

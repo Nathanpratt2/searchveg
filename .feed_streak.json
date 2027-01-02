@@ -15,7 +15,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-02",
     "last_status": "\u2705 OK",
-    "latest": "2027-01-01"
+    "latest": "2027-01-02"
   },
   "Vegan Recipe Club": {
     "fail_streak": 0,
@@ -138,9 +138,9 @@
     "latest": "2026-01-02"
   },
   "Justine Cooks Vegan": {
-    "fail_streak": 0,
+    "fail_streak": 1,
     "last_ok": "2027-01-02",
-    "last_status": "\u2705 OK",
+    "last_status": "\u274c Blocked/ConnErr",
     "latest": "2027-01-01"
   },
   "Ambitious Kitchen (Vegan Recipes)": {
@@ -177,7 +177,7 @@
     "fail_streak": 0,
     "last_ok": "2027-01-02",
     "last_status": "\u2705 OK",
-    "latest": "2026-12-23"
+    "latest": "2027-01-02"
   },
   "Vegan Yack Attack": {
     "fail_streak": 0,
@@ -452,7 +452,7 @@
   "Ann Arbor Vegan Kitchen": {
     "fail_streak": 0,
     "last_ok": "2027-01-02",
-    "last_status": "\u2705 OK",
+    "last_status": "\u2705 OK (13)",
     "latest": "2026-12-16"
   },
   "The Whole Food Plant Based Cooking Show": {
@@ -522,7 +522,7 @@
     "latest": "2022-10-20"
   },
   "Reddit": {
-    "fail_streak": 60,
+    "fail_streak": 61,
     "last_ok": null,
     "last_status": "\u274c Blocked/HTML Fail",
     "latest": "2026-11-17"

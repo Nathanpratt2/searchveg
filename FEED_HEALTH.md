@@ -1,19 +1,19 @@
 # Feed Health Report
-**Last Run:** 2027-01-02 08:09:33
-**Total Run Time:** 8m 40s
-**Longest Step:** RSS: From My Bowl (1m 3s)
+**Last Run:** 2027-01-02 17:39:50
+**Total Run Time:** 10m 42s
+**Longest Step:** HTML: Ann Arbor Vegan Kitchen (1m 9s)
 
 ### 📊 System Summary
 | Metric | Value | Breakdown |
 | :--- | :--- | :--- |
-| **Total Database** | 21352 | 146 new today |
+| **Total Database** | 21354 | 166 new today |
 | **Blogs Monitored** | 130 | 9 HTML / 95 RSS |
 | **Active Sources** | 128 | 5+ recipes |
 | **Trending Events** | 179 | Total engagement actions in last 21 days |
-| **WFPB / GF** | 2598 / 2609 | 12% / 12% |
-| **Easy / Budget** | 5026 / 2032 | 23% / 9% |
-| **Link & Image Audit** | -1 pruned | 0 images repaired, 0 links fixed |
-| **Ingredient Coverage** | 18629 / 21352 (87.2%) | +4 backfilled today |
+| **WFPB / GF** | 2601 / 2609 | 12% / 12% |
+| **Easy / Budget** | 5028 / 2032 | 23% / 9% |
+| **Link & Image Audit** | -0 pruned | 0 images repaired, 0 links fixed |
+| **Ingredient Coverage** | 18632 / 21354 (87.3%) | +4 backfilled today |
 
 ---
 
@@ -22,13 +22,13 @@
 
 | Rank | Recipe Title | Blog | Current Pts | Forecast (in 2 days) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 |[Soft & Fluffy Vegan Blueberry Muffins with A Bit of Whole Wheat Flour](https://thefirstmess.com/2025/03/12/soft-fluffy-vegan-blueberry-muffins-bit-of-whole-wheat-flour/) | The First Mess | **4.50** | *2.83* |
-| 2 |[Vegan Butter Chicken Soup](https://steamyvegan.com/vegan-butter-chicken-soup/) | Steamy Vegan | **2.94** | *1.85* |
-| 3 |[Meatless Borscht Soup (Pisnyi Borshch) пісний борщ »](https://earthtoveg.com/meatless-borscht-pisnyi-borshch/) | Earth to Veg | **2.68** | *1.69* |
-| 4 |[Vegan sticky toffee pudding](https://www.lazycatkitchen.com/vegan-sticky-toffee-pudding/) | Lazy Cat Kitchen | **2.62** | *1.65* |
-| 5 |[Vegan Chocolate-Dipped Almond Cranberry Shortbread Cookies](https://vegnews.com/recipes/chocolate-dipped-almond-cranberry-shortbread-cookies) | VegNews | **2.46** | *1.55* |
-| 6 |[Triple Chocolate Vegan Brownies](https://sarahsvegankitchen.com/recipes/vegan-brownies/) | Sarah's Vegan Kitchen | **2.11** | *1.33* |
-| 7 |[Creamy Garlic Brussels Sprouts Casserole](https://steamyvegan.com/creamy-garlic-brussels-sprouts-casserole/) | Steamy Vegan | **1.91** | *1.20* |
+| 1 |[Soft & Fluffy Vegan Blueberry Muffins with A Bit of Whole Wheat Flour](https://thefirstmess.com/2025/03/12/soft-fluffy-vegan-blueberry-muffins-bit-of-whole-wheat-flour/) | The First Mess | **4.10** | *2.59* |
+| 2 |[Vegan Butter Chicken Soup](https://steamyvegan.com/vegan-butter-chicken-soup/) | Steamy Vegan | **2.68** | *1.69* |
+| 3 |[Meatless Borscht Soup (Pisnyi Borshch) пісний борщ »](https://earthtoveg.com/meatless-borscht-pisnyi-borshch/) | Earth to Veg | **2.45** | *1.54* |
+| 4 |[Vegan sticky toffee pudding](https://www.lazycatkitchen.com/vegan-sticky-toffee-pudding/) | Lazy Cat Kitchen | **2.39** | *1.50* |
+| 5 |[Vegan Chocolate-Dipped Almond Cranberry Shortbread Cookies](https://vegnews.com/recipes/chocolate-dipped-almond-cranberry-shortbread-cookies) | VegNews | **2.24** | *1.41* |
+| 6 |[Triple Chocolate Vegan Brownies](https://sarahsvegankitchen.com/recipes/vegan-brownies/) | Sarah's Vegan Kitchen | **1.92** | *1.21* |
+| 7 |[Creamy Garlic Brussels Sprouts Casserole](https://steamyvegan.com/creamy-garlic-brussels-sprouts-casserole/) | Steamy Vegan | **1.74** | *1.10* |
 
 ---
 
@@ -47,7 +47,7 @@
 
 | Blog Name | Consecutive Failures | Status | Total Recipes | Latest |
 | :--- | :---: | :--- | :---: | :--- |
-| Reddit | **60** | ❌ Blocked/HTML Fail | 346 | 2026-11-17 |
+| Reddit | **61** | ❌ Blocked/HTML Fail | 346 | 2026-11-17 |
 
 **Dormant / Stale ≥180 days (43):** Gaz Oakley (2020-01-01), Zucker & Jagdwurst (2020-01-01), Mouthwatering Vegan (2021-04-06), What Jew You Want to Eat (2021-10-20), Veg Kit (2021-12-10), Elsa's Wholesome Life (2022-02-14), Pinch of Yum (Vegan Recipes) (2022-07-21), The Veg Space (2022-10-20), Yup It's Vegan (2023-04-05), Cupful of Kale (2023-10-11), Vegan Punks (2023-10-19), The Edgy Veg (2024-03-18), The Loopy Whisk (Vegan Recipes) (2024-06-07), Alison Roman (Vegan) (2024-11-14), School Night Vegan (2024-12-05), +28 more
 
@@ -71,16 +71,16 @@
 | Dora's Table | 4 | 23 | 0 | 1 | 0 | 0 | 2026-12-23 | ✅ OK |
 | Vegan Huggs | 0 | 28 | 2 | 3 | 1 | 1 | 2026-12-16 | ✅ OK |
 | Plant-Based Folk | 1 | 29 | 0 | 0 | 0 | 1 | 2026-11-17 | ✅ OK |
-| Domestic Gothess | 1 | 33 | 0 | 3 | 0 | 1 | 2026-12-22 | ✅ OK |
+| Domestic Gothess | 2 | 33 | 0 | 3 | 0 | 1 | 2026-12-22 | ✅ OK |
 | Mary's Test Kitchen | 1 | 33 | 0 | 8 | 3 | 1 | 2026-12-28 | ✅ OK |
 | Rainbow Plant Life GF | 0 | 35 | 5 | 1 | 4 | 34 | 2026-11-20 | ✅ OK |
 | Justine Snacks (Vegan Recipes) | 0 | 37 | 0 | 2 | 0 | 1 | 2026-10-27 | ✅ OK |
 | The Banana Diaries | 0 | 39 | 0 | 10 | 2 | 0 | 2026-09-15 | ✅ OK |
-| Justine Cooks Vegan | 0 | 48 | 1 | 5 | 0 | 0 | 2027-01-01 | ✅ OK |
+| Justine Cooks Vegan | 0 | 48 | 1 | 5 | 0 | 0 | 2027-01-01 | ❌ Blocked/ConnErr |
 | Plant Baes | 2 | 54 | 3 | 8 | 2 | 7 | 2026-11-13 | ✅ OK |
 | My Goodness Kitchen | 0 | 68 | 6 | 7 | 3 | 3 | 2026-11-28 | ✅ OK |
 | Vegan Richa GF | 0 | 68 | 2 | 14 | 7 | 68 | 2026-12-30 | ✅ OK |
-| PlantYou | 0 | 71 | 71 | 7 | 2 | 0 | 2026-12-23 | ✅ OK |
+| PlantYou | 3 | 74 | 74 | 7 | 2 | 0 | 2027-01-02 | ✅ OK |
 | Dr. Vegan | 0 | 76 | 4 | 76 | 8 | 0 | 2026-12-23 | ✅ OK |
 | Vegan Yack Attack | 0 | 89 | 2 | 21 | 9 | 77 | 2026-08-23 | ✅ OK |
 | The Korean Vegan | 0 | 100 | 8 | 62 | 10 | 5 | 2026-07-24 | ✅ OK |
@@ -111,7 +111,7 @@
 | Forks Over Knives | 0 | 212 | 212 | 21 | 38 | 2 | 2026-02-10 | ✅ OK |
 | Strength and Sunshine | 0 | 212 | 8 | 212 | 2 | 208 | 2026-06-30 | ✅ OK |
 | Addicted to Dates | 0 | 216 | 2 | 54 | 4 | 3 | 2026-02-20 | ✅ OK |
-| Nora Cooks | 2 | 217 | 14 | 33 | 12 | 5 | 2026-12-31 | ✅ OK |
+| Nora Cooks | 3 | 217 | 14 | 33 | 12 | 5 | 2026-12-31 | ✅ OK |
 | Rainbow Plant Life | 8 | 220 | 30 | 52 | 40 | 7 | 2026-11-22 | ✅ OK |
 | Minimalist Baker (Vegan Recipes) | 2 | 225 | 19 | 72 | 18 | 42 | 2026-12-15 | ✅ OK (2) |
 | Chef Bai | 0 | 230 | 12 | 16 | 8 | 7 | 2025-01-15 | ✅ OK |
@@ -143,15 +143,15 @@
 | Unconventional Baker | 0 | 272 | 1 | 19 | 0 | 272 | 2025-11-01 | ✅ OK |
 | A Virtual Vegan | 0 | 275 | 3 | 37 | 1 | 4 | 2026-12-21 | ✅ OK |
 | Make It Dairy Free | 0 | 281 | 6 | 43 | 2 | 3 | 2026-12-20 | ✅ OK |
-| Ann Arbor Vegan Kitchen | 0 | 284 | 284 | 26 | 3 | 0 | 2026-12-16 | ✅ OK |
+| Ann Arbor Vegan Kitchen | 13 | 284 | 284 | 26 | 3 | 0 | 2026-12-16 | ✅ OK (13) |
 | Eat Figs, Not Pigs | 2 | 288 | 1 | 36 | 2 | 0 | 2026-12-23 | ✅ OK |
 | Plant-Based on a Budget | 0 | 290 | 15 | 71 | 290 | 1 | 2026-12-28 | ✅ OK |
-| From My Bowl | 0 | 292 | 3 | 65 | 3 | 5 | 2026-12-29 | ✅ OK |
+| From My Bowl | 1 | 293 | 3 | 66 | 3 | 5 | 2026-12-29 | ✅ OK |
 | The Whole Food Plant Based Cooking Show | 0 | 294 | 294 | 9 | 0 | 9 | 2026-12-31 | ✅ OK |
 | The Plant-Based RD | 10 | 302 | 4 | 17 | 1 | 0 | 2026-12-09 | ✅ OK |
 | Full of Plants | 6 | 304 | 0 | 43 | 0 | 15 | 2026-12-18 | ✅ OK |
 | Healthy Little Vittles | 2 | 307 | 10 | 49 | 2 | 304 | 2026-12-31 | ✅ OK |
-| It Doesn't Taste Like Chicken | 3 | 315 | 2 | 107 | 11 | 216 | 2027-01-01 | ✅ OK |
+| It Doesn't Taste Like Chicken | 0 | 313 | 2 | 107 | 11 | 216 | 2027-01-01 | ✅ OK |
 | Lazy Cat Kitchen | 0 | 315 | 3 | 15 | 3 | 5 | 2026-12-19 | ✅ OK |
 | Monkey & Me Kitchen Adventures | 1 | 331 | 39 | 92 | 3 | 0 | 2026-12-30 | ✅ OK |
 | Connoisseurus Veg | 1 | 338 | 1 | 35 | 2 | 1 | 2026-12-28 | ✅ OK |
@@ -159,7 +159,7 @@
 | Reddit | 0 | 346 | 1 | 38 | 3 | 0 | 2026-11-17 | ❌ Blocked/HTML Fail |
 | The Conscious Plant Kitchen | 0 | 350 | 45 | 42 | 2 | 39 | 2027-01-01 | ✅ OK |
 | The Post-Punk Kitchen | 3 | 350 | 2 | 15 | 4 | 1 | 2026-12-30 | ✅ OK |
-| VegNews | 0 | 350 | 1 | 45 | 0 | 6 | 2027-01-01 | ✅ OK |
+| VegNews | 4 | 350 | 1 | 46 | 0 | 6 | 2027-01-02 | ✅ OK |
 | Veg Kit | 0 | 2 | 1 | 0 | 1 | 0 | 2021-12-10 | Skipped |
 | Cupful of Kale | 0 | 4 | 1 | 0 | 0 | 0 | 2023-10-11 | Skipped |
 | It's Liv B | 0 | 5 | 0 | 2 | 2 | 0 | 2025-12-30 | Skipped |
