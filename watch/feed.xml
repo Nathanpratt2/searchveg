@@ -6,7 +6,29 @@
     <atom:link href="https://searchveg.com/watch/feed.xml" rel="self" type="application/rss+xml" />
     <description>Daily bite-sized 100% vegan cooking Shorts from verified plant-based creators, paired with written recipes and ingredients on SearchVeg.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 01 Jan 2027 22:32:58 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 08:09:53 +0000</lastBuildDate>
+    <item>
+      <title>The Best Part of Growing Sprouts? They Get Out of Hand. — World of Vegan</title>
+      <link>https://searchveg.com/watch/the-best-part-of-growing-sprouts-they-get-out-of-hand-GS6bwzKIRak/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/the-best-part-of-growing-sprouts-they-get-out-of-hand-GS6bwzKIRak/</guid>
+      <pubDate>Sat, 02 Jan 2027 00:16:36 +0000</pubDate>
+      <description>Watch World of Vegan make The Best Part of Growing Sprouts? They Get Out of Hand. — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=GS6bwzKIRak" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/GS6bwzKIRak" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/GS6bwzKIRak/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>meal</category>
+    </item>
+    <item>
+      <title>My favorite FAIL story to start 2027. — The Korean Vegan</title>
+      <link>https://searchveg.com/watch/my-favorite-fail-story-to-start-2027-aDremYLFOfM/</link>
+      <guid isPermaLink="true">https://searchveg.com/watch/my-favorite-fail-story-to-start-2027-aDremYLFOfM/</guid>
+      <pubDate>Fri, 01 Jan 2027 22:42:46 +0000</pubDate>
+      <description>Watch The Korean Vegan make My favorite FAIL story to start 2027. — 100% vegan recipe Short on SearchVeg Watch.</description>
+      <enclosure url="https://searchveg.com/api/watch/og?v=aDremYLFOfM" type="image/png" length="0" />
+      <media:content url="https://www.youtube.com/embed/aDremYLFOfM" medium="video" />
+      <media:thumbnail url="https://i.ytimg.com/vi/aDremYLFOfM/oar2.jpg" />
+      <category>vegan</category><category>shorts</category><category>snack</category>
+    </item>
     <item>
       <title>The Best Part of Growing Sprouts? They Get Out of Hand. — World of Vegan</title>
       <link>https://searchveg.com/watch/the-best-part-of-growing-sprouts-they-get-out-of-hand-IKfMUJc8QTQ/</link>
@@ -16,7 +38,7 @@
       <enclosure url="https://searchveg.com/api/watch/og?v=IKfMUJc8QTQ" type="image/png" length="0" />
       <media:content url="https://www.youtube.com/embed/IKfMUJc8QTQ" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/IKfMUJc8QTQ/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>meal</category>
+      <category>vegan</category><category>shorts</category><category>snack</category>
     </item>
     <item>
       <title>What to Make for Lunch When You Have 15 Minutes! — Plant Power Couple</title>
@@ -534,28 +556,6 @@
       <media:content url="https://www.youtube.com/embed/R6ofeFCyJIs" medium="video" />
       <media:thumbnail url="https://i.ytimg.com/vi/R6ofeFCyJIs/oar2.jpg" />
       <category>vegan</category><category>shorts</category><category>meal</category>
-    </item>
-    <item>
-      <title>Easy Vegan Cabbage Soup 🍲 — World of Vegan</title>
-      <link>https://searchveg.com/watch/easy-vegan-cabbage-soup-RQnWRo0Pz1w/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/easy-vegan-cabbage-soup-RQnWRo0Pz1w/</guid>
-      <pubDate>Sun, 27 Dec 2026 19:27:07 +0000</pubDate>
-      <description>Watch World of Vegan make Easy Vegan Cabbage Soup 🍲 — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=RQnWRo0Pz1w" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/RQnWRo0Pz1w" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/RQnWRo0Pz1w/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>meal</category><category>quick</category>
-    </item>
-    <item>
-      <title>Everything I cooked for Kwanzaa Day 1 UMOJA — Chef Joya</title>
-      <link>https://searchveg.com/watch/everything-i-cooked-for-kwanzaa-day-1-umoja-qlGmyxt3nMY/</link>
-      <guid isPermaLink="true">https://searchveg.com/watch/everything-i-cooked-for-kwanzaa-day-1-umoja-qlGmyxt3nMY/</guid>
-      <pubDate>Sun, 27 Dec 2026 18:02:08 +0000</pubDate>
-      <description>Watch Chef Joya make Everything I cooked for Kwanzaa Day 1 UMOJA — 100% vegan recipe Short on SearchVeg Watch.</description>
-      <enclosure url="https://searchveg.com/api/watch/og?v=qlGmyxt3nMY" type="image/png" length="0" />
-      <media:content url="https://www.youtube.com/embed/qlGmyxt3nMY" medium="video" />
-      <media:thumbnail url="https://i.ytimg.com/vi/qlGmyxt3nMY/oar2.jpg" />
-      <category>vegan</category><category>shorts</category><category>snack</category>
     </item>
   </channel>
 </rss>
